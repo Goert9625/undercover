@@ -66,6 +66,24 @@ label{font-weight:700}
 .order button.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .order button.done{opacity:.5;text-decoration:line-through}
 .joker{margin-top:6px;border:2px dashed var(--accent);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.badges{display:flex;flex-wrap:wrap;gap:4px}
+.badges span{font-size:.8rem;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.chip.static{cursor:default;font-size:.8rem}
+.achlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.achlist li{display:flex;gap:10px;align-items:flex-start}
+.achlist li.locked{opacity:.45}
+.aic{font-size:1.5rem;line-height:1;width:32px;text-align:center;flex-shrink:0}
+.achlist .who{font-weight:700;color:var(--accent)}
+.hist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hist>li{border-bottom:1px solid var(--line);padding-bottom:6px}
+.hist summary{font-weight:400;line-height:1.35}
+.newach{border:2px solid var(--accent)}
+.newach .row{flex-wrap:nowrap;align-items:flex-start}
+.wheel{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0}
+.wheel span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:700;transition:background .08s,color .08s}
+.wheel span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.wheel span.win{transform:scale(1.12)}
+.spinres{font-size:1.2rem;min-height:1.6em}
 .duel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .notes{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--soft);border-radius:8px;padding:10px 12px;line-height:1.4}
 .joker.special{border-color:var(--white)}
@@ -144,9 +162,16 @@ const RAW = {
 "Körper & Kleidung":"Hand|Fuß;Finger|Zeh;Knie|Ellbogen;Haare|Bart;Augenbraue|Wimpern;Gähnen|Niesen;Schluckauf|Husten;Kleid|Rock;Anzug|Smoking;Krawatte|Fliege;Badehose|Bikini;Schlafanzug|Nachthemd;Ohrring|Halskette;Ring|Armband;Gürtel|Hosenträger;Sandalen|Flip-Flops;Turnschuhe|Stiefel;Hut|Helm;Lippenstift|Nagellack;Parfüm|Deo;Tattoo|Piercing;Sommersprossen|Muttermal",
 "Schule & Arbeit":"Bleistift|Kugelschreiber;Radiergummi|Tintenkiller;Heft|Block;Tafel|Whiteboard;Mathe|Physik;Deutsch|Englisch;Schulranzen|Turnbeutel;Klassenfahrt|Wandertag;Locher|Tacker;Kantine|Mensa;Bewerbung|Vorstellungsgespräch;Kindergarten|Krippe;Excel|PowerPoint;Pause|Feierabend",
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
-"Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
+"Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport",
+// Themenpakete (standardmäßig aus)
+"Kinder":"Rutsche|Schaukel;Sandkasten|Planschbecken;Milchzahn|Wackelzahn;Schlaflied|Gute-Nacht-Geschichte;Malbuch|Bilderbuch;Bauklötze|Murmeln;Laufrad|Dreirad;Bobbycar|Kinderwagen;Seifenblasen|Luftballon;Eis am Stiel|Lutscher;Fingerfarben|Wachsmalstifte;Zahnfee|Sandmann;Kasperle|Marionette;Schnuller|Fläschchen;Windel|Lätzchen;Purzelbaum|Handstand;Hüpfekästchen|Seilspringen;Topfschlagen|Sackhüpfen;Schultüte|Brotdose;Pfütze|Matsch;Zauberstab|Krone;Ritterburg|Puppenhaus;Kinderzimmer|Spielzimmer;Kitzeln|Kuscheln",
+"Weihnachten & Winter":"Adventskranz|Adventskalender;Christbaumkugel|Lametta;Plätzchen|Stollen;Nikolaus|Christkind;Wunschzettel|Geschenkpapier;Schneeflocke|Eiszapfen;Schneeballschlacht|Rodeln;Kaminfeuer|Kerzenschein;Mistelzweig|Stechpalme;Heiligabend|Bescherung;Lichterkette|Schwibbogen;Räuchermännchen|Nussknacker;Gänsebraten|Kartoffelsalat;Wollsocken|Hausschuhe;Skihütte|Almhütte;Bratapfel|Gebrannte Mandeln;Weihnachtslied|Weihnachtsgedicht;Tannenzapfen|Tannennadel;Strohstern|Papierstern;Winterjacke|Daunenweste;Schneeschaufel|Streusalz",
+"Party & Feiern":"Junggesellenabschied|Polterabend;Konfetti|Luftschlangen;Cocktail|Bowle;Bierpong|Flunkyball;Türsteher|Garderobe;DJ|Band;Tanzfläche|Bühne;Sekt|Champagner;Tequila|Jägermeister;Mottoparty|Kostümparty;Geburtstagskuchen|Torte;Partyspiel|Trinkspiel;Vorglühen|Afterparty;Kronkorken|Korken;Grillparty|Gartenparty;Wunderkerze|Feuerwerk;Discokugel|Lichtorgel;Playlist|Mixtape;Gästeliste|Einladung;Partyhut|Tröte;Kater|Muskelkater",
+"Fußball":"Torwart|Verteidiger;Abseits|Foul;Gelbe Karte|Rote Karte;Ecke|Einwurf;Bundesliga|Champions League;Trainer|Manager;Fanschal|Trikot;Eigentor|Kopfballtor;Halbzeit|Nachspielzeit;Weltmeisterschaft|Europameisterschaft;Pfosten|Latte;Torjubel|La Ola;Stürmer|Mittelfeldspieler;Kapitänsbinde|Rückennummer;Videobeweis|Linienrichter;Bayern|Dortmund;Kunstrasen|Bolzplatz;Fallrückzieher|Seitfallzieher;Fangesang|Stadionsprecher;Tabellenführer|Absteiger;Transfer|Leihe;Stollenschuhe|Schienbeinschoner",
+"Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
-const APP_VERSION = 11; // mit der Nummer in sw.js gemeinsam erhöhen
+const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
+const APP_VERSION = 12; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -175,7 +200,8 @@ let S = {
   specials: store.get("specials",{}),
   spFreq: store.get("spFreq","always"),
   spMax: store.get("spMax",0), // 0 = alle
-  cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.slice());CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
+  // neue Standard-Kategorien automatisch an, Themenpakete bleiben aus, bis man sie anwählt
+  cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.filter(k=>!PACKS.includes(k)));CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k)&&!PACKS.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
   used: store.get("used",[]),
   blocked: store.get("blocked",[]),
   round:null, // {roles:[{name,role,word,alive}], civWord, spyWord, idx, shown, starter, pending, msg, winner, guess}
@@ -397,6 +423,38 @@ function jokerPanel(){
   </section>`;
 }
 
+// ---------- Erfolge ----------
+const ACH=[
+  ["first","🥇","Erster Sieg","Eine Runde gewonnen",s=>s.wins>=1],
+  ["regular","🎲","Stammgast","10 Runden gespielt",s=>s.games>=10],
+  ["veteran","🎖️","Veteran","50 Runden gespielt",s=>s.games>=50],
+  ["agent","🕵️","Agent 007","3× als Undercover gewonnen",s=>s.spyWin>=3],
+  ["ghostspy","🫥","Unsichtbar","Als Undercover gewonnen, ohne rausgewählt zu werden",s=>(s.cleanSpyWin||0)>=1],
+  ["bluff","🎭","Bluffkönig","Als Mr. White gewonnen",s=>s.whiteWin>=1],
+  ["mind","🔮","Gedankenleser","Das Wort der Zivilisten richtig erraten",s=>(s.guessWin||0)>=1],
+  ["loyal","🤝","Treue Seele","10× als Zivilist gewonnen",s=>s.civWin>=10],
+  ["streak","🔥","Siegesserie","3 Runden in Folge gewonnen",s=>(s.bestStreak||0)>=3],
+  ["streak5","⚡","Unaufhaltsam","5 Runden in Folge gewonnen",s=>(s.bestStreak||0)>=5],
+  ["survivor","🛡️","Überlebenskünstler","10× bis zum Schluss im Spiel geblieben",s=>(s.survived||0)>=10],
+  ["unlucky","🍀","Pechvogel","3× als Erster rausgeflogen",s=>(s.firstOut||0)>=3],
+  ["jester","🤡","Narrenkönig","Als Narr die 4 Extrapunkte geholt",s=>((s.sp||{}).narrWin||0)>=1],
+  ["duelist","🤠","Revolverheld","3 Duelle gewonnen",s=>((s.sp||{}).duelWin||0)>=3],
+  ["points","💯","Punktesammler","100 Punkte gesammelt",s=>s.pts>=100],
+];
+const achDef=id=>ACH.find(a=>a[0]===id);
+const winText={civ:"Zivilisten gewinnen",imp:"Agenten gewinnen",white:"Mr. White gewinnt",spy:"Undercover gewinnt durch Raten"};
+function spLine(sp){
+  if(!sp) return "";
+  const t=[];
+  if(sp.narr) t.push(`🤡 Narr ${sp.narr}×${sp.narrWin?` (${sp.narrWin}× +4)`:""}`);
+  if(sp.ghost) t.push(`👻 Geist ${sp.ghost}×`);
+  if(sp.avenger) t.push(`⚔️ Rächerin ${sp.avenger}×`);
+  if(sp.lover) t.push(`💘 Verliebt ${sp.lover}×`);
+  if(sp.duel) t.push(`🤠 Duell ${sp.duel}× (${sp.duelWin||0} gew., ${sp.duelLoss||0} verl.)`);
+  if(sp.joker) t.push(`🃏 Joker ${sp.joker}×`);
+  return t.length?`<div class="chips">${t.map(x=>`<span class="chip static">${esc(x)}</span>`).join("")}</div>`:"";
+}
+
 function stats(){
   const g=grp(), all=Object.entries(g.stats||{}).filter(([,s])=>s.games>0);
   const pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
@@ -409,7 +467,10 @@ function stats(){
     ["Treuester Zivilist",top(s=>s.civWin),x=>`${x.v}× als Zivilist gewonnen`],
     ["Bester Bluffer",top(s=>s.whiteWin),x=>`${x.v}× als Mr. White gewonnen`],
     ["Fliegt am öftesten raus",top(s=>s.out),x=>`${x.v}× rausgewählt`],
+    ["Längste Siegesserie",top(s=>s.bestStreak||0,2),x=>`${x.v} Siege in Folge`],
+    ["Größter Glückspilz",top(s=>(s.sp||{}).duelWin||0),x=>`${x.v} Duell${x.v===1?"":"e"} gewonnen`],
   ].filter(h=>h[1]);
+  const ach=g.ach||{}, hist=g.history||[];
   return header("Statistik") + `
   <div class="panel"><div class="eyebrow">Gruppe</div><h2>${esc(g.name)}</h2>
     <div class="muted">Gezählt werden nur Runden, die zu Ende gespielt wurden.</div></div>
@@ -417,13 +478,22 @@ function stats(){
   ${hl.length?`<div class="hl">${hl.map(([t,x,f])=>`<div class="panel"><div class="eyebrow">${t}</div><div class="hlname">${esc(x.n)}</div><div class="muted">${f(x)}</div></div>`).join("")}</div>`:""}
   ${list.map(s=>`<section class="panel stat">
     <div class="row spread"><div class="hlname">${esc(s.name)}</div><div class="big">${pct(s.wins,s.games)}</div></div>
-    <div class="muted">${s.games} Runde${s.games===1?"":"n"} · ${s.wins} gewonnen · ${s.pts} Punkte · ${s.out}× rausgewählt</div>
+    <div class="muted">${s.games} Runde${s.games===1?"":"n"} · ${s.wins} gewonnen · ${s.pts} Punkte · ${s.out}× rausgewählt${s.bestStreak>1?` · beste Serie ${s.bestStreak}`:""}</div>
+    ${Object.keys(ach[s.name]||{}).length?`<div class="badges">${Object.keys(ach[s.name]).map(id=>{const a=achDef(id);return a?`<span title="${esc(a[2]+": "+a[3])}">${a[1]} ${esc(a[2])}</span>`:"";}).join("")}</div>`:""}
     <div class="roles">
       <div><span class="tag t-civ">Zivilist</span><b>${s.civ}×</b><small>${s.civWin} gew.</small></div>
       <div><span class="tag t-spy">Undercover</span><b>${s.spy}×</b><small>${s.spyWin} gew.</small></div>
       <div><span class="tag t-white">Mr. White</span><b>${s.white}×</b><small>${s.whiteWin} gew.</small></div>
-    </div></section>`).join("")}
-  ${S.statReset?`<div class="panel confirm"><strong>Statistik von „${esc(g.name)}“ löschen?</strong><div class="grid"><button id="srno">Behalten</button><button id="sryes">Löschen</button></div></div>`
+    </div>${spLine(s.sp)}</section>`).join("")}
+  <details class="panel"><summary>🏆 Erfolge</summary>
+    <ul class="achlist">${ACH.map(([id,ic,nm,ds])=>{const who=Object.keys(ach).filter(n=>ach[n][id]);
+      return `<li class="${who.length?"":"locked"}"><span class="aic">${ic}</span><span><strong>${esc(nm)}</strong><br><span class="muted">${esc(ds)}</span>${who.length?`<br><span class="who">${esc(who.join(", "))}</span>`:""}</span></li>`;}).join("")}</ul>
+  </details>
+  ${hist.length?`<details class="panel"><summary>📜 Letzte Runden (${hist.length})</summary>
+    <ul class="hist">${hist.map(h=>`<li><details><summary><span class="muted">${esc(fmtDate(h.at))}</span><br><strong>${esc(h.civ)} / ${esc(h.spy)}</strong> · ${esc(winText[h.winner]||"")}</summary>
+      <table><tbody>${h.players.map(x=>`<tr><td>${esc(x.n)}${x.a?"":" ✕"}</td><td class="${ROLE[x.r][1]}">${ROLE[x.r][0]}${(x.t||[]).map(t=>`<div class="tag muted">${esc(t)}</div>`).join("")}</td><td class="num">${x.p>0?"+":""}${x.p||0}</td></tr>`).join("")}</tbody></table>
+    </details></li>`).join("")}</ul></details>`:""}
+  ${S.statReset?`<div class="panel confirm"><strong>Statistik von „${esc(g.name)}“ löschen?</strong><div class="muted">Auch Erfolge und Rundenverlauf werden gelöscht.</div><div class="grid"><button id="srno">Behalten</button><button id="sryes">Löschen</button></div></div>`
     :`<button class="ghost" id="sreset">Statistik zurücksetzen</button>`}`}
   <button class="primary" id="sback">Zurück</button>`;
 }
@@ -506,7 +576,9 @@ function setup(){
   </section>
   <section class="panel">
     <div class="row spread"><label>Kategorien</label><span class="muted">${avail} Begriffspaare</span></div>
-    <div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="chips">${CATS.filter(c=>!PACKS.includes(c)).map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
+    <div class="eyebrow">Themenpakete</div>
+    <div class="chips">${PACKS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
     <button class="ghost" id="words">Alle Wörter ansehen & eigene hinzufügen</button>
   </section>
   ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":!avail?"In den gewählten Kategorien gibt es keine Wortpaare.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
@@ -580,7 +652,12 @@ function play(){
   let modal="";
   const box = inner => `<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${inner}</div></div>`;
   const roleLine = p => `<div class="eyebrow">${esc(p.name)} war</div><div class="rolebig ${ROLE[p.role][1]}">${ROLE[p.role][0]}</div>`;
-  if(r.avenge!=null){
+  if(r.spin){
+    modal = box(`<div class="eyebrow">Glücksrad</div><div class="name">Wer fängt an?</div>
+      <div class="wheel">${r.roles.filter(p=>p.alive).map((p,k)=>`<span data-wi="${k}">${esc(p.name)}</span>`).join("")}</div>
+      <div id="spinres" class="spinres" aria-live="polite">&nbsp;</div>
+      <button class="primary" id="spinok" disabled>Los geht's</button>`);
+  } else if(r.avenge!=null){
     const a=r.roles[r.avenge];
     modal = box(`<div class="eyebrow">⚔️ Rache</div><div class="name">Wen nimmt ${esc(a.name)} mit?</div>
       <div class="grid">${r.roles.map((p,i)=>p.alive?`<button data-av="${i}">${esc(p.name)}</button>`:"").join("")}</div>
@@ -610,7 +687,9 @@ function play(){
 
 // Reihenfolge: ab dem Startspieler im Kreis, Rausgeflogene werden übersprungen
 function order(r){const n=r.roles.length;let s=r.roles.findIndex(x=>x.name===r.starter);if(s<0)s=0;
-  const o=[];for(let k=0;k<n;k++){const p=r.roles[(s+k)%n];if(p.alive)o.push(p);}return o;}
+  const o=[];for(let k=0;k<n;k++){const p=r.roles[(s+k)%n];if(p.alive)o.push(p);}
+  if(o.length>1&&o[0].role==="white") o.push(o.shift()); // Mr. White beginnt nie
+  return o;}
 function orderPanel(r){
   const o=order(r), t=Math.min(r.turn||0,o.length), done=t>=o.length;
   return `<div class="panel">
@@ -620,6 +699,23 @@ function orderPanel(r){
     ${done?`<div class="muted">Dann unten den Rausgeworfenen antippen.</div><button class="ghost" id="tagain">Noch eine Beschreibungsrunde</button>`
       :`<div class="grid"><button class="ghost" id="tprev" ${t?"":"disabled"}>← Zurück</button><button class="primary" id="tnext" style="font-size:1.2rem;padding:10px">${t===o.length-1?"Fertig":"Nächster →"}</button></div>`}
   </div>`;
+}
+
+let spinning=false;
+function startSpin(){
+  if(spinning) return; spinning=true;
+  const r=S.round, els=[...document.querySelectorAll("[data-wi]")], n=els.length;
+  const target=order(r)[0], ti=r.roles.filter(p=>p.alive).indexOf(target);
+  const land=()=>{els.forEach(e=>e.classList.remove("on"));els[ti]?.classList.add("on","win");
+    const res=$("#spinres");if(res)res.innerHTML=`🎉 <strong>${esc(target.name)}</strong> beginnt!`;
+    const b=$("#spinok");if(b)b.disabled=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}spinning=false;};
+  if(n<2||matchMedia("(prefers-reduced-motion: reduce)").matches) return land();
+  const steps=Math.max(3*n,18)+((ti-Math.max(3*n,18))%n+n)%n; let i=0;
+  const step=()=>{if(!S.round||!S.round.spin){spinning=false;return;}
+    els.forEach(e=>e.classList.remove("on"));els[i%n].classList.add("on");
+    if(i>=steps) return land();
+    const t=i/steps; i++; setTimeout(step,45+Math.pow(t,3)*380);};
+  step();
 }
 
 function duelResult(r){
@@ -656,7 +752,29 @@ function finish(w){
     st.games++; st[p.role]++; st.pts+=pts;
     if(won){st.wins++; st[p.role+"Win"]++;}
     if(!p.alive) st.out++;
+    const idx=r.roles.indexOf(p), add=(k,o=st)=>o[k]=(o[k]||0)+1;
+    if(p.alive) add("survived");
+    if(r.out&&r.out[0]===idx) add("firstOut");
+    if(r.guesser===idx) add("guessWin");
+    if(won&&p.role==="spy"&&p.alive) add("cleanSpyWin");
+    st.streak=won?(st.streak||0)+1:0; st.bestStreak=Math.max(st.bestStreak||0,st.streak);
+    st.sp=st.sp||{}; const sp=p.sp||{};
+    if(sp.narr){add("narr",st.sp);if(p.narrWin)add("narrWin",st.sp);}
+    if(sp.ghost) add("ghost",st.sp);
+    if(sp.avenger) add("avenger",st.sp);
+    if(sp.lover!=null) add("lover",st.sp);
+    if(sp.duel!=null){add("duel",st.sp);if(p.duelRes>0)add("duelWin",st.sp);if(p.duelRes<0)add("duelLoss",st.sp);}
+    if(p.joker) add("joker",st.sp);
+    p.pts=pts;
+    // Erfolge
+    g.ach=g.ach||{}; const mine=g.ach[p.name]=g.ach[p.name]||{};
+    for(const [id,,,,test] of ACH) if(!mine[id]&&test(st)){mine[id]=new Date().toISOString();(r.newAch=r.newAch||[]).push({n:p.name,id});}
   });
+  // Rundenverlauf (die letzten 30)
+  const g=grp(); g.history=g.history||[];
+  g.history.unshift({at:new Date().toISOString(),cat:r.cat,civ:r.civWord,spy:r.spyWord,winner:w,
+    players:r.roles.map(p=>({n:p.name,r:p.role,a:p.alive,p:p.pts||0,t:[...(p.joker?["🃏 "+JOKERS[p.joker].name]:[]),...spTags(p)]}))});
+  g.history=g.history.slice(0,30);
   S.screen="end"; save(); render();
 }
 
@@ -665,6 +783,7 @@ function end(){
   const title = {civ:"Die Zivilisten gewinnen", imp:"Die Agenten gewinnen", white:"Mr. White gewinnt", spy:"Undercover gewinnt durch Raten"}[r.winner];
   return header("Auflösung") + `<div class="panel result"><h2>${title}</h2>
     <div>Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong></div>${duelResult(r)}</div>
+    ${(r.newAch||[]).length?`<section class="panel newach"><div class="eyebrow">🏆 Neue Erfolge</div>${r.newAch.map(x=>{const a=achDef(x.id);return `<div class="row"><span class="aic">${a[1]}</span><span><strong>${esc(x.n)}</strong>: ${esc(a[2])}<br><span class="muted">${esc(a[3])}</span></span></div>`;}).join("")}</section>`:""}
     <section class="panel"><table><thead><tr><th>Spieler</th><th>Rolle</th><th>Wort</th></tr></thead><tbody>
     ${r.roles.map(p=>`<tr><td>${esc(p.name)}${p.alive?"":" ✕"}</td><td class="${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.joker?`<div class="tag muted">🃏 ${JOKERS[p.joker].name}${p.jokerUsed?" ✓":""}</div>`:""}${spTags(p).map(t=>`<div class="tag muted">${esc(t)}</div>`).join("")}${p.narrWin?`<div class="tag muted">+4 Narr</div>`:""}${p.duelRes?`<div class="tag muted">${p.duelRes>0?"+2":"−2"} Duell</div>`:""}</td><td>${p.word?esc(p.word):"–"}</td></tr>`).join("")}
     </tbody></table></section>
@@ -691,7 +810,7 @@ function bind(){
   on("#start","click",startRound);
   on("#reset","click",()=>{S.scores={};save();render();});
   on("#show","click",()=>{S.round.shown=true;render();});
-  on("#hide","click",()=>{const r=S.round;r.shown=false;if(r.idx<r.roles.length-1)r.idx++;else S.screen="play";render();});
+  on("#hide","click",()=>{const r=S.round;r.shown=false;if(r.idx<r.roles.length-1)r.idx++;else{S.screen="play";r.spin=true;}render();});
   on("[data-kick]","click",e=>{S.round.pending=+e.currentTarget.dataset.kick;S.round.msg=null;render();});
   on("#no","click",()=>{S.round.pending=null;render();});
   on("#yes","click",()=>{
@@ -705,7 +824,7 @@ function bind(){
   on("[data-av]","click",e=>{const r=S.round;r.avenge=null;r.queue=r.queue||[];r.queue.unshift({i:+e.currentTarget.dataset.av,cause:"avenge"});nextOut();});
   on("#avnone","click",()=>{S.round.avenge=null;nextOut();});
   const guess=()=>{const r=S.round,el=$("#gw"),g=(el&&el.value||"").trim();const i=r.guess,gp=r.roles[i],name=gp.name;r.guess=null;
-    if(g && norm(g)===norm(r.civWord)) return finish(gp.role==="spy"?"spy":"white");
+    if(g && norm(g)===norm(r.civWord)){r.guesser=i;return finish(gp.role==="spy"?"spy":"white");}
     r.msg=`<strong>${esc(name)}</strong> war <span class="${ROLE[gp.role][1]}">${ROLE[gp.role][0]}</span> und hat falsch geraten${g?` („${esc(g)}“)`:""}.`;
     r.pop={i,txt:`Falsch geraten${g?` („${esc(g)}“)`:""}. Das Spiel geht weiter.`};render();};
   on("#gbtn","click",guess);
@@ -771,7 +890,7 @@ function bind(){
   on("#sback","click",()=>{S.screen="setup";render();scrollTo(0,0);});
   on("#sreset","click",()=>{S.statReset=true;render();});
   on("#srno","click",()=>{S.statReset=false;render();});
-  on("#sryes","click",()=>{grp().stats={};S.statReset=false;save();render();});
+  on("#sryes","click",()=>{grp().stats={};grp().ach={};grp().history=[];S.statReset=false;save();render();});
   // Eigene Wortpaare
   const cadd=()=>{const a=($("#ca")?.value||"").trim(), b=($("#cb")?.value||"").trim();
     S.ca=a;S.cb=b;
@@ -793,6 +912,8 @@ function bind(){
     S.blocked=S.blocked.filter(k=>k!==p.a+"|"+p.b);
     S.cMsg=`„${p.a} / ${p.b}“ gelöscht.`;save();render();});
   if(S.screen==="words") filterWords();
+  on("#spinok","click",()=>{S.round.spin=false;render();});
+  if(S.screen==="play"&&S.round&&S.round.spin) startSpin();
 }
 
 function start(d){ if(d&&d.S) S=d.S; render(); }
