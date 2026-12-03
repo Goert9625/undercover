@@ -79,6 +79,8 @@ label{font-weight:700}
 .hist summary{font-weight:400;line-height:1.35}
 .newach{border:2px solid var(--accent)}
 .newach .row{flex-wrap:nowrap;align-items:flex-start}
+.paused{gap:8px}
+#home{position:relative;z-index:11;background:var(--surface)} /* auch über offenen Fenstern erreichbar */
 .wheel{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0}
 .wheel span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:700;transition:background .08s,color .08s}
 .wheel span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
@@ -171,7 +173,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 13; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 14; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -231,8 +233,13 @@ const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
 function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
-(()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
-function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
+(()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.round=g.round;S.round.shown=false;S.round.pending=null;
+  if(g.paused){S.screen="setup";S.resume=g.screen;}else S.screen=g.screen;}})();
+function saveGame(){
+  if(S.screen==="reveal"||S.screen==="play"||S.screen==="end") store.set("game",{screen:S.screen,round:S.round});
+  else if(S.resume&&S.round) store.set("game",{screen:S.resume,round:S.round,paused:true}); // pausiert im Hauptmenü
+  else store.set("game",null);
+}
 // Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
 // und verlässt die App nur nach zweimaligem Zurück auf dem Startbildschirm.
 let lastBack=0, hintTimer=null;
@@ -250,7 +257,7 @@ try{history.pushState({uc:1},"");window.addEventListener("popstate",()=>{
   if(S.screen==="setup"){const now=Date.now();
     if(now-lastBack<2000){history.back();return;}
     lastBack=now;hint("Zum Verlassen nochmal Zurück drücken");}
-  else hint(S.screen==="end"?"Weiter mit „Nächste Runde“ oder Einstellungen":"Spiel läuft – beenden über „Runde abbrechen“");
+  else hint(S.screen==="end"?"Weiter mit „Nächste Runde“ oder Einstellungen":"Spiel läuft – zum Hauptmenü über 🏠 oben");
   history.pushState({uc:1},"");
 });}catch(e){}
 window.addEventListener("beforeunload",e=>{if(S.screen==="reveal"||S.screen==="play"){e.preventDefault();e.returnValue="";}});
@@ -274,6 +281,7 @@ function render(){
 
 function header(sub){
   return `<div class="head"><div><div class="eyebrow">${sub}</div><h1>Undercover</h1></div><div class="headr"><div class="stamp">Streng geheim</div>
+    ${["reveal","play","end"].includes(S.screen)?`<button class="iconbtn" id="home" aria-label="Zum Hauptmenü" title="Hauptmenü">🏠</button>`:""}
     <button class="iconbtn" id="theme" aria-label="${isDark()?"Hell":"Dunkel"}es Design einschalten" title="${isDark()?"Hell":"Dunkel"}es Design">${isDark()?"☀️":"🌙"}</button></div></div>`;
 }
 
@@ -552,7 +560,13 @@ function setup(){
   const n=S.players.length, imp=S.undercover+(S.white?1:0);
   const avail = PAIRS.filter((p,i)=>okPair(i)).length;
   const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0 && avail>0;
-  return header("Spiel einrichten") + groupPanel() + `
+  const R=S.resume&&S.round?S.round:null;
+  const pausedBox=R?`<section class="panel confirm paused"><div class="eyebrow">⏸ Laufende Runde${R.gid&&R.gid!==S.gid?` · Gruppe „${esc((S.groups.find(g=>g.id===R.gid)||{}).name||"")}“`:""}</div>
+    <div><strong>${R.roles.filter(p=>p.alive).length} von ${R.roles.length}</strong> Spielern noch im Spiel · Kategorie: ${esc(R.cat)}${S.resume==="reveal"?` · Verteilung bei Spieler ${R.idx+1}`:""}</div>
+    ${S.pAbort?`<div class="muted">Runde wirklich abbrechen? Es werden keine Punkte vergeben.</div><div class="grid"><button id="pano">Nein</button><button id="payes">Abbrechen</button></div>`
+      :`<div class="grid"><button class="primary" id="resume" style="font-size:1.2rem;padding:10px">Fortsetzen</button><button class="ghost" id="pabort">Runde abbrechen</button></div>`}
+  </section>`:"";
+  return header("Spiel einrichten") + pausedBox + groupPanel() + `
   <section class="panel">
     <div class="row spread"><label for="pname">Spieler in „${esc(grp().name)}“ (${n})</label><span class="muted">Reihenfolge = Weitergabe</span></div>
     <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
@@ -582,7 +596,7 @@ function setup(){
     <button class="ghost" id="words">Alle Wörter ansehen & eigene hinzufügen</button>
   </section>
   ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":!avail?"In den gewählten Kategorien gibt es keine Wortpaare.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
-  <button class="primary" id="start" ${ok?"":"disabled"}>Runde starten</button>
+  <button class="${R?"":"primary"}" id="start" ${ok?"":"disabled"}>${R?"Neue Runde starten (laufende wird verworfen)":"Runde starten"}</button>
   <button id="stats">Statistik · ${esc(grp().name)}</button>
   ${scoreTable()}
   ${S.blocked.length?`<details class="panel"><summary>Aussortierte Wortpaare (${S.blocked.length})</summary><ul class="players">${S.blocked.map((k,i)=>`<li><span>${esc(k.replace("|"," / "))}</span><button class="ghost" data-unblock="${i}">Zurückholen</button></li>`).join("")}</ul></details>`:""}
@@ -627,7 +641,8 @@ function startRound(){
   dealJoker(list);
   dealSpecials(list);
   const starters = list.filter(x=>x.role!=="white");
-  S.round = {roles:list, civWord, spyWord, cat:p.c, pk:pkey(p), idx:0, shown:false, starter:starters[Math.floor(Math.random()*starters.length)].name, pending:null, msg:null, winner:null, guess:null};
+  S.resume=null; S.pAbort=false;
+  S.round = {gid:S.gid, roles:list, civWord, spyWord, cat:p.c, pk:pkey(p), idx:0, shown:false, starter:starters[Math.floor(Math.random()*starters.length)].name, pending:null, msg:null, winner:null, guess:null};
   S.screen = "reveal"; save(); render();
 }
 
@@ -700,17 +715,18 @@ function orderPanel(r){
   </div>`;
 }
 
-let spinning=false;
+let spinTok=0;
 function startSpin(){
-  if(spinning) return; spinning=true;
+  // jedes neu gezeichnete Rad startet seine eigene Animation; ältere brechen ab
+  const w=document.querySelector(".wheel"); if(!w||w.dataset.go) return; w.dataset.go="1"; const tok=++spinTok;
   const r=S.round, els=[...document.querySelectorAll("[data-wi]")], n=els.length;
   const target=order(r)[0], ti=r.roles.filter(p=>p.alive).indexOf(target);
   const land=()=>{els.forEach(e=>e.classList.remove("on"));els[ti]?.classList.add("on","win");
     const res=$("#spinres");if(res)res.innerHTML=`🎉 <strong>${esc(target.name)}</strong> beginnt!`;
-    const b=$("#spinok");if(b)b.disabled=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}spinning=false;};
+    const b=$("#spinok");if(b)b.disabled=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}};
   if(n<2||matchMedia("(prefers-reduced-motion: reduce)").matches) return land();
   const steps=Math.max(3*n,18)+((ti-Math.max(3*n,18))%n+n)%n; let i=0;
-  const step=()=>{if(!S.round||!S.round.spin){spinning=false;return;}
+  const step=()=>{if(tok!==spinTok||!S.round||!S.round.spin||S.screen!=="play") return;
     els.forEach(e=>e.classList.remove("on"));els[i%n].classList.add("on");
     if(i>=steps) return land();
     const t=i/steps; i++; setTimeout(step,45+Math.pow(t,3)*380);};
@@ -830,7 +846,7 @@ function bind(){
   on("#gw","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();guess();}});
   on("#abort","click",()=>{S.round.abortAsk=true;render();});
   on("#abortno","click",()=>{S.round.abortAsk=false;render();});
-  on("#abortyes","click",()=>{S.screen="setup";S.round=null;render();});
+  on("#abortyes","click",()=>{S.screen="setup";S.round=null;S.resume=null;render();});
   on("#again","click",startRound);
   on("#swap","click",()=>{S.round.swapAsk=true;render();});
   on("#swapno","click",()=>{S.round.swapAsk=false;render();});
@@ -838,7 +854,7 @@ function bind(){
   on("#rategood","click",()=>{S.round.rated="good";render();});
   on("#ratebad","click",()=>{blockPair(S.round.pk);S.round.rated="bad";render();});
   on("[data-unblock]","click",e=>{S.blocked.splice(+e.currentTarget.dataset.unblock,1);save();render();});
-  on("#tosetup","click",()=>{S.screen="setup";S.round=null;render();});
+  on("#tosetup","click",()=>{S.screen="setup";S.round=null;S.resume=null;render();});
   // Joker
   on("#jon","change",e=>{S.joker.on=e.target.checked;save();render();});
   on("[data-jfreq]","click",e=>{S.joker.freq=e.currentTarget.dataset.jfreq;save();render();});
@@ -911,6 +927,15 @@ function bind(){
     S.blocked=S.blocked.filter(k=>k!==p.a+"|"+p.b);
     S.cMsg=`„${p.a} / ${p.b}“ gelöscht.`;save();render();});
   if(S.screen==="words") filterWords();
+  on("#home","click",()=>{
+    if(S.screen==="end"){S.round=null;S.resume=null;}
+    else{S.resume=S.screen;S.round.shown=false;S.round.abortAsk=false;S.round.swapAsk=false;}
+    S.screen="setup";S.pAbort=false;render();scrollTo(0,0);});
+  on("#resume","click",()=>{const r=S.round;if(!r)return;if(r.gid&&S.groups.some(g=>g.id===r.gid))S.gid=r.gid;
+    S.screen=S.resume;S.resume=null;S.grpEdit=null;save();render();scrollTo(0,0);});
+  on("#pabort","click",()=>{S.pAbort=true;render();});
+  on("#pano","click",()=>{S.pAbort=false;render();});
+  on("#payes","click",()=>{S.round=null;S.resume=null;S.pAbort=false;render();});
   on("#spinok","click",()=>{S.round.spin=false;render();});
   if(S.screen==="play"&&S.round&&S.round.spin) startSpin();
 }
