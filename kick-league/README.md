@@ -1,0 +1,56 @@
+# Kick League
+
+Flick-Fußball fürs Handy: eine einzige Datei (`index.html`), läuft im Browser.
+
+## Online gegen Freunde
+
+1. **Online spielen → Raum erstellen → Los**.
+2. **📤 Freund einladen**: Der Link öffnet bei deinem Freund das Spiel und verbindet ihn automatisch.
+   Alternativ den Raum-Code durchgeben (**Raum beitreten**).
+
+Wie die Verbindung zustande kommt:
+
+- **Relay-Server** (`wss://bsmart.synology.me:3002`) und **Direktverbindung** (WebRTC über PeerJS)
+  werden gleichzeitig versucht, die schnellere gewinnt. Ist der Server aus, läuft das Spiel trotzdem.
+- Bricht die Verbindung ab, wird das Spiel pausiert und automatisch wieder verbunden
+  (über den Server oder direkt, bis zu 2 Minuten lang).
+- Oben rechts im Spiel steht, wie verbunden wird (⚡ direkt / 🛰 Server) und der Ping.
+
+### Netcode
+
+Der Host entscheidet, beide Seiten rechnen aber dieselbe Physik. Die Physik benutzt
+nur `+ − × ÷` und `Math.sqrt` und rechnet deshalb in jedem Browser bitgenau gleich.
+
+- Jeder Schuss, Anstoß, jedes Foul und jedes Zur-Ruhe-Kommen beginnt eine „Epoche“.
+  Der Host schickt dazu den exakten Startzustand.
+- Während sich etwas bewegt, schickt der Host etwa 10-mal pro Sekunde einen Kontrollstand.
+  Weicht der Gast ab, springt er zu diesem Bild zurück und rechnet von dort neu (Rollback).
+- Eigene Schüsse des Gastes starten sofort, ohne auf den Host zu warten. Die Bestätigung des Hosts
+  ergibt genau dieselbe Bahn, deshalb ruckelt nichts.
+- Der Host startet die Uhr erst, wenn der Gast im Spiel ist. Schüsse in letzter Sekunde zählen
+  noch, auch bei langsamer Verbindung.
+
+### Eigener Relay-Server (optional)
+
+```bash
+cd server
+npm install
+node relay.js                      # ws://…:3002
+CERT=fullchain.pem KEY=privkey.pem node relay.js   # wss:// (für https-Seiten nötig)
+```
+
+Im Spiel einmal `index.html?server=wss://dein-server:3002` öffnen. Die Adresse wird auf
+dem Gerät gespeichert. Der Server hält Räume nach einem Verbindungsabbruch 2 Minuten offen.
+
+## Bot-KI
+
+Die KI simuliert ihre Schüsse mit genau derselben Physik wie das Spiel. Dazu gehören Pfosten,
+Feldformen, die Anstoß-Sperre, Kapitäne und bewegliche Hindernisse.
+
+- **Halbprofi/Profi/Weltklasse** probieren verschiedene Schussstärken aus, also auch Pässe und
+  kontrollierte Ballannahmen. Fouls vermeiden sie.
+- **Profi/Weltklasse** spielen auch Stellungsspiel: Sie stellen Scheiben in die Schusslinie vor
+  das eigene Tor.
+- **Profi/Weltklasse** schauen einen Zug voraus: Für die besten Züge wird der stärkste Konter des
+  Gegners durchgerechnet. Züge, nach denen der Gegner ein Tor schießen kann, werden verworfen.
+- Die Suche ist auf 8 ms pro Bild begrenzt, das Spiel läuft dabei mit 60 FPS weiter.

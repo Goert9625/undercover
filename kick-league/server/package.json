@@ -1,0 +1,9 @@
+{
+  "name": "kick-league-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Relay server for Kick League online matches",
+  "main": "relay.js",
+  "scripts": { "start": "node relay.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}

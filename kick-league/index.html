@@ -311,6 +311,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
     </div>
     <div class="room-code" id="lc-code" onclick="copyCode()" title="Antippen zum Kopieren">----</div>
     <div class="code-hint">📋 Antippen zum Kopieren</div>
+    <button class="btn btn-ghost" id="lc-btn-invite" style="display:none" onclick="shareInvite()">📤 Freund einladen (Link)</button>
     <div class="status-line"><span class="status-dot yellow" id="lc-dot"></span><span id="lc-status">Verbinde…</span></div>
     <div id="lc-team" style="text-align:center;font-size:.85em;color:var(--dim)"></div>
     <button class="btn btn-gold" id="lc-btn-start" style="display:none" onclick="hostStartGame()">▶ Spiel starten</button>
@@ -325,8 +326,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px">
   <div class="lobby-box">
     <div class="lobby-title">🔗 Raum beitreten</div>
-    <div class="lobby-sub">Gib den <b style="color:#fff">6-stelligen Code</b> deines Gegners ein</div>
-    <input class="code-input" id="lj-input" maxlength="6" placeholder="XXXXXX" autocomplete="off" spellcheck="false" oninput="this.value=this.value.toUpperCase()">
+    <div class="lobby-sub">Gib den <b style="color:#fff">Raum-Code</b> deines Gegners ein — oder öffne einfach seinen Einladungslink</div>
+    <input class="code-input" id="lj-input" maxlength="6" placeholder="XXXXXX" autocomplete="off" spellcheck="false" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key==='Enter')joinRoom()">
     <button class="btn btn-gold" onclick="joinRoom()">Verbinden →</button>
     <div class="status-line"><span class="status-dot" id="lj-dot"></span><span id="lj-status">Warte auf Code…</span></div>
     <div id="lj-team" style="text-align:center;font-size:.85em;color:var(--dim)"></div>
@@ -649,8 +650,27 @@ function getUnlockedColors(){
 // ════════════════════════════════════════════════════════
 //  WEBSOCKET RELAY — works through any NAT/CGNAT
 // ════════════════════════════════════════════════════════
-const WS_URL='wss://bsmart.synology.me:3002';
+// Two transports, used side by side:
+//  • Relay server (WebSocket) — the existing server, works through any NAT/CGNAT
+//  • Direct connection (WebRTC via PeerJS) — needs no own server; used when the
+//    relay is unreachable and as automatic fallback to reconnect a running match.
+// Override the relay with ?server=wss://host:port (remembered on this device).
+const WS_URL=(()=>{
+  try{
+    const q=new URLSearchParams(location.search).get('server');
+    if(q&&/^wss?:\/\//.test(q))localStorage.setItem('klServer',q);
+    return localStorage.getItem('klServer')||'wss://bsmart.synology.me:3002';
+  }catch(e){return 'wss://bsmart.synology.me:3002';}
+})();
+const PEER_PREFIX='kickleague-v3-';
+const PEERJS_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
 let ws=null;
+// mode: transport used for game messages ('ws'|'p2p'); relay/p2p: lobby status
+const NET={mode:null,code:null,peer:null,conn:null,relay:'idle',p2p:'idle',lastRx:0,
+  rtt:0,hbTimer:null,pingTimer:null,reconnTimer:null,reconnUntil:0,joined:false,lost:false};
+
+function cleanName(n){return String(n||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,16);}
+function escHtml(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 function genRoomCode(){
   const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -660,23 +680,224 @@ function genRoomCode(){
 
 function wsConnect(onOpen){
   if(ws&&ws.readyState===WebSocket.OPEN){onOpen();return;}
-  if(ws){try{ws.close();}catch(e){}}
-  ws=new WebSocket(WS_URL);
-  ws.onopen=()=>onOpen();
-  ws.onerror=()=>{setStatus('lc','❌ Server nicht erreichbar');setStatus('lj','❌ Server nicht erreichbar');};
-  ws.onclose=()=>{if(isOnline)sysMsg('Verbindung getrennt');isOnline=false;};
-  ws.onmessage=e=>{try{handleRelayMsg(JSON.parse(e.data));}catch(ex){}};
-  // Heartbeat every 20s to keep connection alive
-  if(ws._pingInterval) clearInterval(ws._pingInterval);
-  ws._pingInterval=setInterval(()=>{
-    if(ws&&ws.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type:'ping'}));
-    else clearInterval(ws._pingInterval);
+  if(ws){try{ws.onclose=null;ws.close();}catch(e){}}
+  NET.relay='wait';lobbyStatus();
+  let sock;
+  try{sock=new WebSocket(WS_URL);}catch(e){NET.relay='fail';lobbyStatus();return;}
+  ws=sock;
+  const to=setTimeout(()=>{if(sock.readyState!==WebSocket.OPEN){try{sock.close();}catch(e){}NET.relay='fail';lobbyStatus();}},6000);
+  sock.onopen=()=>{clearTimeout(to);if(ws!==sock)return;NET.relay='ok';lobbyStatus();onOpen();};
+  sock.onerror=()=>{clearTimeout(to);if(ws!==sock)return;NET.relay='fail';lobbyStatus();};
+  sock.onclose=()=>{
+    clearTimeout(to);
+    if(ws!==sock)return;
+    if(NET.relay==='ok')NET.relay='fail';
+    lobbyStatus();
+    // Relay dropped during a match → continue over the direct connection
+    if(NET.mode==='ws'&&isOnline&&G&&!G.over)netConnectionLost();
+  };
+  sock.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data);}catch(ex){return;}
+    if(m.type==='relay'&&m.data){
+      if(NET.mode!=='ws'&&isHost&&!(NET.conn&&NET.conn.open))NET.mode='ws';
+      NET.lastRx=Date.now();
+      if(netInternal(m.data))return;
+    }
+    try{handleRelayMsg(m);}catch(ex){console.error(ex);}
+  };
+  if(sock._pingInterval)clearInterval(sock._pingInterval);
+  sock._pingInterval=setInterval(()=>{
+    if(sock.readyState===WebSocket.OPEN)sock.send(JSON.stringify({type:'ping'}));
+    else clearInterval(sock._pingInterval);
   },20000);
 }
 
 function wsSend(obj){if(ws&&ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(obj));}
-function peerSend(data){wsSend({type:'relay',data});}
+function netReady(){return (NET.mode==='p2p'&&NET.conn&&NET.conn.open)||(ws&&ws.readyState===WebSocket.OPEN);}
+function peerSend(data){
+  if(NET.mode==='p2p'&&NET.conn&&NET.conn.open){try{NET.conn.send(data);return;}catch(e){}}
+  wsSend({type:'relay',data});
+}
 function setupConn(){}
+
+// ── PeerJS (loaded on demand) ──
+let _peerLib=null;
+function loadPeerJS(){
+  if(window.Peer)return Promise.resolve();
+  if(_peerLib)return _peerLib;
+  _peerLib=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src=PEERJS_SRC;sc.async=true;
+    sc.onload=()=>window.Peer?res():rej();
+    sc.onerror=()=>{_peerLib=null;rej();};
+    document.head.appendChild(sc);
+  });
+  return _peerLib;
+}
+
+// Messages handled by the transport itself (heartbeat, ping, handshake)
+function netInternal(d){
+  switch(d.type){
+    case 'hb':return true;
+    case 'pi':peerSend({type:'po',t:d.t});return true;
+    case 'po':{
+      const r=performance.now()-d.t;
+      if(r>=0&&r<10000)NET.rtt=NET.rtt?NET.rtt*0.7+r*0.3:r;
+      updateNetBadge();return true;
+    }
+  }
+  return false;
+}
+function netRx(d,conn){
+  NET.lastRx=Date.now();
+  if(isHost&&conn&&NET.conn!==conn){
+    // Guest reached us directly (first join or reconnect)
+    if(NET.conn){try{NET.conn.close();}catch(e){}}
+    NET.conn=conn;NET.mode='p2p';
+    if(!NET.joined){NET.joined=true;handleRelayMsg({type:'guest_joined',via:'p2p'});}
+    else if(NET.lost){netRecovered();}
+  }
+  if(d.type==='hello'){
+    if(isHost&&d.name){opponentName=cleanName(d.name)||opponentName;updateHudNames();}
+    if(isHost&&NET.lost)netRecovered();
+    return;
+  }
+  if(netInternal(d))return;
+  try{handlePeerMsg(d);}catch(ex){console.error(ex);}
+}
+function netWatch(){
+  clearInterval(NET.hbTimer);clearInterval(NET.pingTimer);
+  NET.lastRx=Date.now();
+  NET.hbTimer=setInterval(()=>{
+    if(NET.mode==='p2p'&&NET.conn&&NET.conn.open){try{NET.conn.send({type:'hb'});}catch(e){}}
+    // Direct connections often close silently → detect via missing heartbeats
+    if(NET.mode==='p2p'&&!NET.lost&&NET.joined&&Date.now()-NET.lastRx>7000)netConnectionLost();
+  },1500);
+  NET.pingTimer=setInterval(()=>{if(isOnline&&netReady())peerSend({type:'pi',t:performance.now()});},2000);
+}
+function netStop(){
+  clearInterval(NET.hbTimer);clearInterval(NET.pingTimer);clearInterval(NET.reconnTimer);
+  if(NET.conn){try{NET.conn.close();}catch(e){}}
+  if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+  NET.conn=null;NET.peer=null;NET.mode=null;NET.joined=false;NET.lost=false;NET.rtt=0;
+  NET.relay='idle';NET.p2p='idle';NET._joinedShown=false;
+  updateNetBadge();
+}
+
+// Host: listen for direct connections under the room code
+function p2pHost(code){
+  NET.p2p='wait';lobbyStatus();
+  loadPeerJS().then(()=>{
+    if(NET.code!==code)return;
+    if(NET.peer){try{NET.peer.destroy();}catch(e){}}
+    const peer=new Peer(PEER_PREFIX+code,{debug:0});
+    NET.peer=peer;
+    peer.on('open',()=>{NET.p2p='ok';lobbyStatus();});
+    peer.on('connection',conn=>{
+      conn.on('data',d=>netRx(d,conn));
+      conn.on('close',()=>{if(NET.conn===conn&&isOnline&&G&&!G.over)netConnectionLost();});
+      conn.on('error',()=>{});
+    });
+    peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1000);});
+    peer.on('error',e=>{if(e&&e.type==='unavailable-id'){NET.p2p='fail';lobbyStatus();}else if(NET.p2p!=='ok'){NET.p2p='fail';lobbyStatus();}});
+  }).catch(()=>{NET.p2p='fail';lobbyStatus();});
+}
+
+// Guest: open a direct connection to the host of this room
+function p2pDial(code,onOk,onFail){
+  loadPeerJS().then(()=>{
+    const go=()=>{
+      const conn=NET.peer.connect(PEER_PREFIX+code,{reliable:true,serialization:'json'});
+      let done=false;
+      const fail=why=>{if(done)return;done=true;clearTimeout(to);try{conn.close();}catch(e){}onFail&&onFail(why);};
+      const to=setTimeout(()=>fail('timeout'),10000);
+      NET._dialFail=fail;
+      conn.on('open',()=>{if(done){try{conn.close();}catch(e){}return;}done=true;clearTimeout(to);onOk(conn);});
+      conn.on('error',()=>fail('error'));
+    };
+    if(!NET.peer||NET.peer.destroyed){
+      NET.peer=new Peer({debug:0});
+      NET.peer.on('error',e=>{if(NET._dialFail)NET._dialFail(e&&e.type||'error');});
+      NET.peer.on('disconnected',()=>{if(NET.peer&&!NET.peer.destroyed)setTimeout(()=>{try{NET.peer.reconnect();}catch(e){}},1000);});
+    }
+    if(NET.peer.open)go();else NET.peer.once('open',go);
+  }).catch(()=>onFail&&onFail('lib'));
+}
+function guestAttachConn(conn){
+  if(NET.conn&&NET.conn!==conn){try{NET.conn.close();}catch(e){}}
+  NET.conn=conn;NET.mode='p2p';NET.lastRx=Date.now();
+  conn.on('data',d=>netRx(d,conn));
+  conn.on('close',()=>{if(NET.conn===conn&&isOnline&&G&&!G.over)netConnectionLost();});
+  conn.on('error',()=>{});
+  try{conn.send({type:'hello',name:playerName});}catch(e){}
+}
+
+// Connection to the opponent lost mid-match → pause and keep trying to get back
+function netConnectionLost(){
+  if(NET.lost)return;
+  NET.lost=true;
+  handleRelayMsg({type:'opponent_disconnected'});
+  updateNetBadge();
+  clearInterval(NET.reconnTimer);
+  NET.reconnUntil=Date.now()+120000;
+  const attempt=()=>{
+    if(!NET.lost||!isOnline){clearInterval(NET.reconnTimer);return;}
+    if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);sysMsg('❌ Verbindung verloren');return;}
+    // Way back 1: relay server (if our own socket dropped)
+    if(!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
+    // Way back 2: direct connection (the host keeps listening, the guest dials)
+    if(!isHost)p2pDial(NET.code,conn=>{guestAttachConn(conn);netRecovered();},()=>{});
+  };
+  attempt();
+  NET.reconnTimer=setInterval(attempt,4000);
+}
+function netRecovered(){
+  if(!NET.lost)return;
+  NET.lost=false;clearInterval(NET.reconnTimer);
+  handleRelayMsg({type:'opponent_rejoined'});
+  if(isHost)hostEpoch(false);else peerSend({type:'sync_req'});
+  updateNetBadge();
+}
+
+function lobbyStatus(){
+  const tag=(NET.relay==='ok'?'Server ✓':NET.relay==='fail'?'Server ✗':'Server …')+' · '+
+            (NET.p2p==='ok'?'Direkt ✓':NET.p2p==='fail'?'Direkt ✗':'Direkt …');
+  if(isHost&&NET.code&&!NET.joined){
+    if(NET.relay==='ok'||NET.p2p==='ok'){setStatus('lc','Warte auf Gegner…  ('+tag+')');setDot('lc','yellow');}
+    else if(NET.relay==='fail'&&NET.p2p==='fail'){setStatus('lc','❌ Keine Verbindung — Internet prüfen');setDot('lc','');}
+    else{setStatus('lc','Verbinde…  ('+tag+')');setDot('lc','yellow');}
+  }
+}
+
+// Small latency badge in the game HUD
+function updateNetBadge(){
+  let el=document.getElementById('net-badge');
+  if(!isOnline||!G){if(el)el.style.display='none';return;}
+  if(!el){
+    el=document.createElement('div');el.id='net-badge';
+    el.style.cssText='position:fixed;right:6px;top:calc(48px + env(safe-area-inset-top,0px));z-index:50;font:600 11px "Barlow Condensed",sans-serif;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.45);pointer-events:none;letter-spacing:.5px';
+    document.body.appendChild(el);
+  }
+  el.style.display='block';
+  if(NET.lost){el.textContent='⚠ getrennt';el.style.color='#ff6666';return;}
+  const r=Math.round(NET.rtt||0);
+  el.textContent=(NET.mode==='p2p'?'⚡ direkt ':'🛰 server ')+(r?r+' ms':'');
+  el.style.color=r&&r<120?'#7dff8a':r<250?'#f5c842':'#ff8866';
+}
+
+// Invite link: friends open it and join automatically
+function inviteLink(code){return location.origin+location.pathname+'?join='+encodeURIComponent(code);}
+function shareInvite(){
+  const code=NET.code||document.getElementById('lc-code').dataset.fullId;
+  if(!code){sysMsg('Erst Raum erstellen');return;}
+  const url=inviteLink(code);
+  const txt='Spiel Kick League gegen mich! Raum-Code: '+code;
+  if(navigator.share){navigator.share({title:'Kick League',text:txt,url}).catch(()=>{});return;}
+  const done=()=>sysMsg('Einladungslink kopiert! ✅');
+  if(navigator.clipboard)navigator.clipboard.writeText(txt+'\n'+url).then(done,()=>prompt('Link kopieren:',url));
+  else prompt('Link kopieren:',url);
+}
+
 
 function handlePeerMsg(msg){
   switch(msg.type){
@@ -690,24 +911,32 @@ function handlePeerMsg(msg){
       if(msg.colorRed){ensureColorInTeamColors(msg.colorRed);teamColorRed=msg.colorRed;}
       // Guest keeps their own teamColorBlue — send it to host so host sees guest color
       isHost=false; myTeam='blue'; isOnline=true;
-      opponentName=msg.hostName||'Host';
+      opponentName=cleanName(msg.hostName)||'Host';
       if(_msDiscSel&&_msDiscSel!=='none') selectedSkin=_msDiscSel;
       if(msg.hostSkin) window._opponentSkin=msg.hostSkin;
       if(msg.field) selectedField=msg.field;
       if(msg.bg) selectedBg=msg.bg;
-      showOnlineVS(msg.hostName||'Host', playerName, msg.cfg, ()=>{
+      showOnlineVS(opponentName, playerName, msg.cfg, ()=>{
         launchGame(msg.seed||0);
         sendName();
+        peerSend({type:'sync_req'}); // host starts the clock once we are in
         // Send our color to host
         peerSend({type:'color',colorBlue:teamColorBlue,skin:selectedSkin});
       });
       break;
-    case 'state':
-      if(G&&isOnline&&!isHost) applyState(msg.state);
+    case 'ep':
+      if(!isHost)guestOnEpoch(msg);
+      break;
+    case 'ck':
+      if(!isHost)guestOnCheck(msg);
+      break;
+    case 'sync_req':
+      if(isHost&&G&&isOnline){NETS.waitPeer=false;hostEpoch(false);}
       break;
     case 'goal':
       if(!isHost){
-        goalFlash(msg.scorer,msg.isOwnGoal);
+        // Only flash if our own simulation did not already show this goal
+        if(performance.now()-NETS.lastFlashAt>3000)goalFlash(msg.scorer,msg.isOwnGoal);
         if(G&&msg.sr!==undefined){G.scoreRed=msg.sr;G.scoreBlue=msg.sb;updateHUD();}
       }
       break;
@@ -715,7 +944,7 @@ function handlePeerMsg(msg){
       if(isHost&&G) applyGuestShot(msg);
       break;
     case 'name':
-      opponentName=msg.name||'Gegner';
+      opponentName=cleanName(msg.name)||'Gegner';
       updateHudNames();
       if(!G){
         const oppEl=document.getElementById('lc-opp-name');
@@ -764,6 +993,7 @@ function handlePeerMsg(msg){
         }
       }
       break;
+    case 'endgame':
       if(!isHost&&G){
         G.over=true;
         G.scoreRed=msg.scoreRed; G.scoreBlue=msg.scoreBlue;
@@ -779,9 +1009,18 @@ function handlePeerMsg(msg){
 
 function handleRelayMsg(msg){
   switch(msg.type){
-    case 'created': setStatus('lc','Warte auf Gegner…');setDot('lc','yellow');break;
+    case 'created': lobbyStatus();break;
 
     case 'guest_joined': {
+      if(G&&isOnline){ // guest came back through the relay during a match
+        if(!(NET.mode==='p2p'&&NET.conn&&NET.conn.open))NET.mode='ws';
+        if(NET.lost)netRecovered();else hostEpoch(false);
+        break;
+      }
+      if(!msg.via&&NET.joined&&NET.mode==='p2p'&&NET.conn&&NET.conn.open)break; // already here directly
+      NET.joined=true;NET.lost=false;
+      if(!(NET.mode==='p2p'&&NET.conn&&NET.conn.open))NET.mode='ws';
+      netWatch();
       setStatus('lc','🟢 Gegner verbunden!');setDot('lc','green');
       document.getElementById('lc-team').innerHTML='Du spielst als <span class="team-badge red">ROT</span>';
       document.getElementById('lc-btn-start').style.display='flex';
@@ -792,6 +1031,13 @@ function handleRelayMsg(msg){
     }
 
     case 'joined':
+      if(G&&isOnline){ // back in the room after a relay reconnect
+        if(NET.lost){NET.mode='ws';netRecovered();}
+        break;
+      }
+      if(window._joinRace)window._joinRace('ws');
+      else if(msg.type==='joined'&&NET.mode==='p2p'&&NET._joinedShown)break;
+      NET._joinedShown=true;
       handleRelayMsg._retries=0;
       setStatus('lj','🟢 Verbunden! Warte auf Host…');setDot('lj','green');
       document.getElementById('lj-team').innerHTML='Du spielst als <span class="team-badge blue">BLAU (Gast)</span>';
@@ -804,12 +1050,14 @@ function handleRelayMsg(msg){
 
     case 'rejoin':
       handleRelayMsg._retries=0;
-      if(G&&msg.gameState)applyState(msg.gameState);
+      if(G&&!isHost)peerSend({type:'sync_req'});
       if(G){paused=false;document.getElementById('ov-pause').classList.remove('on');}
       sysMsg('Wiederverbunden ✅');
       break;
 
     case 'opponent_rejoined':
+      if(NET.lost){netRecovered();break;}
+      if(isHost&&G&&isOnline)hostEpoch(false);
       if(G&&paused){
         paused=false;
         document.getElementById('ov-pause').classList.remove('on');
@@ -819,6 +1067,8 @@ function handleRelayMsg(msg){
       break;
 
     case 'opponent_disconnected':
+      if(NET.mode==='p2p'&&NET.conn&&NET.conn.open&&!NET.lost)break; // still connected directly
+      if(!NET.lost&&isOnline&&G&&!G.over){netConnectionLost();break;}
       if(G&&!G.over){
         paused=true;
         const povBox=document.querySelector('#ov-pause .ov-box');
@@ -836,6 +1086,7 @@ function handleRelayMsg(msg){
 
     case 'error':
       if(msg.msg&&msg.msg.includes('nicht gefunden')){
+        if(NET.joined||window._joinRace==null)break;
         const retries=(handleRelayMsg._retries||0)+1;
         handleRelayMsg._retries=retries;
         if(retries<=6){
@@ -846,7 +1097,7 @@ function handleRelayMsg(msg){
           },1500);
         } else {
           handleRelayMsg._retries=0;
-          setStatus('lj','❌ Raum nicht gefunden — Code korrekt?');setDot('lj','');
+          if(window._joinRaceFail)window._joinRaceFail('ws');
         }
       } else {
         setStatus('lc','❌ '+msg.msg);setStatus('lj','❌ '+msg.msg);setDot('lj','');
@@ -854,8 +1105,11 @@ function handleRelayMsg(msg){
       break;
 
     case 'disconnected':
-      if(isOnline)sysMsg('Gegner hat die Verbindung getrennt');
-      isOnline=false;break;
+      if(NET.mode==='p2p'&&NET.conn&&NET.conn.open)break;
+      if(isOnline&&G&&!G.over){if(!NET.lost)netConnectionLost();}
+      else if(!G){setStatus('lc','Gegner hat den Raum verlassen');setDot('lc','yellow');NET.joined=false;
+        const st=document.getElementById('lc-btn-start');if(st)st.style.display='none';}
+      break;
     case 'lb_data': renderLeaderboard(msg.lb);break;
     case 'lb_ok': break;
     case 'relay': handlePeerMsg(msg.data);break;
@@ -879,7 +1133,8 @@ function goMenu(){
   isOnline=false;myTeam=null;isHost=false;
   _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];
   _rankedMatchActive=false;
-  if(ws){try{ws.close();}catch(e){} ws=null;}
+  if(ws){try{ws.onclose=null;ws.close();}catch(e){} ws=null;}
+  netStop();NET.code=null;window._joinRace=null;window._joinRaceFail=null;
   if(animId){cancelAnimationFrame(animId);animId=null;}
   document.getElementById('ov-win').classList.remove('on');
   document.getElementById('ov-pause').classList.remove('on');
@@ -931,14 +1186,15 @@ function startCreate(){
   const custom=document.getElementById('lc-custom').value.trim().toUpperCase();
   const code=custom.length>=4?custom:genRoomCode();
   document.getElementById('lc-custom').value=code;
-  setStatus('lc','Verbinde…');setDot('lc','yellow');
-  wsConnect(()=>{
-    wsSend({type:'create',code});
-    document.getElementById('lc-code').textContent=code;
-    document.getElementById('lc-code').dataset.fullId=code;
-    setStatus('lc','Warte auf Gegner…');setDot('lc','yellow');
-    document.getElementById('lc-team').innerHTML=`Du spielst als <span class="team-badge red">ROT (Host)</span>`;
-  });
+  netStop();NET.code=code;isHost=true;myTeam='red';
+  document.getElementById('lc-code').textContent=code;
+  document.getElementById('lc-code').dataset.fullId=code;
+  document.getElementById('lc-team').innerHTML=`Du spielst als <span class="team-badge red">ROT (Host)</span>`;
+  const inv=document.getElementById('lc-btn-invite');if(inv)inv.style.display='flex';
+  lobbyStatus();
+  // Open both ways in: relay server and direct connection
+  wsConnect(()=>{wsSend({type:'create',code});lobbyStatus();});
+  p2pHost(code);
 }
 
 function copyCode(){
@@ -948,22 +1204,58 @@ function copyCode(){
   else{const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);sysMsg('Code kopiert! ✅');}
 }
 
-function showJoin(){
+function showJoin(prefill){
   showScr('s-lobby-join');
-  document.getElementById('lj-input').value='';
+  document.getElementById('lj-input').value=prefill||'';
   document.getElementById('lj-team').textContent='';
   isHost=false;myTeam='blue';
-  setStatus('lj','⏳ Verbinde…');setDot('lj','yellow');
-  wsConnect(()=>{setStatus('lj','✅ Bereit — Code eingeben');setDot('lj','green');});
+  netStop();
+  setStatus('lj','Code eingeben');setDot('lj','');
+  wsConnect(()=>{});
+  loadPeerJS().catch(()=>{});
+  if(prefill)setTimeout(joinRoom,50);
 }
 
 function joinRoom(){
   const raw=document.getElementById('lj-input').value.trim().toUpperCase();
   if(raw.length<4){setStatus('lj','❌ Code zu kurz');return;}
-  if(!ws||ws.readyState!==WebSocket.OPEN){wsConnect(()=>joinRoom());return;}
+  if(NET.joined)return;
+  NET.code=raw;
   setStatus('lj','🔄 Verbinde mit '+raw+'…');setDot('lj','yellow');
-  wsSend({type:'join',code:raw});
-  setTimeout(()=>{if(!isOnline&&!isHost)setStatus('lj','❌ Kein Raum gefunden — Code korrekt?');},8000);
+  // Race: relay server and direct connection — whichever answers first wins
+  let over=false;const failed={};
+  window._joinRace=via=>{
+    if(over)return;over=true;
+    window._joinRace=null;window._joinRaceFail=null;
+    NET.joined=true;NET.lost=false;
+    if(via==='ws'){NET.mode='ws';if(NET.conn){try{NET.conn.close();}catch(e){}NET.conn=null;}}
+    netWatch();
+  };
+  window._joinRaceFail=via=>{
+    failed[via]=true;
+    if(over||!(failed.ws&&failed.p2p))return;
+    over=true;window._joinRace=null;window._joinRaceFail=null;
+    setStatus('lj','❌ Raum nicht gefunden — Code korrekt? Ist der Host noch im Raum?');setDot('lj','');
+  };
+  handleRelayMsg._retries=0;
+  if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'join',code:raw});
+  else wsConnect(()=>{if(!over)wsSend({type:'join',code:raw});});
+  setTimeout(()=>{if(!over&&NET.relay==='fail')window._joinRaceFail&&window._joinRaceFail('ws');},6500);
+  let tries=0;
+  const dial=()=>{
+    if(over)return;
+    p2pDial(raw,conn=>{
+      if(over){try{conn.close();}catch(e){}return;}
+      guestAttachConn(conn);
+      window._joinRace('p2p');
+      handleRelayMsg({type:'joined'});
+    },why=>{
+      if(over)return;
+      if(why!=='lib'&&++tries<4)setTimeout(dial,2000); // host may still be registering
+      else window._joinRaceFail&&window._joinRaceFail('p2p');
+    });
+  };
+  dial();
 }
 
 function sendName(){peerSend({type:'name',name:playerName});}
@@ -1086,7 +1378,7 @@ function showOnlineColorLobby(){
 }
 
 function hostStartGame(){
-  if(!ws||ws.readyState!==WebSocket.OPEN){sysMsg('Nicht verbunden!');showScr('s-lobby-create');return;}
+  if(!netReady()){sysMsg('Nicht verbunden!');showScr('s-lobby-create');return;}
   saveCFG();
   CFG.n=5;
   botDifficulty=null; // no bots in online
@@ -1105,12 +1397,14 @@ function hostStartGame(){
   peerSend({type:'start',cfg:{...CFG},seed,hostName:playerName,colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin,field:selectedField,bg:selectedBg});
   wsSend({type:'game_started'});
   showOnlineVS(playerName, opponentName, CFG, ()=>{
+    NETS.waitPeer=true;NETS.waitSince=performance.now();
     launchGame(seed);sendName();
-    setTimeout(()=>{if(isOnline&&isHost)broadcastState();},100);
+    hostEpoch(false);
   });
 }
 
 function showOnlineVS(redName, blueName, cfg, onPlay){
+  redName=escHtml(cleanName(redName)||'Rot');blueName=escHtml(cleanName(blueName)||'Blau');
   const existing=document.getElementById('online-vs');
   if(existing)existing.remove();
 
@@ -1160,7 +1454,7 @@ function showOnlineVS(redName, blueName, cfg, onPlay){
   },5000);
 }
 function syncCfg(){
-  if(isHost&&ws&&ws.readyState===WebSocket.OPEN){
+  if(isHost&&NET.joined&&netReady()){
     peerSend({type:'cfg',cfg:{...CFG},colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin});
   }
   // Always re-render color pickers when CFG changes (deferred)
@@ -1612,46 +1906,46 @@ function botThink(dt){
     // Cut offsets by difficulty: easy=center only, medium=5, hard=9
     const activeCutsAuto=isHard||isMed?cuts:isSemi?[-0.65,-0.2,0,0.2,0.65]:[-0.2,0,0.2];
     const activeCuts=(_adminMode&&_adminCfg.cutCount>0)?cuts.slice(0,_adminCfg.cutCount):activeCutsAuto;
+    // Shot power levels: stronger bots also play soft passes / controlled touches
+    const powers=isHard?[0.97,0.74,0.52]:isMed?[0.97,0.7]:isSemi?[0.97,0.75]:[0.97];
 
     // Best disc: ball should be BETWEEN disc and goal
-    // = disc is on opposite side of ball from goal
-    // = angle(disc→ball) ≈ angle(ball→goal)
     const ballToGoalAng2=Math.atan2(FH-ball2.y, FW/2-ball2.x);
-    const sortedShooters=shooters2.slice().sort((a,b)=>{
-      // Score: alignment (ball between disc and goal) + proximity
-      function score(s){
-        const dist=Math.hypot(s.x-ball2.x,s.y-ball2.y);
-        const discToBall=Math.atan2(ball2.y-s.y,ball2.x-s.x);
-        let adiff=Math.abs(discToBall-ballToGoalAng2);
-        while(adiff>Math.PI)adiff=Math.abs(adiff-2*Math.PI);
-        // High score = disc is behind ball relative to goal, and close
-        return (1-adiff/Math.PI)*300 - dist*0.5;
-      }
-      return score(b)-score(a); // descending
-    });
+    const discScore=s=>{
+      const dist=Math.hypot(s.x-ball2.x,s.y-ball2.y);
+      let adiff=Math.abs(Math.atan2(ball2.y-s.y,ball2.x-s.x)-ballToGoalAng2);
+      while(adiff>Math.PI)adiff=Math.abs(adiff-2*Math.PI);
+      return (1-adiff/Math.PI)*300 - dist*0.5;
+    };
+    const sortedShooters=shooters2.slice().sort((a,b)=>discScore(b)-discScore(a));
     // Split bot discs: some offensive (search for goals), some defensive (clearing only)
     const defCount=_adminMode&&_adminCfg.defensiveness!==undefined
       ? Math.round(_adminCfg.defensiveness*4)
       : (_currentChalDefCount||2);
-    // Sort shooters: offensive first (best positioned), then defensive
-    const offShooters=sortedShooters.slice(0,Math.max(1,sortedShooters.length-defCount));
-    const defShooters=sortedShooters.slice(offShooters.length);
-    const activeShootersAuto=isHard||isMed?sortedShooters:isSemi?sortedShooters.slice(0,2):sortedShooters.slice(0,1);
-    const activeShooters=(_adminMode&&_adminCfg.shooterCount>0)?sortedShooters.slice(0,_adminCfg.shooterCount):activeShootersAuto;
-    const workList=[];
-    // Offensive discs: full attack - all targets + chains
+    let offShooters=sortedShooters.slice(0,Math.max(1,sortedShooters.length-defCount));
+    let defShooters=sortedShooters.slice(offShooters.length);
+    // Weaker bots only consider their best-placed discs
+    const shooterCap=(_adminMode&&_adminCfg.shooterCount>0)?_adminCfg.shooterCount:(isEasy2?1:isSemi?2:99);
+    if(sortedShooters.length>shooterCap){offShooters=offShooters.slice(0,shooterCap);defShooters=defShooters.slice(0,Math.max(0,shooterCap-offShooters.length));}
+
+    const start=_worldBodies();
+    const bodyIdx=new Map();start.forEach((b,i)=>{if(b.ref)bodyIdx.set(b.ref,i);});
+    const workByPower=powers.map(()=>[]);
     offShooters.forEach(disc=>{
       const simDiscs=G.discs.filter(x=>x!==disc&&!x.isBall);
-      allTargets.forEach(tgt=>activeCuts.forEach(cut=>workList.push({disc,tgt,cut,simDiscs})));
+      powers.forEach((pw,pi)=>{
+        const cutsForPw=pi===0?activeCuts:activeCuts.filter((c,i)=>i%2===0);
+        allTargets.forEach(tgt=>cutsForPw.forEach(cut=>workByPower[pi].push({disc,tgt,cut,pw,simDiscs})));
+      });
       if((isMed||isHard)&&(!_adminMode||_adminCfg.useChainShots)){
         const teammates=G.discs.filter(x=>x!==disc&&!x.isBall&&x.team==='blue'&&!x.fouled);
         teammates.forEach(mate=>{
-          activeCuts.slice(0,3).forEach(cut=>workList.push({disc,tgt:{tx:mate.x,ty:mate.y,chain:true,chainDisc:mate},cut,simDiscs}));
+          activeCuts.slice(0,3).forEach(cut=>workByPower[0].push({disc,tgt:{tx:mate.x,ty:mate.y,chain:true,chainDisc:mate},cut,pw:0.97,simDiscs}));
         });
         if(isHard&&teammates.length>=2&&(!_adminMode||_adminCfg.useTripleChain)){
           for(let i=0;i<teammates.length;i++) for(let j=0;j<teammates.length;j++){
             if(i===j)continue;
-            workList.push({disc,tgt:{tx:teammates[i].x,ty:teammates[i].y,chain:true,chainDisc:teammates[i],chain2:true,chain2Disc:teammates[j]},cut:0,simDiscs});
+            workByPower[0].push({disc,tgt:{tx:teammates[i].x,ty:teammates[i].y,chain:true,chainDisc:teammates[i],chain2:true,chain2Disc:teammates[j]},cut:0,pw:0.97,simDiscs});
           }
         }
       }
@@ -1660,325 +1954,364 @@ function botThink(dt){
     defShooters.forEach(disc=>{
       const simDiscs=G.discs.filter(x=>x!==disc&&!x.isBall);
       allTargets.filter(t=>t.defensive||t.ty>FH*0.45)
-        .forEach(tgt=>activeCuts.slice(0,3).forEach(cut=>workList.push({disc,tgt,cut,simDiscs,isDefDisc:true})));
+        .forEach(tgt=>activeCuts.slice(0,3).forEach(cut=>workByPower[0].push({disc,tgt,cut,pw:0.97,simDiscs,isDefDisc:true})));
     });
+    // Positional play (medium/hard): move a disc into the lane between ball and own goal
+    if(isHard||isMed){
+      const gx=FW/2,gy=0;
+      sortedShooters.forEach(disc=>{
+        [0.3,0.5,0.72].forEach(f=>{
+          [-18,0,18].forEach(off=>{
+            const lx=ball2.x+(gx-ball2.x)*f,ly=ball2.y+(gy-ball2.y)*f;
+            const L=Math.hypot(gx-ball2.x,gy-ball2.y)||1;
+            const tx=lx+(-(gy-ball2.y)/L)*off,ty=ly+((gx-ball2.x)/L)*off;
+            workByPower[0].push({disc,tgt:{tx,ty,block:true},cut:0,pw:1,simDiscs:null});
+          });
+        });
+      });
+    }
+    let workList=[].concat(...workByPower);
+    const cap=_adminMode?_adminCfg.candidates*powers.length:(isLevel50?3000:isHard?2600:isMed?1700:900);
+    if(workList.length>cap)workList=workList.slice(0,cap);
 
     // Batch size and show timer by difficulty
-    const batchSize={easy:400,semipro:300,medium:250,hard:150}[botDifficulty]||250;
     const showTime2={easy:0.6,semipro:1.2,medium:2.0,hard:3.0}[botDifficulty]||2.0;
-    const hardTimeout=(isLevel50?8000:isHard?4000:1800)*(_adminMode?_adminCfg.searchScale:1.0);
+    const hardTimeout=(isLevel50?8000:isHard?4500:isMed?2600:1800)*(_adminMode?_adminCfg.searchScale:1.0);
 
     _botSearchState={
       ball:ball2,spd:spd2,inDanger:inDanger2,
       defensiveness,isUnderThreat,threatLevel,
       ballX:ball2.x,ballY:ball2.y,
-      workList:workList.slice(0,_adminMode?_adminCfg.candidates:(isLevel50?2000:800)),
+      workList,start,bodyIdx,
       allTargets:_adminMode?allTargets:[],
-      idx:0,
+      idx:0,phase:1,
       obs:obs2,redDiscs:redDiscs2,ballR:ball2.r,
-      bestGoalAng:null,bestGoalScore:-Infinity,bestGoalDisc:null,
-      bestAnyAng:null,bestAnyScore:-Infinity,bestAnyDisc:null,
-      goalCandidates:[], // goal shots for viz
-      allCandidates:_adminMode?[]:null, // ALL tried shots for viz
-      batchSize,showTime2,hardTimeout,
+      bestGoal:null,top:[],ti:0,ri:0,
+      lookahead:isHard||isMed,
+      threatW:isHard?2600:isMed?1500:isSemi?600:0,
+      topK:isHard?10:isMed?5:0,
+      replyPen:isHard?9000:6000,
+      goalCandidates:[],
+      allCandidates:_adminMode?[]:null,
+      showTime2,hardTimeout,
       startTime:performance.now(),
     };
   }
 
-  // Search a batch this frame
   const st=_botSearchState;
-  // Show remaining search time in blue timer bar
-  const elapsedMs=performance.now()-st.startTime;
-  const remainSec=Math.max(0,(1800-elapsedMs)/1000);
-  // timer hidden during bot search
-  // Hard timeout: never search more than 1.8 seconds total
-  if(!st.startTime) st.startTime=performance.now();
+  if(!st.startTime)st.startTime=performance.now();
   const elapsed=performance.now()-st.startTime;
-  if(elapsed>(st.hardTimeout||1800)){
-    st.idx=st.workList.length; // force finish
-  }
+  if(st.phase===1&&elapsed>st.hardTimeout)st.idx=st.workList.length; // force finish
+  if(st.phase===2&&elapsed>st.hardTimeout+(isHard?2500:1500))st.phase=3;
 
-  // Adaptive batch: spend max 8ms per frame (keep 60fps)
-  const BATCH=200;
   const t0=performance.now();
-  let count=0;
-  while(count<BATCH&&st.idx<st.workList.length&&performance.now()-t0<8){
-    const w=st.workList[st.idx++];
-    const bdx=w.tgt.tx-st.ball.x,bdy=w.tgt.ty-st.ball.y;
-    const bdLen=Math.hypot(bdx,bdy);
-    if(bdLen<0.5)continue;
-    if(bdy/bdLen<-0.25&&!st.inDanger)continue;
+  const BUDGET=8; // ms per frame (keeps 60 fps)
 
-    // Quick pre-filter: skip disc if a RED disc or obstacle blocks disc→ball 
-    // (use smaller radius so we don't over-reject)
-    const discToBallClear=_pathClear(w.disc.x,w.disc.y,st.ball.x,st.ball.y,
-      w.disc.r*0.5,st.obs,st.redDiscs);
+  // ── Phase 1: evaluate own shots ──
+  while(st.phase===1&&st.idx<st.workList.length&&performance.now()-t0<BUDGET){
+    const w=st.workList[st.idx++];
+    const si=st.bodyIdx.get(w.disc);
+    if(si===undefined)continue;
+    const spdW=st.spd*w.pw;
 
     if(w.tgt.chain){
       const mate=w.tgt.chainDisc;
       if(!mate||mate.fouled)continue;
-      const toMateX=mate.x-w.disc.x, toMateY=mate.y-w.disc.y;
-      const toMateL=Math.hypot(toMateX,toMateY);
-      if(toMateL<1)continue;
-      const ang=Math.atan2(toMateY,toMateX)+(Math.random()-.5)*w.cut;
-      const vx2=Math.cos(ang)*st.spd*0.97, vy2=Math.sin(ang)*st.spd*0.97;
-
-      if(w.tgt.chain2&&w.tgt.chain2Disc){
-        // Triple chain: disc → mate1 → mate2 → ball → goal
-        const mate2=w.tgt.chain2Disc;
-        if(mate2.fouled){count++;continue;}
-        // Simulate disc hitting mate1, then aim mate1 toward mate2
-        const res1=_simShot(w.disc.x,w.disc.y,vx2,vy2,w.disc.r,
-          mate.x,mate.y,mate.r,w.simDiscs,st.obs,80);
-        if(!res1.hit)continue;
-        // From mate1's new position aim toward mate2
-        const toM2x=mate2.x-mate.x, toM2y=mate2.y-mate.y;
-        const toM2L=Math.hypot(toM2x,toM2y);
-        if(toM2L<1)continue;
-        const ang2=Math.atan2(toM2y,toM2x);
-        const res2=_simShot(mate.x,mate.y,Math.cos(ang2)*st.spd*0.7,Math.sin(ang2)*st.spd*0.7,
-          mate.r,st.ball.x,st.ball.y,st.ballR,w.simDiscs,st.obs,150);
-        if(res2.goal&&res2.goalTeam==='red'){
-          const score=8000-res2.step; // triple chain gets highest bonus
-          if(score>st.bestGoalScore){
-            st.bestGoalScore=score;st.bestGoalAng=ang;st.bestGoalDisc=w.disc;
-          }
-        }
-      } else {
-        // Regular chain: disc → mate → ball → goal
-        const res=_simShot(w.disc.x,w.disc.y,vx2,vy2,w.disc.r,
-          st.ball.x,st.ball.y,st.ballR,w.simDiscs,st.obs,150);
-        if(res.goal&&res.goalTeam==='red'){
-          const score=5000-res.step;
-          if(score>st.bestGoalScore){
-            st.bestGoalScore=score;st.bestGoalAng=ang;st.bestGoalDisc=w.disc;
-          }
-        }
+      const toMateX=mate.x-w.disc.x,toMateY=mate.y-w.disc.y;
+      if(Math.hypot(toMateX,toMateY)<1)continue;
+      const ang=Math.atan2(toMateY,toMateX)+(Math.random()-.5)*w.cut*0.1;
+      const res=_simBodies(st.start,si,Math.cos(ang)*spdW,Math.sin(ang)*spdW,240);
+      if(res.goal&&res.goalTeam==='red'&&!res.foul){
+        const score=(w.tgt.chain2?8000:5000)-res.step;
+        if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal={disc:w.disc,ang,spd:spdW,score};
       }
-      count++;continue;
+      continue;
     }
 
-    if(!discToBallClear)continue;
+    let vx,vy,shootAng;
+    if(w.tgt.block){
+      // Velocity so the disc stops near the target point (friction series ≈ v·65.7)
+      const dx=w.tgt.tx-w.disc.x,dy=w.tgt.ty-w.disc.y,dl=Math.hypot(dx,dy);
+      if(dl<12)continue;
+      const v=Math.min(st.spd*0.97,dl*(1-FRICTION)/FRICTION);
+      shootAng=Math.atan2(dy,dx);vx=Math.cos(shootAng)*v;vy=Math.sin(shootAng)*v;
+    } else {
+      const bdx=w.tgt.tx-st.ball.x,bdy=w.tgt.ty-st.ball.y,bdLen=Math.hypot(bdx,bdy);
+      if(bdLen<0.5)continue;
+      if(bdy/bdLen<-0.25&&!st.inDanger)continue;
+      if(!_pathClear(w.disc.x,w.disc.y,st.ball.x,st.ball.y,w.disc.r*0.5,st.obs,st.redDiscs))continue;
+      const shot=_computeShot(w.disc,st.ball,st.ballR,w.tgt.tx,w.tgt.ty,w.cut,spdW);
+      if(!shot)continue;
+      vx=shot.vx;vy=shot.vy;shootAng=shot.shootAng;
+    }
+    const res=_simBodies(st.start,si,vx,vy,240);
+    if(res.goal&&res.goalTeam==='blue')continue; // never an own goal
 
-    const shot=_computeShot(w.disc,st.ball,st.ballR,w.tgt.tx,w.tgt.ty,w.cut,st.spd*0.97);
-    if(!shot)continue;
-    const res=_simShot(w.disc.x,w.disc.y,shot.vx,shot.vy,w.disc.r,
-      st.ball.x,st.ball.y,st.ballR,w.simDiscs,st.obs,100);
-
-    // For hard/medium: penalize if red disc blocks ball→goal path
-    let blockerPenalty=0;
-    if((isHard||isMed)&&w.tgt.ty>FH*0.8){
+    let score;
+    if(w.tgt.block&&!res.hit)score=_ballValue(st.ball.x,st.ball.y,st.inDanger)-250;
+    else score=_scoreOutcome(res,st.inDanger);
+    if(res.foul)score-=6000;
+    // Penalize if a red disc blocks the ball→goal lane on goal-bound attempts
+    if((isHard||isMed)&&w.tgt.ty>FH*0.8&&!res.goal){
       const goalCx=GOAL_X0+GOAL_W/2;
-      const ballToGoalClear=_pathClear(st.ball.x,st.ball.y,goalCx,FH+5,st.ballR,st.obs,st.redDiscs);
-      if(!ballToGoalClear) blockerPenalty=_adminMode?_adminCfg.blockerPenalty:-2000;
+      if(!_pathClear(st.ball.x,st.ball.y,goalCx,FH+5,st.ballR,st.obs,st.redDiscs))
+        score+=_adminMode?_adminCfg.blockerPenalty:-600;
     }
-
-    if(!(res.goal&&res.goalTeam==='blue')){
-      const score=_scoreOutcome(res,st.inDanger)+blockerPenalty;
-      // Boost defensive clearing shots when under threat
-      const defBoost=(st.isUnderThreat&&w.tgt.defensive)?
-        st.defensiveness*st.threatLevel*3000:0;
-      // Defensive discs: heavily penalize forward/goal shots, boost clearing
+    const isGoal=res.goal&&res.goalTeam==='red'&&!res.foul;
+    if(!isGoal){
+      const defBoost=(st.isUnderThreat&&w.tgt.defensive)?st.defensiveness*st.threatLevel*3000:0;
       const defDiscPenalty=w.isDefDisc&&!w.tgt.defensive?-3000:0;
       const defDiscBoost=w.isDefDisc&&w.tgt.defensive?2000:0;
-      if(_adminMode&&st.allCandidates){
-        // Store every tried shot: color by result
-        st.allCandidates.push({
-          dx:w.disc.x,dy:w.disc.y,ang:shot.shootAng,
-          isGoal:!!(res.goal&&res.goalTeam==='red'),
-          score:Math.round(score)
-        });
-        if(st.allCandidates.length>500) st.allCandidates.shift();
-      }
-      if(score+defBoost+defDiscPenalty+defDiscBoost>st.bestAnyScore){
-        st.bestAnyScore=score+defBoost+defDiscPenalty+defDiscBoost;
-        st.bestAnyAng=shot.shootAng;st.bestAnyDisc=w.disc;
-      }
-      if(res.goal&&res.goalTeam==='red'&&score>st.bestGoalScore){
-        st.bestGoalScore=score;st.bestGoalAng=shot.shootAng;st.bestGoalDisc=w.disc;
-        if(_adminMode){
-          st.goalCandidates.push({
-            dx:w.disc.x,dy:w.disc.y,ang:shot.shootAng,
-            bx:res.bx||st.ball.x,by:res.by||st.ball.y,
-            score:Math.round(score)
-          });
-          if(st.goalCandidates.length>20) st.goalCandidates.shift();
-        }
-      }
+      score+=defBoost+defDiscPenalty+defDiscBoost;
+      // Leave no easy counter-attack
+      if(st.threatW)score-=_quickThreat(st.start,res.end)*st.threatW;
     }
-    count++;
+    if(_adminMode&&st.allCandidates){
+      st.allCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,isGoal,score:Math.round(score)});
+      if(st.allCandidates.length>500)st.allCandidates.shift();
+    }
+    const cand={disc:w.disc,ang:shootAng,spd:_len(vx,vy),score,end:res.end,block:!!w.tgt.block};
+    if(isGoal){
+      if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal=cand;
+      if(_adminMode){
+        st.goalCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,bx:res.bx,by:res.by,score:Math.round(score)});
+        if(st.goalCandidates.length>20)st.goalCandidates.shift();
+      }
+    } else {
+      // Keep a short, diverse list of the best non-goal moves for the look-ahead
+      const top=st.top,K=Math.max(3,st.topK);
+      const dup=top.findIndex(c=>c.disc===cand.disc&&Math.abs(c.ang-cand.ang)<0.03&&Math.abs(c.spd-cand.spd)<1);
+      if(dup>=0){if(top[dup].score<score)top[dup]=cand;}
+      else if(top.length<K)top.push(cand);
+      else{let wi=0;for(let i=1;i<top.length;i++)if(top[i].score<top[wi].score)wi=i;if(top[wi].score<score)top[wi]=cand;}
+      // Always keep the best blocking move in the list
+      if(cand.block&&(!st.bestBlock||score>st.bestBlock.score))st.bestBlock=cand;
+    }
+  }
+  if(st.phase===1&&st.idx>=st.workList.length){
+    st.phase=(st.lookahead&&!st.bestGoal&&st.top.length)?2:3;
+    if(st.phase===2){
+      if(st.bestBlock&&!st.top.includes(st.bestBlock))st.top.push(st.bestBlock);
+      st.top.sort((a,b)=>b.score-a.score);
+      st.top.forEach(c=>{c.reply=_replyWork(st.start,c.end,st.ballR);c.ri=0;c.replyGoal=false;c.replyBest=0;});
+    }
   }
 
-  // Done?
-  if(st.idx>=st.workList.length){
-    // search done
-    const finalAng=(st.bestGoalAng||st.bestAnyAng)||Math.atan2(st.ball.y-st.workList[0].disc.y,st.ball.x-st.workList[0].disc.x);
-    const finalDisc=st.bestGoalDisc||st.bestAnyDisc||st.workList[0].disc;
-    // Add noise based on difficulty — easy misses a lot, hard almost never
-    // Noise scaled within tier by _challengePos (0=start of tier, 1=end)
-    // Each tier: noise goes from tier_start down to tier_end
+  // ── Phase 2: look-ahead — how good is the opponent's best reply? ──
+  while(st.phase===2&&performance.now()-t0<BUDGET){
+    const c=st.top[st.ti];
+    if(!c){st.phase=3;break;}
+    if(c.replyGoal||c.ri>=c.reply.length){st.ti++;continue;}
+    const r=c.reply[c.ri++];
+    const res=_simBodies(st.start,r.si,r.vx,r.vy,220,c.end,false);
+    if(res.goal&&res.goalTeam==='blue')c.replyGoal=true; // red would score
+    else if(res.hit&&!res.goal){
+      const danger=Math.max(0,1-res.by/(FH*0.3));
+      if(danger>c.replyBest)c.replyBest=danger;
+    }
+  }
+
+  // ── Done: pick the move ──
+  if(st.phase===3){
+    let pick=st.bestGoal;
+    if(!pick&&st.top.length){
+      let best=-Infinity;
+      st.top.forEach(c=>{
+        let sc=c.score;
+        if(c.reply){
+          // Remove the quick estimate, use the real look-ahead instead
+          sc+=_quickThreat(st.start,c.end)*st.threatW;
+          sc-=c.replyGoal?st.replyPen:c.replyBest*1800;
+        }
+        if(sc>best){best=sc;pick=c;}
+      });
+    }
+    if(!pick){
+      const d0=st.workList.length?st.workList[0].disc:G.discs.find(d=>d.team==='blue'&&d.canShoot&&!d.fouled);
+      if(!d0){_botSearchState=null;return;}
+      pick={disc:d0,ang:Math.atan2(st.ball.y-d0.y,st.ball.x-d0.x),spd:st.spd*0.97};
+    }
+    // Aim noise by difficulty — scaled within the tier by _challengePos
     const tierNoise={
-      easy:   [0.80, 0.55],  // #1 very noisy → #10 less noisy
-      semipro:[0.30, 0.15],  // #11 → #20
-      medium: [0.10, 0.04],  // #21 → #35
-      hard:   [0.020,0.00005], // #36 ±1.1° → #50 ±0.003°
+      easy:   [0.80, 0.55],
+      semipro:[0.30, 0.15],
+      medium: [0.08, 0.03],
+      hard:   [0.016,0.00005],
     }[botDifficulty]||[0.1,0.05];
     const pos=_challengePos||0;
     const noiseAmt=(tierNoise[0]+(tierNoise[1]-tierNoise[0])*pos)*(_adminMode?_adminCfg.noiseScale:1.0);
-    const noisyAng=finalAng+(Math.random()-.5)*noiseAmt;
-    // Easy sometimes picks wrong disc entirely
-    const isEasy2=botDifficulty==='easy',isSemi2=botDifficulty==='semipro';
+    const noisyAng=pick.ang+(Math.random()-.5)*noiseAmt;
+    // Easy sometimes picks the wrong disc entirely
     const _re=_adminMode?_adminCfg.randDiscEasy:0.3,_rs=_adminMode?_adminCfg.randDiscSemi:0.08;
-    const useRandDisc=(isEasy2&&Math.random()<_re)||(isSemi2&&Math.random()<_rs);
-    const finalFinalDisc=(useRandDisc&&st.workList.length>1)
+    const useRandDisc=(isEasy2&&Math.random()<_re)||(isSemi&&Math.random()<_rs);
+    const finalDisc=(useRandDisc&&st.workList.length>1)
       ?st.workList[Math.floor(Math.random()*st.workList.length)].disc
-      :finalDisc;
+      :pick.disc;
     const speedM=_adminMode?_adminCfg.speedMult:1.0;
-    _botPlanned={d:finalFinalDisc,ang:noisyAng,spd:st.spd*0.97*speedM};
+    _botPlanned={d:finalDisc,ang:noisyAng,spd:pick.spd*speedM};
     const ts=_adminMode?_adminCfg.timeScale:1.0;
-    _botShowTimerMax=(st.showTime2||st.showTime||3.0)*ts;_botShowTimer=_botShowTimerMax;
+    // Thinking time already spent counts toward the "show" pause
+    const spent=(performance.now()-st.startTime)/1000;
+    _botShowTimerMax=Math.max(0.35,(st.showTime2||2.0)*ts-spent*0.5);_botShowTimer=_botShowTimerMax;
+    st.phase=4;
   }
 }
 
 
-// ── Hard bot: Endboss KI ──
-// ── Simulate ball trajectory for N steps, return final position and whether goal scored ──
-// ── Physics simulation for bot ──
-// ── Simulate ball trajectory after being hit ──
-// ════════════════════════════════════════════════════════
-//  BOT PHYSICS ENGINE
-// ════════════════════════════════════════════════════════
-
-// Simulate ball + moving disc hitting ball, return ball trajectory result
 // ══════════════════════════════════════════════════════════
-//  PERFECT BOT PHYSICS ENGINE
+//  BOT SIMULATION — runs the real physics core (physCore) on a copy of
+//  the world, so predictions match the game exactly (walls, posts, field
+//  shapes, kickoff barrier, captains, moving obstacles).
 // ══════════════════════════════════════════════════════════
-
-// Full simulation: disc flies toward contact point, hits ball,
-// ball bounces through all obstacles/discs/walls
-// ══════════════════════════════════════════════════════════
-//  BOT SIMULATION — exact copy of real physStep logic
-//  Runs frame-by-frame at dt=1/60 for N steps
-// ══════════════════════════════════════════════════════════
-function _simShot(discX,discY,discVx,discVy,discR,
-                  ballX,ballY,ballR,
-                  otherDiscs,obstacles,steps){
-  // Build lightweight disc objects
-  var disc={x:discX,y:discY,vx:discVx,vy:discVy,r:discR,isBall:false,fouled:false,dragging:false,isCaptain:false};
-  var ball={x:ballX,y:ballY,vx:0,vy:0,r:ballR,isBall:true,fouled:false,dragging:false,isCaptain:false};
-  var all=[disc,ball].concat(otherDiscs.map(function(d){
-    return{x:d.x,y:d.y,vx:d.vx,vy:d.vy,r:d.r,isBall:false,fouled:false,dragging:false,isCaptain:!!d.isCaptain};
-  }));
-  var hit=false;
-  var DT=1/60;
-
-  function _wallBounce(d){
-    if(d.x-d.r<0){d.x=d.r;d.vx=Math.abs(d.vx)*REST;}
-    if(d.x+d.r>FW){d.x=FW-d.r;d.vx=-Math.abs(d.vx)*REST;}
-    // Goal box physics (exact copy of physStep)
-    for(var isTop=0;isTop<2;isTop++){
-      var top=isTop===0;
-      var inNetX=d.x>GOAL_X0&&d.x<GOAL_X1;
-      var inNetY=top?(d.y<0&&d.y>-GOAL_D):(d.y>FH&&d.y<FH+GOAL_D);
-      // Back wall
-      if(top){if(d.y-d.r<-GOAL_D&&inNetX){d.y=-GOAL_D+d.r;d.vy=Math.abs(d.vy)*REST;}}
-      else{if(d.y+d.r>FH+GOAL_D&&inNetX){d.y=FH+GOAL_D-d.r;d.vy=-Math.abs(d.vy)*REST;}}
-      // Side post walls inside net
-      if(inNetY&&d.x-d.r<GOAL_X0){d.x=GOAL_X0+d.r;d.vx=Math.abs(d.vx)*REST;}
-      if(inNetY&&d.x+d.r>GOAL_X1){d.x=GOAL_X1-d.r;d.vx=-Math.abs(d.vx)*REST;}
-      // Field line (open in goal mouth)
-      if(top){
-        if(d.y-d.r<0&&!(d.x>GOAL_X0&&d.x<GOAL_X1)){d.y=d.r;d.vy=Math.abs(d.vy)*REST;}
-      } else {
-        if(d.y+d.r>FH&&!(d.x>GOAL_X0&&d.x<GOAL_X1)){d.y=FH-d.r;d.vy=-Math.abs(d.vy)*REST;}
-      }
-      // Post corner cylinders
-      var gpxList=[GOAL_X0,GOAL_X1];
-      for(var pi=0;pi<2;pi++){
-        var gpx=gpxList[pi],gpy=top?0:FH;
-        var ddx=d.x-gpx,ddy=d.y-gpy,dist2=Math.hypot(ddx,ddy);
-        var postR=d.r+5;
-        if(dist2<postR&&dist2>0.001){
-          var nx2=ddx/dist2,ny2=ddy/dist2;
-          d.x=gpx+nx2*postR;d.y=gpy+ny2*postR;
-          var dot=d.vx*nx2+d.vy*ny2;
-          if(dot<0){d.vx-=2*dot*nx2*REST;d.vy-=2*dot*ny2*REST;}
-        }
-      }
+// Body descriptors of the current world: non-fouled discs, ball last
+function _worldBodies(){
+  const out=[];
+  for(const d of G.discs){
+    if(d.fouled)continue;
+    out.push({x:d.x,y:d.y,r:d.r,team:d.team,idx:d.idx,isCaptain:!!d.isCaptain,isBall:false,ref:d});
+  }
+  const b=G.ball;out.push({x:b.x,y:b.y,r:b.r,team:null,idx:-1,isCaptain:false,isBall:true,ref:b});
+  return out;
+}
+// Simulate a shot of body `si` with (vx,vy) from `start` (positions optionally
+// overridden by `pos` = [x0,y0,x1,y1,…]). Returns outcome + end positions.
+function _simBodies(start,si,vx,vy,steps,pos,barrier){
+  const n=start.length,all=new Array(n);
+  for(let i=0;i<n;i++){
+    const s=start[i];
+    all[i]={x:pos?pos[i*2]:s.x,y:pos?pos[i*2+1]:s.y,vx:0,vy:0,r:s.r,team:s.team,
+      isCaptain:s.isCaptain,isBall:s.isBall,fouled:false,dragging:false};
+  }
+  const shooter=all[si],ball=all[n-1];
+  shooter.vx=vx;shooter.vy=vy;
+  const obs=G.obstacles||[];
+  const W={ball,obstacles:CFG.movingObs?obs.map(o=>Object.assign({},o)):obs,
+    kickoffBarrier:barrier===undefined?G.kickoffBarrier:barrier,fieldShape:G.fieldShape,
+    obstacleSeed:G.obstacleSeed,_elapsed:G._elapsed||0};
+  let hit=false,shooterHit=false,foul=false;
+  const H={contact(a,b){
+    if(a===ball||b===ball){hit=true;if(a===shooter||b===shooter)shooterHit=true;return;}
+    if(!shooterHit&&(a===shooter||b===shooter)){const o=a===shooter?b:a;if(o.team!==shooter.team)foul=true;}
+  }};
+  let s=0,goal=false,goalTeam=null;
+  for(;s<steps;s++){
+    if(CFG.movingObs)W._elapsed+=FIXED_DT;
+    physCore(W,all,FIXED_DT,H);
+    const inX=ball.x>GOAL_X0&&ball.x<GOAL_X1;
+    // Naming kept from the original: 'red' = bottom goal (blue scores), 'blue' = top goal
+    if(ball.y>FH&&inX){goal=true;goalTeam='red';break;}
+    if(ball.y<0&&inX){goal=true;goalTeam='blue';break;}
+    if(s%8===7){
+      let mv=0;for(let i=0;i<n;i++){const v=Math.abs(all[i].vx)+Math.abs(all[i].vy);if(v>mv)mv=v;}
+      if(mv<0.1)break;
     }
   }
-
-  function _collide(a,b){
-    var dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),min=a.r+b.r;
-    if(dist>=min||dist<0.001)return;
-    var nx=dx/dist,ny=dy/dist,pen=(min-dist)*0.52;
-    if(!a.dragging){a.x-=nx*pen;a.y-=ny*pen;}
-    if(!b.dragging){b.x+=nx*pen;b.y+=ny*pen;}
-    var dvx=b.vx-a.vx,dvy=b.vy-a.vy,dot2=dvx*nx+dvy*ny;
-    if(dot2>=0)return;
-    var j=-(1+REST)*dot2/2;
-    if(!a.dragging){a.vx-=j*nx;a.vy-=j*ny;}
-    if(!b.dragging){b.vx+=j*nx;b.vy+=j*ny;}
-    if(b.isBall||a.isBall)hit=true;
-  }
-
-  for(var s=0;s<steps;s++){
-    // Move all
-    var fr=Math.pow(FRICTION,DT*60);
-    for(var i=0;i<all.length;i++){
-      var d=all[i];
-      d.vx*=fr;d.vy*=fr;
-      d.x+=d.vx*DT*60;d.y+=d.vy*DT*60;
-    }
-    // Wall bounce all
-    for(var i=0;i<all.length;i++)_wallBounce(all[i]);
-    // Collide all pairs
-    for(var i=0;i<all.length-1;i++)for(var j=i+1;j<all.length;j++)_collide(all[i],all[j]);
-    // Obstacle collisions
-    for(var i=0;i<all.length;i++){
-      var d=all[i];
-      for(var oi=0;oi<obstacles.length;oi++){
-        var ob=obstacles[oi];
-        var dx2=d.x-ob.x,dy2=d.y-ob.y,dist3=Math.hypot(dx2,dy2),min2=d.r+ob.r;
-        if(dist3<min2&&dist3>0.001){
-          var nx3=dx2/dist3,ny3=dy2/dist3;
-          d.x=ob.x+nx3*min2;d.y=ob.y+ny3*min2;
-          var dot3=d.vx*nx3+d.vy*ny3;
-          if(dot3<0){d.vx-=2*dot3*nx3*REST;d.vy-=2*dot3*ny3*REST;}
-        }
-      }
-    }
-    // Goal detection
-    var bx2=ball.x,by2=ball.y;
-    if(by2+ballR<0&&bx2>GOAL_X0&&bx2<GOAL_X1)return{bx:bx2,by:by2,goal:true,goalTeam:'blue',step:s,hit:hit};
-    if(by2-ballR>FH&&bx2>GOAL_X0&&bx2<GOAL_X1)return{bx:bx2,by:by2,goal:true,goalTeam:'red',step:s,hit:hit};
-    // Stop early if ball settled
-    if(hit&&Math.hypot(ball.vx,ball.vy)<0.05)break;
-  }
-  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal:false,hit:hit};
+  const end=new Float64Array(n*2);
+  for(let i=0;i<n;i++){end[i*2]=all[i].x;end[i*2+1]=all[i].y;}
+  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal,goalTeam,step:s,hit,foul:CFG.fouls&&foul,end};
+}
+// Legacy signature (chain shots, admin tools)
+function _simShot(discX,discY,discVx,discVy,discR,ballX,ballY,ballR,otherDiscs,obstacles,steps,shooterRef){
+  const start=otherDiscs.filter(d=>!d.isBall&&!d.fouled).map(d=>({x:d.x,y:d.y,r:d.r,team:d.team,isCaptain:!!d.isCaptain,isBall:false}));
+  start.push({x:discX,y:discY,r:discR,team:shooterRef?shooterRef.team:'blue',isCaptain:!!(shooterRef&&shooterRef.isCaptain),isBall:false});
+  start.push({x:ballX,y:ballY,r:ballR,team:null,isCaptain:false,isBall:true});
+  return _simBodies(start,start.length-2,discVx,discVy,Math.max(steps||0,160));
 }
 
+// Value of a ball position for the bot (blue attacks the bottom goal)
+function _ballValue(bx,by,inDanger){
+  let ownHalfPen=0;
+  if(by<FH*0.5)ownHalfPen=-(1-by/(FH*0.5))*900;
+  if(by<FH*0.25)ownHalfPen=-1800;
+  const dist=Math.hypot(bx-FW/2,by-FH);
+  let s=(1-dist/Math.hypot(FW,FH))*400;
+  if(by>FH*0.78)s+=200;if(by>FH*0.88)s+=400;
+  if(by>FH*0.94)s+=600;
+  if(bx>GOAL_X0+8&&bx<GOAL_X1-8&&by>FH*0.90)s+=900;
+  const dLP=Math.hypot(bx-GOAL_X0,by-FH),dRP=Math.hypot(bx-GOAL_X1,by-FH);
+  if(Math.min(dLP,dRP)<18)s-=600;
+  if(inDanger){if(by>FH*0.3)s+=400;if(by>FH*0.5)s+=350;}
+  return s+ownHalfPen;
+}
 function _scoreOutcome(r,inDanger){
   if(!r.hit)return -3000;
   if(r.goal&&r.goalTeam==='red'){
-    var cx=GOAL_X0+GOAL_W/2;
-    var centre=(1-Math.abs(r.bx-cx)/(GOAL_W/2))*400;
+    const cx=GOAL_X0+GOAL_W/2;
+    const centre=(1-Math.abs(r.bx-cx)/(GOAL_W/2))*400;
     return 10000+centre+(200-r.step)*18;
   }
   if(r.goal&&r.goalTeam==='blue')return -20000;
-  // Penalize ball ending in own half (y < FH/2)
-  var ownHalfPen=0;
-  if(r.by<FH*0.5) ownHalfPen=-(1-r.by/(FH*0.5))*900; // up to -900
-  if(r.by<FH*0.25) ownHalfPen=-1800; // near own goal = very bad
-  var dist=Math.hypot(r.bx-FW/2,r.by-FH);
-  var s=(1-dist/Math.hypot(FW,FH))*400;
-  if(r.by>FH*0.78)s+=200; if(r.by>FH*0.88)s+=400;
-  if(r.by>FH*0.94)s+=600;
-  if(r.bx>GOAL_X0+8&&r.bx<GOAL_X1-8&&r.by>FH*0.90)s+=900;
-  var dLP=Math.hypot(r.bx-GOAL_X0,r.by-FH),dRP=Math.hypot(r.bx-GOAL_X1,r.by-FH);
-  if(Math.min(dLP,dRP)<18)s-=600;
-  if(inDanger){if(r.by>FH*0.3)s+=400;if(r.by>FH*0.5)s+=350;}
-  return s+ownHalfPen;
+  return _ballValue(r.bx,r.by,inDanger);
+}
+
+// Cheap counter-attack estimate after a shot: can a red disc line up the ball
+// toward the blue (top) goal through a free lane? 0 = safe … 1 = big chance.
+function _quickThreat(start,end){
+  const n=start.length,bx=end[(n-1)*2],by=end[(n-1)*2+1],br=start[n-1].r;
+  const gx=FW/2,gy=-4;
+  const toGx=gx-bx,toGy=gy-by,toGL=Math.hypot(toGx,toGy)||1;
+  const prox=Math.max(0,Math.min(1,1.15-by/(FH*0.7)));
+  if(prox<=0)return 0;
+  // Ball→goal lane blocked by blue discs?
+  let laneBlocked=false;
+  for(let i=0;i<n-1;i++){
+    if(start[i].team!=='blue')continue;
+    if(_segCircleDist(bx,by,gx,gy,end[i*2],end[i*2+1])<start[i].r+br*0.8){laneBlocked=true;break;}
+  }
+  let best=0;
+  for(let i=0;i<n-1;i++){
+    if(start[i].team!=='red')continue;
+    const rx=end[i*2],ry=end[i*2+1];
+    const dx=bx-rx,dy=by-ry,dl=Math.hypot(dx,dy)||1;
+    const align=(dx*toGx+dy*toGy)/(dl*toGL); // 1 = disc right behind the ball
+    if(align<0.35)continue;
+    // Disc→ball path clear?
+    let clear=true;
+    for(let j=0;j<n-1;j++){
+      if(j===i)continue;
+      if(_segCircleDist(rx,ry,bx,by,end[j*2],end[j*2+1])<start[j].r+start[i].r*0.7){clear=false;break;}
+    }
+    let t=align*(clear?1:0.35)*(1-Math.min(dl,400)/900);
+    if(t>best)best=t;
+  }
+  return best*prox*(laneBlocked?0.3:1);
+}
+
+// Search the opponent's best reply from an end state (red attacks the top goal).
+// Returns the list of reply sims to run; each is evaluated by _replyEval.
+function _replyWork(start,end,ballR){
+  const n=start.length,bx=end[(n-1)*2],by=end[(n-1)*2+1];
+  const ball={x:bx,y:by};
+  const reds=[];
+  const gCx=FW/2;
+  const bgAng=Math.atan2(0-by,gCx-bx);
+  for(let i=0;i<n-1;i++){
+    if(start[i].team!=='red')continue;
+    const rx=end[i*2],ry=end[i*2+1];
+    let adiff=Math.abs(Math.atan2(by-ry,bx-rx)-bgAng);
+    while(adiff>Math.PI)adiff=Math.abs(adiff-2*Math.PI);
+    reds.push({i,s:(1-adiff/Math.PI)*300-Math.hypot(rx-bx,ry-by)*0.4,x:rx,y:ry,r:start[i].r});
+  }
+  reds.sort((a,b)=>b.s-a.s);
+  const work=[];
+  const margin=ballR+7;
+  const spd=SHOOT_BASE*CFG.speedMult;
+  reds.slice(0,3).forEach(rd=>{
+    for(let gi=0;gi<5;gi++){
+      const tx=GOAL_X0+margin+(GOAL_W-2*margin)*gi/4;
+      for(const cut of [-0.45,0,0.45]){
+        // _computeShot aims the ball at (tx,ty); mirror the target for the top goal
+        const shot=_computeShot({x:rd.x,y:rd.y,r:rd.r},ball,ballR,tx,-ballR-1,cut,spd*0.97);
+        if(shot)work.push({si:rd.i,vx:shot.vx,vy:shot.vy});
+      }
+    }
+    // Plus a hard straight hit through the ball centre with wall bounces left/right
+    for(const wx of [0,FW]){
+      const shot=_computeShot({x:rd.x,y:rd.y,r:rd.r},ball,ballR,wx,by*0.45,0,spd*0.97);
+      if(shot)work.push({si:rd.i,vx:shot.vx,vy:shot.vy});
+    }
+  });
+  return work;
 }
 
 // ── PERFECT BOT GEOMETRY ──
@@ -2007,199 +2340,6 @@ function _computeShot(d,ball,ballR,tx,ty,cut,spd){
     vy:(toY/toLen)*spd,
     cpX,cpY
   };
-}
-
-function botThinkHard(shooters,ball,spd,goalX,goalY,inDanger,targetX,targetY){
-  var redDiscs=G.discs.filter(function(d){return d.team==='red'&&!d.fouled;});
-  var allDiscs=G.discs.filter(function(d){return !d.fouled;});
-  var obstacles=G.obstacles||[];
-  var ballR=G.ball.r;
-
-  // ── Disc selection: best alignment + path clear ──
-  var bestDisc=null,bestDiscScore=-Infinity;
-  var ballToGoalAng=Math.atan2(FH-ball.y,FW/2-ball.x);
-  for(var si=0;si<shooters.length;si++){
-    var s=shooters[si];
-    var dist=Math.hypot(s.x-ball.x,s.y-ball.y);
-    var pathOk=_pathClear(s.x,s.y,ball.x,ball.y,s.r,obstacles,redDiscs)?150:0;
-    var dTB=Math.atan2(ball.y-s.y,ball.x-s.x);
-    var adiff=Math.abs(dTB-ballToGoalAng);
-    while(adiff>Math.PI)adiff=Math.abs(adiff-2*Math.PI);
-    var align=(1-adiff/Math.PI)*220;
-    var ownGoalPen=s.y<FH*0.3?-180:0;
-    var sc2=align+pathOk+(s.y>FH*0.45?40:0)+ownGoalPen-dist*0.04;
-    if(sc2>bestDiscScore){bestDiscScore=sc2;bestDisc=s;}
-  }
-  var d=bestDisc; if(!d)return;
-
-  var dToBall=Math.hypot(ball.x-d.x,ball.y-d.y);
-  var isNearBall=dToBall<d.r+ballR+12;
-  // Define simDiscs here so it's available in all branches
-  var simDiscs=allDiscs.filter(function(x){return x!==d&&!x.isBall;});
-
-  // ── Phase 1: Navigate to ball ──
-  if(!isNearBall){
-    var aimAng=Math.atan2(ball.y-d.y,ball.x-d.x);
-    if(!_pathClear(d.x,d.y,ball.x,ball.y,d.r,obstacles,redDiscs)){
-      var bna=-Infinity,baAng=aimAng;
-      for(var ni=0;ni<48;ni++){
-        var na=ni*Math.PI*2/48;
-        var ntx=d.x+Math.cos(na)*dToBall,nty=d.y+Math.sin(na)*dToBall;
-        var ns=(_pathClear(d.x,d.y,ntx,nty,d.r,obstacles,redDiscs)?200:0)
-               -Math.hypot(ntx-ball.x,nty-ball.y)*0.5;
-        if(ns>bna){bna=ns;baAng=na;}
-      }
-      aimAng=baAng;
-    }
-    var navSpd=spd*0.98;
-    var nvx=Math.cos(aimAng)*navSpd,nvy=Math.sin(aimAng)*navSpd;
-    _botPlanned={d:d,ang:aimAng,spd:navSpd};
-    _botShowTimerMax=1.2;_botShowTimer=1.2;
-    return;
-  }
-  var bestAng=null,bestScore=-Infinity;
-
-  // Build all target points geometrically
-  var targets=[];
-
-  // Direct goal shots: 15 points across goal mouth with post margin
-  var postM=ballR+7;
-  var _gapH2=ball.r*1.5,_gapCx2=FW/2;
-  var _gx0eff=G.kickoffBarrier?_gapCx2-_gapH2+2:GOAL_X0+postM;
-  var _gx1eff=G.kickoffBarrier?_gapCx2+_gapH2-2:GOAL_X1-postM;
-  for(var gi=0;gi<15;gi++){
-    var gx2=_gx0eff+(_gx1eff-_gx0eff)*gi/14;
-    targets.push({tx:gx2,ty:FH+ballR+1});
-  }
-
-  // Wall bounces: reflect goal through each wall to find aim point
-  var gCx=GOAL_X0+GOAL_W/2, gCy=FH;
-  // Left wall (x=0): reflect goal through x=0 → aim at (-gCx, gCy)
-  // Ball travels ball→(0,wy)→goal: find wy
-  var leftReflX=-gCx; // reflected goal x
-  if(ball.x>0.5){ // can bounce off left
-    var tL=(0-ball.x)/(leftReflX-ball.x);
-    if(tL>0.02&&tL<0.98){
-      var wyL=ball.y+tL*(gCy-ball.y);
-      if(wyL>20&&wyL<FH-20){
-        for(var wli=0;wli<5;wli++)targets.push({tx:0,ty:wyL+(wli-2)*12});
-      }
-    }
-  }
-  // Right wall (x=FW)
-  var rightReflX=2*FW-gCx;
-  if(ball.x<FW-0.5){
-    var tR=(FW-ball.x)/(rightReflX-ball.x);
-    if(tR>0.02&&tR<0.98){
-      var wyR=ball.y+tR*(gCy-ball.y);
-      if(wyR>20&&wyR<FH-20){
-        for(var wri=0;wri<5;wri++)targets.push({tx:FW,ty:wyR+(wri-2)*12});
-      }
-    }
-  }
-  // Top wall (y=0): reflect goal through y=0 → aim point
-  var topReflY=-gCy;
-  if(ball.y>0.5){
-    var tT=(0-ball.y)/(topReflY-ball.y);
-    if(tT>0.02&&tT<0.98){
-      var wxT=ball.x+tT*(gCx-ball.x);
-      if(wxT>20&&wxT<FW-20){
-        for(var wti=0;wti<5;wti++)targets.push({tx:wxT+(wti-2)*12,ty:0});
-      }
-    }
-  }
-
-  // Defensive fallback targets
-  if(inDanger){
-    targets.push({tx:FW*0.15,ty:FH*0.55});
-    targets.push({tx:FW*0.85,ty:FH*0.55});
-    targets.push({tx:FW*0.5,ty:FH*0.6});
-  }
-
-  // 7 cut offsets
-  var cuts=[-0.85,-0.55,-0.25,0,0.25,0.55,0.85];
-
-  var bestGoalAng=null,bestGoalScore=-Infinity; // best shot that scores
-  var bestAnyAng=null,bestAnyScore=-Infinity;   // best shot overall (fallback)
-
-  function tryTargets(tgtList){
-    for(var ti=0;ti<tgtList.length;ti++){
-      var tgt=tgtList[ti];
-      var bdx2=tgt.tx-ball.x,bdy2=tgt.ty-ball.y;
-      var bdLen2=Math.hypot(bdx2,bdy2);
-      if(bdLen2<1)continue;
-      if(bdy2/bdLen2<-0.25&&!inDanger)continue;
-
-      for(var ci=0;ci<cuts.length;ci++){
-        var shot=_computeShot(d,ball,ballR,tgt.tx,tgt.ty,cuts[ci],spd*0.97);
-        if(!shot)continue;
-        if(!_pathClear(d.x,d.y,shot.cpX,shot.cpY,d.r,obstacles,redDiscs))continue;
-        var result=_simShot(d.x,d.y,shot.vx,shot.vy,d.r,ball.x,ball.y,ballR,simDiscs,obstacles,250);
-        if(result.goal&&result.goalTeam==='blue')continue; // never own goal
-        var score=_scoreOutcome(result,inDanger);
-        score+=(Math.random()-.5)*10;
-        if(score>bestAnyScore){bestAnyScore=score;bestAnyAng=shot.shootAng;}
-        if(result.goal&&result.goalTeam==='red'&&score>bestGoalScore){
-          bestGoalScore=score;bestGoalAng=shot.shootAng;
-          _botBestResult=result;_botBestDisc={x:d.x,y:d.y};
-        }
-      }
-    }
-  }
-
-  // Round 1: all standard targets
-  tryTargets(targets);
-
-  // Round 2: if no goal found yet, try more wall bounce variations
-  if(!bestGoalAng){
-    var extraTargets=[];
-    // More left wall points
-    for(var ei=0;ei<12;ei++) extraTargets.push({tx:0,ty:FH*0.15+FH*0.7*ei/11});
-    // More right wall points
-    for(var ei=0;ei<12;ei++) extraTargets.push({tx:FW,ty:FH*0.15+FH*0.7*ei/11});
-    // Double bounce: left→bottom, right→bottom
-    for(var ei=0;ei<8;ei++){
-      extraTargets.push({tx:FW*0.05+FW*0.45*ei/7,ty:FH*0.1});
-      extraTargets.push({tx:FW*0.5+FW*0.45*ei/7,ty:FH*0.1});
-    }
-    tryTargets(extraTargets);
-  }
-
-  // Round 3: if still no goal, try all cuts × 32 angles brute force
-  if(!bestGoalAng){
-    for(var ai=0;ai<32;ai++){
-      var ang=ai*Math.PI*2/32;
-      var bvx2=Math.cos(ang)*spd*0.97,bvy2=Math.sin(ang)*spd*0.97;
-      // Contact offset: shift aim perpendicular
-      var perpX2=-Math.sin(ang),perpY2=Math.cos(ang);
-      for(var ci2=0;ci2<9;ci2++){
-        var cut2=(ci2-4)/4.5;
-        var cpX2=ball.x-Math.cos(ang)*(ballR+d.r)+cut2*ballR*perpX2;
-        var cpY2=ball.y-Math.sin(ang)*(ballR+d.r)+cut2*ballR*perpY2;
-        var toX2=cpX2-d.x,toY2=cpY2-d.y,toL2=Math.hypot(toX2,toY2);
-        if(toL2<1)continue;
-        if(!_pathClear(d.x,d.y,cpX2,cpY2,d.r,obstacles,redDiscs))continue;
-        var result2=_simShot(d.x,d.y,(toX2/toL2)*spd*0.97,(toY2/toL2)*spd*0.97,d.r,ball.x,ball.y,ballR,simDiscs,obstacles,250);
-        if(result2.goal&&result2.goalTeam==='blue')continue;
-        var score2=_scoreOutcome(result2,inDanger);
-        if(score2>bestAnyScore){bestAnyScore=score2;bestAnyAng=Math.atan2(toY2,toX2);}
-        if(result2.goal&&result2.goalTeam==='red'&&score2>bestGoalScore){
-          bestGoalScore=score2;bestGoalAng=Math.atan2(toY2,toX2);
-          _botBestResult=result2;_botBestDisc={x:d.x,y:d.y};
-        }
-      }
-    }
-  }
-
-  // Use goal shot if found, otherwise best available
-  bestAng=bestGoalAng||bestAnyAng;
-  if(!bestAng) bestAng=Math.atan2(ball.y-d.y,ball.x-d.x);
-
-  var finalSpd=spd*0.97*(_adminMode?_adminCfg.speedMult:1.0);
-  const _noiseBase=0.008*(_adminMode?_adminCfg.noiseScale:1.0);
-  const _ts=_adminMode?_adminCfg.timeScale:1.0;
-  _botPlanned={d:d,ang:bestAng+(Math.random()-.5)*_noiseBase,spd:finalSpd};
-  _botShowTimerMax=2.0*_ts;_botShowTimer=_botShowTimerMax;
 }
 
 // Record ball trajectory - uses identical physics to _simShot for accuracy
@@ -2399,7 +2539,8 @@ function _pathClear(ax,ay,bx,by,r,obstacles,enemies){
 }
 function _botShoot(d,ang,v){
   _botPlanned=null;
-  _shooter=d;
+  _shooter=d;G._lastShooterTeam=d.team;
+  d.foulCalled=false;d.hitBall=false;
   savePreShotSnapshot(); // save for foul restoration
   const vx=Math.cos(ang)*v, vy=Math.sin(ang)*v;
   // Record trajectory NOW with actual current positions
@@ -5496,7 +5637,7 @@ function clearLb(){clearCurrentLbTab();}
 
 // Online: send my local leaderboard to opponent, receive theirs
 function lbSyncOnline(){
-  if(!isOnline||!ws||ws.readyState!==WebSocket.OPEN)return;
+  if(!isOnline||!netReady())return;
   const local=JSON.parse(localStorage.getItem('lb_local')||'{}');
   peerSend({type:'lb_sync',lb:Object.values(local)});
 }
@@ -5551,7 +5692,7 @@ function sysMsg(txt){
 //  CANVAS
 // ════════════════════════════════════════════════════════
 const canvas=document.getElementById('game-canvas');
-const ctx=canvas.getContext('2d');
+let ctx=canvas.getContext('2d');
 let DPR=1;
 
 // ── iOS COMPATIBILITY ──
@@ -5572,7 +5713,8 @@ let DPR=1;
 
 // iOS: resize canvas accounting for safe areas
 function resizeCanvas(){
-  DPR=window.devicePixelRatio||1;
+  // Cap at 2x: sharper than the eye can tell on phones, but far fewer pixels to fill on 3x screens
+  DPR=Math.min(window.devicePixelRatio||1,2);
   canvas.width=Math.round(window.innerWidth*DPR);
   const totalH=window.innerHeight;
   const topH=44;
@@ -5851,200 +5993,110 @@ function resetKickoff(startTeam){
 }
 
 // ════════════════════════════════════════════════════════
-//  PHYSICS
+//  PHYSICS CORE — one implementation for game, online sync and bot AI.
+//  Deterministic: only + - * / and Math.sqrt (IEEE-exact in every browser),
+//  so host and guest compute bit-identical results from the same start state.
 // ════════════════════════════════════════════════════════
-function physStep(dt){
-  const all=[...G.discs,G.ball];
-  all.forEach(d=>{
-    if(d.fouled)return;
-    const fr=Math.pow(FRICTION,dt*60);d.vx*=fr;d.vy*=fr;
+function _len(x,y){return Math.sqrt(x*x+y*y);}
+const _GOAL_POSTS=[GOAL_X0,GOAL_X1];
+// W: {ball, obstacles, kickoffBarrier, fieldShape, obstacleSeed, _elapsed}
+// all: every body (discs + ball); fouled bodies are skipped. H: optional hooks {klonk(), contact(a,b)}
+function physCore(W,all,dt,H){
+  const k=dt*60, fr=(k===1)?FRICTION:Math.pow(FRICTION,k);
+  const n=all.length;
+  for(let i=0;i<n;i++){
+    const d=all[i]; if(d.fouled)continue;
+    d.vx*=fr;d.vy*=fr;
     if(Math.abs(d.vx)<.003)d.vx=0;if(Math.abs(d.vy)<.003)d.vy=0;
-    d.x+=d.vx*dt*60;d.y+=d.vy*dt*60;
-    if(d.cooldown>0){d.cooldown-=dt;if(d.cooldown<=0){d.cooldown=0;d.canShoot=true;}}
-  });
-
-  // ── Kickoff barrier — two bars at each goal line with small gap ──
-  if(G.kickoffBarrier){
-    const ball=G.ball;
-    const gapHalf=ball.r*1.5; // gap = 3x ball radius, centered
-    const gapCx=FW/2;
-    const bars=[
-      {y:0,   sign:1},   // top goal line
-      {y:FH,  sign:-1},  // bottom goal line
-    ];
-    bars.forEach(({y,sign})=>{
-      // Only block in goal x range
-      if(ball.x<GOAL_X0||ball.x>GOAL_X1)return;
-      // Ball approaching barrier from field side
-      const inGap=ball.x>gapCx-gapHalf&&ball.x<gapCx+gapHalf;
-      if(!inGap){
-        // Solid bar — bounce ball
-        if(sign===1&&ball.y-ball.r<y&&ball.y>y-ball.r*3){
-          ball.y=y+ball.r;ball.vy=Math.abs(ball.vy)*REST;
-        }
-        if(sign===-1&&ball.y+ball.r>y&&ball.y<y+ball.r*3){
-          ball.y=y-ball.r;ball.vy=-Math.abs(ball.vy)*REST;
-        }
-      }
-    });
+    d.x+=d.vx*k;d.y+=d.vy*k;
   }
-
-  // Wall collisions + goal box
-  all.forEach(d=>{
-    if(d.fouled)return;
-
-    // ── Left / right field walls (always solid) ──
+  // Kickoff barrier — bars on both goal lines with a small centre gap
+  const ball=W.ball;
+  if(W.kickoffBarrier&&ball.x>=GOAL_X0&&ball.x<=GOAL_X1){
+    const gapHalf=ball.r*1.5,gapCx=FW/2;
+    if(!(ball.x>gapCx-gapHalf&&ball.x<gapCx+gapHalf)){
+      if(ball.y-ball.r<0&&ball.y>-ball.r*3){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*REST;}
+      if(ball.y+ball.r>FH&&ball.y<FH+ball.r*3){ball.y=FH-ball.r;ball.vy=-Math.abs(ball.vy)*REST;}
+    }
+  }
+  // Walls, goal boxes, posts
+  for(let i=0;i<n;i++){
+    const d=all[i]; if(d.fouled)continue;
     if(d.x-d.r<0){d.x=d.r;d.vx=Math.abs(d.vx)*REST;}
     if(d.x+d.r>FW){d.x=FW-d.r;d.vx=-Math.abs(d.vx)*REST;}
-
-    // ── Goal boxes ──
-    // Each goal is a closed box outside the field:
-    //   Top goal:    x∈[GOAL_X0,GOAL_X1], y∈[-GOAL_D, 0]   opening at y=0
-    //   Bottom goal: x∈[GOAL_X0,GOAL_X1], y∈[FH, FH+GOAL_D] opening at y=FH
-    //
-    // For the BALL: opening is fully open (scored if it enters)
-    // For PLAYER discs: can enter, but are stopped by all 5 walls
-
-    for(const isTop of [true,false]){
-      const gy0 = isTop ? -GOAL_D : FH;       // back wall y
-      const gy1 = isTop ? 0       : FH+GOAL_D; // field line y (opening)
-      const sign = isTop ? 1 : -1;             // inward direction toward field
-
-      const inNetX = d.x > GOAL_X0 && d.x < GOAL_X1;
-      const inNetY = isTop ? (d.y < 0 && d.y > -GOAL_D)
-                           : (d.y > FH && d.y < FH+GOAL_D);
-
-      // Back wall (crossbar/back of net)
-      if(isTop){
-        if(d.y-d.r < -GOAL_D && inNetX){
-          d.y=-GOAL_D+d.r; d.vy=Math.abs(d.vy)*REST;
-        }
-      } else {
-        if(d.y+d.r > FH+GOAL_D && inNetX){
-          d.y=FH+GOAL_D-d.r; d.vy=-Math.abs(d.vy)*REST;
-        }
-      }
-
-      // Left post wall (inside net: x=GOAL_X0, solid from gy0 to gy1)
-      if(inNetY && d.x-d.r < GOAL_X0){
-        d.x=GOAL_X0+d.r; d.vx=Math.abs(d.vx)*REST;
-      }
-      // Right post wall (inside net: x=GOAL_X1)
-      if(inNetY && d.x+d.r > GOAL_X1){
-        d.x=GOAL_X1-d.r; d.vx=-Math.abs(d.vx)*REST;
-      }
-
-      // Field line wall — open for BOTH ball AND player discs in goal mouth
-      // (players can enter to clear the ball; only back wall stops them)
-      if(isTop){
-        if(d.y-d.r < 0){
-          const insideMouth = d.x > GOAL_X0 && d.x < GOAL_X1;
-          if(!insideMouth){
-            d.y=d.r; d.vy=Math.abs(d.vy)*REST;
-          }
-          // inside mouth: both ball and player pass through freely
-        }
-      } else {
-        if(d.y+d.r > FH){
-          const insideMouth = d.x > GOAL_X0 && d.x < GOAL_X1;
-          if(!insideMouth){
-            d.y=FH-d.r; d.vy=-Math.abs(d.vy)*REST;
-          }
-        }
-      }
-
-      // Post corner collision — applies to ball AND player discs
-      // Posts are cylinders at (GOAL_X0, gpy) and (GOAL_X1, gpy)
-      for(const gpx of [GOAL_X0, GOAL_X1]){
-        const gpy = isTop ? 0 : FH;
-        const ddx=d.x-gpx, ddy=d.y-gpy;
-        const dist2=Math.hypot(ddx,ddy);
-        const postR=d.r+5; // matches visual post width (pr(5) = 5 logical units)
-        if(dist2<postR && dist2>0.001){
-          const nx2=ddx/dist2, ny2=ddy/dist2;
-          // Push disc away from post
-          d.x=gpx+nx2*postR;
-          d.y=gpy+ny2*postR;
-          // Reflect velocity along post normal
+    for(let t=0;t<2;t++){
+      const isTop=t===0;
+      const inNetX=d.x>GOAL_X0&&d.x<GOAL_X1;
+      const inNetY=isTop?(d.y<0&&d.y>-GOAL_D):(d.y>FH&&d.y<FH+GOAL_D);
+      if(isTop){ if(d.y-d.r<-GOAL_D&&inNetX){d.y=-GOAL_D+d.r;d.vy=Math.abs(d.vy)*REST;} }
+      else     { if(d.y+d.r>FH+GOAL_D&&inNetX){d.y=FH+GOAL_D-d.r;d.vy=-Math.abs(d.vy)*REST;} }
+      if(inNetY&&d.x-d.r<GOAL_X0){d.x=GOAL_X0+d.r;d.vx=Math.abs(d.vx)*REST;}
+      if(inNetY&&d.x+d.r>GOAL_X1){d.x=GOAL_X1-d.r;d.vx=-Math.abs(d.vx)*REST;}
+      if(isTop){ if(d.y-d.r<0&&!(d.x>GOAL_X0&&d.x<GOAL_X1)){d.y=d.r;d.vy=Math.abs(d.vy)*REST;} }
+      else     { if(d.y+d.r>FH&&!(d.x>GOAL_X0&&d.x<GOAL_X1)){d.y=FH-d.r;d.vy=-Math.abs(d.vy)*REST;} }
+      const gpy=isTop?0:FH, postR=d.r+5;
+      for(let p=0;p<2;p++){
+        const gpx=_GOAL_POSTS[p];
+        const ddx=d.x-gpx,ddy=d.y-gpy,dist2=_len(ddx,ddy);
+        if(dist2<postR&&dist2>0.001){
+          const nx2=ddx/dist2,ny2=ddy/dist2;
+          d.x=gpx+nx2*postR;d.y=gpy+ny2*postR;
           const dot=d.vx*nx2+d.vy*ny2;
-          if(dot<0){
-            d.vx-=2*dot*nx2*REST;
-            d.vy-=2*dot*ny2*REST;
-            if(d.isBall) triggerKlonk();
-          }
+          if(dot<0){d.vx-=2*dot*nx2*REST;d.vy-=2*dot*ny2*REST;if(d.isBall&&H&&H.klonk)H.klonk();}
         }
       }
     }
-
-    // Shaped field wall bounce — skip if disc is inside a goal box
-    if(G.fieldShape){
+    if(W.fieldShape){
       const inAnyGoal=(d.y<0&&d.x>GOAL_X0&&d.x<GOAL_X1)||(d.y>FH&&d.x>GOAL_X0&&d.x<GOAL_X1);
-      if(!inAnyGoal) shapeWallBounce(d, G.fieldShape);
+      if(!inAnyGoal)shapeWallBounce(d,W.fieldShape);
     }
-  });
-
-  // (goal teleport happens via setTimeout at turn switch)
-
-  const act=[...G.discs.filter(d=>!d.fouled),G.ball];
-  for(let i=0;i<act.length-1;i++)for(let j=i+1;j<act.length;j++)collide(act[i],act[j]);
-
-  // Obstacle collisions + movement
-  if(G.obstacles&&G.obstacles.length){
+  }
+  // Body-body collisions
+  for(let i=0;i<n-1;i++){
+    const a=all[i]; if(a.fouled)continue;
+    for(let j=i+1;j<n;j++){const b=all[j]; if(!b.fouled)collideCore(a,b,H);}
+  }
+  // Obstacles (optionally moving)
+  const obsList=W.obstacles;
+  if(obsList&&obsList.length){
     if(CFG.movingObs){
-      G.obstacles.forEach((ob,i)=>{
+      for(let i=0;i<obsList.length;i++){
+        const ob=obsList[i];
         if(ob.originX===undefined){
-          // Use pairIdx so both the stone and its mirror get same params
           const idx=ob.pairIdx!=null?ob.pairIdx:i;
-          const rng=seededRng(G.obstacleSeed+idx*137);
-          ob.originX=ob.x; ob.originY=ob.y;
-          ob.phase=rng()*Math.PI*2;
-          ob.freq=0.35+rng()*0.35;
-          ob.amp=18+rng()*14;
-          ob.dir=rng()<0.5?'x':'y';
+          const rng=seededRng(W.obstacleSeed+idx*137);
+          ob.originX=ob.x;ob.originY=ob.y;
+          ob.phase=rng()*Math.PI*2;ob.freq=0.35+rng()*0.35;ob.amp=18+rng()*14;ob.dir=rng()<0.5?'x':'y';
         }
-        const t=(G._elapsed||0)*ob.freq+ob.phase;
-        const delta=Math.sin(t)*ob.amp;
-        if(ob.dir==='x'){
-          ob.x=ob.originX+delta; // same X for both
-        } else {
-          // Mirror moves opposite Y so they're symmetric around centre
-          ob.y=ob.originY+(ob.isMirror?-delta:delta);
-        }
-      });
+        const delta=Math.sin((W._elapsed||0)*ob.freq+ob.phase)*ob.amp;
+        if(ob.dir==='x')ob.x=ob.originX+delta;
+        else ob.y=ob.originY+(ob.isMirror?-delta:delta);
+      }
     }
-    act.forEach(d=>{
-      G.obstacles.forEach(ob=>{
-        const dx=d.x-ob.x,dy=d.y-ob.y,dist=Math.hypot(dx,dy),min=d.r+ob.r;
-        if(dist>=min||dist<.001)return;
+    for(let i=0;i<n;i++){
+      const d=all[i]; if(d.fouled)continue;
+      for(let o=0;o<obsList.length;o++){
+        const ob=obsList[o];
+        const dx=d.x-ob.x,dy=d.y-ob.y,dist=_len(dx,dy),min=d.r+ob.r;
+        if(dist>=min||dist<.001)continue;
         const nx=dx/dist,ny=dy/dist;
-        // Push disc out (obstacle is immovable)
         d.x=ob.x+nx*min;d.y=ob.y+ny*min;
         const dot=d.vx*nx+d.vy*ny;
         if(dot<0){d.vx-=2*dot*nx*REST;d.vy-=2*dot*ny*REST;}
-      });
-    });
+      }
+    }
   }
-
-  if(G.goalFreeze>0){G.goalFreeze-=dt;return;}
-
-  // Goal detection — ball center past goal line, x within posts
-  const b=G.ball;
-  const inGoalX = b.x > GOAL_X0 && b.x < GOAL_X1;
-  if(b.y < 0 && inGoalX) onGoal('red');
-  if(b.y > FH && inGoalX) onGoal('blue');
 }
 
-function collide(a,b){
-  const dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),min=a.r+b.r;
+function collideCore(a,b,H){
+  const dx=b.x-a.x,dy=b.y-a.y,dist=_len(dx,dy),min=a.r+b.r;
   if(dist>=min||dist<.001)return;
   const nx=dx/dist,ny=dy/dist;
   // Clamp penetration to max 40% of min to prevent position swap on deep overlap
-  const pen=Math.min((min-dist)*.52, min*0.4);
-
+  const pen=Math.min((min-dist)*.52,min*0.4);
   const bothCaptains=a.isCaptain&&b.isCaptain;
-  const aImmune=!bothCaptains&&a.isCaptain&&(b.isBall||(!b.isBall&&b.team!==a.team));
-  const bImmune=!bothCaptains&&b.isCaptain&&(a.isBall||(!a.isBall&&a.team!==b.team));
-
+  const aImmune=!bothCaptains&&a.isCaptain&&(b.isBall||b.team!==a.team);
+  const bImmune=!bothCaptains&&b.isCaptain&&(a.isBall||a.team!==b.team);
   if(!a.dragging&&!aImmune){a.x-=nx*pen;a.y-=ny*pen;}
   if(!b.dragging&&!bImmune){b.x+=nx*pen;b.y+=ny*pen;}
   const dvx=b.vx-a.vx,dvy=b.vy-a.vy,dot=dvx*nx+dvy*ny;
@@ -6052,26 +6104,39 @@ function collide(a,b){
   const j=-(1+REST)*dot/2;
   if(!a.dragging&&!aImmune){a.vx-=j*nx;a.vy-=j*ny;}
   if(!b.dragging&&!bImmune){b.vx+=j*nx;b.vy+=j*ny;}
+  if(H&&H.contact)H.contact(a,b);
+}
+function collide(a,b){collideCore(a,b,_physHooks);}
 
-  // Count ball touches for stats (always, regardless of foul mode)
-  if(G&&_shooter&&!_shooter.isBall){
-    const touchA=a===_shooter&&b.isBall;
-    const touchB=b===_shooter&&a.isBall;
-    if(touchA||touchB){
-      G._touchesSinceGoal=(G._touchesSinceGoal||0)+1;
-      _shooter.hitBall=true;
-    }
-  }
-
-  // Fouls
-  if(!CFG.fouls||!G.shotFired||!_shooter||_shooter.isBall||_shooter.foulCalled)return;
+// Game-side contact hook: touch stats + fouls (host / offline only)
+function _gameContact(a,b){
+  if(!G||!_shooter||_shooter.isBall)return;
+  if(isOnline&&!isHost)return;
+  const touchA=a===_shooter&&b.isBall, touchB=b===_shooter&&a.isBall;
+  if(touchA||touchB){G._touchesSinceGoal=(G._touchesSinceGoal||0)+1;_shooter.hitBall=true;}
+  if(!CFG.fouls||!G.shotFired||_shooter.foulCalled)return;
   const isA=a===_shooter,isB=b===_shooter;if(!isA&&!isB)return;
   const other=isA?b:a;
-  if(other.isBall){} // hitBall already set above
-  else if(other.team!==_shooter.team&&!_shooter.hitBall){
+  if(!other.isBall&&other.team!==_shooter.team&&!_shooter.hitBall){
     _shooter.foulCalled=true;
     applyFoul(_shooter);
   }
+}
+const _physHooks={klonk:()=>triggerKlonk(),contact:_gameContact};
+
+function physStep(dt){
+  const discs=G.discs;
+  for(let i=0;i<discs.length;i++){
+    const d=discs[i];
+    if(!d.fouled&&d.cooldown>0){d.cooldown-=dt;if(d.cooldown<=0){d.cooldown=0;d.canShoot=true;}}
+  }
+  physCore(G,discs.concat(G.ball),dt,_physHooks);
+  if(G.goalFreeze>0){G.goalFreeze-=dt;return;}
+  // Goal detection — ball center past goal line, x within posts
+  const b=G.ball;
+  const inGoalX=b.x>GOAL_X0&&b.x<GOAL_X1;
+  if(b.y<0&&inGoalX)onGoal('red');
+  if(b.y>FH&&inGoalX)onGoal('blue');
 }
 
 function foulFlash(team){
@@ -6228,7 +6293,7 @@ function shapeWallBounce(d, shape){
         d.x=cx+dx*t; d.y=cy+dy*t;
         // Normal = gradient of ellipse at surface point
         const gx=2*(d.x-cx)/(rx*rx), gy=2*(d.y-cy)/(ry*ry);
-        const glen=Math.hypot(gx,gy);
+        const glen=_len(gx,gy);
         if(glen<1e-6)break;
         const nx=gx/glen, ny=gy/glen;
         const dot=d.vx*nx+d.vy*ny;
@@ -6268,7 +6333,7 @@ function shapeWallBounce(d, shape){
       const val=dx*dx/(rx*rx)+dy*dy/(ry*ry);
       if(val>1){
         const nx=dx/(rx*rx), ny=dy/(ry*ry);
-        const nlen=Math.hypot(nx,ny);
+        const nlen=_len(nx,ny);
         if(nlen<0.0001)break;
         const nnx=nx/nlen, nny=ny/nlen;
         const t=1/Math.sqrt(nnx*nnx/(rx*rx)+nny*nny/(ry*ry));
@@ -6283,7 +6348,7 @@ function shapeWallBounce(d, shape){
 
 // Bounce disc off a line segment edge (side=-1: keep right, 1: keep left)
 function bounceOffLine(d, x1,y1, x2,y2, keepSide){
-  const ex=x2-x1, ey=y2-y1, len=Math.hypot(ex,ey);
+  const ex=x2-x1, ey=y2-y1, len=_len(ex,ey);
   const nx=-ey/len, ny=ex/len; // normal pointing inward (keepSide determines direction)
   const inx=nx*keepSide, iny=ny*keepSide; // inward normal
   // Distance of disc centre from line
@@ -6348,6 +6413,17 @@ function settled(){
 function onGoal(scorer){
   if(G.goalFreeze>0||G.over)return;
   G.goalFreeze=2.8;
+  if(isOnline&&!isHost){
+    // Guest: same physical effect as the host (keeps simulations identical);
+    // the score itself always comes from the host.
+    G.ball.vx*=0.3;G.ball.vy*=0.3;
+    if(!NETS.resim){
+      goalFlash(scorer,!!(G._lastShooterTeam&&G._lastShooterTeam!==scorer));
+      if(selectedGoalFx&&selectedGoalFx!=='none')spawnGoalExplosion(scorer);
+      NETS.lastFlashAt=performance.now();
+    }
+    return;
+  }
 
   // Detect own goal: scorer='red' means top goal was scored = blue team's goal
   // If the last shooter belongs to the scoring team, it's an own goal
@@ -6467,7 +6543,7 @@ function endGame(w){
       stats.red.ownGoals||0,stats.blue.ownGoals||0,
       elapsed);
     lbSyncOnline(); // share leaderboard with opponent
-  } else {
+  } else if(!isOnline){
     const won = botDifficulty ? (w==='red') : null;
     const myGoals = stats.red.goals||0;
     const myOwnGoals = stats.red.ownGoals||0;
@@ -6493,6 +6569,8 @@ function turnTick(dt){
   if(G.shotFired||G.waitingSettle){
     if(settled()){
       G.shotFired=false;G.waitingSettle=false;
+      // Online: stop the last slow crawl so both sides start the next turn from one exact state
+      if(isOnline&&isHost){G.discs.forEach(d=>{d.vx=0;d.vy=0;});G.ball.vx=0;G.ball.vy=0;}
       // Teleport any disc in goal at turn switch - with small delay
       const hasGoalDisc=G.discs.some(d=>!d.isBall&&!d.fouled&&
         ((d.y<0&&d.x>GOAL_X0&&d.x<GOAL_X1)||(d.y>FH&&d.x>GOAL_X0&&d.x<GOAL_X1)));
@@ -6508,6 +6586,7 @@ function turnTick(dt){
               d.vx=0;d.vy=0;
             }
           });
+          if(isOnline&&isHost)hostEpoch(false);
         },400);
       }
       G.activeTurn=G.activeTurn==='red'?'blue':'red';
@@ -6522,12 +6601,15 @@ function turnTick(dt){
       _shooter=null;
       resetZoom();
       updateHUD();
+      if(isOnline&&isHost)hostEpoch(false);
     }
     return;
   }
   if(G.turnLeft===Infinity)return;
   G.turnLeft-=dt;
-  if(G.turnLeft<=0){
+  // Online: give the remote player a short grace period so a last-second shot still counts
+  const _grace=(isOnline&&isHost&&G.activeTurn!==myTeam)?-0.4:0;
+  if(G.turnLeft<=_grace){
     G.turnLeft=0;
     // If bot didn't shoot, force a random shot to unfreeze
     if(botDifficulty&&G.activeTurn==='blue'&&!G.shotFired){
@@ -6570,111 +6652,144 @@ function resetZoom(){
 }
 
 // ════════════════════════════════════════════════════════
-//  P2P ONLINE SYNC (host only runs physics)
+//  ONLINE SYNC — host-authoritative deterministic lockstep with rollback
+//  Every shot (and every jump such as kickoff, foul, settle) starts an
+//  "epoch": the host sends the exact start state, then both sides run the
+//  same deterministic physics. ~10x/s the host sends check states; if the
+//  guest drifted it rewinds to that frame and re-simulates (no rubber-banding).
 // ════════════════════════════════════════════════════════
-function broadcastState(){
-  if(!isOnline||!isHost)return;
-  const r=v=>Math.round(v*10)/10; // 0.1 precision (was 0.2) — smoother decel
-  peerSend({type:'state',state:{
-    d:G.discs.map(d=>[r(d.x),r(d.y),r(d.vx),r(d.vy),d.canShoot?1:0,d.fouled?1:0]),
-    b:[r(G.ball.x),r(G.ball.y),r(G.ball.vx),r(G.ball.vy)],
-    at:G.activeTurn,tl:G.turnLeft===Infinity?-1:r(G.turnLeft),
-    sf:G.shotFired?1:0,ws:G.waitingSettle?1:0,gf:r(G.goalFreeze),
-    sr:G.scoreRed,sb:G.scoreBlue,
-    tm:G.timeLeft===Infinity?-1:r(G.timeLeft),ov:G.over?1:0,
-    kb:G.kickoffBarrier?1:0,
-    obs:G.obstacles&&CFG.movingObs?G.obstacles.map(o=>[r(o.x),r(o.y)]):null,
-    el:r(G._elapsed||0),kc:G.kickoffCount||0,
-  }});
+const NETS={e:0,f:0,hist:[],pending:false,pendingAt:0,lastCk:0,metaTimer:0,lastFlashAt:0,resim:false,waitPeer:false,waitSince:0};
+function _bodies(){
+  const out=[];
+  for(const d of G.discs)out.push(d.x,d.y,d.vx,d.vy);
+  const b=G.ball;out.push(b.x,b.y,b.vx,b.vy);
+  return out;
 }
-
-function applyState(s){
-  if(!G)return;
-  const discs=s.d||s.discs;
-  const ball=s.b||s.ball;
-  const activeTurn=s.at||s.activeTurn;
-  const turnLeft=s.tl!==undefined?s.tl:s.turnLeft;
-  const shotFired=s.sf!==undefined?!!s.sf:s.shotFired;
-  const waitingSettle=s.ws!==undefined?!!s.ws:s.waitingSettle;
-  const goalFreeze=s.gf!==undefined?s.gf:s.goalFreeze;
-  const scoreRed=s.sr!==undefined?s.sr:s.scoreRed;
-  const scoreBlue=s.sb!==undefined?s.sb:s.scoreBlue;
-  const timeLeft=s.tm!==undefined?s.tm:s.timeLeft;
-  const over=s.ov!==undefined?!!s.ov:s.over;
-  const obs=s.obs;
-  const elapsed=s.el!==undefined?s.el:s.elapsed;
-  const kickoffCount=s.kc!==undefined?s.kc:s.kickoffCount;
-  const kickoffBarrier=s.kb!==undefined?!!s.kb:G.kickoffBarrier;
-
-  const newKickoff=(kickoffCount||0)>(G.kickoffCount||0);
-  if(!discs)return;
-  if(discs.length!==G.discs.length||newKickoff){
-    const kickSeed=G.obstacleSeed+(kickoffCount||0)*997;
-    G.discs=mkDiscs(CFG.n,(_currentChallenge&&botDifficulty)?5:CFG.n,kickSeed+1);
-    G.kickoffCount=kickoffCount||0;
-    if(kickoffCount>0&&G.obstacles.length>0)
-      G.obstacles.forEach(ob=>{ob.originX=undefined;});
+function _histEntry(){const h=_bodies();h.push(G.goalFreeze,G._elapsed||0);return h;}
+function _loadState(b,gf,el){
+  if(!b||b.length!==(G.discs.length+1)*4)return false;
+  let i=0;
+  for(const d of G.discs){d.x=b[i++];d.y=b[i++];d.vx=b[i++];d.vy=b[i++];}
+  const ball=G.ball;ball.x=b[i++];ball.y=b[i++];ball.vx=b[i++];ball.vy=b[i++];
+  if(gf!==undefined)G.goalFreeze=gf;
+  if(el!==undefined)G._elapsed=el;
+  return true;
+}
+function _netMeta(){
+  return{at:G.activeTurn,tl:G.turnLeft===Infinity?-1:Math.max(0,G.turnLeft),
+    sf:G.shotFired?1:0,ws:G.waitingSettle?1:0,sr:G.scoreRed,sb:G.scoreBlue,
+    tm:G.timeLeft===Infinity?-1:G.timeLeft,ov:G.over?1:0,kb:G.kickoffBarrier?1:0,
+    kc:G.kickoffCount||0,gg:G.goldenGoalActive?1:0,st:G._lastShooterTeam||null,
+    cs:G.discs.map(d=>(d.canShoot?1:0)+(d.fouled?2:0)).join('')};
+}
+function _applyMeta(m){
+  if(!m||!G)return;
+  if((m.kc||0)!==(G.kickoffCount||0)){
+    // New kickoff: formations are seeded, so both sides build identical discs
+    G.kickoffCount=m.kc||0;
+    G.discs=mkDiscs(CFG.n,CFG.n,G.obstacleSeed+G.kickoffCount*997+1);
+    _drag=null;
   }
-  discs.forEach((sd,i)=>{
-    if(i>=G.discs.length)return;
-    const d=G.discs[i];
-    if(Array.isArray(sd)){
-      const nx=sd[0],ny=sd[1],nvx=sd[2],nvy=sd[3];
-      // Large jump = reset (kickoff/goal) — snap directly
-      const dist=Math.hypot(d.x-nx,d.y-ny);
-      if(dist>120){d.x=nx;d.y=ny;d.vx=nvx;d.vy=nvy;}
-      // Set correction targets for gentle blend in loop
-      d.tx=nx;d.ty=ny;d.tvx=nvx;d.tvy=nvy;
-      d.canShoot=!!sd[4];d.fouled=!!sd[5];
-    } else {
-      const dist=Math.hypot(d.x-sd.x,d.y-sd.y);
-      if(dist>120){d.x=sd.x;d.y=sd.y;}
-      d.tx=sd.x;d.ty=sd.y;
-      if(sd.vx!==undefined){d.tvx=sd.vx;d.tvy=sd.vy;}
-      d.canShoot=sd.canShoot;d.fouled=sd.fouled;
-    }
-  });
-  if(Array.isArray(ball)){
-    const dist=Math.hypot(G.ball.x-ball[0],G.ball.y-ball[1]);
-    if(dist>120){G.ball.x=ball[0];G.ball.y=ball[1];G.ball.vx=ball[2];G.ball.vy=ball[3];}
-    G.ball.tx=ball[0];G.ball.ty=ball[1];G.ball.tvx=ball[2];G.ball.tvy=ball[3];
-  } else if(ball){
-    const dist=Math.hypot(G.ball.x-ball.x,G.ball.y-ball.y);
-    if(dist>120){G.ball.x=ball.x;G.ball.y=ball.y;}
-    G.ball.tx=ball.x;G.ball.ty=ball.y;
-    if(ball.vx!==undefined){G.ball.tvx=ball.vx;G.ball.tvy=ball.vy;}
+  G.activeTurn=m.at;
+  G.turnLeft=m.tl<0?Infinity:m.tl;
+  G.shotFired=!!m.sf;G.waitingSettle=!!m.ws;
+  G.scoreRed=m.sr;G.scoreBlue=m.sb;
+  G.timeLeft=m.tm<0?Infinity:m.tm;
+  G.kickoffBarrier=!!m.kb;
+  G.goldenGoalActive=!!m.gg;
+  G._lastShooterTeam=m.st;
+  if(m.cs&&m.cs.length===G.discs.length){
+    G.discs.forEach((d,i)=>{const v=+m.cs[i];d.canShoot=!!(v&1);d.fouled=!!(v&2);});
   }
-  G.activeTurn=activeTurn;
-  G.turnLeft=turnLeft<0?Infinity:turnLeft;
-  G.shotFired=shotFired;G.waitingSettle=waitingSettle;G.goalFreeze=goalFreeze;
-  G.kickoffBarrier=kickoffBarrier;
-  G.scoreRed=scoreRed;G.scoreBlue=scoreBlue;
-  G.timeLeft=timeLeft<0?Infinity:timeLeft;
-  if(elapsed!==undefined) G._elapsed=elapsed;
-  if(over&&!G.over) G.over=true;
-  if(obs&&G.obstacles&&obs.length===G.obstacles.length){
-    obs.forEach((o,i)=>{
-      if(Array.isArray(o)){G.obstacles[i].tx=o[0];G.obstacles[i].ty=o[1];}
-      else{G.obstacles[i].tx=o.x;G.obstacles[i].ty=o.y;}
-    });
-  }
+  if(m.ov&&!G.over)G.over=true;
+  if(_drag&&(!_drag.disc.canShoot||G.activeTurn!==myTeam)){_drag.disc.dragging=false;_drag=null;}
   updateHUD();
 }
 
+// ── Host side ──
+function hostEpoch(ack){
+  if(!isOnline||!isHost||!G)return;
+  NETS.e++;NETS.f=0;NETS.lastCk=0;NETS.metaTimer=0;
+  peerSend({type:'ep',e:NETS.e,b:_bodies(),gf:G.goalFreeze,el:G._elapsed||0,m:_netMeta(),
+    ob:G.obstacles,ack:ack?1:0});
+}
+function broadcastState(){hostEpoch(false);} // legacy name
+function hostNetTick(rawDt){
+  const moving=G.ball.vx||G.ball.vy||G.discs.some(d=>d.vx||d.vy);
+  NETS.metaTimer+=rawDt;
+  if(moving){
+    if(NETS.f-NETS.lastCk>=6){
+      NETS.lastCk=NETS.f;NETS.metaTimer=0;
+      peerSend({type:'ck',e:NETS.e,f:NETS.f,b:_bodies(),gf:G.goalFreeze,el:G._elapsed||0,m:_netMeta()});
+    }
+  } else if(NETS.metaTimer>0.4){
+    NETS.metaTimer=0;
+    peerSend({type:'ck',e:NETS.e,f:NETS.f,m:_netMeta()});
+  }
+}
 function applyGuestShot(msg){
   if(!G||!G.discs)return;
   const d=G.discs.find(x=>x.team==='blue'&&x.idx===msg.idx);
-  if(!d||!d.canShoot||d.fouled)return;
-  if(G.activeTurn!=='blue'||G.shotFired||G.waitingSettle)return;
-  // Use exact position guest reported to stay in sync
-  if(msg.x!==undefined&&Math.hypot(d.x-msg.x,d.y-msg.y)<30){d.x=msg.x;d.y=msg.y;}
-  d.vx=msg.vx;d.vy=msg.vy;d.canShoot=false;d.cooldown=COOLDOWN;
-  d.foulCalled=false;d.hitBall=false;_shooter=d;
+  let vx=+msg.vx,vy=+msg.vy;
+  const ok=d&&d.canShoot&&!d.fouled&&G.activeTurn==='blue'&&!G.shotFired&&!G.waitingSettle&&
+    !G.over&&G.goalFreeze<=0&&isFinite(vx)&&isFinite(vy);
+  if(!ok){hostEpoch(false);return;} // reject → guest snaps back to the true state
+  const max=SHOOT_BASE*CFG.speedMult*1.0001,sp=_len(vx,vy);
+  if(sp>max){vx*=max/sp;vy*=max/sp;}
+  d.vx=vx;d.vy=vy;d.canShoot=false;d.cooldown=COOLDOWN;
+  d.foulCalled=false;d.hitBall=false;_shooter=d;G._lastShooterTeam='blue';
   savePreShotSnapshot();
   G.shotFired=true;G.turnLeft=0;
   G.discs.forEach(x=>{if(x.team==='blue')x.canShoot=false;});
-  // Immediately broadcast new state so guest stays in sync
-  broadcastState();
+  hostEpoch(true);
+}
+
+// ── Guest side ──
+function guestStep(){
+  if(G.goalFreeze<=0)G._elapsed=(G._elapsed||0)+FIXED_DT;
+  physStep(FIXED_DT);
+  NETS.f++;
+  if(NETS.f<2400)NETS.hist[NETS.f]=_histEntry();
+}
+function guestResim(target){
+  NETS.resim=true;
+  let guard=0;
+  while(NETS.f<target&&guard++<2400)guestStep();
+  NETS.resim=false;
+}
+function guestOnEpoch(msg){
+  if(!G)return;
+  const wasPending=NETS.pending,n=NETS.f;
+  NETS.pending=false;
+  _applyMeta(msg.m);
+  if(msg.ob)G.obstacles=msg.ob.map(o=>Object.assign({},o));
+  _loadState(msg.b,msg.gf,msg.el);
+  NETS.e=msg.e;NETS.f=0;NETS.hist=[_histEntry()];
+  // Our own shot was confirmed: replay it from the host's exact start state up to
+  // where our prediction already is — identical physics means no visible change.
+  if(wasPending&&msg.ack&&n>0){guestResim(n);return;}
+  // Host-initiated epoch: we receive it one-way-latency late → catch up those frames
+  // right away, so later check states find us level or ahead (never jumping forward).
+  const lag=Math.min(30,Math.round((NET.rtt||80)/2000*60)+1);
+  guestResim(lag);
+}
+function _histDiff(h,b){
+  let m=0;
+  for(let i=0;i<b.length;i++){const v=Math.abs(h[i]-b[i]);if(v>m)m=v;}
+  return m;
+}
+function guestOnCheck(msg){
+  if(!G||NETS.pending)return; // wait for our shot to be acknowledged
+  _applyMeta(msg.m);
+  if(!msg.b||msg.e!==NETS.e)return;
+  if(msg.f>=NETS.f){ // we are behind (or exactly there) → take the host state
+    _loadState(msg.b,msg.gf,msg.el);NETS.f=msg.f;NETS.hist[msg.f]=_histEntry();return;
+  }
+  const h=NETS.hist[msg.f];
+  if(h&&_histDiff(h,msg.b)<0.01)return; // in sync
+  const target=NETS.f;
+  _loadState(msg.b,msg.gf,msg.el);NETS.f=msg.f;NETS.hist[msg.f]=_histEntry();
+  guestResim(target);
 }
 
 // ════════════════════════════════════════════════════════
@@ -6687,6 +6802,9 @@ function updateHUD(){
   const tt=document.getElementById('turn-top');if(tt)tt.classList.toggle('active-turn',ba||ra);
 
   // Update banner scores
+  const key=G.scoreRed+'|'+G.scoreBlue+'|'+paused;
+  if(updateHUD._k===key)return;
+  updateHUD._k=key;
   const hsr=document.getElementById('hud-score-red');if(hsr)hsr.textContent=G.scoreRed;
   const hsb=document.getElementById('hud-score-blue');if(hsb)hsb.textContent=G.scoreBlue;
 
@@ -6750,6 +6868,7 @@ function applyFoul(foulerDisc){
   G.discs.forEach(d=>{d.canShoot=false;d.vx=0;d.vy=0;});
   G.discs.forEach(d=>{if(d.team===G.activeTurn&&!d.fouled){d.canShoot=true;d.cooldown=0;}});
   _shooter=null;_preShotSnapshot=null;
+  if(isOnline&&isHost)G._needSync=true; // positions jumped → new epoch after this physics step
   updateHUD();
 }
 
@@ -6768,67 +6887,88 @@ function computeT(){
 function px(x){return(x*_sc+_ox)*DPR;} function py(y){return(y*_sc+_oy)*DPR;} function pr(r){return r*_sc*DPR;}
 function toS(lx,ly){return{sx:lx*_sc+_ox,sy:ly*_sc+_oy};}
 
-function draw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+// Static layer (background, pitch, lines, goals) is rendered once into an offscreen
+// canvas and only redrawn when size, zoom, colours or field change.
+let _staticCv=null,_staticKey='';
+function _staticLayerKey(shape){
+  return canvas.width+'|'+canvas.height+'|'+DPR+'|'+_currentPad.toFixed(2)+'|'+selectedBg+'|'+selectedField+'|'+
+    teamColorRed+'|'+teamColorBlue+'|'+((isOnline&&myTeam==='blue')?1:0)+'|'+
+    (shape?shape.type+':'+(shape.seed||0):'rect');
+}
+function _flipForGuest(){
+  if(isOnline&&myTeam==='blue'){
+    ctx.translate(canvas.width/2,canvas.height/2);
+    ctx.rotate(Math.PI);
+    ctx.translate(-canvas.width/2,-canvas.height/2);
+  }
+}
+function _renderStatic(shape,clip){
+  if(!_staticCv)_staticCv=document.createElement('canvas');
+  if(_staticCv.width!==canvas.width||_staticCv.height!==canvas.height){_staticCv.width=canvas.width;_staticCv.height=canvas.height;}
+  const main=ctx;
+  ctx=_staticCv.getContext('2d');
+  try{
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,_staticCv.width,_staticCv.height);
+    ctx.save();
+    _flipForGuest();
+    if(clip){
+      ctx.save();
+      ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=pr(22);
+      ctx.fillStyle=getFieldBaseColor();ctx.fill(clip);
+      ctx.restore();
+      drawGoalsOnly();
+      ctx.save();ctx.clip(clip);
+      drawGrassStripes();drawField(true);
+      ctx.restore();
+    } else {
+      drawBackground();
+      ctx.save();
+      ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=pr(18);
+      ctx.fillStyle=getFieldBaseColor();ctx.fillRect(px(0),py(0),FW*_sc*DPR,FH*_sc*DPR);
+      ctx.restore();
+      drawGrassStripes();
+      drawField(true);
+      {const halfY=Math.round(py(FH/2));ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(px(0)),halfY-Math.round(1.5*DPR),Math.round(FW*_sc*DPR),Math.max(2,Math.round(3*DPR)));}
+      drawGoalsOnly();
+    }
+    ctx.restore();
+  } finally { ctx=main; }
+}
 
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,canvas.width,canvas.height);
   computeT();
+
+  const shape=G?G.fieldShape:null;
+  const clip=shape?buildFieldClip(shape):null;
+  const key=_staticLayerKey(clip?shape:null);
+  if(key!==_staticKey){_renderStatic(clip?shape:null,clip);_staticKey=key;}
 
   const shx=_shake>0?(Math.random()-.5)*_shake*DPR:0;
   const shy=_shake>0?(Math.random()-.5)*_shake*DPR:0;
   ctx.save();
   if(_shake>0)ctx.translate(shx,shy);
-
+  ctx.drawImage(_staticCv,0,0);
   // For guest (blue team), flip canvas 180° so blue is always at bottom
-  if(isOnline && myTeam==='blue'){
-    ctx.translate(canvas.width/2, canvas.height/2);
-    ctx.rotate(Math.PI);
-    ctx.translate(-canvas.width/2, -canvas.height/2);
-  }
+  _flipForGuest();
 
-  const shape=G?G.fieldShape:null;
-
-  if(shape){
-    const clip=buildFieldClip(shape);
-    if(clip){
-      // 1. Dark field shadow
-      ctx.save();
-      ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=pr(22);
-      ctx.fillStyle=getFieldBaseColor();ctx.fill(clip);
-      ctx.shadowBlur=0;ctx.restore();
-
-      // 2. Goals FIRST — behind grass and players
-      drawGoalsOnly();
-
-      // 3. Grass + field lines + discs clipped to shape (covers goal net area inside field)
-      ctx.save();
-      ctx.clip(clip);
-      drawGrassStripes();
-      drawField(true);
-      if(G){drawObstacles();drawDiscs();drawSling();drawBotCountdown();drawChatBubbles();}
-    
-      ctx.restore();
-
-      // 4. Shape outline on top
-      ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3.5*DPR;
-      ctx.stroke(clip);
-    } else { drawFallback(); }
+  if(clip){
+    ctx.save();
+    ctx.clip(clip);
+    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs();drawSling();drawBotCountdown();}
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3.5*DPR;
+    ctx.stroke(clip);
+    if(G)drawFieldScoresScreen();
+    drawGoalParticles();
   } else {
-    // Layer 0: Background
-    drawBackground();
-    ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=pr(18);
-    ctx.fillStyle=getFieldBaseColor();ctx.fillRect(px(0),py(0),FW*_sc*DPR,FH*_sc*DPR);
-    ctx.shadowBlur=0;
-    // Layer 1: Field surface, lines, goals
-    drawGrassStripes();
-    drawField(true);
-    {const halfY=Math.round(py(FH/2));ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(px(0)),halfY-Math.round(1.5*DPR),Math.round(FW*_sc*DPR),Math.max(2,Math.round(3*DPR)));}
-    drawGoalsOnly();
     drawKickoffBarrier();
-    // Layer 2: Scores + time — drawn before discs so players appear on top
+    // Scores + time — drawn before discs so players appear on top
     if(G) drawFieldScoresScreen();
-    // Layer 3: Obstacles, trails, discs, ball
     if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs(false);drawSling();drawBotCountdown();}
-    if(!isOnline||isHost)drawGoalParticles();
+    drawGoalParticles();
   }
 
   ctx.restore();
@@ -7945,23 +8085,23 @@ function pointerUp(e){
   const vx=Math.cos(angle)*spd,vy=Math.sin(angle)*spd;
   d.dragging=false;
   if(isOnline&&!isHost){
-    // Apply shot locally immediately (optimistic) — host will confirm via state
+    // Predict our own shot instantly; the host confirms it with the exact same start
+    // state, so the deterministic replay matches what we already see.
     d.vx=vx;d.vy=vy;d.canShoot=false;d.cooldown=COOLDOWN;
-    d.tx=d.x;d.ty=d.y; // reset interpolation target
-    G.shotFired=true;G.turnLeft=0;
+    G.shotFired=true;G.turnLeft=0;G._lastShooterTeam=myTeam;
     G.discs.forEach(x=>{if(x.team===G.activeTurn)x.canShoot=false;});
-    peerSend({type:'shoot',idx:d.idx,vx,vy,x:d.x,y:d.y});
+    NETS.pending=true;NETS.pendingAt=performance.now();NETS.f=0;NETS.hist=[_histEntry()];
+    peerSend({type:'shoot',idx:d.idx,vx,vy,e:NETS.e});
     _drag=null;
     updateHUD();
   } else {
     d.vx=vx;d.vy=vy;d.canShoot=false;d.cooldown=COOLDOWN;
-    d.foulCalled=false;d.hitBall=false;_shooter=d;
+    d.foulCalled=false;d.hitBall=false;_shooter=d;G._lastShooterTeam=d.team;
     savePreShotSnapshot();
     _drag=null;
     G.shotFired=true;G.turnLeft=0;
     G.discs.forEach(x=>{if(x.team===G.activeTurn)x.canShoot=false;});
-    // Broadcast immediately so guest starts physics with correct velocity at once
-    if(isOnline&&isHost) broadcastState();
+    if(isOnline&&isHost)hostEpoch(false);
     updateHUD();
   }
 }
@@ -8015,7 +8155,9 @@ function launchGame(seed){
   showScr('s-game');
   resizeCanvas();
   _zoomed=false;_currentPad=PAD_NORMAL;_targetPad=PAD_NORMAL;
-  G=newGame(seed);paused=false;lastTs=0;_drag=null;_shooter=null;
+  G=newGame(seed);paused=false;lastTs=0;_drag=null;_shooter=null;_physAccum=0;
+  NETS.e=0;NETS.f=0;NETS.hist=[];NETS.pending=false;NETS.lastCk=0;NETS.metaTimer=0;
+  if(!isOnline||isHost)NETS.waitPeer=NETS.waitPeer&&isOnline;
   const ovWin=document.getElementById('ov-win');if(ovWin)ovWin.classList.remove('on');
   const ovPause=document.getElementById('ov-pause');if(ovPause)ovPause.classList.remove('on');
   const gf=document.getElementById('goal-flash');if(gf)gf.classList.remove('on');
@@ -8025,6 +8167,8 @@ function launchGame(seed){
   updateHUD();
   updateHudNames();
   updateHudSwatches();
+  updateHUD._k=null;
+  updateNetBadge();
   _adminCfg._synced=false;
   if(_adminMode){
     _adminSyncFromBot();
@@ -8033,8 +8177,6 @@ function launchGame(seed){
   animId=requestAnimationFrame(loop);
 }
 
-let _guestPredictUntil=0; // timestamp until guest runs local physics
-let _stateTimer=0;
 let _physAccum=0;
 const FIXED_DT=1/60;
 
@@ -8045,9 +8187,12 @@ function loop(ts){
   lastTs=ts;
 
   if(!paused&&!G.over){
-    // Only host runs physics — guest interpolates smoothly toward host positions
     if(!isOnline||isHost){
-      _physAccum+=rawDt;
+      // Online host waits (max 10s) until the guest has the game open
+      if(isOnline&&NETS.waitPeer&&performance.now()-NETS.waitSince>10000)NETS.waitPeer=false;
+      const hold=isOnline&&NETS.waitPeer;
+      if(hold)_physAccum=0;
+      else _physAccum+=rawDt;
       let steps=0;
       while(_physAccum>=FIXED_DT&&steps<4){
         _physAccum-=FIXED_DT;steps++;
@@ -8057,54 +8202,36 @@ function loop(ts){
             G.timeLeft-=dt;
             if(G.timeLeft<=0){
               G.timeLeft=0;
-              if(isHost||!isOnline){
-                const winner=G.scoreRed>G.scoreBlue?'red':G.scoreBlue>G.scoreRed?'blue':null;
-                if(winner){endGame(winner);}
-                else if(CFG.goldenGoal&&!G.goldenGoalActive){G.goldenGoalActive=true;G.timeLeft=Infinity;_showOvertimeBanner();}
-                else if(!CFG.goldenGoal&&(isHost||!isOnline)){endGame('draw');}
-              }
+              const winner=G.scoreRed>G.scoreBlue?'red':G.scoreBlue>G.scoreRed?'blue':null;
+              if(winner){endGame(winner);}
+              else if(CFG.goldenGoal&&!G.goldenGoalActive){G.goldenGoalActive=true;G.timeLeft=Infinity;_showOvertimeBanner();}
+              else if(!CFG.goldenGoal){endGame('draw');}
             }
           }
-          if(!G.over){G._elapsed=(G._elapsed||0)+dt;physStep(dt);turnTick(dt);if(botDifficulty)botThink(dt);}
-        } else { physStep(dt); }
+          if(!G.over){
+            G._elapsed=(G._elapsed||0)+dt;physStep(dt);NETS.f++;
+            turnTick(dt);
+            if(botDifficulty)botThink(dt);
+          }
+        } else {physStep(dt);NETS.f++;}
+        if(G._needSync){G._needSync=false;hostEpoch(false);}
+        if(G.over)break;
       }
-      // Host: broadcast state at adaptive rate
-      _stateTimer+=rawDt;
-      const ballSpeed=Math.hypot(G.ball.vx,G.ball.vy);
-      const ballMoving=ballSpeed>0.3;
-      const ballSlowing=ballSpeed>0.05&&ballSpeed<2; // deceleration phase — most visible lag
-      const interval=ballMoving?(ballSlowing?0.03:0.05):0.2; // 33fps slowing, 20fps moving, 5fps still
-      if(_stateTimer>interval){_stateTimer=0;broadcastState();}
+      if(_physAccum>FIXED_DT*4)_physAccum=0; // drop backlog after a stall
+      if(isOnline&&isHost&&!hold)hostNetTick(rawDt);
     } else {
-      // Guest always runs full physics — same as host
-      // Server state is used only for gentle correction, not direct positioning
+      // Guest: identical deterministic physics, corrected by host check states (rollback)
+      if(NETS.pending&&performance.now()-NETS.pendingAt>5000){NETS.pending=false;peerSend({type:'sync_req'});}
       _physAccum+=rawDt;
       let steps=0;
-      while(_physAccum>=FIXED_DT&&steps<4){
-        _physAccum-=FIXED_DT;steps++;
-        physStep(FIXED_DT);
-        turnTick(FIXED_DT);
-      }
-      // Gentle server correction: blend toward host positions
-      // Only correct if there's meaningful drift — don't fight local physics
-      [...G.discs,G.ball].forEach(d=>{
-        if(d.tx===undefined)return;
-        const dx=d.tx-d.x, dy=d.ty-d.y, dist=Math.hypot(dx,dy);
-        if(dist>120){
-          // Large jump = kickoff/goal reset — snap immediately
-          d.x=d.tx;d.y=d.ty;
-          if(d.tvx!==undefined){d.vx=d.tvx;d.vy=d.tvy;}
-        } else if(dist>8){
-          // Gentle correction blend — 15% per frame toward host
-          // Enough to fix drift, not enough to cause visible jitter
-          const k=Math.min(0.15, dist/800);
-          d.x+=dx*k;d.y+=dy*k;
-          if(d.tvx!==undefined){d.vx+=(d.tvx-d.vx)*k;d.vy+=(d.tvy-d.vy)*k;}
-        }
-      });
-      // Sync game state flags from host (scores, turns, time)
+      while(_physAccum>=FIXED_DT&&steps<8){_physAccum-=FIXED_DT;steps++;guestStep();}
+      if(_physAccum>FIXED_DT*8)_physAccum=0;
+      // Smooth local clocks between host updates
+      if(G.goalFreeze<=0&&G.timeLeft!==Infinity)G.timeLeft=Math.max(0,G.timeLeft-rawDt);
+      if(!G.shotFired&&!G.waitingSettle&&G.turnLeft!==Infinity)G.turnLeft=Math.max(0,G.turnLeft-rawDt);
     }
     _currentPad+=(_targetPad-_currentPad)*Math.min(1,rawDt*12);
+    if(Math.abs(_targetPad-_currentPad)<0.05)_currentPad=_targetPad;
     if(_shake>0)_shake=Math.max(0,_shake-rawDt*60);
     if(_klonkCooldown>0)_klonkCooldown=Math.max(0,_klonkCooldown-rawDt);
     if(G&&selectedTrail&&selectedTrail!=='none'&&(!isOnline||isHost)){
@@ -8121,6 +8248,17 @@ function loop(ts){
   animId=requestAnimationFrame(loop);
 }
 syncSl('goals');syncSl('spd');
+
+// Invite link (?join=CODE): open the join screen and connect right away
+(function(){
+  try{
+    const q=new URLSearchParams(location.search).get('join');
+    if(!q)return;
+    const code=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+    history.replaceState(null,'',location.pathname);
+    if(code.length>=4)setTimeout(()=>showJoin(code),300);
+  }catch(e){}
+})();
 
 </script>
 </body>
