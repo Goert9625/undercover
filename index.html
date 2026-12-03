@@ -65,6 +65,11 @@ label{font-weight:700}
 .order button::before{content:counter(o) ". ";font-family:var(--f-mono);font-size:.8rem;opacity:.7}
 .order button.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .order button.done{opacity:.5;text-decoration:line-through}
+.joker{margin-top:6px;border:2px dashed var(--accent);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.jhint{font-family:var(--f-mono);font-size:1.4rem;letter-spacing:.05em;margin-top:4px;overflow-wrap:anywhere}
+.jlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.jlist .toggle{align-items:flex-start;font-weight:400}
+.jlist .toggle input{flex-shrink:0;margin-top:2px}
 .pairin{display:flex;align-items:center;gap:8px}
 .hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hl .panel{gap:4px;padding:12px}
@@ -138,7 +143,7 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const APP_VERSION = 5; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 6; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -163,6 +168,7 @@ let S = {
   gid: store.get("gid","g1"),
   undercover: store.get("undercover",1),
   white: store.get("white",false),
+  joker: Object.assign({on:false,freq:"normal",len:false,types:{}}, store.get("joker",{})),
   cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.slice());CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
   used: store.get("used",[]),
   blocked: store.get("blocked",[]),
@@ -192,7 +198,7 @@ const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe")
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
-function save(){ ["groups","gid","undercover","white","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
+function save(){ ["groups","gid","undercover","white","joker","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
 function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
 // Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
@@ -276,6 +282,57 @@ function words(){
           :`<button class="ghost small" data-wtog="${esc(k)}">${bl?"Zurückholen":"Aussortieren"}</button>`}</li>`;}).join("")}</ul></details>`;}).join("")}
   <button class="primary" id="wback">Zurück</button>`;
 }
+// ---------- Joker ----------
+// who: welche Rollen den Joker bekommen können
+const JOKERS={
+  letter:{name:"Anfangsbuchstabe",who:["white"],desc:"Mr. White sieht den ersten Buchstaben des Zivilisten-Worts"},
+  hunch:{name:"Ahnung",who:["spy"],desc:"Undercover erfährt, dass er Undercover ist"},
+  trust:{name:"Vertrauensperson",who:["civ","spy","white"],desc:"Zeigt einen Spieler, der sicher Zivilist ist"},
+  shield:{name:"Schutzschild",who:["civ","spy","white"],desc:"Übersteht einen Rauswurf, die Rolle bleibt geheim"},
+  second:{name:"Zweite Chance",who:["spy"],desc:"Undercover darf beim Rauswurf das Wort raten"},
+};
+const JFREQ={rare:[.25,"Selten"],normal:[.5,"Normal"],always:[1,"Immer"]};
+const jOn=k=>S.joker.types[k]!==false;
+function dealJoker(list){
+  if(!S.joker.on||Math.random()>=(JFREQ[S.joker.freq]||JFREQ.normal)[0]) return;
+  const opts=shuffle(Object.keys(JOKERS).filter(jOn));
+  for(const k of opts){
+    const cand=list.filter(p=>JOKERS[k].who.includes(p.role));
+    if(!cand.length) continue;
+    const p=cand[Math.floor(Math.random()*cand.length)];
+    p.joker=k;
+    if(k==="trust"){const civs=list.filter(x=>x.role==="civ"&&x!==p);p.trust=civs[Math.floor(Math.random()*civs.length)].name;}
+    return;
+  }
+}
+function wordHint(w){
+  if(!S.joker.len) return `${esc(w[0].toUpperCase())} …`;
+  return [...w].map((c,i)=>i===0?esc(c.toUpperCase()):/[\p{L}\p{N}]/u.test(c)?"_":c===" "?"&nbsp;&nbsp;":esc(c)).join(" ");
+}
+function jokerBox(p,r){
+  if(!p.joker) return "";
+  const t={
+    letter:`Das Wort der Zivilisten beginnt so:<div class="jhint">${wordHint(r.civWord)}</div>`,
+    hunch:`Du bist <strong>Undercover</strong>. Die anderen haben ein ähnliches, aber anderes Wort.`,
+    trust:`<strong>${esc(p.trust)}</strong> ist sicher Zivilist.`,
+    shield:`Wirst du rausgewählt, bleibst du einmal im Spiel, und deine Rolle bleibt geheim.`,
+    second:`Du bist <strong>Undercover</strong>. Wirst du rausgewählt, darfst du das Wort der Zivilisten raten. Triffst du, gewinnen die Agenten.`,
+  }[p.joker];
+  return `<div class="joker"><div class="eyebrow">🃏 Joker: ${JOKERS[p.joker].name}</div><div>${t}</div></div>`;
+}
+function jokerPanel(){
+  const J=S.joker, hasW=S.white;
+  return `<section class="panel">
+    <label class="toggle"><input type="checkbox" id="jon" ${J.on?"checked":""}> Joker verteilen</label>
+    ${J.on?`<div class="muted">Pro Runde bekommt höchstens ein zufälliger Spieler einen Joker. Er sieht ihn geheim zusammen mit seinem Wort.</div>
+    <div><div class="eyebrow">Häufigkeit</div><div class="chips">${Object.entries(JFREQ).map(([k,[,l]])=>`<button class="chip" data-jfreq="${k}" aria-pressed="${J.freq===k}">${l}</button>`).join("")}</div></div>
+    <div><div class="eyebrow">Joker im Spiel</div><ul class="jlist">${Object.entries(JOKERS).map(([k,j])=>`<li><label class="toggle"><input type="checkbox" data-jtype="${k}" ${jOn(k)?"checked":""}>
+      <span><strong>${j.name}</strong><br><span class="muted">${j.desc}${k==="letter"&&!hasW?" (nur wenn Mr. White mitspielt)":""}</span></span></label></li>`).join("")}</ul></div>
+    ${jOn("letter")?`<label class="toggle"><input type="checkbox" id="jlen" ${J.len?"checked":""}> Anfangsbuchstabe zeigt auch die Wortlänge</label>`:""}
+    `:""}
+  </section>`;
+}
+
 function stats(){
   const g=grp(), all=Object.entries(g.stats||{}).filter(([,s])=>s.games>0);
   const pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
@@ -308,7 +365,7 @@ function stats(){
 }
 
 // ---------- Datensicherung ----------
-const BKEYS=["groups","gid","undercover","white","cats","known","used","blocked","custom","theme"];
+const BKEYS=["groups","gid","undercover","white","joker","cats","known","used","blocked","custom","theme"];
 const fmtDate=iso=>{try{return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return "?"}};
 async function exportData(){
   save();
@@ -373,6 +430,7 @@ function setup(){
     <label class="toggle"><input type="checkbox" id="white" ${S.white?"checked":""}> Mr. White mitspielen (bekommt kein Wort)</label>
     <div class="muted">${n-imp} Zivilisten · ${S.undercover} Undercover${S.white?" · 1 Mr. White":""}</div>
   </section>
+  ${jokerPanel()}
   <section class="panel">
     <div class="row spread"><label>Kategorien</label><span class="muted">${avail} Begriffspaare</span></div>
     <div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
@@ -398,6 +456,7 @@ function setup(){
     <p>Reihum sagt jeder ein Wort, das seinen Begriff beschreibt, ohne ihn zu verraten. Danach wird diskutiert und abgestimmt, wer rausfliegt.</p>
     <p>Zivilisten gewinnen, wenn alle Agenten und Mr. White raus sind. Die Agenten gewinnen, wenn nur noch ein Zivilist übrig ist. Fliegt Mr. White raus, darf er das Wort der Zivilisten raten und gewinnt bei Treffer sofort. Undercover-Agenten dürfen nicht raten.</p>
     <p>Punkte: Zivilisten 2, Undercover 10, Mr. White 6.</p>
+    <p>Joker (wenn eingeschaltet): Ein zufälliger Spieler bekommt beim Verteilen geheim einen Vorteil, z. B. den Anfangsbuchstaben für Mr. White oder ein Schutzschild. Schutzschild und Zweite Chance setzt die App beim Rauswurf automatisch ein.</p>
   </details>
   <div class="progress" style="text-align:center">Version ${APP_VERSION}</div>`;
 }
@@ -419,6 +478,7 @@ function startRound(){
   const civWord = flip?p.b:p.a, spyWord = flip?p.a:p.b;
   const roles = shuffle(Array(S.undercover).fill("spy").concat(S.white?["white"]:[]).concat(Array(S.players.length-S.undercover-(S.white?1:0)).fill("civ")));
   const list = S.players.map((name,i)=>({name, role:roles[i], word: roles[i]==="civ"?civWord:roles[i]==="spy"?spyWord:null, alive:true}));
+  dealJoker(list);
   const starters = list.filter(x=>x.role!=="white");
   S.round = {roles:list, civWord, spyWord, cat:p.c, pk:pkey(p), idx:0, shown:false, starter:starters[Math.floor(Math.random()*starters.length)].name, pending:null, msg:null, winner:null, guess:null};
   S.screen = "reveal"; save(); render();
@@ -433,7 +493,7 @@ function reveal(){
   const inner = p.role==="white"
     ? `<div class="eyebrow">Deine Rolle</div><div class="word">Mr. White</div><div class="muted">Du hast kein Wort. Hör gut zu und bluffe.</div>`
     : `<div class="eyebrow">Dein Wort, ${esc(p.name)}</div><div class="word">${esc(p.word)}</div><div class="muted">Merk es dir und verrate es niemandem.</div>`;
-  return header("Geheime Verteilung") + prog + `<div class="card">${inner}</div>
+  return header("Geheime Verteilung") + prog + `<div class="card">${inner}${jokerBox(p,r)}</div>
     <button class="primary" id="hide">${r.idx<r.roles.length-1?"Verstanden · verbergen":"Verstanden · Spiel beginnen"}</button>
     <button class="ghost" id="swap">Wörter unpassend? Austauschen</button>${swapBox()}`;
 }
@@ -451,8 +511,11 @@ function play(){
       <div class="grid"><button id="no">Abbrechen</button><button class="primary" id="yes" style="font-size:1.2rem;padding:10px">Rauswerfen</button></div>`);
   } else if(r.guess!==null){
     const p=r.roles[r.guess];
-    modal = box(roleLine(p) + `<div>Letzte Chance: Rate das Wort der Zivilisten. Bei Treffer ${p.role==="spy"?"gewinnen die Undercover-Agenten":"gewinnt Mr. White"} sofort.</div>
+    modal = box(roleLine(p) + (p.joker==="second"?`<div class="eyebrow">🃏 Joker: Zweite Chance</div>`:"") + `<div>Letzte Chance: Rate das Wort der Zivilisten. Bei Treffer ${p.role==="spy"?"gewinnen die Undercover-Agenten":"gewinnt Mr. White"} sofort.</div>
       <div class="row"><input type="text" id="gw" placeholder="Dein Tipp" autocomplete="off" enterkeyhint="done"><button type="button" id="gbtn">Raten</button></div>`);
+  } else if(r.pop&&r.pop.shield){
+    const p=r.roles[r.pop.i];
+    modal = box(`<div class="eyebrow">🃏 Joker</div><div class="rolebig">Schutzschild!</div><div><strong>${esc(p.name)}</strong> bleibt im Spiel. Die Rolle bleibt geheim.</div><button class="primary" id="popok">Weiter</button>`);
   } else if(r.pop){
     const p=r.roles[r.pop.i];
     modal = box(roleLine(p) + (r.pop.txt?`<div class="muted">${r.pop.txt}</div>`:"") + `<button class="primary" id="popok">Weiter</button>`);
@@ -514,7 +577,7 @@ function end(){
   return header("Auflösung") + `<div class="panel result"><h2>${title}</h2>
     <div>Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong></div></div>
     <section class="panel"><table><thead><tr><th>Spieler</th><th>Rolle</th><th>Wort</th></tr></thead><tbody>
-    ${r.roles.map(p=>`<tr><td>${esc(p.name)}${p.alive?"":" ✕"}</td><td class="${ROLE[p.role][1]}">${ROLE[p.role][0]}</td><td>${p.word?esc(p.word):"–"}</td></tr>`).join("")}
+    ${r.roles.map(p=>`<tr><td>${esc(p.name)}${p.alive?"":" ✕"}</td><td class="${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.joker?`<div class="tag muted">🃏 ${JOKERS[p.joker].name}${p.jokerUsed?" ✓":""}</div>`:""}</td><td>${p.word?esc(p.word):"–"}</td></tr>`).join("")}
     </tbody></table></section>
     <section class="panel"><label>Waren die Wörter gut?</label>${r.rated?`<div class="muted">${r.rated==="bad"?`„${esc(r.civWord)} / ${esc(r.spyWord)}“ ist aussortiert und kommt nicht mehr dran.`:"Danke, das Paar bleibt drin."}</div>`:`<div class="grid"><button id="rategood">Gut</button><button id="ratebad">Aussortieren</button></div>`}</section>
     <button class="primary" id="again">Nächste Runde</button>
@@ -543,9 +606,11 @@ function bind(){
   on("[data-kick]","click",e=>{S.round.pending=+e.currentTarget.dataset.kick;S.round.msg=null;render();});
   on("#no","click",()=>{S.round.pending=null;render();});
   on("#yes","click",()=>{
-    const r=S.round,p=r.roles[r.pending];p.alive=false;r.pending=null;
+    const r=S.round,p=r.roles[r.pending];r.pending=null;
     const i=r.roles.indexOf(p);
-    if(p.role==="white"){r.guess=i;render();return;}
+    if(p.joker==="shield"&&!p.jokerUsed){p.jokerUsed=true;r.pop={i,shield:true};render();return;}
+    p.alive=false;
+    if(p.role==="white"||(p.joker==="second"&&p.role==="spy")){if(p.joker==="second")p.jokerUsed=true;r.guess=i;render();return;}
     r.msg=`<strong>${esc(p.name)}</strong> war <span class="${ROLE[p.role][1]}">${ROLE[p.role][0]}</span>.`;
     r.pop={i,txt:""};render();
   });
@@ -567,6 +632,11 @@ function bind(){
   on("#ratebad","click",()=>{blockPair(S.round.pk);S.round.rated="bad";render();});
   on("[data-unblock]","click",e=>{S.blocked.splice(+e.currentTarget.dataset.unblock,1);save();render();});
   on("#tosetup","click",()=>{S.screen="setup";S.round=null;render();});
+  // Joker
+  on("#jon","change",e=>{S.joker.on=e.target.checked;save();render();});
+  on("[data-jfreq]","click",e=>{S.joker.freq=e.currentTarget.dataset.jfreq;save();render();});
+  on("[data-jtype]","change",e=>{S.joker.types[e.target.dataset.jtype]=e.target.checked;save();render();});
+  on("#jlen","change",e=>{S.joker.len=e.target.checked;save();render();});
   // Reihenfolge
   on("#tnext","click",()=>{S.round.turn=(S.round.turn||0)+1;render();});
   on("#tprev","click",()=>{S.round.turn=Math.max(0,(S.round.turn||0)-1);render();});
