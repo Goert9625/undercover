@@ -145,7 +145,7 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const APP_VERSION = 9; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 10; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -173,6 +173,7 @@ let S = {
   joker: Object.assign({on:false,freq:"normal",len:false,types:{}}, store.get("joker",{})),
   specials: store.get("specials",{}),
   spFreq: store.get("spFreq","always"),
+  spMax: store.get("spMax",0), // 0 = alle
   cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.slice());CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
   used: store.get("used",[]),
   blocked: store.get("blocked",[]),
@@ -202,7 +203,7 @@ const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe")
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
-function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
+function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
 function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
 // Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
@@ -340,8 +341,10 @@ function dealSpecials(list){
     let j;do{j=Math.floor(Math.random()*n)}while(j===not);return j;};
   list.forEach(p=>p.sp={});
   const roll=k=>spOn(k,n)&&Math.random()<(JFREQ[S.spFreq]||JFREQ.always)[0];
-  for(const k of ["lovers","duel"]) if(roll(k)){const a=take(),b=take(a);const f=k==="lovers"?"lover":"duel";list[a].sp[f]=b;list[b].sp[f]=a;}
-  for(const k of ["narr","ghost","avenger"]) if(roll(k)) list[take()].sp[k]=true;
+  let pick=shuffle(Object.keys(SPECIALS).filter(roll));
+  if(S.spMax) pick=pick.slice(0,S.spMax);
+  for(const k of ["lovers","duel"]) if(pick.includes(k)){const a=take(),b=take(a);const f=k==="lovers"?"lover":"duel";list[a].sp[f]=b;list[b].sp[f]=a;}
+  for(const k of ["narr","ghost","avenger"]) if(pick.includes(k)) list[take()].sp[k]=true;
 }
 function specialBox(p,r){
   const sp=p.sp||{}, nm=i=>esc(r.roles[i].name), out=[];
@@ -425,7 +428,7 @@ function stats(){
 }
 
 // ---------- Datensicherung ----------
-const BKEYS=["groups","gid","undercover","white","joker","specials","spFreq","cats","known","used","blocked","custom","theme"];
+const BKEYS=["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","known","used","blocked","custom","theme"];
 const fmtDate=iso=>{try{return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return "?"}};
 async function exportData(){
   save();
@@ -495,6 +498,8 @@ function setup(){
     <div class="muted">Kommen zusätzlich zur normalen Rolle dazu. Jede angehakte Rolle wird pro Runde einzeln ausgelost. Wer sie hat, sieht es geheim beim Aufdecken.</div>
     <div><div class="eyebrow">Häufigkeit je Rolle</div><div class="chips">${Object.entries(JFREQ).map(([k,[,l]])=>`<button class="chip" data-spfreq="${k}" aria-pressed="${S.spFreq===k}">${l}</button>`).join("")}</div>
       <div class="muted" style="font-size:.85rem;margin-top:4px">${{rare:"Jede Rolle ist etwa in jeder 4. Runde dabei.",normal:"Jede Rolle ist etwa in jeder 2. Runde dabei.",always:"Alle angehakten Rollen sind in jeder Runde dabei."}[S.spFreq]||""}</div></div>
+    <div><div class="eyebrow">Höchstens pro Runde</div><div class="chips">${[[1,"1 Rolle"],[2,"2 Rollen"],[3,"3 Rollen"],[0,"Alle"]].map(([v,l])=>`<button class="chip" data-spmax="${v}" aria-pressed="${S.spMax===v}">${l}</button>`).join("")}</div>
+      <div class="muted" style="font-size:.85rem;margin-top:4px">${S.spMax?`Sind mehr Rollen ausgelost, bleiben zufällig ${S.spMax===1?"eine":S.spMax} übrig.${S.spFreq==="always"?` Mit „Immer“ sind also jede Runde genau ${S.spMax===1?"eine":S.spMax} dabei (sofern so viele angehakt sind).`:""}`:"Keine Begrenzung."}</div></div>
     <ul class="jlist">${Object.entries(SPECIALS).map(([k,x])=>`<li><label class="toggle"><input type="checkbox" data-sp="${k}" ${S.specials[k]?"checked":""}>
       <span><strong>${x.icon} ${x.name}</strong><br><span class="muted">${x.desc}${x.min>3?` (ab ${x.min} Spielern${n<x.min?", gerade nicht aktiv":""})`:""}</span></span></label></li>`).join("")}</ul>
   </section>
@@ -713,6 +718,7 @@ function bind(){
   on("[data-jtype]","change",e=>{S.joker.types[e.target.dataset.jtype]=e.target.checked;save();render();});
   on("#jlen","change",e=>{S.joker.len=e.target.checked;save();render();});
   // Spezialrollen
+  on("[data-spmax]","click",e=>{S.spMax=+e.currentTarget.dataset.spmax;save();render();});
   on("[data-spfreq]","click",e=>{S.spFreq=e.currentTarget.dataset.spfreq;save();render();});
   on("[data-sp]","change",e=>{S.specials[e.target.dataset.sp]=e.target.checked;save();render();});
   // Reihenfolge
