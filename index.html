@@ -171,7 +171,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 12; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 13; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -688,7 +688,6 @@ function play(){
 // Reihenfolge: ab dem Startspieler im Kreis, Rausgeflogene werden übersprungen
 function order(r){const n=r.roles.length;let s=r.roles.findIndex(x=>x.name===r.starter);if(s<0)s=0;
   const o=[];for(let k=0;k<n;k++){const p=r.roles[(s+k)%n];if(p.alive)o.push(p);}
-  if(o.length>1&&o[0].role==="white") o.push(o.shift()); // Mr. White beginnt nie
   return o;}
 function orderPanel(r){
   const o=order(r), t=Math.min(r.turn||0,o.length), done=t>=o.length;
