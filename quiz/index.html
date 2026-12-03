@@ -1,510 +1,490 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Promi Quiz</title>
-<meta name="description" content="Promi Quiz – Bilder raten mit Freunden, jeder am eigenen Handy. Ohne Server, ohne Anmeldung.">
+<title>BSmart Quiz</title>
+<meta name="description" content="BSmart Quiz – Quizabend mit Multiple Choice, Schätzfragen, Karte, Jahreszahlen und Buzzer. Jeder spielt am eigenen Handy, ohne Server und ohne Anmeldung.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F3EEF2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#120E14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1118" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Promi Quiz">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="BSmart Quiz">
+<link rel="icon" href="icons/quiz.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/quiz-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="shared.css">
 <style>
-/* Layout: Handy-Ansichten einspaltig (max. 560px); die Spielleitung nutzt die volle Breite (Bühne links, Seitenleiste rechts), damit sie auf Laptop/Fernseher gut aussieht. */
-:root{
-  --bg:#F3EEF2; --surface:#FFFFFF; --soft:#F8F4F7; --ink:#1D1520; --muted:#6A5E6E; --line:#DDD3DB;
-  --accent:#C2185B; --accent-ink:#FFFFFF; --ok:#1E7A4F; --half:#A66300; --no:#9B2C2C; --scrim:rgba(29,21,32,.6);
-  --f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
-  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#120E14; --surface:#1C1620; --soft:#17121A; --ink:#F1EAF2; --muted:#A898AC; --line:#33293A;
-  --accent:#FF5C9A; --accent-ink:#22060F; --ok:#4FD08C; --half:#F2B23A; --no:#FF7A7A; --scrim:rgba(0,0,0,.72); color-scheme:dark}}
-*{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;
-  padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
-[hidden]{display:none!important}
-#app{max-width:560px;margin:0 auto;padding-block:18px 48px;display:flex;flex-direction:column;gap:16px}
-#app.wide{max-width:1280px}
-h1,h2,h3{font-family:var(--f-display);font-weight:900;text-transform:uppercase;letter-spacing:.01em;margin:0;line-height:.95;text-wrap:balance}
-h1{font-size:clamp(2.4rem,11vw,3.4rem)} h2{font-size:1.9rem} h3{font-size:1.35rem}
-h1 span,h2 span{color:var(--accent)}
-.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.muted{color:var(--muted)} .small{font-size:.86rem}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.head>div{min-width:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.spread{justify-content:space-between}
-.stack{display:flex;flex-direction:column;gap:10px}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px 16px;font-weight:700;min-height:44px}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-family:var(--f-display);font-size:1.5rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;padding:12px 18px}
-button.ghost{background:transparent}
-button.danger{color:var(--no)}
-button.sm{padding:6px 10px;min-height:34px;font-size:.86rem;font-weight:600}
-button.big{min-height:96px;font-size:1.9rem}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input[type=text],input[type=search],input:not([type]),select{border:2px solid var(--line);background:var(--soft);border-radius:10px;padding:11px 13px;width:100%;font-size:1.05rem}
-input:focus,select:focus{border-color:var(--accent);outline:none}
-label.f{display:flex;flex-direction:column;gap:6px;font-weight:700}
-label.f>span{font-size:.8rem;font-family:var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.check{display:flex;gap:10px;align-items:center;font-weight:600}
-.check input{width:22px;height:22px;accent-color:var(--accent)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{flex:1 1 auto;padding:8px 10px;min-height:40px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92vw;text-align:center}
-.toast.on{opacity:.96}
-.net{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;color:var(--muted)}
-.net i{width:9px;height:9px;border-radius:50%;background:var(--half);display:inline-block}
-.net.ok i{background:var(--ok)} .net.err i{background:var(--no)} .net.err{color:var(--no)}
-/* Bibliothek */
-.sets{display:flex;flex-direction:column;gap:10px}
-.set{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
-.set .cover{width:64px;height:64px;border-radius:10px;background:var(--soft) center/cover no-repeat;border:1px solid var(--line)}
-.set b{font-family:var(--f-display);font-size:1.5rem;text-transform:uppercase;display:block;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.set .acts{grid-column:1/-1;display:flex;gap:8px}
-.set .acts button{flex:1}
-/* Editor */
-.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
-.drop.over{border-color:var(--accent)}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.th{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column;min-width:0}
-.th .im{aspect-ratio:3/4;background:#0003 center/cover no-repeat;position:relative}
-.th .no{position:absolute;top:6px;left:6px;background:var(--surface);border-radius:6px;padding:0 6px;font-family:var(--f-mono);font-size:.8rem}
-.th .ctl{padding:6px;display:flex;flex-direction:column;gap:5px}
-.th input{padding:6px 8px;font-size:.9rem;border-width:1px;background:var(--surface)}
-.th input.miss{border-color:var(--half)}
-.th .acts{display:flex;justify-content:space-between;gap:4px}
-.th .acts button{min-height:30px;padding:2px 8px;font-size:.85rem}
-/* Lobby */
-.lobby{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
-@media (max-width:820px){.lobby{grid-template-columns:1fr}}
-.code{font-family:var(--f-display);font-weight:900;font-size:clamp(4rem,14vw,7rem);letter-spacing:.08em;line-height:.9;color:var(--accent)}
-.qr{background:#fff;border-radius:12px;padding:10px;width:min(260px,70vw);aspect-ratio:1}
-.qr svg{width:100%;height:100%;display:block}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 10px;font-weight:700;font-size:.92rem}
-.chip.off{opacity:.45;text-decoration:line-through}
-.chip.done{border-color:var(--ok);color:var(--ok)}
-.chip button{border:0;background:none;padding:0 2px;min-height:0;font-size:1rem;color:var(--muted)}
-/* Bühne */
-.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
-@media (max-width:900px){.game{grid-template-columns:1fr}}
-.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;height:min(68vh,720px);min-height:260px}
-.stage.phone{height:min(52vh,520px);min-height:220px}
-.stage img{max-width:100%;max-height:100%;object-fit:contain;display:block;transition:filter .3s}
-.stage .badge{z-index:2;position:absolute;top:10px;left:10px;background:rgba(0,0,0,.72);color:#fff;border-radius:999px;padding:3px 12px;font-family:var(--f-mono);font-size:.85rem}
-.stage .cat{left:auto;right:10px}
-.stage .sol{z-index:2;position:absolute;left:0;right:0;bottom:0;padding:26px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;text-align:center;font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2rem,5vw,3.6rem);line-height:1}
-.stage .wait{color:#fff8;font-weight:700}
-.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;width:100%;background:var(--ok)}
-.bar.low i{background:var(--no)}
-.hud{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.hud .n{font-family:var(--f-display);font-weight:900;font-size:2rem;line-height:1}
-.hud .n small{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);font-weight:500;margin-left:4px;text-transform:uppercase}
-.ans{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.ans li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.ans .who{font-size:.8rem;color:var(--muted);font-weight:700}
-.ans .txt{font-weight:700;overflow-wrap:anywhere}
-.ans .k{display:flex;gap:4px}
-.ans .k button{min-height:34px;padding:2px 9px;font-size:.9rem}
-.ans .k button[aria-pressed=true].full{background:var(--ok);border-color:var(--ok);color:#fff}
-.ans .k button[aria-pressed=true].part{background:var(--half);border-color:var(--half);color:#fff}
-.ans .k button[aria-pressed=true].none{background:var(--no);border-color:var(--no);color:#fff}
-.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.board li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line)}
-.board li:last-child{border-bottom:0}
-.board .rk{font-family:var(--f-display);font-weight:900;font-size:1.4rem;color:var(--muted);text-align:center}
-.board li:nth-child(-n+3) .rk{color:var(--accent)}
-.board .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board .pt{font-family:var(--f-display);font-weight:900;font-size:1.5rem}
-.board .plus{font-size:.85rem;color:var(--ok);font-weight:700;margin-left:6px}
-.board li.me{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:8px}
-.result{text-align:center;padding:14px;border-radius:12px;font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:2rem;line-height:1}
-.result.full{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.result.part{background:color-mix(in srgb,var(--half) 18%,transparent);color:var(--half)}
-.result.none{background:color-mix(in srgb,var(--no) 14%,transparent);color:var(--no)}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;padding-top:10px}
-.podium>div{flex:1;max-width:180px;text-align:center;display:flex;flex-direction:column;gap:6px}
-.podium b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.podium .blk{background:var(--accent);color:var(--accent-ink);border-radius:10px 10px 0 0;font-family:var(--f-display);font-weight:900;font-size:2rem;display:flex;align-items:flex-start;justify-content:center;padding-top:8px}
-.podium .p1 .blk{height:150px} .podium .p2 .blk{height:110px;opacity:.8} .podium .p3 .blk{height:80px;opacity:.65}
-.sent{color:var(--ok);font-weight:700;text-align:center}
-.notice{border-left:4px solid var(--half);padding:8px 12px;background:var(--soft);border-radius:6px}
-.notice.err{border-color:var(--no)}
-kbd{font-family:var(--f-mono);font-size:.75rem;border:1px solid currentColor;border-radius:4px;padding:0 4px;opacity:.7}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Layout: wie Promi Quiz (shared.css). Die Spielleitung sieht links die "Präsentation" (dieselbe Ansicht wie das Beamer-Fenster),
+   rechts die Steuerung mit Lösung und Antworten. Handys: eine Spalte, große Tasten. Akzent: Blau. */
+:root{--bg:#EEF1F6;--surface:#FFFFFF;--soft:#F5F7FB;--ink:#121826;--muted:#5B6475;--line:#D4DAE5;--accent:#1F5BD8;--accent-ink:#FFFFFF}
+@media (prefers-color-scheme:dark){:root{--bg:#0D1118;--surface:#161C27;--soft:#121822;--ink:#EEF2F8;--muted:#98A2B5;--line:#283142;--accent:#6EA8FF;--accent-ink:#071226}}
+textarea{font:inherit;color:inherit;border:2px solid var(--line);background:var(--soft);border-radius:10px;padding:11px 13px;width:100%;font-size:1rem;resize:vertical}
+textarea:focus{border-color:var(--accent);outline:none}
+input[type=number]{border:2px solid var(--line);background:var(--soft);border-radius:10px;padding:11px 13px;width:100%;font-size:1.05rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.grid5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tbadge{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--muted);white-space:nowrap}
+/* Fragenliste */
+.qlist{display:flex;flex-direction:column;gap:8px}
+.qi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+.qi .no{font-family:var(--f-display);font-weight:900;font-size:1.3rem;color:var(--muted);text-align:center}
+.qi .tx{font-weight:700;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qi .so{font-size:.85rem;color:var(--ok)}
+.qi .acts{display:flex;gap:4px}
+.qi .acts button{min-height:34px;padding:2px 9px;font-size:.85rem}
+.addq button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:.8rem}
+.addq button b{font-size:1.3rem}
+.optrow{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.optrow .l{font-family:var(--f-display);font-weight:900;font-size:1.3rem;text-align:center}
+.optrow input[type=radio]{width:22px;height:22px;accent-color:var(--ok)}
+.media-prev img{max-height:160px;border-radius:8px;display:block}
+/* Karte */
+.lmap{width:100%;height:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#aad3df}
+.mapbox{height:min(52vh,520px);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.mapbox.ed{height:320px}
+.pin{font-size:30px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.pdot{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 0 0 1px #0006}
+.leaflet-tooltip.mlbl{font-weight:700;font-size:12px;padding:1px 6px}
+/* Präsentation (Spielleitung + Beamer) */
+.pres{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:min(70vh,720px);font-size:16px}
+body.beamer{padding:0;overflow:hidden}
+body.beamer #app{max-width:none;padding:0;height:100vh}
+body.beamer .pres{border:0;border-radius:0;min-height:100vh;height:100vh;padding:3vh 4vw;font-size:clamp(16px,1.6vw,30px)}
+.pres .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pres .qn{font-family:var(--f-mono);font-size:.9em;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.pres .qtext{font-family:var(--f-display);font-weight:900;font-size:2.6em;line-height:1;text-wrap:balance}
+.pres .media{display:flex;justify-content:center;min-height:0}
+.pres .media img{max-width:100%;max-height:34vh;border-radius:10px;object-fit:contain}
+body.beamer .pres .media img{max-height:40vh}
+.pres .body{flex:1;display:flex;flex-direction:column;gap:12px;min-height:0}
+.pres .lmapwrap{flex:1;min-height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative}
+.pres .lmapwrap .lmap{position:absolute;inset:0;min-height:0;border-radius:0}
+.pres .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.pres .big{font-family:var(--f-display);font-weight:900;font-size:4.6em;line-height:.9;color:var(--accent)}
+.pres .sub{color:var(--muted);font-size:1.1em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);background:var(--soft);border-radius:12px;padding:12px 14px;font-weight:700;font-size:1.25em;position:relative;overflow:hidden;text-align:left}
+.opt .l{font-family:var(--f-display);font-weight:900;font-size:1.3em;color:var(--accent)}
+.opt .c{font-family:var(--f-mono);font-size:.8em;color:var(--muted)}
+.opt .who{grid-column:1/-1;font-size:.6em;color:var(--muted);font-weight:600}
+.opt .barf{position:absolute;left:0;bottom:0;height:4px;background:var(--accent);opacity:.6}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.ok .l{color:var(--ok)}
+.opt.no{opacity:.5}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:1.05em}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.rows li.best{border-color:var(--ok)}
+.rows .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rows .v{font-family:var(--f-mono)}
+.rows .p{font-family:var(--f-display);font-weight:900;font-size:1.3em;color:var(--ok);min-width:2.5em;text-align:right}
+.tl{position:relative;height:70px;margin:10px 12px 0}
+.tl .axis{position:absolute;left:0;right:0;top:34px;height:4px;background:var(--line);border-radius:2px}
+.tl .mk{position:absolute;top:26px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.tl .mk.sol{background:var(--ok);width:24px;height:24px;margin-left:-12px;top:23px}
+.tl .mk span{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.7em;font-weight:700}
+.tl .mk.sol span{bottom:auto;top:26px;color:var(--ok);font-size:.85em}
+.tl .ends{position:absolute;top:48px;left:0;right:0;display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.7em;color:var(--muted)}
+.buzzer{width:min(72vw,300px);aspect-ratio:1;border-radius:50%;border:0;background:var(--no);color:#fff;font-family:var(--f-display);font-weight:900;font-size:3.2rem;box-shadow:0 10px 0 color-mix(in srgb,var(--no) 60%,#000);margin:10px auto;display:block}
+.buzzer:active{transform:translateY(6px);box-shadow:0 4px 0 color-mix(in srgb,var(--no) 60%,#000)}
+.buzzer:disabled{background:var(--line);color:var(--muted);box-shadow:none;opacity:1}
+.pbtn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-align:left;font-size:1.15rem;padding:14px;min-height:64px}
+.pbtn .l{font-family:var(--f-display);font-weight:900;font-size:1.6rem;color:var(--accent)}
+.pbtn[aria-pressed=true]{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pbtn.ok{border:2px solid var(--ok)}
+.yrbig{font-family:var(--f-display);font-weight:900;font-size:3rem;text-align:center;color:var(--accent);line-height:1}
+input[type=range]{width:100%;accent-color:var(--accent);height:34px}
+.ctl .sol{border:2px dashed var(--ok);border-radius:10px;padding:10px 12px}
+.ctl .sol b{color:var(--ok)}
+.adj{display:flex;gap:3px}
+.adj button{min-height:28px;padding:0 7px;font-size:.8rem}
+.board.host li{grid-template-columns:30px minmax(0,1fr) auto auto}
+.aires{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}
+.aires label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:600}
+.aires input{width:20px;height:20px;accent-color:var(--accent)}
 </style>
 </head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
-<!-- Dateiauswahl liegt außerhalb von #app, damit sie beim Neuzeichnen nicht verloren geht -->
-<input type="file" id="fileIn" accept="image/*" multiple hidden>
 <input type="file" id="importIn" accept=".json,application/json" hidden>
+<input type="file" id="mediaIn" accept="image/*,audio/*" hidden>
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="shared.js"></script>
 <script>
 "use strict";
 /* ============================================================
-   Promi Quiz
-   - Quizmaster: legt Bilder-Sets an (lokal im Browser, IndexedDB) und leitet das Spiel.
-   - Mitspieler: öffnen Link/QR-Code, tippen Namen und Antworten am eigenen Handy.
-   - Verbindung direkt zwischen den Geräten (WebRTC über PeerJS). Kein eigener Server nötig.
+   BSmart Quiz
+   - Spielleitung: Fragenrunden anlegen (lokal im Browser), Raum öffnen, Fragen schicken, auflösen.
+   - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
+   - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
 const APP_VERSION = 1; // mit CACHE in sw.js gemeinsam erhöhen
-const PEER_PREFIX = "bsmart-pq-";
-const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const PTS = { full: 10, part: 5, none: 0 };
-const BONUS = [3, 2, 1];
-const CATS = ["Sport", "Film", "Musik", "TV", "Politik", "Social Media"];
+const PEER_PREFIX = "bsmart-qz-";
+const LETTERS = "ABCDEF";
+const THIS_YEAR = new Date().getFullYear();
+const TYPES = {
+  mc:  { icon: "📋", name: "Multiple Choice", short: "Auswahl", time: 20 },
+  est: { icon: "🔢", name: "Schätzfrage", short: "Schätzen", time: 30 },
+  yr:  { icon: "⏳", name: "Wann?", short: "Wann?", time: 25 },
+  map: { icon: "🗺️", name: "Wo ist …? (Karte)", short: "Karte", time: 40 },
+  buz: { icon: "🔔", name: "Buzzer", short: "Buzzer", time: 20 },
+};
+const TILE_NOLABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png";
+const TILE_LABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const TILE_ATTR = "© OpenStreetMap · © CARTO";
 
-const $ = s => document.querySelector(s);
 const app = $("#app");
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const ls = {
-  get(k, d = null) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
-};
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 2400); }
-const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+const DB = makeStore("bsmartquiz");
+const IS_BEAMER = new URLSearchParams(location.search).has("beamer");
+const num = v => { const n = typeof v === "string" ? parseFloat(v.replace(",", ".")) : +v; return Number.isFinite(n) ? n : null; };
+const clampInt = (v, lo, hi, d) => { const n = Math.round(num(v)); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+const fmtNum = n => n == null ? "–" : Number(n).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+const fmtYear = y => y == null || !Number.isFinite(+y) ? "?" : y < 0 ? `${-y} v. Chr.` : y < 1000 ? `${y} n. Chr.` : String(y);
+function haversine(a, b, c, d) { const R = 6371, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)); }
+const fmtKm = km => km < 10 ? km.toFixed(1).replace(".", ",") + " km" : Math.round(km).toLocaleString("de-DE") + " km";
 
-/* ---------- Namen vergleichen (automatische Punkte) ---------- */
-function norm(s) {
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-    .replace(/ß/g, "ss").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-}
-function lev(a, b) {
-  if (a === b) return 0;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i];
-    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    prev = cur;
+/* ---------- Fragen: einheitliches Format, verträgt auch alte BSmart-Exporte und KI-Antworten ---------- */
+function normQ(r) {
+  if (!r || typeof r !== "object") return null;
+  const type = TYPES[r.type] ? r.type : Array.isArray(r.options) ? "mc" : null;
+  if (!type) return null;
+  const q = { id: r.id || uid(), type, text: String(r.text || "").trim().slice(0, 400), pts: clampInt(r.pts, 1, 100, 10), time: clampInt(r.time, 0, 600, 0) };
+  if (!q.text) return null;
+  const m = r.media || (r.mediaType && r.mediaUrl ? { kind: r.mediaType === "aud" ? "aud" : "img", src: r.mediaUrl } : null);
+  if (m && typeof m.src === "string" && m.src) q.media = { kind: m.kind === "aud" ? "aud" : "img", src: m.src };
+  if (type === "mc") {
+    q.options = (r.options || []).map(o => String(o ?? "").trim().slice(0, 120)).filter(Boolean).slice(0, 6);
+    if (q.options.length < 2) return null;
+    q.correct = clampInt(r.correct, 0, q.options.length - 1, 0);
+  } else if (type === "est") {
+    q.answer = num(r.answer ?? r.correct); if (q.answer == null) return null;
+    q.unit = String(r.unit || "").slice(0, 20);
+    q.tol = Math.max(0, num(r.tol ?? r.tolerance) || 0);
+    const md = num(r.maxDiff); if (md && md > q.tol) q.maxDiff = md;
+  } else if (type === "yr") {
+    q.answer = Math.round(num(r.answer ?? r.correct)); if (!Number.isFinite(q.answer)) return null;
+    const a = q.answer, defMin = a >= 1900 ? 1900 : a >= 1500 ? 1500 : a >= 1000 ? 1000 : a >= 0 ? 0 : Math.floor(a / 1000) * 1000 - 1000;
+    q.yrMin = clampInt(r.yrMin, -10000, THIS_YEAR, defMin); q.yrMax = clampInt(r.yrMax, -10000, 3000, Math.max(THIS_YEAR, a));
+    if (q.yrMin >= a) q.yrMin = defMin; if (q.yrMax <= a) q.yrMax = Math.max(THIS_YEAR, a + 10);
+  } else if (type === "map") {
+    q.lat = num(r.lat); q.lng = num(r.lng); if (q.lat == null || q.lng == null || Math.abs(q.lat) > 90) return null;
+    q.tol = Math.max(1, num(r.tol ?? r.tolerance) || 100);
+    q.place = String(r.place || "").slice(0, 80);
+  } else if (type === "buz") {
+    q.sol = String(r.sol ?? r.answer ?? "").slice(0, 120);
   }
-  return prev[b.length];
+  return q;
 }
-// kleine Tippfehler verzeihen: ab 5 Buchstaben 1 Fehler, ab 9 Buchstaben 2 Fehler
-function near(a, b) {
-  if (a === b) return true;
-  const L = Math.max(a.length, b.length), tol = L >= 9 ? 2 : L >= 5 ? 1 : 0;
-  return tol > 0 && Math.abs(a.length - b.length) <= tol && lev(a, b) <= tol;
+function solText(q) {
+  if (q.type === "mc") return `${LETTERS[q.correct]}: ${q.options[q.correct]}`;
+  if (q.type === "est") return `${fmtNum(q.answer)} ${q.unit}`.trim();
+  if (q.type === "yr") return fmtYear(q.answer);
+  if (q.type === "map") return (q.place ? q.place + " · " : "") + `${q.lat.toFixed(3)}, ${q.lng.toFixed(3)} (±${q.tol} km)`;
+  return q.sol || "Antwort von der Spielleitung";
 }
-// Lösung darf Alternativen enthalten: "Christina Rusch / Shakira"
-function judge(answer, solution) {
-  const ans = norm(answer);
-  if (!ans) return "none";
-  let best = "none";
-  for (const sol of String(solution || "").split("/").map(norm).filter(Boolean)) {
-    if (near(ans.replace(/ /g, ""), sol.replace(/ /g, ""))) return "full";
-    const words = sol.split(" ").filter(w => w.length > 1), given = ans.split(" ");
-    if (!words.length) continue;
-    const hit = words.map(w => given.some(g => near(g, w)));
-    if (hit.every(Boolean) || (words.length > 1 && hit[0] && hit[hit.length - 1])) return "full";
-    if (words.length > 1 && hit.some((h, i) => h && words[i].length >= 3)) best = "part";
+function parseQuestions(text) {
+  const clean = String(text || "").replace(/```(json)?/g, "").trim();
+  const start = clean.search(/[\[{]/);
+  const d = JSON.parse(start > 0 ? clean.slice(start) : clean);
+  const arr = Array.isArray(d) ? d : Array.isArray(d.qs) ? d.qs : Array.isArray(d.questions) ? d.questions : null;
+  if (!arr) throw new Error("format");
+  return { title: !Array.isArray(d) && d.title ? String(d.title).slice(0, 40) : "", qs: arr.map(normQ).filter(Boolean), total: arr.length };
+}
+
+/* ---------- Punkte ---------- */
+function scoreQ(q, answers, players, mapMode) {
+  const P = q.pts, pts = {}, rows = [], nm = pid => (players[pid] || {}).name || "?";
+  const ent = Object.entries(answers);
+  if (q.type === "mc") {
+    const counts = q.options.map(() => 0), names = q.options.map(() => []);
+    for (const [pid, { a }] of ent) { counts[a]++; names[a].push(nm(pid)); pts[pid] = a === q.correct ? P : 0; }
+    return { pts, res: { counts, names } };
   }
-  return best;
+  if (q.type === "est" || q.type === "yr") {
+    const tol = q.type === "est" ? q.tol || 0 : 0;
+    const span = q.type === "est" ? (q.maxDiff || Math.max(Math.abs(q.answer) * 0.5, tol * 4, 1)) : Math.max(5, Math.round((q.yrMax - q.yrMin) * 0.1));
+    const list = ent.map(([pid, { a }]) => ({ pid, name: nm(pid), val: a, diff: Math.abs(a - q.answer) })).sort((x, y) => x.diff - y.diff);
+    const best = list.length ? list[0].diff : 0;
+    for (const x of list) {
+      let p = 0;
+      if (x.diff <= tol || (q.type === "yr" && x.diff === best)) p = P;
+      else if (x.diff < span) p = Math.max(1, Math.round(P * (1 - (x.diff - tol) / (span - tol))));
+      pts[x.pid] = p; rows.push({ name: x.name, val: x.val, diff: x.diff, pts: p });
+    }
+    return { pts, res: { rows } };
+  }
+  if (q.type === "map") {
+    const list = ent.map(([pid, { a }]) => ({ pid, name: nm(pid), lat: a.lat, lng: a.lng, km: haversine(a.lat, a.lng, q.lat, q.lng) })).sort((x, y) => x.km - y.km);
+    for (const x of list) {
+      let p = 0;
+      if (mapMode === "nearest") p = x.km === list[0].km ? P : 0;
+      else if (x.km <= q.tol) p = P;
+      else if (x.km <= q.tol * 5) p = Math.max(1, Math.round(P * (1 - (x.km - q.tol) / (q.tol * 4))));
+      pts[x.pid] = p; rows.push({ name: x.name, lat: x.lat, lng: x.lng, km: x.km, pts: p });
+    }
+    return { pts, res: { rows } };
+  }
+  return { pts, res: {} };
 }
 
-/* ---------- Speicher für Bilder-Sets (IndexedDB) ---------- */
-const DB = {
-  db: null,
-  open() {
-    if (this.db) return Promise.resolve(this.db);
-    return new Promise((res, rej) => {
-      const r = indexedDB.open("promiquiz", 1);
-      r.onupgradeneeded = () => r.result.createObjectStore("sets", { keyPath: "id" });
-      r.onsuccess = () => { this.db = r.result; res(this.db); };
-      r.onerror = () => rej(r.error);
-    });
-  },
-  async tx(mode, fn) {
-    const db = await this.open();
-    return new Promise((res, rej) => {
-      const t = db.transaction("sets", mode), st = t.objectStore("sets");
-      const out = fn(st);
-      t.oncomplete = () => res(out && out.result !== undefined ? out.result : out);
-      t.onerror = () => rej(t.error);
-    });
-  },
-  all() { return this.tx("readonly", st => st.getAll()); },
-  put(set) { set.updated = Date.now(); return this.tx("readwrite", st => st.put(set)); },
-  del(id) { return this.tx("readwrite", st => st.delete(id)); },
-};
-
-/* ---------- Bilder einlesen ---------- */
-function nameFromFile(fname) {
-  let n = fname.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s*\(\d+\)$/, "").replace(/\s+/g, " ").trim();
-  if (!/[a-zA-ZäöüÄÖÜ]/.test(n) || /^(img|dsc|pxl|screenshot|bild|image|photo|foto|whatsapp)[\s\d-]/i.test(n)) return "";
-  if (!n.includes(" ") && /-/.test(n)) n = n.replace(/-/g, " ");
-  return n;
-}
-async function compressImage(file, max = 1280) {
-  let bmp;
-  try { bmp = await createImageBitmap(file); }
-  catch (e) { return new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); }); }
-  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const cv = document.createElement("canvas");
-  cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
-  const cx = cv.getContext("2d");
-  cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);
-  cx.drawImage(bmp, 0, 0, cv.width, cv.height);
-  return cv.toDataURL("image/jpeg", 0.82);
+/* ---------- Töne (spielen auf dem Gerät der Spielleitung) ---------- */
+let ACTX = null;
+function sound(type) {
+  if (!H || !H.opts.sound) return;
+  try {
+    ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = ACTX, now = ctx.currentTime;
+    const tone = (f, t0, dur, kind = "sine", vol = .25, f2) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = kind;
+      o.frequency.setValueAtTime(f, now + t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + t0 + dur);
+      g.gain.setValueAtTime(vol, now + t0); g.gain.exponentialRampToValueAtTime(.001, now + t0 + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(now + t0); o.stop(now + t0 + dur + .02);
+    };
+    if (type === "question") tone(220, 0, .3, "sine", .2, 880);
+    else if (type === "tick") tone(880, 0, .08, "sine", .15);
+    else if (type === "buzz") tone(600, 0, .4, "sawtooth", .35, 100);
+    else if (type === "correct") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .2, "sine", .3));
+    else if (type === "wrong") tone(120, 0, .3, "square", .3, 60);
+    else if (type === "win") [[523, 0, .15], [523, .15, .15], [523, .3, .15], [659, .45, .4], [523, .85, .15], [659, 1, .15], [784, 1.15, .5]].forEach(([f, t, d]) => tone(f, t, d, "square", .18));
+  } catch (e) {}
 }
 
 /* ============================================================
    Zustand
    ============================================================ */
 const S = {
-  screen: "home", sets: [], editId: null, playId: null, confirm: null, busy: "",
-  opts: Object.assign({ timer: 30, mode: "fade", bonus: true, shuffle: true, limit: 0 }, ls.get("pq.opts", {})),
+  screen: "home", sets: [], editId: null, playId: null, q: null, qIdx: -1, confirm: null, busy: "", ai: null,
+  opts: Object.assign({ times: Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.time])), mapMode: "radius", shuffle: false, sound: true }, ls.get("qz.opts", {})),
+  rand: Object.assign({ mc: 4, est: 2, yr: 2, map: 2, buz: 0 }, ls.get("qz.rand", {})),
 };
 let H = null;   // Spielleitung
 let P = null;   // Mitspieler
-const NET = { peer: null, status: "", error: "", conns: new Map() };
-
-function peerOptions() {
-  // Für Tests kann ein eigener PeerJS-Server angegeben werden: ?peer=localhost:9000
-  const q = new URLSearchParams(location.search).get("peer");
-  if (!q) return { debug: 0 };
-  const [host, port] = q.split(":");
-  return { host, port: +port || 9000, path: "/", secure: location.protocol === "https:" && host !== "localhost", debug: 0 };
-}
-function joinLink(code) { return location.origin + location.pathname + location.search + "#" + code; }
-function newCode() { let c = ""; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
+let B = null;   // Beamer-Fenster
+const MEDIA = {};  // Bild je Frage (Mitspieler/Beamer)
+const BC = "BroadcastChannel" in window ? new BroadcastChannel("bsmart-quiz-beamer") : null;
+const setById = id => S.sets.find(s => s.id === id);
 
 /* ============================================================
    SPIELLEITUNG
    ============================================================ */
 function hostSave() {
-  if (!H) { ls.del("pq.host"); return; }
-  const { items, ...rest } = H;
+  if (!H) { ls.del("qz.host"); return; }
+  const { qs, ...rest } = H;
   const players = {};
-  for (const [pid, p] of Object.entries(H.players)) players[pid] = { name: p.name };
-  ls.set("pq.host", { ...rest, players, itemIds: items.map(i => i.id), savedAt: Date.now() });
+  for (const [pid, p] of Object.entries(H.players)) players[pid] = { name: p.name, local: !!p.local };
+  ls.set("qz.host", { ...rest, players, qIds: qs.map(q => q.id), savedAt: Date.now() });
 }
-function setById(id) { return S.sets.find(s => s.id === id); }
-
+function freshGame() { return { phase: "lobby", idx: -1, answers: {}, buzz: { open: false, queue: [], wrong: [] }, qStart: 0, timerEnd: 0, dur: 0, allIn: false, hist: [], adj: {} }; }
 function hostCreate(set) {
-  const o = { ...S.opts };
-  let items = set.items.filter(i => i.img);
-  if (o.shuffle) items = items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
-  if (o.limit && o.limit < items.length) items = items.slice(0, o.limit);
-  H = { code: newCode(), setId: set.id, title: set.title, items, opts: o, players: {}, phase: "lobby",
-        round: -1, answers: {}, hist: [], qStart: 0, timerEnd: 0, allIn: false };
-  hostSave();
-  hostConnect();
-  go("lobby");
+  const qs = S.opts.shuffle ? shuffle(set.qs) : [...set.qs];
+  H = { code: newCode(), setId: set.id, title: set.title, qs, opts: JSON.parse(JSON.stringify(S.opts)), players: {}, kicked: [], ...freshGame() };
+  hostSave(); hostConnect(); go("lobby");
 }
 function hostResume() {
-  const sv = ls.get("pq.host"); if (!sv) return false;
-  const set = setById(sv.setId); if (!set) { ls.del("pq.host"); return false; }
-  const byId = new Map(set.items.map(i => [i.id, i]));
-  const items = (sv.itemIds || []).map(id => byId.get(id)).filter(Boolean);
-  if (!items.length) { ls.del("pq.host"); return false; }
-  const { itemIds, savedAt, ...rest } = sv;
-  H = { ...rest, items };
-  for (const p of Object.values(H.players)) { p.conn = null; }
+  const sv = ls.get("qz.host"); if (!sv) return false;
+  const set = setById(sv.setId); if (!set) { ls.del("qz.host"); return false; }
+  const byId = new Map(set.qs.map(q => [q.id, q]));
+  const qs = (sv.qIds || []).map(id => byId.get(id)).filter(Boolean);
+  if (!qs.length) { ls.del("qz.host"); return false; }
+  const { qIds, savedAt, ...rest } = sv;
+  H = { ...rest, qs };
+  if (H.phase === "question" && H.timerEnd && H.timerEnd < Date.now()) H.timerEnd = Date.now() + 5000;
   hostConnect();
   go(H.phase === "lobby" ? "lobby" : H.phase === "final" ? "final" : "host");
   return true;
 }
-
 function hostConnect() {
-  if (typeof Peer === "undefined") { NET.status = "err"; NET.error = "Netzwerk-Baustein konnte nicht geladen werden."; render(); return; }
-  if (NET.peer) try { NET.peer.destroy(); } catch (e) {}
-  NET.status = "wait"; NET.error = "";
-  const peer = new Peer(PEER_PREFIX + H.code, peerOptions());
-  NET.peer = peer;
-  let tries = 0;
-  peer.on("open", () => { NET.status = "ok"; NET.error = ""; render(); });
-  peer.on("connection", conn => {
-    conn.on("data", m => hostMsg(conn, m));
-    conn.on("close", () => hostDrop(conn));
-    conn.on("error", () => hostDrop(conn));
-  });
-  peer.on("disconnected", () => { if (NET.peer !== peer) return; NET.status = "wait"; render(); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
-  peer.on("error", e => {
-    if (NET.peer !== peer) return;
-    if (e.type === "unavailable-id") {
-      // Code noch belegt (z. B. direkt nach Neuladen) – im laufenden Spiel kurz warten, in der Lobby neuen Code nehmen
-      if (H.phase === "lobby" && !Object.keys(H.players).length) { H.code = newCode(); hostSave(); return hostConnect(); }
-      if (++tries <= 10) { NET.status = "wait"; render(); setTimeout(() => { if (NET.peer === peer) hostConnect(); }, 3000); return; }
-    }
-    if (e.type === "peer-unavailable") return;
-    NET.status = "err";
-    NET.error = e.type === "network" || e.type === "server-error" || e.type === "socket-error"
-      ? "Keine Verbindung zum Vermittlungsdienst. Internet prüfen – es wird automatisch erneut versucht."
-      : "Verbindungsfehler (" + (e.type || e.message) + ").";
-    render();
-    if (e.type !== "browser-incompatible") setTimeout(() => { if (NET.peer === peer && NET.status === "err") hostConnect(); }, 5000);
+  hostOpen({
+    prefix: PEER_PREFIX, code: () => H.code, onMsg: hostMsg, onDrop: hostDrop, render,
+    renew: () => { if (H.phase === "lobby" && !Object.values(H.players).some(p => !p.local)) { H.code = newCode(); hostSave(); return true; } return false; },
   });
 }
 function hostDrop(conn) {
   const p = conn.pid && H && H.players[conn.pid];
   if (p && p.conn === conn) { p.conn = null; hostBroadcast(); render(); }
 }
-function send(conn, m) { try { if (conn && conn.open) conn.send(m); } catch (e) {} }
+const curQ = () => H && H.qs[H.idx];
+const onlinePids = () => Object.entries(H.players).filter(([, p]) => p.conn).map(([pid]) => pid);
 
+function validAnswer(q, a) {
+  if (q.type === "mc") { const i = Math.round(+a); return i >= 0 && i < q.options.length ? i : null; }
+  if (q.type === "est") { const n = num(a); return n == null || Math.abs(n) > 1e15 ? null : n; }
+  if (q.type === "yr") { const n = Math.round(num(a)); return Number.isFinite(n) ? Math.min(q.yrMax, Math.max(q.yrMin, n)) : null; }
+  if (q.type === "map") { const lat = num(a && a.lat), lng = num(a && a.lng); if (lat == null || lng == null || Math.abs(lat) > 90) return null; return { lat, lng: ((lng + 540) % 360) - 180 }; }
+  return null;
+}
 function hostMsg(conn, m) {
   if (!H || !m || typeof m !== "object") return;
   if (m.t === "hello") {
-    const pid = String(m.pid || "").slice(0, 40);
+    const pid = String(m.pid || "").slice(0, 40); if (!pid) return;
     let name = String(m.name || "").replace(/\s+/g, " ").trim().slice(0, 24) || "Gast";
-    if (!pid) return;
     let p = H.players[pid];
     if (!p) {
-      if (H.kicked && H.kicked.includes(pid)) { send(conn, { t: "kicked" }); return; }
-      // gleicher Name, aber Gerät neu? Offline-Spieler übernehmen, sonst Nummer anhängen
+      if (H.kicked.includes(pid)) { send(conn, { t: "kicked" }); return; }
       const same = Object.entries(H.players).find(([, x]) => x.name.toLowerCase() === name.toLowerCase());
-      if (same && !same[1].conn) { delete H.players[same[0]]; p = same[1]; H.players[pid] = p; renamePid(same[0], pid); }
+      if (same && !same[1].conn && !same[1].local) { delete H.players[same[0]]; p = same[1]; H.players[pid] = p; movePid(same[0], pid); }
       else {
         let n = name, k = 2;
         while (Object.values(H.players).some(x => x.name.toLowerCase() === n.toLowerCase())) n = name + " " + k++;
         p = H.players[pid] = { name: n };
+        if (H.phase !== "lobby") toast(n + " ist dazugekommen");
       }
     }
     if (p.conn && p.conn !== conn) try { p.conn.close(); } catch (e) {}
     p.conn = conn; conn.pid = pid;
-    send(conn, { t: "welcome", name: p.name, code: H.code });
-    hostSendImages(conn);
+    send(conn, { t: "welcome", name: p.name });
+    sendMedia(conn);
     hostSave(); hostBroadcast(); render();
     return;
   }
-  const pid = conn.pid, p = pid && H.players[pid];
-  if (!p) return;
-  if (m.t === "answer") {
-    if (H.phase !== "question" || m.round !== H.round) { send(conn, { t: "late" }); return; }
-    const text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 80);
-    if (!text) return;
-    H.answers[pid] = { text, at: Date.now() - H.qStart };
-    const online = Object.entries(H.players).filter(([, x]) => x.conn).map(([id]) => id);
-    if (online.length && online.every(id => H.answers[id]) && !H.allIn) {
+  const pid = conn.pid, p = pid && H.players[pid], q = curQ();
+  if (!p || !q) return;
+  if (m.idx !== H.idx || H.phase !== "question") { send(conn, { t: "late" }); return; }
+  if (m.t === "answer" && q.type !== "buz") {
+    const a = validAnswer(q, m.a); if (a == null) return;
+    H.answers[pid] = { a, at: Date.now() - H.qStart };
+    const on = onlinePids();
+    if (on.length && on.every(id => H.answers[id]) && !H.allIn) {
       H.allIn = true;
       const soon = Date.now() + 3000;
-      if (!H.timerEnd || H.timerEnd > soon) H.timerEnd = soon;
+      if (!H.timerEnd || H.timerEnd > soon) { H.timerEnd = soon; H.dur = 3000; }
     }
     hostSave(); hostBroadcast(); render();
   }
+  if (m.t === "buzz" && q.type === "buz") {
+    const b = H.buzz;
+    if (!b.open || b.wrong.includes(pid) || b.queue.includes(pid)) return;
+    b.queue.push(pid); b.open = false;
+    H.paused = H.timerEnd ? Math.max(0, H.timerEnd - Date.now()) : 0; H.timerEnd = 0;
+    sound("buzz");
+    hostSave(); hostBroadcast(); render();
+  }
 }
-function renamePid(from, to) {
-  for (const h of H.hist) if (h.res[from]) { h.res[to] = h.res[from]; delete h.res[from]; }
+function movePid(from, to) {
+  for (const h of H.hist) if (h && h.pts[from] != null) { h.pts[to] = h.pts[from]; delete h.pts[from]; }
   if (H.answers[from]) { H.answers[to] = H.answers[from]; delete H.answers[from]; }
+  if (H.adj[from]) { H.adj[to] = H.adj[from]; delete H.adj[from]; }
 }
-function hostSendImages(conn) {
-  if (H.phase === "question" || H.phase === "reveal") {
-    const it = H.items[H.round];
-    if (it) send(conn, { t: "img", round: H.round, data: it.img });
+function sendMedia(conn) {
+  for (const i of [H.idx, H.idx + 1]) {
+    const q = H.qs[i];
+    if (q && q.media && q.media.kind === "img" && (i === H.idx ? H.phase !== "lobby" && H.phase !== "final" : true)) send(conn, { t: "media", idx: i, src: q.media.src });
   }
-  const nx = H.phase === "lobby" ? 0 : H.round + 1, ni = H.items[nx];
-  if (ni && H.phase !== "final") send(conn, { t: "img", round: nx, data: ni.img });
-}
-
-/* ---- Punkte ---- */
-function roundPts(h) {
-  const out = {}, full = [];
-  for (const [pid, r] of Object.entries(h.res)) {
-    const k = r.over || r.base;
-    out[pid] = { k, pts: PTS[k], bonus: 0 };
-    if (k === "full") full.push([pid, r.at]);
-  }
-  if (H.opts.bonus) full.sort((a, b) => a[1] - b[1]).slice(0, BONUS.length).forEach(([pid], i) => { out[pid].bonus = BONUS[i]; out[pid].pts += BONUS[i]; });
-  return out;
-}
-function standings() {
-  const sc = {};
-  for (const pid of Object.keys(H.players)) sc[pid] = { pid, name: H.players[pid].name, score: 0, last: 0 };
-  H.hist.forEach((h, i) => {
-    const rp = roundPts(h);
-    for (const [pid, r] of Object.entries(rp)) if (sc[pid]) { sc[pid].score += r.pts; if (i === H.hist.length - 1 && H.phase === "reveal") sc[pid].last = r.pts; }
-  });
-  const list = Object.values(sc).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  let rank = 0, prev = null;
-  list.forEach((x, i) => { if (x.score !== prev) { rank = i + 1; prev = x.score; } x.rank = rank; });
-  return list;
 }
 
 /* ---- Ablauf ---- */
-function fadeDur() { return H.opts.timer ? H.opts.timer * 850 : 25000; }
 function hostQuestion(i) {
-  H.round = i; H.phase = "question"; H.answers = {}; H.allIn = false;
-  H.qStart = Date.now(); H.timerEnd = H.opts.timer ? H.qStart + H.opts.timer * 1000 : 0;
-  for (const p of Object.values(H.players)) if (p.conn) hostSendImages(p.conn);
+  const q = H.qs[i];
+  Object.assign(H, { idx: i, phase: "question", answers: {}, buzz: { open: q.type === "buz", queue: [], wrong: [] }, allIn: false, paused: 0, qStart: Date.now() });
+  const sec = q.time || H.opts.times[q.type] || 0;
+  H.dur = sec * 1000; H.timerEnd = sec ? H.qStart + H.dur : 0;
+  for (const p of Object.values(H.players)) if (p.conn) sendMedia(p.conn);
+  beamerMedia();
+  sound("question");
   hostSave(); hostBroadcast(); go("host");
 }
 function hostReveal() {
   if (H.phase !== "question") return;
-  const it = H.items[H.round];
-  const res = {};
-  for (const [pid, a] of Object.entries(H.answers)) res[pid] = { text: a.text, at: a.at, base: judge(a.text, it.name), over: null };
-  H.hist[H.round] = { id: it.id, name: it.name, res };
-  H.phase = "reveal"; H.timerEnd = 0;
+  const q = curQ();
+  const { pts, res } = q.type === "buz" ? { pts: (H.hist[H.idx] || {}).pts || {}, res: {} } : scoreQ(q, H.answers, H.players, H.opts.mapMode);
+  if (q.type === "buz") res.winner = H.buzz.queue[0] && pts[H.buzz.queue[0]] ? H.players[H.buzz.queue[0]].name : "";
+  H.hist[H.idx] = { pts, res };
+  H.phase = "reveal"; H.timerEnd = 0; H.buzz.open = false;
+  sound(Object.values(pts).some(p => p > 0) ? "correct" : "wrong");
+  hostSave(); hostBroadcast(); render();
+}
+function hostBuzzJudge(ok) {
+  const q = curQ(), b = H.buzz, pid = b.queue[0]; if (!pid) return;
+  if (ok) { H.hist[H.idx] = { pts: { [pid]: q.pts }, res: {} }; return hostReveal(); }
+  b.wrong.push(pid); b.queue.shift(); b.open = true;
+  sound("wrong");
+  if (H.dur) H.timerEnd = Date.now() + Math.max(H.paused || 0, 5000);
   hostSave(); hostBroadcast(); render();
 }
 function hostNext() {
   if (H.phase === "question") return hostReveal();
-  if (H.round + 1 < H.items.length) hostQuestion(H.round + 1);
-  else { H.phase = "final"; hostSave(); hostBroadcast(); go("final"); }
+  if (H.idx + 1 < H.qs.length) return hostQuestion(H.idx + 1);
+  H.phase = "final"; sound("win"); hostSave(); hostBroadcast(); go("final");
 }
-function hostRename(name) {
-  const h = H.hist[H.round]; if (!h) return;
-  h.name = name;
-  for (const r of Object.values(h.res)) r.base = judge(r.text, name);
-  const it = H.items[H.round]; it.name = name;
-  const set = setById(H.setId), si = set && set.items.find(x => x.id === it.id);
-  if (si) { si.name = name; DB.put(set).catch(() => {}); }
+function hostScores() { H.phase = "scores"; hostSave(); hostBroadcast(); render(); }
+function hostAddTime(sec) {
+  if (H.phase !== "question") return;
+  H.timerEnd = Math.max(H.timerEnd || Date.now(), Date.now()) + sec * 1000;
+  H.dur = Math.max(H.dur, H.timerEnd - Date.now()); H.allIn = false;
   hostSave(); hostBroadcast(); render();
 }
 function hostEnd() {
   for (const p of Object.values(H.players)) send(p.conn, { t: "closed" });
-  setTimeout(() => { try { NET.peer && NET.peer.destroy(); } catch (e) {} NET.peer = null; }, 400);
-  H = null; hostSave(); go("library");
+  hostClose(); H = null; hostSave(); beamerSend({ t: "idle" }); go("library");
 }
 function hostAgain() {
   const set = setById(H.setId); if (!set) return hostEnd();
-  const o = H.opts;
-  let items = set.items.filter(i => i.img);
-  if (o.shuffle) items = items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
-  if (o.limit && o.limit < items.length) items = items.slice(0, o.limit);
-  Object.assign(H, { items, phase: "lobby", round: -1, answers: {}, hist: [], timerEnd: 0 });
-  for (const p of Object.values(H.players)) if (p.conn) hostSendImages(p.conn);
+  H.qs = H.opts.shuffle ? shuffle(set.qs) : [...set.qs];
+  Object.assign(H, freshGame());
   hostSave(); hostBroadcast(); go("lobby");
 }
+function standings() {
+  const sc = {};
+  for (const [pid, p] of Object.entries(H.players)) sc[pid] = { pid, name: p.name, score: H.adj[pid] || 0, last: 0 };
+  H.hist.forEach((h, i) => { if (h) for (const [pid, v] of Object.entries(h.pts)) if (sc[pid]) { sc[pid].score += v; if (i === H.idx && H.phase === "reveal") sc[pid].last = v; } });
+  return rankList(Object.values(sc));
+}
 
-/* ---- Zustand an Mitspieler ---- */
+/* ---- öffentlicher Zustand (ohne Lösung bis zur Auflösung) ---- */
+function pubQ(q) {
+  const o = { type: q.type, text: q.text, pts: q.pts, img: !!(q.media && q.media.kind === "img"), aud: !!(q.media && q.media.kind === "aud") };
+  if (q.type === "mc") o.options = q.options;
+  if (q.type === "est") o.unit = q.unit;
+  if (q.type === "yr") { o.yrMin = q.yrMin; o.yrMax = q.yrMax; }
+  return o;
+}
+function pubSol(q) {
+  if (q.type === "mc") return { correct: q.correct };
+  if (q.type === "est") return { answer: q.answer, unit: q.unit, tol: q.tol };
+  if (q.type === "yr") return { answer: q.answer };
+  if (q.type === "map") return { lat: q.lat, lng: q.lng, tol: q.tol, place: q.place, mode: H.opts.mapMode };
+  return { text: q.sol };
+}
+function hostPub() {
+  const q = curQ(), st = standings(), rev = H.phase === "reveal" || H.phase === "scores";
+  return {
+    t: "state", phase: H.phase, title: H.title, code: H.code, idx: H.idx, total: H.qs.length,
+    q: q && H.phase !== "lobby" && H.phase !== "final" ? pubQ(q) : null,
+    el: Date.now() - H.qStart, left: H.timerEnd ? H.timerEnd - Date.now() : 0, dur: H.dur,
+    answered: Object.keys(H.answers).map(pid => (H.players[pid] || {}).name).filter(Boolean),
+    online: onlinePids().length, players: Object.values(H.players).map(p => p.name),
+    buzz: { open: H.buzz.open, queue: H.buzz.queue.map(pid => (H.players[pid] || {}).name), wrong: H.buzz.wrong.map(pid => (H.players[pid] || {}).name) },
+    sol: rev && q ? pubSol(q) : null, res: rev && H.hist[H.idx] ? H.hist[H.idx].res : null,
+    top: st.slice(0, 12).map(({ name, score, rank, last }) => ({ name, score, rank, last })),
+  };
+}
 function hostBroadcast() {
   if (!H) return;
-  const st = standings(), top = st.slice(0, 8).map(x => ({ name: x.name, score: x.score, rank: x.rank, last: x.last }));
-  const it = H.items[H.round];
-  const online = Object.values(H.players).filter(p => p.conn).length;
-  const base = {
-    t: "state", phase: H.phase, title: H.title, round: H.round, total: H.items.length,
-    cat: (H.phase === "question" || H.phase === "reveal") && it ? it.cat || "" : "",
-    el: Date.now() - H.qStart, left: H.timerEnd ? H.timerEnd - Date.now() : 0, dur: H.opts.timer * 1000,
-    mode: H.opts.mode, fade: fadeDur(), allIn: H.allIn,
-    sol: H.phase === "reveal" && H.hist[H.round] ? H.hist[H.round].name : "",
-    answered: Object.keys(H.answers).length, online, players: Object.keys(H.players).length, top,
-  };
-  const h = H.hist[H.round], rp = H.phase === "reveal" && h ? roundPts(h) : null;
+  const base = hostPub(), st = standings(), h = H.hist[H.idx];
   for (const [pid, p] of Object.entries(H.players)) {
     if (!p.conn) continue;
     const me = st.find(x => x.pid === pid) || {};
-    const a = H.phase === "question" ? H.answers[pid] : h && h.res[pid];
-    send(p.conn, { ...base, me: { name: p.name, score: me.score || 0, rank: me.rank || 0, answer: a ? a.text : "", res: rp ? rp[pid] || { k: "none", pts: 0, bonus: 0 } : null } });
+    const a = H.answers[pid];
+    send(p.conn, { ...base, me: { name: p.name, score: me.score || 0, rank: me.rank || 0, a: a ? a.a : null, pts: (base.phase === "reveal" || base.phase === "scores") && h ? h.pts[pid] || 0 : null, buzzed: H.buzz.queue.includes(pid), wrong: H.buzz.wrong.includes(pid) } });
   }
+  beamerSend({ ...base, top: st.map(({ name, score, rank, last }) => ({ name, score, rank, last })), link: joinLink(H.code) });
 }
+
+/* ---- Beamer-Fenster (gleicher Rechner, BroadcastChannel) ---- */
+function beamerSend(m) { if (BC) try { BC.postMessage(m); } catch (e) {} }
+function beamerMedia() { const q = curQ(); if (q && q.media && q.media.kind === "img") beamerSend({ t: "media", idx: H.idx, src: q.media.src }); }
+if (BC) BC.onmessage = e => {
+  const m = e.data || {};
+  if (IS_BEAMER) {
+    if (m.t === "state") { B = m; B.recv = Date.now(); render(); }
+    else if (m.t === "media") { MEDIA[m.idx] = m.src; render(); }
+    else if (m.t === "idle") { B = null; render(); }
+  } else if (H && m.t === "beamer-hello") { H.beamer = Date.now(); beamerMedia(); hostBroadcast(); render(); }
+};
 
 /* ============================================================
    MITSPIELER
@@ -513,335 +493,471 @@ function playerJoin(code, name) {
   code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
   name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 24);
   if (code.length !== 4 || !name) return;
-  const old = ls.get("pq.player", {});
+  const old = ls.get("qz.player", {});
   const pid = old.pid || uid();
-  ls.set("pq.player", { pid, name, code, at: Date.now() });
-  P = { code, name, pid, state: null, imgs: {}, sent: "", conn: null, retry: 0, closed: false };
+  ls.set("qz.player", { pid, name, code, at: Date.now() });
+  P = { code, name, pid, state: null, closed: false, sel: null, editing: false };
   history.replaceState(null, "", location.pathname + location.search + "#" + code);
-  playerConnect();
-  go("player");
+  playerConnect(); go("player");
 }
 function playerConnect() {
-  if (!P || P.closed) return;
-  if (typeof Peer === "undefined") { NET.status = "err"; NET.error = "Netzwerk-Baustein konnte nicht geladen werden."; render(); return; }
-  NET.status = "wait"; NET.error = ""; render();
-  const go2 = () => {
-    const conn = NET.peer.connect(PEER_PREFIX + P.code, { reliable: true });
-    P.conn = conn;
-    const timer = setTimeout(() => { if (!conn.open && P && P.conn === conn) { try { conn.close(); } catch (e) {} playerRetry(); } }, 9000);
-    conn.on("open", () => { clearTimeout(timer); P.retry = 0; NET.status = "ok"; conn.send({ t: "hello", pid: P.pid, name: P.name }); render(); });
-    conn.on("data", playerMsg);
-    conn.on("close", () => { if (P && P.conn === conn) playerRetry(); });
-    conn.on("error", () => { if (P && P.conn === conn) playerRetry(); });
-  };
-  if (NET.peer && !NET.peer.destroyed && NET.peer.open) return go2();
-  if (NET.peer) try { NET.peer.destroy(); } catch (e) {}
-  const peer = new Peer(peerOptions());
-  NET.peer = peer;
-  peer.on("open", () => { if (NET.peer === peer) go2(); });
-  peer.on("disconnected", () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) {} }, 1500); });
-  peer.on("error", e => {
-    if (NET.peer !== peer || !P) return;
-    if (e.type === "peer-unavailable") { NET.status = "err"; NET.error = "Raum " + P.code + " nicht gefunden. Code prüfen – oder die Spielleitung hat das Quiz noch nicht geöffnet."; render(); playerRetry(4000); return; }
-    NET.status = "err"; NET.error = "Keine Verbindung (" + e.type + "). Es wird erneut versucht …"; render(); playerRetry(4000);
-  });
-}
-function playerRetry(ms) {
-  if (!P || P.closed) return;
-  if (NET.status === "ok") { NET.status = "wait"; render(); }
-  clearTimeout(P.rt);
-  P.rt = setTimeout(playerConnect, ms || Math.min(8000, 1000 + 1000 * P.retry++));
+  clientOpen({ prefix: PEER_PREFIX, code: P.code, hello: () => ({ t: "hello", pid: P.pid, name: P.name }), onMsg: playerMsg, active: () => !!P && !P.closed, render });
 }
 function playerMsg(m) {
   if (!P || !m || typeof m !== "object") return;
-  if (m.t === "welcome") { P.name = m.name; const o = ls.get("pq.player", {}); ls.set("pq.player", { ...o, name: m.name }); }
-  else if (m.t === "img") { P.imgs[m.round] = m.data; for (const k of Object.keys(P.imgs)) if (+k < m.round - 1) delete P.imgs[k]; render(); return; }
+  if (m.t === "welcome") { P.name = m.name; ls.set("qz.player", { ...ls.get("qz.player", {}), name: m.name }); }
+  else if (m.t === "media") { MEDIA[m.idx] = m.src; }
   else if (m.t === "state") {
-    const prev = P.state;
-    m.recv = Date.now();
-    P.state = m;
-    if (!prev || prev.round !== m.round || m.phase !== "question") P.editing = false;
-    if (m.phase === "question" && (!prev || prev.round !== m.round)) { P.draft = ""; navigator.vibrate && navigator.vibrate(60); }
+    const prev = P.state; m.recv = Date.now(); P.state = m;
+    if (!prev || prev.idx !== m.idx || (m.phase === "question" && prev.phase !== "question")) {
+      P.sel = null; P.editing = false; P.drafts = {};
+      if (m.phase === "question") navigator.vibrate && navigator.vibrate(60);
+    }
   }
-  else if (m.t === "late") toast("Zu spät – die Runde ist schon aufgelöst.");
-  else if (m.t === "kicked") { P.closed = true; ls.del("pq.player"); toast("Die Spielleitung hat dich entfernt."); P = null; go("home"); return; }
-  else if (m.t === "closed") { P.closed = true; ls.del("pq.player"); P.ended = true; }
+  else if (m.t === "late") toast("Zu spät – die Frage ist schon aufgelöst.");
+  else if (m.t === "kicked") { P.closed = true; ls.del("qz.player"); clientClose(); P = null; toast("Die Spielleitung hat dich entfernt."); go("home"); return; }
+  else if (m.t === "closed") { P.closed = true; P.ended = true; ls.del("qz.player"); }
   render();
 }
-function playerAnswer(text) {
-  text = String(text || "").trim();
-  if (!P || !P.state || !text) return;
-  send(P.conn, { t: "answer", round: P.state.round, text });
-  P.editing = false; P.draft = "";
+function playerAnswer(a) {
+  const s = P && P.state; if (!s || s.phase !== "question") return;
+  clientSend({ t: "answer", idx: s.idx, a }); P.editing = false;
 }
 function playerLeave() {
-  if (P) { P.closed = true; clearTimeout(P.rt); try { P.conn && P.conn.close(); } catch (e) {} }
-  try { NET.peer && NET.peer.destroy(); } catch (e) {}
-  NET.peer = null; P = null; ls.del("pq.player");
+  if (P) P.closed = true;
+  clientClose(); P = null; ls.del("qz.player");
   history.replaceState(null, "", location.pathname + location.search);
   go("home");
 }
 
 /* ============================================================
+   KARTEN (Leaflet): Kartenobjekte bleiben erhalten und werden nur umgehängt
+   ============================================================ */
+const MAPS = {};
+function mountMaps() {
+  document.querySelectorAll("[data-map]").forEach(ph => {
+    const key = ph.dataset.map;
+    if (typeof L === "undefined") { ph.innerHTML = `<div class="notice err">Karte konnte nicht geladen werden.</div>`; return; }
+    let m = MAPS[key];
+    if (!m) {
+      const el = document.createElement("div"); el.className = "lmap";
+      ph.replaceWith(el);
+      const map = L.map(el, { worldCopyJump: true, minZoom: 1, zoomSnap: .5 }).setView([30, 10], key === "ed" ? 3 : 1.5);
+      L.tileLayer(ph.dataset.labels ? TILE_LABEL : TILE_NOLABEL, { maxZoom: 18, attribution: TILE_ATTR }).addTo(map);
+      m = MAPS[key] = { el, map, layer: L.layerGroup().addTo(map), sig: "" };
+      map.on("click", e => mapClick(key, e.latlng));
+    } else ph.replaceWith(m.el);
+    setTimeout(() => m.map.invalidateSize(), 0);
+    MAP_UPDATE[key] && MAP_UPDATE[key](m);
+  });
+}
+const pinIcon = (txt = "📍") => L.divIcon({ html: `<div class="pin">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 29], className: "" });
+const dotIcon = () => L.divIcon({ html: `<div class="pdot"></div>`, iconSize: [14, 14], iconAnchor: [7, 7], className: "" });
+function drawResult(m, sol, rows, me) {
+  if (!sol) return;
+  L.marker([sol.lat, sol.lng], { icon: pinIcon("📍"), zIndexOffset: 1000 }).addTo(m.layer).bindTooltip(sol.place || "Lösung", { permanent: true, direction: "top", offset: [0, -26], className: "mlbl" });
+  if (sol.mode !== "nearest") L.circle([sol.lat, sol.lng], { radius: sol.tol * 1000, color: "#1E7A4F", weight: 2, fillOpacity: .08, dashArray: "6" }).addTo(m.layer);
+  const pts = [[sol.lat, sol.lng]];
+  for (const r of rows || []) {
+    L.polyline([[r.lat, r.lng], [sol.lat, sol.lng]], { color: "#888", weight: 1, dashArray: "4" }).addTo(m.layer);
+    L.marker([r.lat, r.lng], { icon: dotIcon() }).addTo(m.layer).bindTooltip(`${esc(r.name)} · ${fmtKm(r.km)}`, { permanent: true, direction: "top", className: "mlbl" });
+    pts.push([r.lat, r.lng]);
+  }
+  if (me) { L.marker([me.lat, me.lng], { icon: pinIcon("🔵") }).addTo(m.layer); pts.push([me.lat, me.lng]); }
+  if (pts.length > 1) m.map.fitBounds(L.latLngBounds(pts).pad(.25), { maxZoom: 9 }); else m.map.setView(pts[0], 5);
+}
+const MAP_UPDATE = {
+  stage(m) {
+    const s = pubNow(); if (!s) return;
+    const sig = s.idx + "|" + (s.sol ? "r" : "q");
+    if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
+    if (s.sol) drawResult(m, s.sol, s.res && s.res.rows); else m.map.setView([30, 10], 1.5);
+  },
+  player(m) {
+    const s = P && P.state; if (!s) return;
+    const mine = P.sel || (s.me && s.me.a && s.me.a.lat != null ? s.me.a : null);
+    const sig = s.idx + "|" + (s.sol ? "r" : "q") + "|" + (mine ? mine.lat + "," + mine.lng : "");
+    if (sig === m.sig) return;
+    const first = !m.sig.startsWith(s.idx + "|" + (s.sol ? "r" : "q"));
+    m.sig = sig; m.layer.clearLayers();
+    if (s.sol) drawResult(m, s.sol, (s.res && s.res.rows || []).filter(r => r.name !== s.me.name), mine);
+    else { if (mine) L.marker([mine.lat, mine.lng], { icon: pinIcon() }).addTo(m.layer); if (first) m.map.setView([30, 10], 1.5); }
+  },
+  ed(m) {
+    const q = S.q; if (!q) return;
+    const sig = q.id + "|" + q.lat + "," + q.lng + "|" + q.tol;
+    if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
+    if (q.lat != null) { L.marker([q.lat, q.lng], { icon: pinIcon() }).addTo(m.layer); L.circle([q.lat, q.lng], { radius: (q.tol || 100) * 1000, weight: 1, fillOpacity: .06 }).addTo(m.layer); if (!m.moved) m.map.setView([q.lat, q.lng], 5); }
+    m.moved = false;
+  },
+};
+function mapClick(key, ll) {
+  const lng = ((ll.lng + 540) % 360) - 180;
+  if (key === "player" && P && P.state && P.state.phase === "question" && (!P.state.me.a || P.editing)) { P.sel = { lat: ll.lat, lng }; render(); }
+  if (key === "ed" && S.q && S.q.type === "map") { S.q.lat = +ll.lat.toFixed(5); S.q.lng = +lng.toFixed(5); MAPS.ed.moved = true; render(); }
+}
+function pubNow() { return IS_BEAMER ? B : H ? (H._pub || hostPub()) : null; }
+
+/* ============================================================
    ANZEIGE
    ============================================================ */
 function go(screen) { S.screen = screen; S.confirm = null; window.scrollTo(0, 0); render(); }
-
-function netBadge() {
-  const cls = NET.status === "ok" ? "ok" : NET.status === "err" ? "err" : "";
-  const txt = NET.status === "ok" ? "verbunden" : NET.status === "err" ? "keine Verbindung" : "verbinde …";
-  return `<span class="net ${cls}"><i></i>${txt}</span>`;
-}
-function errBox() { return NET.status === "err" && NET.error ? `<div class="notice err">${esc(NET.error)}</div>` : ""; }
-
 const V = {};
+const tb = t => `<span class="tbadge">${TYPES[t].icon} ${TYPES[t].short}</span>`;
 
 V.home = () => {
-  const sv = ls.get("pq.host"), pl = ls.get("pq.player");
+  const sv = ls.get("qz.host"), pl = ls.get("qz.player");
   const resumeHost = sv && setById(sv.setId) && Date.now() - (sv.savedAt || 0) < 12 * 3600e3;
   const resumePlayer = pl && pl.code && Date.now() - (pl.at || 0) < 6 * 3600e3;
-  return `<header class="head"><div><div class="eyebrow">Bilder raten mit Freunden</div><h1>Promi <span>Quiz</span></h1></div></header>
+  return `<header class="head"><div><div class="eyebrow">Quizabend mit Freunden</div><h1>BSmart <span>Quiz</span></h1></div><a class="navlink" href="promi.html">Promi Quiz →</a></header>
   ${resumeHost ? `<section class="panel"><div class="eyebrow">Laufendes Quiz</div><b>${esc(sv.title)} · Raum ${esc(sv.code)}</b>
      <div class="row"><button class="primary" data-a="hostResume" style="flex:1">Fortsetzen</button><button class="ghost" data-a="hostDiscard">${S.confirm === "hd" ? "Wirklich beenden?" : "Beenden"}</button></div></section>` : ""}
   ${resumePlayer && !resumeHost ? `<section class="panel"><div class="eyebrow">Zuletzt mitgespielt</div><b>Raum ${esc(pl.code)} als ${esc(pl.name)}</b>
-     <div class="row"><button class="primary" data-a="rejoin" style="flex:1">Wieder beitreten</button></div></section>` : ""}
+     <button class="primary" data-a="rejoin">Wieder beitreten</button></section>` : ""}
   <button class="primary big" data-a="toJoin">👋 Mitspielen</button>
-  <button class="big" data-a="toLibrary" style="font-family:var(--f-display);text-transform:uppercase">🎤 Quiz leiten</button>
+  <button class="big" data-a="toLibrary" style="font-family:var(--f-display);text-transform:uppercase">🎛️ Quiz leiten</button>
   <section class="panel small muted">
     <b style="color:var(--ink)">So geht's</b>
-    <div>1. Die Spielleitung öffnet „Quiz leiten“, lädt Promi-Bilder und startet einen Raum.</div>
-    <div>2. Alle anderen scannen den QR-Code oder geben den Raumcode ein.</div>
-    <div>3. Bild erscheint (erst unscharf), alle tippen den Namen ins Handy. Punkte gibt's automatisch.</div>
-    <div>Die Bilder bleiben auf dem Gerät der Spielleitung. Es gibt keinen Server und keine Anmeldung.</div>
+    <div>1. Die Spielleitung legt unter „Quiz leiten“ Fragen an (oder lässt sie von der KI erstellen) und öffnet einen Raum.</div>
+    <div>2. Alle anderen scannen den QR-Code oder geben den Raumcode ein und antworten am eigenen Handy.</div>
+    <div>3. Fünf Fragetypen: ${Object.values(TYPES).map(t => t.icon + " " + t.short).join(" · ")}. Punkte werden automatisch vergeben.</div>
+    <div>Für den Fernseher/Beamer gibt es ein eigenes Präsentationsfenster ohne Lösungen. Kein Server, keine Anmeldung.</div>
   </section>
   <div class="eyebrow" style="text-align:center">Version ${APP_VERSION}</div>`;
 };
 
 V.join = () => {
-  const pl = ls.get("pq.player", {});
+  const pl = ls.get("qz.player", {});
   const code = (location.hash.slice(1) || "").toUpperCase().slice(0, 4);
-  return `<header class="head"><div><div class="eyebrow">Promi Quiz</div><h1>Mit<span>spielen</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  return `<header class="head"><div><div class="eyebrow">BSmart Quiz</div><h1>Mit<span>spielen</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
   <form class="panel" id="joinForm" autocomplete="off">
-    <label class="f"><span>Raumcode</span><input id="jCode" maxlength="4" value="${esc(code || "")}" placeholder="z. B. K7QM" style="font-family:var(--f-display);font-size:2.2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center" inputmode="text" autocapitalize="characters"></label>
+    <label class="f"><span>Raumcode</span><input id="jCode" maxlength="4" value="${esc(code)}" placeholder="z. B. K7QM" style="font-family:var(--f-display);font-size:2.2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center" autocapitalize="characters"></label>
     <label class="f"><span>Dein Name</span><input id="jName" maxlength="24" value="${esc(pl.name || "")}" placeholder="Spitzname"></label>
     <button class="primary" type="submit">Beitreten</button>
   </form>`;
 };
 
+/* ---- Bibliothek ---- */
 V.library = () => {
   const list = [...S.sets].sort((a, b) => (b.updated || 0) - (a.updated || 0));
-  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Quiz</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
-  <div class="row"><button class="primary" data-a="newSet" style="flex:1">+ Neues Quiz</button><button data-a="importSet">Importieren</button></div>
+  const all = S.sets.flatMap(s => s.qs), byType = t => new Set(all.filter(q => q.type === t).map(q => q.text)).size;
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Runden</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  <div class="row"><button class="primary" data-a="newSet" style="flex:1">+ Neue Fragenrunde</button><button data-a="importFile">Datei importieren</button></div>
   ${S.busy ? `<div class="notice">${esc(S.busy)}</div>` : ""}
   <div class="sets">${list.length ? list.map(s => {
-    const n = s.items.length, miss = s.items.filter(i => !i.name).length;
-    return `<div class="panel set"><div class="cover" style="background-image:url('${s.items[0] ? s.items[0].img : ""}')"></div>
-      <div style="min-width:0"><b>${esc(s.title)}</b><span class="muted small">${plural(n, "Bild", "Bilder")}${miss ? ` · <span style="color:var(--half)">${miss} ohne Namen</span>` : ""}</span></div>
-      <div class="acts"><button class="primary" data-a="play" data-id="${s.id}" ${n ? "" : "disabled"}>Spielen</button><button data-a="edit" data-id="${s.id}">Bearbeiten</button></div></div>`;
-  }).join("") : `<div class="panel muted">Noch kein Quiz angelegt. Leg eins an und zieh deine Promi-Bilder hinein – heißt die Datei <b>Arnold_Schwarzenegger.jpg</b>, wird der Name automatisch erkannt.</div>`}</div>`;
+    const types = Object.keys(TYPES).map(t => [t, s.qs.filter(q => q.type === t).length]).filter(x => x[1]);
+    return `<div class="panel set" style="grid-template-columns:minmax(0,1fr)"><div style="min-width:0"><b>${esc(s.title)}</b>
+      <span class="muted small">${plural(s.qs.length, "Frage", "Fragen")}${types.length ? " · " + types.map(([t, n]) => `${TYPES[t].icon} ${n}`).join(" ") : ""}</span></div>
+      <div class="acts"><button class="primary" data-a="play" data-id="${s.id}" ${s.qs.length ? "" : "disabled"}>Spielen</button><button data-a="edit" data-id="${s.id}">Bearbeiten</button></div></div>`;
+  }).join("") : `<div class="panel muted">Noch keine Fragenrunde. Leg eine an, lass dir Fragen von der KI erstellen oder importiere eine Datei – auch der Katalog-Export aus dem alten BSmart Quiz (<i>bsmart_catalog.json</i>) funktioniert.</div>`}</div>
+  ${all.length ? `<section class="panel"><h3>🎲 Zufallsrunde</h3><div class="muted small">Zieht zufällig Fragen aus allen Runden (${plural(new Set(all.map(q => q.text)).size, "Frage", "Fragen")}).</div>
+    <div class="grid5">${Object.entries(TYPES).map(([t, v]) => `<label class="f"><span>${v.icon} ${v.short} <small>(${byType(t)})</small></span><input type="number" min="0" max="50" data-rand="${t}" value="${S.rand[t] || 0}"></label>`).join("")}</div>
+    <button data-a="randomSet">Zufallsrunde erstellen</button></section>` : ""}`;
 };
 
 V.edit = () => {
   const s = setById(S.editId); if (!s) return V.library();
-  const miss = s.items.filter(i => !i.name).length;
-  return `<header class="head"><div><div class="eyebrow">Quiz bearbeiten</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Fertig</button></header>
+  return `<header class="head"><div><div class="eyebrow">Fragenrunde bearbeiten</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Fertig</button></header>
   <section class="panel">
-    <label class="f"><span>Name des Quiz</span><input id="eTitle" value="${esc(s.title)}" maxlength="40"></label>
-    <div id="drop" class="drop">
-      <b>Bilder hierher ziehen oder auswählen</b>
-      <span class="muted small">Mehrere auf einmal möglich · Dateiname = Lösung (z. B. Helene_Fischer.jpg) · große Bilder werden verkleinert</span>
-      <button class="primary" data-a="pick" ${S.busy ? "disabled" : ""}>Bilder auswählen</button>
-      ${S.busy ? `<span class="muted small">${esc(S.busy)}</span>` : ""}
-    </div>
-    <div class="row spread"><span class="muted small">${plural(s.items.length, "Bild", "Bilder")}${miss ? ` · <b style="color:var(--half)">${miss} ohne Namen</b>` : ""}</span>
-      <span class="muted small">Alternativen mit „/“: <i>Christina Rusch / Shakira</i></span></div>
+    <label class="f"><span>Name der Runde</span><input id="eTitle" value="${esc(s.title)}" maxlength="40"></label>
+    <div class="eyebrow">Frage hinzufügen</div>
+    <div class="grid5 addq">${Object.entries(TYPES).map(([t, v]) => `<button data-a="addQ" data-t="${t}"><b>${v.icon}</b>${v.short}</button>`).join("")}</div>
+    <div class="row"><button data-a="toAi" style="flex:1">✨ Fragen von der KI erstellen lassen</button><button data-a="pasteJson">JSON einfügen</button></div>
   </section>
-  <div class="thumbs">${s.items.map((it, i) => `
-    <div class="th"><div class="im" style="background-image:url('${it.img}')"><span class="no">${i + 1}</span></div>
-      <div class="ctl">
-        <input data-name="${i}" value="${esc(it.name)}" placeholder="Name (Lösung)" maxlength="60" class="${it.name ? "" : "miss"}">
-        <input data-cat="${i}" value="${esc(it.cat || "")}" placeholder="Kategorie (optional)" maxlength="24" list="cats">
-        <div class="acts"><span><button data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="nach vorne">←</button>
-          <button data-a="mv" data-i="${i}" data-d="1" ${i < s.items.length - 1 ? "" : "disabled"} aria-label="nach hinten">→</button></span>
-          <button class="danger" data-a="delImg" data-i="${i}">${S.confirm === "img" + i ? "Sicher?" : "Entfernen"}</button></div>
-      </div></div>`).join("")}</div>
-  <datalist id="cats">${CATS.map(c => `<option value="${c}">`).join("")}</datalist>
+  <div class="qlist">${s.qs.length ? s.qs.map((q, i) => `<div class="qi"><span class="no">${i + 1}</span>
+      <div style="min-width:0">${tb(q.type)} ${q.media ? `<span class="tbadge">${q.media.kind === "img" ? "🖼️ Bild" : "🎵 Audio"}</span>` : ""} <span class="tbadge">${q.pts} P</span><div class="tx">${esc(q.text)}</div><div class="so">✓ ${esc(solText(q))}</div></div>
+      <div class="acts"><button data-a="mvQ" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="nach oben">↑</button><button data-a="mvQ" data-i="${i}" data-d="1" ${i < s.qs.length - 1 ? "" : "disabled"} aria-label="nach unten">↓</button>
+      <button data-a="editQ" data-i="${i}">Bearbeiten</button><button class="danger" data-a="delQ" data-i="${i}">${S.confirm === "q" + i ? "Sicher?" : "✕"}</button></div></div>`).join("")
+    : `<div class="panel muted">Noch keine Fragen. Tippe oben auf einen Fragetyp.</div>`}</div>
+  <section class="panel"><h3>Teilen &amp; Sichern</h3>
+    <div class="row"><button data-a="export">Als Datei exportieren</button><button class="danger ghost" data-a="delSet">${S.confirm === "set" ? "Wirklich ganze Runde löschen?" : "Runde löschen"}</button></div></section>`;
+};
+
+/* ---- Frage bearbeiten ---- */
+V.qedit = () => {
+  const q = S.q; if (!q) return V.edit();
+  const t = q.type;
+  let f = "";
+  if (t === "mc") f = `<div class="eyebrow">Antworten · richtige markieren</div>${q.options.map((o, i) => `<div class="optrow"><span class="l">${LETTERS[i]}</span><input id="qo${i}" data-qopt="${i}" value="${esc(o)}" placeholder="Antwort ${LETTERS[i]}" maxlength="120"><input type="radio" name="qc" data-qcor="${i}" ${q.correct === i ? "checked" : ""} aria-label="richtig"><button class="sm ghost" data-a="delOpt" data-i="${i}" ${q.options.length > 2 ? "" : "disabled"} aria-label="entfernen">✕</button></div>`).join("")}
+      <button class="sm" data-a="addOpt" ${q.options.length < 6 ? "" : "disabled"} style="align-self:flex-start">+ Antwort</button>`;
+  if (t === "est") f = `<div class="grid2"><label class="f"><span>Richtige Zahl</span><input id="qAns" data-qf="answer" inputmode="decimal" value="${q.answer ?? ""}"></label><label class="f"><span>Einheit</span><input id="qUnit" data-qf="unit" value="${esc(q.unit || "")}" placeholder="z. B. km, Meter" maxlength="20"></label></div>
+      <div class="grid2"><label class="f"><span>Volle Punkte bis ± (optional)</span><input id="qTol" data-qf="tol" inputmode="decimal" value="${q.tol || ""}" placeholder="0"></label><label class="f"><span>0 Punkte ab ± (optional)</span><input id="qMax" data-qf="maxDiff" inputmode="decimal" value="${q.maxDiff || ""}" placeholder="automatisch"></label></div>
+      <div class="muted small">Dazwischen gibt es anteilig Punkte. Ohne Angabe: 0 Punkte ab 50 % Abweichung.</div>`;
+  if (t === "yr") f = `<div class="grid2"><label class="f"><span>Richtiges Jahr (v. Chr. = minus)</span><input id="qAns" data-qf="answer" inputmode="numeric" value="${q.answer ?? ""}"></label><span></span>
+      <label class="f"><span>Regler von</span><input id="qMin" data-qf="yrMin" inputmode="numeric" value="${q.yrMin ?? ""}" placeholder="automatisch"></label><label class="f"><span>Regler bis</span><input id="qMaxY" data-qf="yrMax" inputmode="numeric" value="${q.yrMax ?? ""}" placeholder="${THIS_YEAR}"></label></div>
+      <div class="muted small">Wer am nächsten dran ist, bekommt volle Punkte, die anderen anteilig.</div>`;
+  if (t === "map") f = `<div class="row"><input id="geoQ" placeholder="Ort suchen, z. B. Eiffelturm" style="flex:1"><button data-a="geo">Suchen</button></div>
+      <div class="mapbox ed"><div data-map="ed" data-labels="1"></div></div>
+      <div class="muted small">${q.lat != null ? `📍 ${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}` : "Auf die Karte tippen, um die richtige Stelle zu setzen."} Die Mitspieler sehen eine Karte ohne Beschriftung.</div>
+      <div class="grid2"><label class="f"><span>Volle Punkte im Umkreis (km)</span><input id="qTol" data-qf="tol" inputmode="numeric" value="${q.tol ?? 100}"></label><label class="f"><span>Name der Lösung (optional)</span><input id="qPlace" data-qf="place" value="${esc(q.place || "")}" placeholder="z. B. Paris" maxlength="80"></label></div>`;
+  if (t === "buz") f = `<label class="f"><span>Lösung (nur für dich, wird bei der Auflösung gezeigt)</span><input id="qSol" data-qf="sol" value="${esc(q.sol || "")}" maxlength="120"></label>
+      <div class="muted small">Wer zuerst buzzert, antwortet laut. Du entscheidest mit ✓ oder ✗ – bei ✗ ist der Buzzer für die anderen wieder offen.</div>`;
+  const m = q.media;
+  return `<header class="head"><div><div class="eyebrow">${S.qIdx < 0 ? "Neue Frage" : "Frage " + (S.qIdx + 1)}</div><h2>${TYPES[t].icon} ${TYPES[t].name}</h2></div><button class="ghost sm" data-a="cancelQ">Abbrechen</button></header>
   <section class="panel">
-    <h3>Teilen &amp; Sichern</h3>
-    <div class="muted small">Als Datei speichern, um das Quiz auf ein anderes Gerät zu bringen oder jemand anderem zu geben.</div>
-    <div class="row"><button data-a="export">Als Datei exportieren</button>
-    <button class="danger ghost" data-a="delSet">${S.confirm === "set" ? "Wirklich ganzes Quiz löschen?" : "Quiz löschen"}</button></div>
+    <div class="seg">${Object.entries(TYPES).map(([k, v]) => `<button data-a="qType" data-t="${k}" aria-pressed="${k === t}">${v.icon} ${v.short}</button>`).join("")}</div>
+    <label class="f"><span>Frage</span><textarea id="qText" data-qf="text" rows="3" maxlength="400" placeholder="${t === "map" ? "Wo liegt …?" : t === "yr" ? "Wann …?" : "Deine Frage"}">${esc(q.text || "")}</textarea></label>
+    ${f}
+  </section>
+  <section class="panel">
+    <div class="eyebrow">Bild oder Ton (optional)</div>
+    ${m ? `<div class="media-prev">${m.kind === "img" ? `<img src="${esc(m.src)}" alt="">` : `<audio controls src="${esc(m.src)}" style="width:100%"></audio>`}</div><button class="sm danger ghost" data-a="delMedia" style="align-self:flex-start">Entfernen</button>`
+      : `<div class="row"><button data-a="pickMedia">Datei wählen</button><input id="mUrl" placeholder="… oder Link zu Bild/Audio (https://…)" style="flex:1"><button data-a="urlMedia">Übernehmen</button></div>`}
+  </section>
+  <section class="panel"><div class="grid2">
+    <label class="f"><span>Punkte</span><input id="qPts" data-qf="pts" inputmode="numeric" value="${q.pts}"></label>
+    <label class="f"><span>Zeit in Sekunden (0 = Standard)</span><input id="qTime" data-qf="time" inputmode="numeric" value="${q.time || 0}"></label>
+  </div></section>
+  <button class="primary" data-a="saveQ">Speichern</button>`;
+};
+
+/* ---- KI ---- */
+function aiPrompt(a) {
+  const fmt = {
+    mc: `Multiple Choice mit genau 4 Antworten: {"type":"mc","text":"Frage?","options":["A","B","C","D"],"correct":0,"pts":10} – correct ist der Index (0–3) der richtigen Antwort, die Position der richtigen Antwort soll zufällig variieren.`,
+    est: `Schätzfragen mit Zahl als Antwort: {"type":"est","text":"Frage?","answer":42,"unit":"km","tol":2,"pts":10} – tol = Abweichung, bis zu der es volle Punkte gibt.`,
+    yr: `Jahresfragen: {"type":"yr","text":"Wann …?","answer":1969,"yrMin":1900,"yrMax":${THIS_YEAR},"pts":10} – v. Chr. als negative Zahl.`,
+    map: `Ortsfragen ("Wo liegt …?"): {"type":"map","text":"Wo liegt …?","lat":48.8584,"lng":2.2945,"tol":100,"place":"Eiffelturm, Paris","pts":10} – exakte Koordinaten, tol = Radius in km für volle Punkte (klein bei Städten, groß bei Ländern).`,
+  };
+  const body = a.type === "mix" ? "Mische diese Fragetypen:\n- " + Object.values(fmt).join("\n- ") : fmt[a.type];
+  return `Du bist ein Quiz-Generator. Erstelle ${a.count} Quizfragen zum Thema "${a.topic || "Allgemeinwissen"}" auf Schwierigkeitsstufe "${a.diff}" auf Deutsch.\n\n${body}\n\nPrüfe jede Antwort sorgfältig auf Richtigkeit.\nWICHTIG: Antworte NUR mit einem gültigen JSON-Array. Kein Text davor oder danach, keine Code-Blöcke. Beginne direkt mit [ und ende mit ].`;
+}
+V.ai = () => {
+  const a = S.ai, s = setById(S.editId);
+  return `<header class="head"><div><div class="eyebrow">${esc(s ? s.title : "")}</div><h2>✨ KI-<span>Fragen</span></h2></div><button class="ghost sm" data-a="backEdit">Zurück</button></header>
+  <section class="panel">
+    <div class="eyebrow">1 · Was soll's sein?</div>
+    <label class="f"><span>Thema</span><input id="aiTopic" data-ai="topic" value="${esc(a.topic)}" placeholder="z. B. Fußball-WM, 90er Musik, Hauptstädte"></label>
+    <div class="seg">${[["mc", "📋 Auswahl"], ["est", "🔢 Schätzen"], ["yr", "⏳ Wann?"], ["map", "🗺️ Karte"], ["mix", "🎲 Gemischt"]].map(([v, l]) => `<button data-a="aiOpt" data-k="type" data-v="${v}" aria-pressed="${a.type === v}">${l}</button>`).join("")}</div>
+    <div class="seg">${[5, 10, 15, 20].map(v => `<button data-a="aiOpt" data-k="count" data-v="${v}" aria-pressed="${a.count == v}">${v} Fragen</button>`).join("")}</div>
+    <div class="seg">${["leicht", "mittel", "schwer"].map(v => `<button data-a="aiOpt" data-k="diff" data-v="${v}" aria-pressed="${a.diff === v}">${v}</button>`).join("")}</div>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">2 · Auftrag an Claude geben</div>
+    <div class="muted small">Kopieren, bei claude.ai (oder einer anderen KI) einfügen und abschicken. Kein Konto-Schlüssel nötig.</div>
+    <button class="primary" data-a="aiCopy">Auftrag kopieren &amp; claude.ai öffnen</button>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">3 · Antwort hier einfügen</div>
+    <textarea id="aiIn" rows="6" placeholder='[{"type":"mc","text":"…"}]' style="font-family:var(--f-mono);font-size:.85rem"></textarea>
+    <button data-a="aiRead">Einlesen</button>
+    ${a.res ? `<div class="aires">${a.res.map((q, i) => `<label><input type="checkbox" data-aisel="${i}" ${a.sel[i] ? "checked" : ""}><span>${tb(q.type)} ${esc(q.text)}<br><small style="color:var(--ok)">✓ ${esc(solText(q))}</small></span></label>`).join("")}</div>
+      <button class="primary" data-a="aiAdd">${plural(a.sel.filter(Boolean).length, "Frage", "Fragen")} übernehmen</button>` : ""}
   </section>`;
 };
 
-function optSeg(key, vals) {
-  return `<div class="seg">${vals.map(([v, l]) => `<button data-a="opt" data-k="${key}" data-v="${v}" aria-pressed="${String(S.opts[key]) === String(v)}">${l}</button>`).join("")}</div>`;
-}
+/* ---- Spiel vorbereiten ---- */
 V.setup = () => {
   const s = setById(S.playId); if (!s) return V.library();
-  const n = s.items.length, miss = s.items.filter(i => !i.name).length;
+  const o = S.opts;
   return `<header class="head"><div><div class="eyebrow">Einstellungen</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Zurück</button></header>
-  ${miss ? `<div class="notice">${plural(miss, "Bild hat", "Bilder haben")} noch keinen Namen – dort gibt es keine automatischen Punkte (du kannst sie im Spiel von Hand vergeben).</div>` : ""}
   <section class="panel">
-    <label class="f"><span>Zeit pro Bild</span></label>${optSeg("timer", [[0, "ohne"], [15, "15 s"], [20, "20 s"], [30, "30 s"], [45, "45 s"], [60, "60 s"]])}
-    <label class="f"><span>Bild zeigen</span></label>${optSeg("mode", [["fade", "wird langsam scharf"], ["blur", "unscharf bis Auflösung"], ["clear", "sofort scharf"]])}
-    <label class="f"><span>Anzahl Bilder</span></label>${optSeg("limit", [[0, "alle " + n], ...[10, 20, 30].filter(x => x < n).map(x => [x, x])])}
-    <label class="check"><input type="checkbox" data-o="shuffle" ${S.opts.shuffle ? "checked" : ""}> Zufällige Reihenfolge</label>
-    <label class="check"><input type="checkbox" data-o="bonus" ${S.opts.bonus ? "checked" : ""}> Tempo-Bonus: die 3 Schnellsten mit ganzem Namen bekommen +3 / +2 / +1</label>
-    <div class="muted small">Punkte: ganzer Name <b>10</b> · Vor- oder Nachname <b>5</b> · kleine Tippfehler zählen trotzdem.</div>
+    <div class="eyebrow">Standard-Zeit pro Fragetyp (Sekunden, 0 = ohne)</div>
+    <div class="grid5">${Object.entries(TYPES).map(([t, v]) => `<label class="f"><span>${v.icon} ${v.short}</span><input type="number" min="0" max="600" data-time="${t}" value="${o.times[t] ?? v.time}"></label>`).join("")}</div>
+    <div class="muted small">Fragen mit eigener Zeit behalten diese. Haben alle geantwortet, wird nach 3 Sekunden aufgelöst.</div>
+  </section>
+  <section class="panel">
+    <div class="eyebrow">🗺️ Punkte bei Kartenfragen</div>
+    <div class="seg"><button data-a="opt" data-k="mapMode" data-v="radius" aria-pressed="${o.mapMode === "radius"}">Nach Entfernung</button><button data-a="opt" data-k="mapMode" data-v="nearest" aria-pressed="${o.mapMode === "nearest"}">Nur der Nächste</button></div>
+    <label class="check"><input type="checkbox" data-o="shuffle" ${o.shuffle ? "checked" : ""}> Fragen in zufälliger Reihenfolge</label>
+    <label class="check"><input type="checkbox" data-o="sound" ${o.sound ? "checked" : ""}> Töne (Countdown, Buzzer, Richtig/Falsch)</label>
   </section>
   <button class="primary" data-a="openRoom">Raum öffnen</button>`;
 };
 
-function qrSvg(text) {
-  try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
-  catch (e) { return ""; }
-}
-function playerChips(showAnswered) {
+/* ---- Warteraum ---- */
+function chipsHtml(kick) {
   const ps = Object.entries(H.players);
   if (!ps.length) return `<span class="muted">Noch niemand da.</span>`;
-  return `<div class="chips">${ps.map(([pid, p]) => `<span class="chip ${p.conn ? "" : "off"} ${showAnswered && H.answers[pid] ? "done" : ""}">${esc(p.name)}${showAnswered && H.answers[pid] ? " ✓" : ""}${H.phase === "lobby" ? `<button data-a="kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} entfernen">×</button>` : ""}</span>`).join("")}</div>`;
+  return `<div class="chips">${ps.map(([pid, p]) => `<span class="chip ${p.conn || p.local ? "" : "off"} ${H.phase === "question" && H.answers[pid] ? "done" : ""}">${p.local ? "📝 " : ""}${esc(p.name)}${H.phase === "question" && H.answers[pid] ? " ✓" : ""}${kick ? `<button data-a="kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} entfernen">×</button>` : ""}</span>`).join("")}</div>`;
+}
+function joinBox(code, link) {
+  return `<div class="eyebrow">Raumcode</div><div class="code">${esc(code)}</div><div class="qr">${qrSvg(link)}</div><div class="muted small" style="word-break:break-all">${esc(link)}</div>`;
 }
 V.lobby = () => {
   if (!H) return V.home();
-  const link = joinLink(H.code), n = Object.keys(H.players).length;
-  return `<header class="head"><div><div class="eyebrow">${esc(H.title)} · ${plural(H.items.length, "Bild", "Bilder")}</div><h1>Warte<span>raum</span></h1></div>${netBadge()}</header>
+  const link = joinLink(H.code), n = Object.keys(H.players).length, lobby = H.phase === "lobby";
+  return `<header class="head"><div><div class="eyebrow">${esc(H.title)} · ${plural(H.qs.length, "Frage", "Fragen")}</div><h1>Warte<span>raum</span></h1></div>${netBadge()}</header>
   ${errBox()}
   <div class="lobby">
-    <section class="panel" style="align-items:center;text-align:center">
-      <div class="eyebrow">Raumcode</div>
-      <div class="code">${esc(H.code)}</div>
-      <div class="qr">${qrSvg(link)}</div>
-      <div class="muted small" style="word-break:break-all">${esc(link)}</div>
-      <div class="row" style="justify-content:center"><button class="sm" data-a="copy">Link kopieren</button>${navigator.share ? `<button class="sm" data-a="share">Teilen …</button>` : ""}</div>
+    <section class="panel" style="align-items:center;text-align:center">${joinBox(H.code, link)}
+      <div class="row" style="justify-content:center"><button class="sm" data-a="copy">Link kopieren</button>${navigator.share ? `<button class="sm" data-a="share">Teilen …</button>` : ""}<button class="sm" data-a="beamer">📺 Beamer-Fenster</button></div>
     </section>
     <section class="panel">
-      <div class="row spread"><h3>Spieler (${n})</h3></div>
-      ${playerChips(false)}
-      <div class="muted small">Wer später kommt, kann jederzeit noch einsteigen.</div>
-      ${H.phase === "lobby" ? `<button class="primary" data-a="start" ${n && NET.status === "ok" ? "" : "disabled"}>Quiz starten</button>`
-        : `<button class="primary" data-a="backToGame">Zurück zum Spiel</button>`}
+      <h3>Spieler (${n})</h3>
+      ${chipsHtml(lobby)}
+      <form class="row" id="localForm" autocomplete="off"><input id="localName" placeholder="Spieler ohne Handy hinzufügen" maxlength="24" style="flex:1"><button class="sm">+</button></form>
+      <div class="muted small">Wer später kommt, kann jederzeit noch einsteigen. Spieler ohne Handy (📝) bekommen ihre Punkte von dir über +/−.</div>
+      ${lobby ? `<button class="primary" data-a="start" ${n && NET.status === "ok" ? "" : "disabled"}>Quiz starten</button>` : `<button class="primary" data-a="backToGame">Zurück zum Spiel</button>`}
       <button class="ghost" data-a="hostEnd">${S.confirm === "end" ? "Wirklich schließen?" : "Raum schließen"}</button>
     </section>
   </div>`;
 };
 
+/* ---- Präsentation: gemeinsam für Spielleitung (Vorschau) und Beamer ---- */
+function timerBar(s, recv) {
+  if (s.phase !== "question" || !(s.left > 0)) return "";
+  return `<div class="bar" data-end="${recv + s.left}" data-dur="${s.dur || s.left}"><i></i></div>`;
+}
+function presHtml(s, recv) {
+  if (!s) return `<div class="pres"><div class="center"><div class="big">BSmart Quiz</div><div class="sub">Warte auf die Spielleitung …</div></div></div>`;
+  if (s.phase === "lobby") return `<div class="pres"><div class="center"><div class="sub">${esc(s.title)}</div>${s.link ? joinBox(s.code, s.link) : `<div class="big">${esc(s.code)}</div>`}
+      <div class="sub">${s.players.length ? plural(s.players.length, "Spieler", "Spieler") + ": " + s.players.map(esc).join(", ") : "Handy-Kamera auf den Code richten oder Raumcode eingeben"}</div></div></div>`;
+  if (s.phase === "final") return `<div class="pres"><div class="center"><div class="big">Endstand</div><div style="width:min(720px,100%)">${podiumHtml(s.top)}${boardHtml(s.top.slice(0, 10))}</div></div></div>`;
+  if (s.phase === "scores") return `<div class="pres"><div class="top"><span class="qn">Nach Frage ${s.idx + 1} von ${s.total}</span></div><div class="center"><div class="big">Zwischenstand</div><div style="width:min(720px,100%)">${boardHtml(s.top.slice(0, 10))}</div></div></div>`;
+  const q = s.q; if (!q) return "";
+  const rev = s.phase === "reveal", sol = s.sol, res = s.res || {};
+  let body = "";
+  if (q.type === "mc") {
+    const tot = res.counts ? res.counts.reduce((a, b) => a + b, 0) : 0;
+    body = `<div class="opts">${q.options.map((o, i) => `<div class="opt ${rev ? (sol.correct === i ? "ok" : "no") : ""}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span><span class="c">${rev && res.counts ? res.counts[i] + "×" : ""}</span>
+      ${rev && res.names && res.names[i].length ? `<span class="who">${res.names[i].map(esc).join(", ")}</span>` : ""}${rev && tot ? `<i class="barf" style="width:${res.counts[i] / tot * 100}%"></i>` : ""}</div>`).join("")}</div>`;
+  } else if (q.type === "est" || q.type === "yr") {
+    if (!rev) body = `<div class="center"><div class="sub">${s.answered.length} von ${s.online} haben ${q.type === "yr" ? "getippt" : "geschätzt"}</div></div>`;
+    else {
+      const f = v => q.type === "yr" ? fmtYear(v) : fmtNum(v) + (q.unit ? " " + esc(q.unit) : "");
+      let tl = "";
+      if (q.type === "yr") {
+        const pos = y => Math.max(1, Math.min(99, (y - q.yrMin) / (q.yrMax - q.yrMin) * 100));
+        tl = `<div class="tl"><div class="axis"></div>${(res.rows || []).map(r => `<div class="mk" style="left:${pos(r.val)}%"><span>${esc(r.name)}</span></div>`).join("")}<div class="mk sol" style="left:${pos(sol.answer)}%"><span>${fmtYear(sol.answer)}</span></div><div class="ends"><span>${fmtYear(q.yrMin)}</span><span>${fmtYear(q.yrMax)}</span></div></div>`;
+      }
+      body = `<div style="text-align:center"><div class="sub">Richtig</div><div class="big" style="color:var(--ok)">${f(sol.answer)}</div></div>${tl}
+        <ol class="rows">${(res.rows || []).map((r, i) => `<li class="${i === 0 ? "best" : ""}"><span class="nm">${i === 0 ? "🏆 " : ""}${esc(r.name)}</span><span class="v">${f(r.val)} · ${r.diff === 0 ? "genau!" : "±" + (q.type === "yr" ? r.diff + " J." : fmtNum(r.diff))}</span><span class="p">+${r.pts}</span></li>`).join("") || `<li><span class="muted">Keine Antworten</span></li>`}</ol>`;
+    }
+  } else if (q.type === "map") {
+    body = `<div class="lmapwrap"><div data-map="stage"></div></div>` + (rev ? `<ol class="rows">${(res.rows || []).slice(0, 8).map((r, i) => `<li class="${i === 0 ? "best" : ""}"><span class="nm">${i === 0 ? "🏆 " : ""}${esc(r.name)}</span><span class="v">${fmtKm(r.km)}</span><span class="p">+${r.pts}</span></li>`).join("")}</ol>`
+      : `<div class="sub" style="text-align:center">${s.answered.length} von ${s.online} haben ihren Punkt gesetzt</div>`);
+  } else if (q.type === "buz") {
+    const b = s.buzz;
+    body = `<div class="center">${rev
+      ? `${sol.text ? `<div class="sub">Lösung</div><div class="big" style="color:var(--ok)">${esc(sol.text)}</div>` : ""}<div class="sub">${res.winner ? "🏆 " + esc(res.winner) + " hat's gewusst!" : "Niemand hat's gewusst."}</div>`
+      : b.queue.length ? `<div class="big">🔔 ${esc(b.queue[0])}</div><div class="sub">hat gebuzzert!</div>`
+      : `<div class="big">${b.open ? "🔔 Buzzer offen" : "⏸"}</div><div class="sub">${b.wrong.length ? "Raus: " + b.wrong.map(esc).join(", ") : "Wer weiß es zuerst?"}</div>`}</div>`;
+  }
+  return `<div class="pres">
+    <div class="top"><span class="qn">Frage ${s.idx + 1} / ${s.total}</span><span class="row">${tb(q.type)}<span class="tbadge">${q.pts} Punkte</span></span></div>
+    ${timerBar(s, recv)}
+    ${q.img && MEDIA_SRC(s.idx) ? `<div class="media"><img src="${esc(MEDIA_SRC(s.idx))}" alt=""></div>` : ""}
+    <div class="qtext">${esc(q.text)}</div>
+    <div class="body">${body}</div>
+  </div>`;
+}
+const MEDIA_SRC = i => H && !IS_BEAMER ? ((H.qs[i] || {}).media || {}).src : MEDIA[i];
+
+/* ---- Spielleitung: Steuerung ---- */
 V.host = () => {
   if (!H) return V.home();
-  const it = H.items[H.round] || {}, h = H.hist[H.round], q = H.phase === "question";
-  const st = standings(), online = Object.values(H.players).filter(p => p.conn).length, nAns = Object.keys(H.answers).length;
-  const rp = h && !q ? roundPts(h) : {};
-  const mode = q ? H.opts.mode : "clear";
-  return `<div class="hud"><div><div class="eyebrow">${esc(H.title)} · Raum <b>${esc(H.code)}</b></div><div class="n">Bild ${H.round + 1}<small>von ${H.items.length}</small></div></div>${netBadge()}</div>
+  const q = curQ(), s = H._pub = hostPub(), st = standings(), h = H.hist[H.idx];
+  const phaseQ = H.phase === "question", rev = H.phase === "reveal", nextQ = H.qs[H.idx + 1];
+  let ctl = "";
+  if (phaseQ && q.type === "buz" && H.buzz.queue.length) {
+    const who = H.players[H.buzz.queue[0]];
+    ctl = `<div class="notice"><b>🔔 ${esc(who ? who.name : "?")}</b> hat gebuzzert. Richtig?</div>
+      <div class="row"><button class="primary" data-a="buzzOk" style="flex:1;background:var(--ok);border-color:var(--ok)">✓ Richtig (+${q.pts})</button><button class="danger" data-a="buzzNo" style="flex:1">✗ Falsch</button></div>
+      <button class="ghost sm" data-a="next">Ohne Punkte auflösen</button>`;
+  } else if (phaseQ) {
+    ctl = `<button class="primary" data-a="next">Auflösen <kbd>Leertaste</kbd></button>
+      <div class="row"><span class="muted" style="flex:1">${q.type === "buz" ? (H.buzz.open ? "Buzzer ist offen" : "Buzzer zu") : `${Object.keys(H.answers).length} von ${onlinePids().length} haben geantwortet`}${H.timerEnd ? ` · <span data-left="${H.timerEnd}"></span>` : ""}</span><button class="sm" data-a="addTime">+10 s</button></div>`;
+  } else {
+    ctl = `<button class="primary" data-a="next">${nextQ ? "Nächste Frage" : "Zum Endstand"} <kbd>Leertaste</kbd></button>
+      ${rev ? `<button class="sm" data-a="scores">🏆 Zwischenstand zeigen</button>` : ""}`;
+  }
+  let answers = "";
+  if (rev && h && q.type !== "buz") {
+    const rows = Object.entries(H.answers).map(([pid, x]) => ({ name: (H.players[pid] || {}).name || "?", a: x.a, p: h.pts[pid] || 0 })).sort((a, b) => b.p - a.p);
+    const fa = a => q.type === "mc" ? LETTERS[a] + ": " + q.options[a] : q.type === "yr" ? fmtYear(a) : q.type === "map" ? fmtKm(haversine(a.lat, a.lng, q.lat, q.lng)) : fmtNum(a) + " " + (q.unit || "");
+    answers = `<section class="panel"><h3>Antworten</h3>${rows.length ? `<ol class="rows">${rows.map(r => `<li><span class="nm">${esc(r.name)}</span><span class="v">${esc(fa(r.a))}</span><span class="p">+${r.p}</span></li>`).join("")}</ol>` : `<div class="muted">Keine Antworten.</div>`}
+      <div class="muted small">Punkte korrigieren: unten in der Tabelle mit − / +.</div></section>`;
+  }
+  return `<div class="hud"><div><div class="eyebrow">${esc(H.title)} · Raum <b>${esc(H.code)}</b></div><div class="n">Frage ${H.idx + 1}<small>von ${H.qs.length}</small></div></div>
+    <div class="row">${netBadge()}<button class="sm ghost" data-a="beamer">📺 Beamer</button><button class="sm ghost" data-a="toLobby">Einladen</button></div></div>
   ${errBox()}
   <div class="game">
-    <div class="stack">
-      <div class="stage" id="stageBox">${it.cat ? `<span class="badge cat">${esc(it.cat)}</span>` : ""}
-        <img id="stageImg" alt="Quizbild" data-mode="${mode}" data-start="${H.qStart}" data-fade="${fadeDur()}">
-        ${!q && h ? `<div class="sol">${esc(h.name || "?")}</div>` : ""}</div>
-      ${q && H.timerEnd ? `<div class="bar" data-end="${H.timerEnd}" data-dur="${H.allIn ? 3000 : H.opts.timer * 1000}"><i></i></div>` : ""}
-      <div class="row">
-        <button class="primary" data-a="next" style="flex:1">${q ? "Auflösen" : H.round + 1 < H.items.length ? "Nächstes Bild" : "Zum Ergebnis"} <kbd>Leertaste</kbd></button>
-      </div>
-      ${q ? `<div class="muted">${H.allIn ? "<b style='color:var(--ok)'>Alle haben geantwortet</b> – gleich wird aufgelöst." : `${nAns} von ${online} haben geantwortet${H.timerEnd ? ` · <span data-left="${H.timerEnd}"></span>` : ""}`}</div>` : ""}
-    </div>
-    <div class="stack">
-      ${q ? `<section class="panel"><h3>Spieler</h3>${playerChips(true)}</section>` : `
-      <section class="panel">
-        <label class="f"><span>Lösung ${it.name ? "" : "(fehlt – bitte eintragen)"}</span><input id="solIn" value="${esc(h ? h.name : "")}" placeholder="Name des Promis" maxlength="60"></label>
-        <h3>Antworten</h3>
-        ${h && Object.keys(h.res).length ? `<ul class="ans">${Object.entries(h.res).sort((a, b) => a[1].at - b[1].at).map(([pid, r]) => {
-          const k = r.over || r.base, p = H.players[pid];
-          return `<li><div><div class="who">${esc(p ? p.name : "?")} · ${(r.at / 1000).toFixed(1)} s${rp[pid] && rp[pid].bonus ? ` · Bonus +${rp[pid].bonus}` : ""}</div><div class="txt">${esc(r.text)}</div></div>
-            <div class="k">${["full", "part", "none"].map(x => `<button class="${x}" data-a="over" data-pid="${esc(pid)}" data-k="${x}" aria-pressed="${k === x}">${x === "full" ? "10" : x === "part" ? "5" : "0"}</button>`).join("")}</div></li>`;
-        }).join("")}</ul>` : `<div class="muted">Keine Antworten eingegangen.</div>`}
-      </section>`}
-      <section class="panel"><h3>Stand</h3>${boardHtml(st.map(x => ({ ...x, last: q ? 0 : x.last })), null)}</section>
-      <div class="row"><button class="ghost sm" data-a="toLobby">Spieler einladen</button><button class="ghost sm danger" data-a="hostEnd">${S.confirm === "end" ? "Wirklich beenden?" : "Quiz beenden"}</button></div>
+    <div class="stack">${presHtml(s, Date.now())}${q.media && q.media.kind === "aud" ? `<audio controls src="${esc(q.media.src)}" style="width:100%"></audio>` : ""}</div>
+    <div class="stack ctl">
+      <section class="panel"><div class="sol">Lösung (nur für dich): <b>${esc(solText(q))}</b></div>${ctl}</section>
+      ${phaseQ ? `<section class="panel"><h3>Spieler</h3>${chipsHtml(false)}</section>` : ""}
+      ${answers}
+      <section class="panel"><h3>Stand</h3><ol class="board host">${st.map(x => `<li><span class="rk">${x.rank}</span><span class="nm">${H.players[x.pid].local ? "📝 " : ""}${esc(x.name)}</span><span class="pt">${x.score}${x.last ? `<span class="plus">+${x.last}</span>` : ""}</span>
+        <span class="adj"><button data-a="adj" data-pid="${esc(x.pid)}" data-d="-1">−</button><button data-a="adj" data-pid="${esc(x.pid)}" data-d="1">+</button><button data-a="adj" data-pid="${esc(x.pid)}" data-d="${q.pts}">+${q.pts}</button></span></li>`).join("") || `<li class="muted">Noch keine Spieler.</li>`}</ol></section>
+      ${nextQ ? `<div class="muted small">Als Nächstes: ${TYPES[nextQ.type].icon} ${esc(nextQ.text.slice(0, 80))}</div>` : ""}
+      <button class="ghost sm danger" data-a="hostEnd">${S.confirm === "end" ? "Wirklich beenden?" : "Quiz beenden"}</button>
     </div>
   </div>`;
 };
-
-function boardHtml(list, meName) {
-  if (!list.length) return `<div class="muted">Noch keine Spieler.</div>`;
-  return `<ol class="board">${list.map(x => `<li class="${meName && x.name === meName ? "me" : ""}"><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="pt">${x.score}${x.last ? `<span class="plus">+${x.last}</span>` : ""}</span></li>`).join("")}</ol>`;
-}
-function podiumHtml(list) {
-  const [a, b, c] = list;
-  const col = (x, cls, place) => x ? `<div class="${cls}"><b>${esc(x.name)}</b><span class="muted">${x.score} Punkte</span><div class="blk">${place}</div></div>` : `<div class="${cls}"></div>`;
-  return `<div class="podium">${col(b, "p2", 2)}${col(a, "p1", 1)}${col(c, "p3", 3)}</div>`;
-}
 V.final = () => {
   if (!H) return V.home();
   const st = standings().map(x => ({ ...x, last: 0 }));
   return `<header class="head"><div><div class="eyebrow">${esc(H.title)}</div><h1>End<span>stand</span></h1></div>${netBadge()}</header>
-  <section class="panel">${podiumHtml(st)}</section>
-  <section class="panel">${boardHtml(st, null)}</section>
+  <section class="panel">${podiumHtml(st)}</section><section class="panel">${boardHtml(st)}</section>
   <div class="row"><button class="primary" data-a="again" style="flex:1">Nochmal spielen</button><button data-a="hostEnd">${S.confirm === "end" ? "Wirklich schließen?" : "Raum schließen"}</button></div>`;
 };
+V.beamer = () => presHtml(B, B ? B.recv : 0) + `<button class="sm ghost" data-a="fullscreen" style="position:fixed;right:10px;bottom:10px;opacity:.5">⛶</button>`;
 
+/* ---- Mitspieler ---- */
 V.player = () => {
   if (!P) return V.home();
   const s = P.state;
   const head = `<header class="head"><div><div class="eyebrow">Raum ${esc(P.code)}${s ? " · " + esc(s.title) : ""}</div><h2>${esc(P.name)}</h2></div><div class="stack" style="align-items:flex-end;gap:4px">${netBadge()}${s && s.me ? `<b>${s.me.score} Punkte</b>` : ""}</div></header>`;
   if (P.ended) return head + `<section class="panel"><h3>Quiz beendet</h3><div class="muted">Die Spielleitung hat den Raum geschlossen. Danke fürs Mitspielen!</div></section>${s && s.top ? `<section class="panel">${boardHtml(s.top, P.name)}</section>` : ""}<button class="primary" data-a="leave">Zur Startseite</button>`;
   if (!s) return head + errBox() + `<section class="panel"><h3>Verbinde mit Raum ${esc(P.code)} …</h3><div class="muted">Einen Moment. Falls es nicht klappt: Sind beide Geräte online?</div></section><button class="ghost" data-a="leave">Abbrechen</button>`;
-  if (s.phase === "lobby") return head + errBox() + `<section class="panel"><h3>Du bist drin!</h3><div class="muted">Warte, bis die Spielleitung startet. ${plural(s.players, "Spieler", "Spieler")} im Raum.</div></section><button class="ghost" data-a="leave">Verlassen</button>`;
-  if (s.phase === "final") {
-    return head + `<section class="panel" style="text-align:center"><div class="eyebrow">Dein Platz</div><div class="code">${s.me.rank || "–"}</div><div class="muted">${s.me.score} Punkte</div></section>
-      <section class="panel">${podiumHtml(s.top)}${boardHtml(s.top, P.name)}</section><button class="ghost" data-a="leave">Verlassen</button>`;
+  if (s.phase === "lobby") return head + errBox() + `<section class="panel"><h3>Du bist drin!</h3><div class="muted">Warte, bis die Spielleitung startet. Im Raum: ${s.players.map(esc).join(", ")}</div></section><button class="ghost" data-a="leave">Verlassen</button>`;
+  if (s.phase === "final") return head + `<section class="panel" style="text-align:center"><div class="eyebrow">Dein Platz</div><div class="code">${s.me.rank || "–"}</div><div class="muted">${s.me.score} Punkte</div></section><section class="panel">${podiumHtml(s.top)}${boardHtml(s.top, P.name)}</section><button class="ghost" data-a="leave">Verlassen</button>`;
+  if (s.phase === "scores") return head + `<section class="panel"><h3>Zwischenstand</h3>${boardHtml(s.top, P.name)}</section>`;
+  const q = s.q, rev = s.phase === "reveal", me = s.me, has = me.a != null && !P.editing;
+  const img = q.img && MEDIA[s.idx] ? `<img src="${esc(MEDIA[s.idx])}" alt="" style="max-width:100%;max-height:30vh;border-radius:10px;align-self:center">` : "";
+  let ui = "";
+  if (q.type === "mc") {
+    ui = q.options.map((o, i) => {
+      const mine = me.a === i, ok = rev && s.sol.correct === i;
+      return `<button class="pbtn ${ok ? "ok" : ""}" ${rev ? "disabled" : `data-a="mcPick" data-i="${i}"`} aria-pressed="${mine}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}${rev && s.res && s.res.counts ? ` <small class="muted">(${s.res.counts[i]})</small>` : ""}${ok ? " ✓" : ""}</span></button>`;
+    }).join("") + (!rev ? `<div class="muted small" style="text-align:center">${me.a != null ? "Gesendet – du kannst bis zur Auflösung noch wechseln." : "Tippe auf deine Antwort."}</div>` : "");
+  } else if (q.type === "est") {
+    ui = rev ? "" : has ? `<div class="sent">✓ Gesendet: ${fmtNum(me.a)} ${esc(q.unit || "")}</div><button class="ghost" data-a="change">Ändern</button>`
+      : `<form class="stack" id="estForm" autocomplete="off"><label class="f"><span>Deine Schätzung${q.unit ? " in " + esc(q.unit) : ""}</span><input id="estIn" inputmode="decimal" placeholder="Zahl" style="font-size:1.8rem;text-align:center"></label><button class="primary">Senden</button></form>`;
+  } else if (q.type === "yr") {
+    const v = P.yr != null ? P.yr : me.a != null ? me.a : Math.round((q.yrMin + q.yrMax) / 2);
+    ui = rev ? "" : has ? `<div class="sent">✓ Gesendet: ${fmtYear(me.a)}</div><button class="ghost" data-a="change">Ändern</button>`
+      : `<div class="yrbig" id="yrShow">${fmtYear(v)}</div><input type="range" id="yrRange" min="${q.yrMin}" max="${q.yrMax}" step="1" value="${v}">
+        <div class="row"><button data-a="yrStep" data-d="-10">−10</button><button data-a="yrStep" data-d="-1">−1</button><input id="yrNum" inputmode="numeric" value="${v}" style="flex:1;text-align:center;font-size:1.3rem"><button data-a="yrStep" data-d="1">+1</button><button data-a="yrStep" data-d="10">+10</button></div>
+        <div class="row spread muted small"><span>${fmtYear(q.yrMin)}</span><span>${fmtYear(q.yrMax)}</span></div><button class="primary" data-a="yrSend">Senden</button>`;
+  } else if (q.type === "map") {
+    const can = !rev && (!has);
+    ui = `<div class="mapbox"><div data-map="player"></div></div>` + (rev ? "" : has ? `<div class="sent">✓ Punkt gesendet</div><button class="ghost" data-a="change">Ändern</button>`
+      : `<button class="primary" data-a="mapSend" ${can && P.sel ? "" : "disabled"}>${P.sel ? "Diesen Punkt senden" : "Tippe auf die Karte"}</button>`);
+  } else if (q.type === "buz") {
+    const b = s.buzz;
+    ui = rev ? "" : me.wrong ? `<div class="notice">Leider falsch – diese Runde bist du raus.</div>`
+      : me.buzzed ? `<div class="result full">🔔 Du bist dran!</div><div class="muted" style="text-align:center">Sag deine Antwort laut.</div>`
+      : b.queue.length ? `<div class="notice">🔔 ${esc(b.queue[0])} hat gebuzzert …</div>`
+      : `<button class="buzzer" data-a="buzz" ${b.open ? "" : "disabled"}>${b.open ? "BUZZ!" : "warten"}</button>`;
   }
-  const img = P.imgs[s.round], q = s.phase === "question";
-  const start = s.recv - s.el, end = s.left > 0 ? s.recv + s.left : 0;
-  const stage = `<div class="stage phone">${s.cat ? `<span class="badge cat">${esc(s.cat)}</span>` : ""}<span class="badge">${s.round + 1} / ${s.total}</span>
-      ${img ? `<img id="stageImg" alt="Quizbild" data-mode="${q ? s.mode : "clear"}" data-start="${start}" data-fade="${s.fade}">` : `<span class="wait">Bild lädt …</span>`}
-      ${!q ? `<div class="sol">${esc(s.sol)}</div>` : ""}</div>
-    ${q && end ? `<div class="bar" data-end="${end}" data-dur="${s.allIn ? 3000 : s.dur}"><i></i></div>` : ""}`;
-  if (q) {
-    const has = s.me.answer && !P.editing;
-    return head + errBox() + stage + (has
-      ? `<section class="panel"><div class="sent">✓ Gesendet: „${esc(s.me.answer)}“</div><button class="ghost" data-a="changeAns">Antwort ändern</button><div class="muted small" style="text-align:center">${s.answered} von ${s.online} haben geantwortet</div></section>`
-      : `<form class="panel" id="ansForm" autocomplete="off"><label class="f"><span>Wer ist das?</span><input id="ansIn" maxlength="80" placeholder="Name des Promis" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"></label><button class="primary" type="submit">Senden</button></form>`);
+  let result = "";
+  if (rev) {
+    const p = me.pts || 0, f = q.type === "yr" ? fmtYear : q.type === "est" ? v => fmtNum(v) + " " + (q.unit || "") : null;
+    const right = q.type === "mc" ? `${LETTERS[s.sol.correct]}: ${esc(q.options[s.sol.correct])}` : q.type === "map" ? esc(s.sol.place || "siehe Karte") : q.type === "buz" ? esc(s.sol.text || "") : esc(f(s.sol.answer));
+    const mine = q.type === "map" && s.res && s.res.rows ? (s.res.rows.find(r => r.name === me.name) || {}) : null;
+    result = `<div class="result ${p >= q.pts ? "full" : p > 0 ? "part" : "none"}">${p >= q.pts ? "Richtig!" : p > 0 ? "Nah dran" : me.a != null || me.buzzed || me.wrong ? "Leider nicht" : "Keine Antwort"} · +${p}</div>
+      ${right ? `<div style="text-align:center">Richtig: <b>${right}</b>${me.a != null && f ? ` · deine Antwort: ${esc(f(me.a))}` : ""}${mine && mine.km != null ? ` · du lagst ${fmtKm(mine.km)} daneben` : ""}</div>` : ""}
+      <section class="panel"><div class="row spread"><h3>Stand</h3><span class="muted">Platz ${me.rank}</span></div>${boardHtml(s.top, P.name)}</section>`;
   }
-  const r = s.me.res || { k: "none", pts: 0 };
-  const label = r.k === "full" ? "Richtig!" : r.k === "part" ? "Halb richtig" : s.me.answer ? "Leider falsch" : "Keine Antwort";
-  return head + stage + `<div class="result ${r.k}">${label} · +${r.pts}${r.bonus ? `<div class="small" style="font-family:var(--f-body);text-transform:none;margin-top:4px">inkl. Tempo-Bonus +${r.bonus}</div>` : ""}</div>
-    ${s.me.answer ? `<div class="muted" style="text-align:center">Deine Antwort: „${esc(s.me.answer)}“</div>` : ""}
-    <section class="panel"><div class="row spread"><h3>Stand</h3><span class="muted">Du bist auf Platz ${s.me.rank}</span></div>${boardHtml(s.top, P.name)}</section>`;
+  return head + errBox() + `<div class="row spread"><span class="eyebrow">Frage ${s.idx + 1} / ${s.total}</span>${tb(q.type)}</div>${timerBar(s, s.recv)}
+    <h3 style="text-transform:none;font-size:1.6rem;line-height:1.05">${esc(q.text)}</h3>${img}${q.aud ? `<div class="muted small">🎵 Hör genau hin!</div>` : ""}
+    <div class="stack">${ui}</div>${result}`;
 };
 
 function render() {
-  const a = document.activeElement, keep = a && a.id && a.tagName === "INPUT" ? { id: a.id, v: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
+  const a = document.activeElement, keep = a && a.id && /^(INPUT|TEXTAREA)$/.test(a.tagName) ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
   const drafts = {};
-  app.querySelectorAll("input[id]").forEach(i => { if (i.type !== "file" && i.type !== "checkbox") drafts[i.id] = i.value; });
-  app.className = S.screen === "host" ? "wide" : S.screen === "lobby" || S.screen === "edit" ? "wide" : "";
+  app.querySelectorAll("input[id],textarea[id]").forEach(i => { if (i.type !== "checkbox" && i.type !== "radio" && i.type !== "file") drafts[i.id] = i.value; });
+  if (IS_BEAMER) { document.body.classList.add("beamer"); S.screen = "beamer"; }
+  app.className = ["host", "lobby"].includes(S.screen) ? "wide" : "";
   app.innerHTML = (V[S.screen] || V.home)();
-  // Eingaben bei Neuzeichnen erhalten (z. B. wenn während des Tippens jemand anderes antwortet)
-  for (const [id, v] of Object.entries(drafts)) { const el = document.getElementById(id); if (el && id !== "eTitle" && id !== "solIn") el.value = v; }
+  for (const [id, v] of Object.entries(drafts)) { const el = document.getElementById(id); if (el && el.value !== v && !el.dataset.qf && !el.dataset.qopt && id !== "eTitle") el.value = v; }
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
-  mountImage();
+  if (S.screen === "player" && P && P.yr != null) syncYear(P.yr, true);
+  mountMaps();
 }
-// Das Bild wird nur ausgetauscht, wenn es sich ändert (kein Flackern bei jedem Neuzeichnen)
-const IMG = new Image(); IMG.alt = "Quizbild"; IMG.id = "stageImg";
-function mountImage() {
-  const ph = document.getElementById("stageImg"); if (!ph || ph === IMG) return;
-  let src = "";
-  if (S.screen === "host" && H) src = (H.items[H.round] || {}).img || "";
-  if (S.screen === "player" && P && P.state) src = P.imgs[P.state.round] || "";
-  for (const k of ["mode", "start", "fade"]) IMG.dataset[k] = ph.dataset[k];
-  if (IMG.getAttribute("src") !== src) IMG.src = src;
-  applyBlur();
-  ph.replaceWith(IMG);
-}
-function applyBlur() {
-  const d = IMG.dataset;
-  let b = 0;
-  if (d.mode === "blur") b = 26;
-  else if (d.mode === "fade") b = 26 * Math.max(0, 1 - (Date.now() - +d.start) / (+d.fade || 25000));
-  IMG.style.filter = b > 0.3 ? `blur(${b.toFixed(1)}px)` : "none";
-  IMG.style.transform = b > 0.3 ? "scale(1.06)" : "none";
-}
-// Uhr: Zeitbalken, Restsekunden, Unschärfe, Zeitablauf bei der Spielleitung
 setInterval(() => {
   const now = Date.now();
   document.querySelectorAll("[data-end]").forEach(el => {
@@ -850,71 +966,132 @@ setInterval(() => {
     el.classList.toggle("low", left < 5000);
   });
   document.querySelectorAll("[data-left]").forEach(el => { el.textContent = "noch " + Math.ceil(Math.max(0, +el.dataset.left - now) / 1000) + " s"; });
-  if (IMG.isConnected) applyBlur();
-  if (H && H.phase === "question" && H.timerEnd && now >= H.timerEnd) hostReveal();
+  if (H && H.phase === "question" && H.timerEnd) {
+    const sec = Math.ceil((H.timerEnd - now) / 1000);
+    if (sec <= 5 && sec > 0 && sec !== H._tick && !H.allIn) { H._tick = sec; sound("tick"); }
+    if (now >= H.timerEnd) {
+      if (curQ().type === "buz" && H.buzz.queue.length) { H.timerEnd = 0; render(); }
+      else hostReveal();
+    }
+  }
 }, 100);
 
 /* ============================================================
    EINGABEN
    ============================================================ */
+function syncYear(v, quiet) {
+  const q = P && P.state && P.state.q; if (!q) return;
+  v = Math.min(q.yrMax, Math.max(q.yrMin, Math.round(+v || 0)));
+  P.yr = v;
+  const r = $("#yrRange"), n = $("#yrNum"), sh = $("#yrShow");
+  if (r) r.value = v; if (n && (!quiet || document.activeElement !== n)) n.value = v; if (sh) sh.textContent = fmtYear(v);
+}
+async function saveSet(s) { try { await DB.put(s); } catch (e) { toast("Speichern fehlgeschlagen – Speicher voll?"); } }
+function newQ(type) {
+  const base = { id: uid(), type, text: "", pts: 10, time: 0 };
+  if (type === "mc") Object.assign(base, { options: ["", "", "", ""], correct: 0 });
+  if (type === "est") Object.assign(base, { answer: null, unit: "", tol: 0 });
+  if (type === "yr") Object.assign(base, { answer: null, yrMin: null, yrMax: THIS_YEAR });
+  if (type === "map") Object.assign(base, { lat: null, lng: null, tol: 100, place: "" });
+  if (type === "buz") base.sol = "";
+  return base;
+}
+function readQForm() {
+  const q = S.q;
+  document.querySelectorAll("[data-qf]").forEach(el => { q[el.dataset.qf] = el.value; });
+  if (q.type === "mc") q.options = q.options.map((o, i) => { const el = document.getElementById("qo" + i); return el ? el.value : o; });
+}
 const A = {
-  home: () => go("home"),
-  toJoin: () => go("join"),
-  toLibrary: () => go("library"),
-  rejoin: () => { const pl = ls.get("pq.player", {}); playerJoin(pl.code, pl.name); },
-  hostResume: () => { if (!hostResume()) { toast("Das Quiz ist nicht mehr vorhanden."); render(); } },
-  hostDiscard: () => { if (S.confirm !== "hd") { S.confirm = "hd"; return render(); } ls.del("pq.host"); S.confirm = null; render(); },
-  async newSet() {
-    const set = { id: uid(), title: "Promis " + (S.sets.length + 1), items: [] };
-    S.sets.push(set); await DB.put(set); S.editId = set.id; go("edit");
-    const t = $("#eTitle"); if (t) { t.focus(); t.select(); }
-  },
-  importSet: () => $("#importIn").click(),
+  home: () => go("home"), toJoin: () => go("join"), toLibrary: () => go("library"),
+  rejoin: () => { const pl = ls.get("qz.player", {}); playerJoin(pl.code, pl.name); },
+  hostResume: () => { if (!hostResume()) { toast("Die Fragenrunde ist nicht mehr vorhanden."); render(); } },
+  hostDiscard: () => { if (S.confirm !== "hd") { S.confirm = "hd"; return render(); } ls.del("qz.host"); S.confirm = null; render(); },
+  async newSet() { const set = { id: uid(), title: "Quizabend " + (S.sets.length + 1), qs: [] }; S.sets.push(set); await saveSet(set); S.editId = set.id; go("edit"); const t = $("#eTitle"); if (t) { t.focus(); t.select(); } },
+  importFile: () => { S.importTo = null; $("#importIn").click(); },
   edit: b => { S.editId = b.dataset.id; go("edit"); },
-  play: b => { S.playId = b.dataset.id; if (S.opts.limit) S.opts.limit = 0; go("setup"); },
-  pick: () => $("#fileIn").click(),
-  mv(b) {
-    const s = setById(S.editId), i = +b.dataset.i, j = i + +b.dataset.d;
-    [s.items[i], s.items[j]] = [s.items[j], s.items[i]]; DB.put(s); render();
+  play: b => { S.playId = b.dataset.id; go("setup"); },
+  async randomSet() {
+    const seen = new Set(), pool = {};
+    for (const q of S.sets.flatMap(s => s.qs)) { if (seen.has(q.text)) continue; seen.add(q.text); (pool[q.type] = pool[q.type] || []).push(q); }
+    let qs = [];
+    for (const t of Object.keys(TYPES)) qs.push(...shuffle(pool[t] || []).slice(0, S.rand[t] || 0));
+    if (!qs.length) return toast("Bitte bei mindestens einem Typ eine Anzahl eintragen.");
+    qs = shuffle(qs).map(q => ({ ...q, id: uid() }));
+    const set = { id: uid(), title: "Zufallsrunde " + new Date().toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }), qs };
+    S.sets.push(set); await saveSet(set); toast(plural(qs.length, "Frage", "Fragen") + " gezogen"); S.editId = set.id; go("edit");
   },
-  delImg(b) {
-    const i = +b.dataset.i; if (S.confirm !== "img" + i) { S.confirm = "img" + i; return render(); }
-    const s = setById(S.editId); s.items.splice(i, 1); S.confirm = null; DB.put(s); render();
+  addQ: b => { S.q = newQ(b.dataset.t); S.qIdx = -1; go("qedit"); },
+  editQ: b => { const s = setById(S.editId); S.qIdx = +b.dataset.i; S.q = JSON.parse(JSON.stringify(s.qs[S.qIdx])); if (S.q.type === "mc") while (S.q.options.length < 2) S.q.options.push(""); go("qedit"); },
+  mvQ(b) { const s = setById(S.editId), i = +b.dataset.i, j = i + +b.dataset.d; [s.qs[i], s.qs[j]] = [s.qs[j], s.qs[i]]; saveSet(s); render(); },
+  delQ(b) { const i = +b.dataset.i; if (S.confirm !== "q" + i) { S.confirm = "q" + i; return render(); } const s = setById(S.editId); s.qs.splice(i, 1); S.confirm = null; saveSet(s); render(); },
+  async delSet() { if (S.confirm !== "set") { S.confirm = "set"; return render(); } await DB.del(S.editId); S.sets = S.sets.filter(s => s.id !== S.editId); go("library"); },
+  export() { const s = setById(S.editId); download(s.title + ".bsmartquiz.json", JSON.stringify({ app: "bsmartquiz", format: 1, title: s.title, qs: s.qs })); },
+  pasteJson() { S.ai = S.ai || { topic: "", type: "mc", count: 10, diff: "mittel" }; go("ai"); const t = $("#aiIn"); t && t.focus(); },
+  // Frage-Editor
+  qType(b) { readQForm(); const old = S.q, q = newQ(b.dataset.t); q.id = old.id; q.text = old.text; q.pts = old.pts; q.time = old.time; if (old.media) q.media = old.media; S.q = q; render(); },
+  addOpt() { readQForm(); S.q.options.push(""); render(); const el = document.getElementById("qo" + (S.q.options.length - 1)); el && el.focus(); },
+  delOpt(b) { readQForm(); const i = +b.dataset.i; S.q.options.splice(i, 1); if (S.q.correct >= i && S.q.correct > 0) S.q.correct--; render(); },
+  pickMedia: () => { readQForm(); $("#mediaIn").click(); },
+  urlMedia() { readQForm(); const u = ($("#mUrl").value || "").trim(); if (!/^https?:\/\//.test(u)) return toast("Bitte einen Link mit https:// eingeben"); S.q.media = { kind: /\.(mp3|m4a|wav|ogg|aac)(\?|$)/i.test(u) ? "aud" : "img", src: u }; render(); },
+  delMedia() { readQForm(); delete S.q.media; render(); },
+  async geo() {
+    readQForm(); const t = ($("#geoQ").value || "").trim(); if (!t) return;
+    try {
+      const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=" + encodeURIComponent(t));
+      const d = await r.json(); if (!d.length) return toast("Nichts gefunden");
+      S.q.lat = +(+d[0].lat).toFixed(5); S.q.lng = +(+d[0].lon).toFixed(5); if (!S.q.place) S.q.place = t;
+      if (MAPS.ed) MAPS.ed.sig = ""; render();
+    } catch (e) { toast("Suche nicht möglich – bitte auf die Karte tippen"); }
   },
-  async delSet() {
-    if (S.confirm !== "set") { S.confirm = "set"; return render(); }
-    await DB.del(S.editId); S.sets = S.sets.filter(s => s.id !== S.editId); go("library");
-  },
-  export() {
+  cancelQ: () => { S.q = null; go("edit"); },
+  async saveQ() {
+    readQForm();
+    const raw = { ...S.q };
+    if (raw.type === "yr" && (raw.yrMin === "" || raw.yrMin == null)) delete raw.yrMin;
+    const q = normQ(raw);
+    if (!q) {
+      const t = S.q.type;
+      return toast(!String(S.q.text).trim() ? "Bitte die Frage eingeben" : t === "mc" ? "Mindestens zwei Antworten eingeben" : t === "map" ? "Bitte die richtige Stelle auf der Karte setzen" : t === "buz" ? "Bitte die Frage eingeben" : "Bitte die richtige Antwort eintragen");
+    }
+    if (q.type === "mc") { const filled = S.q.options.map((o, i) => [String(o).trim(), i]).filter(x => x[0]); q.correct = Math.max(0, filled.findIndex(x => x[1] === +S.q.correct)); }
     const s = setById(S.editId);
-    const data = JSON.stringify({ app: "promiquiz", format: 1, title: s.title, items: s.items.map(({ name, cat, img }) => ({ name, cat, img })) });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    a.download = s.title.replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "-") + ".promiquiz.json";
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    if (S.qIdx < 0) s.qs.push(q); else s.qs[S.qIdx] = q;
+    await saveSet(s); S.q = null; toast("Gespeichert"); go("edit");
   },
-  opt(b) { const k = b.dataset.k; S.opts[k] = k === "mode" ? b.dataset.v : +b.dataset.v; ls.set("pq.opts", S.opts); render(); },
-  openRoom() { const s = setById(S.playId); if (s && s.items.length) hostCreate(s); },
-  async copy() { try { await navigator.clipboard.writeText(joinLink(H.code)); toast("Link kopiert"); } catch (e) { toast("Kopieren nicht möglich"); } },
-  async share() { try { await navigator.share({ title: "Promi Quiz", text: "Spiel mit! Raumcode " + H.code, url: joinLink(H.code) }); } catch (e) {} },
-  kick(b) {
-    const pid = b.dataset.pid, p = H.players[pid]; if (!p) return;
-    send(p.conn, { t: "kicked" }); delete H.players[pid];
-    (H.kicked = H.kicked || []).push(pid);
-    hostSave(); hostBroadcast(); render();
+  // KI
+  toAi() { S.ai = S.ai || { topic: "", type: "mc", count: 10, diff: "mittel" }; go("ai"); },
+  backEdit: () => go("edit"),
+  aiOpt(b) { S.ai[b.dataset.k] = b.dataset.v; render(); },
+  async aiCopy() { const ok = await copyText(aiPrompt(S.ai)); toast(ok ? "Auftrag kopiert – jetzt bei Claude einfügen" : "Kopieren nicht möglich"); window.open("https://claude.ai/new", "_blank", "noopener"); },
+  aiRead() {
+    try { const r = parseQuestions($("#aiIn").value); if (!r.qs.length) throw new Error(); S.ai.res = r.qs; S.ai.sel = r.qs.map(() => true); toast(`${r.qs.length} von ${r.total} Fragen erkannt`); render(); }
+    catch (e) { toast("Das sieht nicht nach Quizfragen im JSON-Format aus."); }
   },
-  start: () => hostQuestion(0),
-  next: () => hostNext(),
-  over(b) {
-    const h = H.hist[H.round], r = h && h.res[b.dataset.pid]; if (!r) return;
-    r.over = b.dataset.k === r.base ? null : b.dataset.k;
-    hostSave(); hostBroadcast(); render();
+  async aiAdd() {
+    const s = setById(S.editId), add = S.ai.res.filter((_, i) => S.ai.sel[i]);
+    s.qs.push(...add); await saveSet(s); S.ai.res = null; toast(plural(add.length, "Frage", "Fragen") + " übernommen"); go("edit");
   },
-  toLobby: () => go("lobby"),
-  backToGame: () => go(H.phase === "final" ? "final" : "host"),
+  // Spiel
+  opt(b) { S.opts[b.dataset.k] = b.dataset.v; ls.set("qz.opts", S.opts); render(); },
+  openRoom() { const s = setById(S.playId); if (s && s.qs.length) hostCreate(s); },
+  async copy() { toast(await copyText(joinLink(H.code)) ? "Link kopiert" : "Kopieren nicht möglich"); },
+  async share() { try { await navigator.share({ title: "BSmart Quiz", text: "Spiel mit! Raumcode " + H.code, url: joinLink(H.code) }); } catch (e) {} },
+  beamer() { window.open(location.pathname + location.search.replace(/[?&]beamer\b[^&]*/, "") + (location.search ? "&" : "?") + "beamer", "bsmart-beamer", "popup,width=1280,height=720"); toast("Beamer-Fenster auf den Fernseher ziehen und ⛶ drücken"); },
+  kick(b) { const pid = b.dataset.pid, p = H.players[pid]; if (!p) return; send(p.conn, { t: "kicked" }); delete H.players[pid]; H.kicked.push(pid); hostSave(); hostBroadcast(); render(); },
+  start: () => hostQuestion(0), next: () => hostNext(), scores: () => hostScores(), addTime: () => hostAddTime(10),
+  buzzOk: () => hostBuzzJudge(true), buzzNo: () => hostBuzzJudge(false),
+  adj(b) { const pid = b.dataset.pid; H.adj[pid] = (H.adj[pid] || 0) + +b.dataset.d; hostSave(); hostBroadcast(); render(); },
+  toLobby: () => go("lobby"), backToGame: () => go(H.phase === "final" ? "final" : "host"),
   hostEnd() { if (S.confirm !== "end") { S.confirm = "end"; return render(); } hostEnd(); },
   again: () => hostAgain(),
-  changeAns: () => { P.editing = true; render(); const i = $("#ansIn"); if (i) { i.value = P.state.me.answer || ""; i.focus(); i.select(); } },
+  fullscreen() { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} },
+  // Mitspieler
+  mcPick(b) { playerAnswer(+b.dataset.i); },
+  change() { P.editing = true; if (P.state.q.type === "yr") P.yr = P.state.me.a; render(); },
+  yrStep(b) { syncYear((P.yr ?? +$("#yrNum").value) + +b.dataset.d); },
+  yrSend() { syncYear($("#yrNum").value); playerAnswer(P.yr); P.yr = null; render(); },
+  mapSend() { if (P.sel) { playerAnswer(P.sel); P.sel = null; render(); } },
+  buzz() { const s = P.state; clientSend({ t: "buzz", idx: s.idx }); navigator.vibrate && navigator.vibrate(120); },
   leave: () => playerLeave(),
 };
 document.addEventListener("click", e => {
@@ -923,83 +1100,83 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("submit", e => {
   e.preventDefault();
-  if (e.target.id === "joinForm") {
+  const id = e.target.id;
+  if (id === "joinForm") {
     const code = $("#jCode").value, name = $("#jName").value;
     if (code.replace(/\W/g, "").length !== 4) { $("#jCode").focus(); return toast("Bitte den 4-stelligen Raumcode eingeben"); }
     if (!name.trim()) { $("#jName").focus(); return toast("Bitte einen Namen eingeben"); }
     playerJoin(code, name);
   }
-  if (e.target.id === "ansForm") { playerAnswer($("#ansIn").value); render(); }
+  if (id === "estForm") { const v = num($("#estIn").value); if (v == null) return toast("Bitte eine Zahl eingeben"); playerAnswer(v); $("#estIn").value = ""; render(); }
+  if (id === "localForm") {
+    const n = ($("#localName").value || "").trim().slice(0, 24); if (!n) return;
+    if (Object.values(H.players).some(p => p.name.toLowerCase() === n.toLowerCase())) return toast("Den Namen gibt es schon");
+    H.players["local-" + uid()] = { name: n, local: true }; $("#localName").value = ""; hostSave(); hostBroadcast(); render();
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "yrRange") syncYear(t.value);
+  if (t.id === "yrNum" && t.value !== "" && t.value !== "-") syncYear(t.value, true);
+  if (t.dataset.aisel !== undefined) { S.ai.sel[+t.dataset.aisel] = t.checked; const btn = document.querySelector('[data-a="aiAdd"]'); if (btn) btn.textContent = plural(S.ai.sel.filter(Boolean).length, "Frage", "Fragen") + " übernehmen"; }
 });
 document.addEventListener("change", async e => {
   const t = e.target;
-  if (t.id === "eTitle") { const s = setById(S.editId); s.title = t.value.trim() || s.title; await DB.put(s); render(); }
-  if (t.dataset.name !== undefined) { const s = setById(S.editId); s.items[+t.dataset.name].name = t.value.trim(); await DB.put(s); t.classList.toggle("miss", !t.value.trim()); }
-  if (t.dataset.cat !== undefined) { const s = setById(S.editId); s.items[+t.dataset.cat].cat = t.value.trim(); await DB.put(s); }
-  if (t.dataset.o) { S.opts[t.dataset.o] = t.checked; ls.set("pq.opts", S.opts); }
-  if (t.id === "solIn") hostRename(t.value.trim());
-  if (t.id === "fileIn") { addImages(t.files); t.value = ""; }
+  if (t.id === "eTitle") { const s = setById(S.editId); s.title = t.value.trim() || s.title; await saveSet(s); render(); }
+  if (t.dataset.qcor !== undefined) S.q.correct = +t.dataset.qcor;
+  if (t.dataset.qf === "tol" && S.q && S.q.type === "map") { readQForm(); S.q.tol = num(S.q.tol) || 100; render(); }
+  if (t.dataset.time) { S.opts.times[t.dataset.time] = clampInt(t.value, 0, 600, 0); ls.set("qz.opts", S.opts); }
+  if (t.dataset.rand) { S.rand[t.dataset.rand] = clampInt(t.value, 0, 50, 0); ls.set("qz.rand", S.rand); }
+  if (t.dataset.o) { S.opts[t.dataset.o] = t.checked; ls.set("qz.opts", S.opts); }
   if (t.id === "importIn") { importFile(t.files[0]); t.value = ""; }
+  if (t.id === "mediaIn") {
+    const f = t.files[0]; t.value = ""; if (!f || !S.q) return;
+    if (f.type.startsWith("image/")) S.q.media = { kind: "img", src: await compressImage(f, 1280) };
+    else if (f.type.startsWith("audio/")) {
+      if (f.size > 3e6) return toast("Audiodatei ist zu groß (max. 3 MB)");
+      S.q.media = { kind: "aud", src: await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); }) };
+    }
+    render();
+  }
 });
 document.addEventListener("keydown", e => {
-  if (S.screen !== "host" || !H || e.target.matches("input,textarea,select")) return;
-  if (e.key === " " || e.key === "Enter") { e.preventDefault(); hostNext(); }
-});
-document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
-document.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) d.classList.remove("over"); });
-document.addEventListener("drop", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.remove("over"); addImages(e.dataTransfer.files); } });
-
-async function addImages(files) {
-  const s = setById(S.editId); if (!s || S.busy) return;
-  const list = [...files].filter(f => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
-  if (!list.length) return;
-  let i = 0;
-  for (const f of list) {
-    S.busy = `Lade Bild ${++i} von ${list.length} …`; render();
-    try { s.items.push({ id: uid(), name: nameFromFile(f.name), cat: "", img: await compressImage(f) }); }
-    catch (e) { console.warn(f.name, e); }
+  if (e.target.matches("input,textarea,select")) {
+    if (e.key === "Enter" && e.target.id === "geoQ") { e.preventDefault(); A.geo(); }
+    return;
   }
-  S.busy = "";
-  try { await DB.put(s); toast(plural(list.length, "Bild", "Bilder") + " hinzugefügt"); }
-  catch (e) { toast("Speichern fehlgeschlagen – Speicher voll?"); }
-  render();
-}
+  if (S.screen === "host" && H && (e.key === " " || e.key === "Enter")) { e.preventDefault(); hostNext(); }
+  if (S.screen === "player" && P && P.state && P.state.q && P.state.q.type === "buz" && e.key === " ") { e.preventDefault(); A.buzz(); }
+});
 async function importFile(file) {
   if (!file) return;
   S.busy = "Importiere …"; render();
   try {
-    const d = JSON.parse(await file.text());
-    if (d.app !== "promiquiz" || !Array.isArray(d.items)) throw new Error("format");
-    const set = { id: uid(), title: String(d.title || "Import").slice(0, 40), items: d.items.filter(i => typeof i.img === "string" && i.img.startsWith("data:image/")).map(i => ({ id: uid(), name: String(i.name || "").slice(0, 60), cat: String(i.cat || "").slice(0, 24), img: i.img })) };
-    await DB.put(set); S.sets.push(set);
-    toast(`„${set.title}“ importiert (${plural(set.items.length, "Bild", "Bilder")})`);
-  } catch (e) { toast("Diese Datei ist kein Promi-Quiz-Export."); }
+    const r = parseQuestions(await file.text());
+    if (!r.qs.length) throw new Error();
+    const set = { id: uid(), title: r.title || file.name.replace(/\.json$/i, "").replace(/[_.-]+/g, " ").slice(0, 40) || "Import", qs: r.qs };
+    S.sets.push(set); await saveSet(set);
+    toast(`„${set.title}“ importiert: ${plural(r.qs.length, "Frage", "Fragen")}${r.total > r.qs.length ? ` (${r.total - r.qs.length} unvollständige übersprungen)` : ""}`);
+  } catch (e) { toast("Diese Datei enthält keine lesbaren Quizfragen."); }
   S.busy = ""; render();
 }
 
-/* ---------- Schutz & Komfort ---------- */
+/* ---------- Schutz & Start ---------- */
 window.addEventListener("beforeunload", e => { if ((H && H.phase !== "lobby" && H.phase !== "final") || (P && !P.closed && P.state && P.state.phase === "question")) { e.preventDefault(); e.returnValue = ""; } });
-let wake = null;
-async function keepAwake() { try { if ("wakeLock" in navigator && document.visibilityState === "visible" && (H || P)) wake = await navigator.wakeLock.request("screen"); } catch (e) {} }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
-  keepAwake();
-  if (P && !P.closed && (!P.conn || !P.conn.open)) playerConnect();     // Handy war im Standby
+  if (P && !P.closed && (!NET.conn || !NET.conn.open)) playerConnect();
   if (H && NET.peer && NET.peer.disconnected && !NET.peer.destroyed) try { NET.peer.reconnect(); } catch (e) {}
 });
-window.addEventListener("hashchange", () => { if (!H && !P && location.hash.length > 1) go("join"); });
-
-/* ---------- Start ---------- */
+window.addEventListener("hashchange", () => { if (!H && !P && !IS_BEAMER && location.hash.length > 1) go("join"); });
 (async () => {
+  if (IS_BEAMER) { render(); beamerSend({ t: "beamer-hello" }); setInterval(() => { if (!B) beamerSend({ t: "beamer-hello" }); }, 2000); return; }
   try { S.sets = await DB.all(); } catch (e) { S.sets = []; }
-  const hash = location.hash.slice(1).toUpperCase();
-  const pl = ls.get("pq.player");
+  for (const s of S.sets) s.qs = (s.qs || []).map(normQ).filter(Boolean);
+  const hash = location.hash.slice(1).toUpperCase(), pl = ls.get("qz.player");
   if (hash && pl && pl.code === hash && pl.name && Date.now() - (pl.at || 0) < 6 * 3600e3) playerJoin(pl.code, pl.name);
   else if (hash) go("join");
   else render();
   keepAwake();
-  document.addEventListener("click", keepAwake, { once: true });
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 </script>
 </body></html>

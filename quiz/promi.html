@@ -1,0 +1,747 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Promi Quiz</title>
+<meta name="description" content="Promi Quiz – Bilder raten mit Freunden, jeder am eigenen Handy. Ohne Server, ohne Anmeldung.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F3EEF2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#120E14" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Promi Quiz">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* Editor */
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.drop.over{border-color:var(--accent)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.th{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);display:flex;flex-direction:column;min-width:0}
+.th .im{aspect-ratio:3/4;background:#0003 center/cover no-repeat;position:relative}
+.th .no{position:absolute;top:6px;left:6px;background:var(--surface);border-radius:6px;padding:0 6px;font-family:var(--f-mono);font-size:.8rem}
+.th .ctl{padding:6px;display:flex;flex-direction:column;gap:5px}
+.th input{padding:6px 8px;font-size:.9rem;border-width:1px;background:var(--surface)}
+.th input.miss{border-color:var(--half)}
+.th .acts{display:flex;justify-content:space-between;gap:4px}
+.th .acts button{min-height:30px;padding:2px 8px;font-size:.85rem}
+</style>
+</head><body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<!-- Dateiauswahl liegt außerhalb von #app, damit sie beim Neuzeichnen nicht verloren geht -->
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
+<input type="file" id="importIn" accept=".json,application/json" hidden>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="shared.js"></script>
+<script>
+"use strict";
+/* ============================================================
+   Promi Quiz
+   - Quizmaster: legt Bilder-Sets an (lokal im Browser, IndexedDB) und leitet das Spiel.
+   - Mitspieler: öffnen Link/QR-Code, tippen Namen und Antworten am eigenen Handy.
+   - Verbindung direkt zwischen den Geräten (WebRTC über PeerJS). Kein eigener Server nötig.
+   ============================================================ */
+const APP_VERSION = 2; // mit CACHE in sw.js gemeinsam erhöhen
+const PEER_PREFIX = "bsmart-pq-";
+const PTS = { full: 10, part: 5, none: 0 };
+const BONUS = [3, 2, 1];
+const CATS = ["Sport", "Film", "Musik", "TV", "Politik", "Social Media"];
+
+const app = $("#app");
+
+/* ---------- Namen vergleichen (automatische Punkte) ---------- */
+function norm(s) {
+  return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/ß/g, "ss").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+function lev(a, b) {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+// kleine Tippfehler verzeihen: ab 5 Buchstaben 1 Fehler, ab 9 Buchstaben 2 Fehler
+function near(a, b) {
+  if (a === b) return true;
+  const L = Math.max(a.length, b.length), tol = L >= 9 ? 2 : L >= 5 ? 1 : 0;
+  return tol > 0 && Math.abs(a.length - b.length) <= tol && lev(a, b) <= tol;
+}
+// Lösung darf Alternativen enthalten: "Christina Rusch / Shakira"
+function judge(answer, solution) {
+  const ans = norm(answer);
+  if (!ans) return "none";
+  let best = "none";
+  for (const sol of String(solution || "").split("/").map(norm).filter(Boolean)) {
+    if (near(ans.replace(/ /g, ""), sol.replace(/ /g, ""))) return "full";
+    const words = sol.split(" ").filter(w => w.length > 1), given = ans.split(" ");
+    if (!words.length) continue;
+    const hit = words.map(w => given.some(g => near(g, w)));
+    if (hit.every(Boolean) || (words.length > 1 && hit[0] && hit[hit.length - 1])) return "full";
+    if (words.length > 1 && hit.some((h, i) => h && words[i].length >= 3)) best = "part";
+  }
+  return best;
+}
+
+const DB = makeStore("promiquiz");
+
+/* ---------- Bilder einlesen ---------- */
+function nameFromFile(fname) {
+  let n = fname.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s*\(\d+\)$/, "").replace(/\s+/g, " ").trim();
+  if (!/[a-zA-ZäöüÄÖÜ]/.test(n) || /^(img|dsc|pxl|screenshot|bild|image|photo|foto|whatsapp)[\s\d-]/i.test(n)) return "";
+  if (!n.includes(" ") && /-/.test(n)) n = n.replace(/-/g, " ");
+  return n;
+}
+/* ============================================================
+   Zustand
+   ============================================================ */
+const S = {
+  screen: "home", sets: [], editId: null, playId: null, confirm: null, busy: "",
+  opts: Object.assign({ timer: 30, mode: "fade", bonus: true, shuffle: true, limit: 0 }, ls.get("pq.opts", {})),
+};
+let H = null;   // Spielleitung
+let P = null;   // Mitspieler
+
+/* ============================================================
+   SPIELLEITUNG
+   ============================================================ */
+function hostSave() {
+  if (!H) { ls.del("pq.host"); return; }
+  const { items, ...rest } = H;
+  const players = {};
+  for (const [pid, p] of Object.entries(H.players)) players[pid] = { name: p.name };
+  ls.set("pq.host", { ...rest, players, itemIds: items.map(i => i.id), savedAt: Date.now() });
+}
+function setById(id) { return S.sets.find(s => s.id === id); }
+
+function hostCreate(set) {
+  const o = { ...S.opts };
+  let items = set.items.filter(i => i.img);
+  if (o.shuffle) items = items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  if (o.limit && o.limit < items.length) items = items.slice(0, o.limit);
+  H = { code: newCode(), setId: set.id, title: set.title, items, opts: o, players: {}, phase: "lobby",
+        round: -1, answers: {}, hist: [], qStart: 0, timerEnd: 0, allIn: false };
+  hostSave();
+  hostConnect();
+  go("lobby");
+}
+function hostResume() {
+  const sv = ls.get("pq.host"); if (!sv) return false;
+  const set = setById(sv.setId); if (!set) { ls.del("pq.host"); return false; }
+  const byId = new Map(set.items.map(i => [i.id, i]));
+  const items = (sv.itemIds || []).map(id => byId.get(id)).filter(Boolean);
+  if (!items.length) { ls.del("pq.host"); return false; }
+  const { itemIds, savedAt, ...rest } = sv;
+  H = { ...rest, items };
+  for (const p of Object.values(H.players)) { p.conn = null; }
+  hostConnect();
+  go(H.phase === "lobby" ? "lobby" : H.phase === "final" ? "final" : "host");
+  return true;
+}
+
+function hostConnect() {
+  hostOpen({
+    prefix: PEER_PREFIX, code: () => H.code, onMsg: hostMsg, onDrop: hostDrop, render,
+    renew: () => { if (H.phase === "lobby" && !Object.keys(H.players).length) { H.code = newCode(); hostSave(); return true; } return false; },
+  });
+}
+function hostDrop(conn) {
+  const p = conn.pid && H && H.players[conn.pid];
+  if (p && p.conn === conn) { p.conn = null; hostBroadcast(); render(); }
+}
+
+function hostMsg(conn, m) {
+  if (!H || !m || typeof m !== "object") return;
+  if (m.t === "hello") {
+    const pid = String(m.pid || "").slice(0, 40);
+    let name = String(m.name || "").replace(/\s+/g, " ").trim().slice(0, 24) || "Gast";
+    if (!pid) return;
+    let p = H.players[pid];
+    if (!p) {
+      if (H.kicked && H.kicked.includes(pid)) { send(conn, { t: "kicked" }); return; }
+      // gleicher Name, aber Gerät neu? Offline-Spieler übernehmen, sonst Nummer anhängen
+      const same = Object.entries(H.players).find(([, x]) => x.name.toLowerCase() === name.toLowerCase());
+      if (same && !same[1].conn) { delete H.players[same[0]]; p = same[1]; H.players[pid] = p; renamePid(same[0], pid); }
+      else {
+        let n = name, k = 2;
+        while (Object.values(H.players).some(x => x.name.toLowerCase() === n.toLowerCase())) n = name + " " + k++;
+        p = H.players[pid] = { name: n };
+      }
+    }
+    if (p.conn && p.conn !== conn) try { p.conn.close(); } catch (e) {}
+    p.conn = conn; conn.pid = pid;
+    send(conn, { t: "welcome", name: p.name, code: H.code });
+    hostSendImages(conn);
+    hostSave(); hostBroadcast(); render();
+    return;
+  }
+  const pid = conn.pid, p = pid && H.players[pid];
+  if (!p) return;
+  if (m.t === "answer") {
+    if (H.phase !== "question" || m.round !== H.round) { send(conn, { t: "late" }); return; }
+    const text = String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!text) return;
+    H.answers[pid] = { text, at: Date.now() - H.qStart };
+    const online = Object.entries(H.players).filter(([, x]) => x.conn).map(([id]) => id);
+    if (online.length && online.every(id => H.answers[id]) && !H.allIn) {
+      H.allIn = true;
+      const soon = Date.now() + 3000;
+      if (!H.timerEnd || H.timerEnd > soon) H.timerEnd = soon;
+    }
+    hostSave(); hostBroadcast(); render();
+  }
+}
+function renamePid(from, to) {
+  for (const h of H.hist) if (h.res[from]) { h.res[to] = h.res[from]; delete h.res[from]; }
+  if (H.answers[from]) { H.answers[to] = H.answers[from]; delete H.answers[from]; }
+}
+function hostSendImages(conn) {
+  if (H.phase === "question" || H.phase === "reveal") {
+    const it = H.items[H.round];
+    if (it) send(conn, { t: "img", round: H.round, data: it.img });
+  }
+  const nx = H.phase === "lobby" ? 0 : H.round + 1, ni = H.items[nx];
+  if (ni && H.phase !== "final") send(conn, { t: "img", round: nx, data: ni.img });
+}
+
+/* ---- Punkte ---- */
+function roundPts(h) {
+  const out = {}, full = [];
+  for (const [pid, r] of Object.entries(h.res)) {
+    const k = r.over || r.base;
+    out[pid] = { k, pts: PTS[k], bonus: 0 };
+    if (k === "full") full.push([pid, r.at]);
+  }
+  if (H.opts.bonus) full.sort((a, b) => a[1] - b[1]).slice(0, BONUS.length).forEach(([pid], i) => { out[pid].bonus = BONUS[i]; out[pid].pts += BONUS[i]; });
+  return out;
+}
+function standings() {
+  const sc = {};
+  for (const pid of Object.keys(H.players)) sc[pid] = { pid, name: H.players[pid].name, score: 0, last: 0 };
+  H.hist.forEach((h, i) => {
+    const rp = roundPts(h);
+    for (const [pid, r] of Object.entries(rp)) if (sc[pid]) { sc[pid].score += r.pts; if (i === H.hist.length - 1 && H.phase === "reveal") sc[pid].last = r.pts; }
+  });
+  return rankList(Object.values(sc));
+}
+
+/* ---- Ablauf ---- */
+function fadeDur() { return H.opts.timer ? H.opts.timer * 850 : 25000; }
+function hostQuestion(i) {
+  H.round = i; H.phase = "question"; H.answers = {}; H.allIn = false;
+  H.qStart = Date.now(); H.timerEnd = H.opts.timer ? H.qStart + H.opts.timer * 1000 : 0;
+  for (const p of Object.values(H.players)) if (p.conn) hostSendImages(p.conn);
+  hostSave(); hostBroadcast(); go("host");
+}
+function hostReveal() {
+  if (H.phase !== "question") return;
+  const it = H.items[H.round];
+  const res = {};
+  for (const [pid, a] of Object.entries(H.answers)) res[pid] = { text: a.text, at: a.at, base: judge(a.text, it.name), over: null };
+  H.hist[H.round] = { id: it.id, name: it.name, res };
+  H.phase = "reveal"; H.timerEnd = 0;
+  hostSave(); hostBroadcast(); render();
+}
+function hostNext() {
+  if (H.phase === "question") return hostReveal();
+  if (H.round + 1 < H.items.length) hostQuestion(H.round + 1);
+  else { H.phase = "final"; hostSave(); hostBroadcast(); go("final"); }
+}
+function hostRename(name) {
+  const h = H.hist[H.round]; if (!h) return;
+  h.name = name;
+  for (const r of Object.values(h.res)) r.base = judge(r.text, name);
+  const it = H.items[H.round]; it.name = name;
+  const set = setById(H.setId), si = set && set.items.find(x => x.id === it.id);
+  if (si) { si.name = name; DB.put(set).catch(() => {}); }
+  hostSave(); hostBroadcast(); render();
+}
+function hostEnd() {
+  for (const p of Object.values(H.players)) send(p.conn, { t: "closed" });
+  hostClose();
+  H = null; hostSave(); go("library");
+}
+function hostAgain() {
+  const set = setById(H.setId); if (!set) return hostEnd();
+  const o = H.opts;
+  let items = set.items.filter(i => i.img);
+  if (o.shuffle) items = items.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
+  if (o.limit && o.limit < items.length) items = items.slice(0, o.limit);
+  Object.assign(H, { items, phase: "lobby", round: -1, answers: {}, hist: [], timerEnd: 0 });
+  for (const p of Object.values(H.players)) if (p.conn) hostSendImages(p.conn);
+  hostSave(); hostBroadcast(); go("lobby");
+}
+
+/* ---- Zustand an Mitspieler ---- */
+function hostBroadcast() {
+  if (!H) return;
+  const st = standings(), top = st.slice(0, 8).map(x => ({ name: x.name, score: x.score, rank: x.rank, last: x.last }));
+  const it = H.items[H.round];
+  const online = Object.values(H.players).filter(p => p.conn).length;
+  const base = {
+    t: "state", phase: H.phase, title: H.title, round: H.round, total: H.items.length,
+    cat: (H.phase === "question" || H.phase === "reveal") && it ? it.cat || "" : "",
+    el: Date.now() - H.qStart, left: H.timerEnd ? H.timerEnd - Date.now() : 0, dur: H.opts.timer * 1000,
+    mode: H.opts.mode, fade: fadeDur(), allIn: H.allIn,
+    sol: H.phase === "reveal" && H.hist[H.round] ? H.hist[H.round].name : "",
+    answered: Object.keys(H.answers).length, online, players: Object.keys(H.players).length, top,
+  };
+  const h = H.hist[H.round], rp = H.phase === "reveal" && h ? roundPts(h) : null;
+  for (const [pid, p] of Object.entries(H.players)) {
+    if (!p.conn) continue;
+    const me = st.find(x => x.pid === pid) || {};
+    const a = H.phase === "question" ? H.answers[pid] : h && h.res[pid];
+    send(p.conn, { ...base, me: { name: p.name, score: me.score || 0, rank: me.rank || 0, answer: a ? a.text : "", res: rp ? rp[pid] || { k: "none", pts: 0, bonus: 0 } : null } });
+  }
+}
+
+/* ============================================================
+   MITSPIELER
+   ============================================================ */
+function playerJoin(code, name) {
+  code = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+  name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 24);
+  if (code.length !== 4 || !name) return;
+  const old = ls.get("pq.player", {});
+  const pid = old.pid || uid();
+  ls.set("pq.player", { pid, name, code, at: Date.now() });
+  P = { code, name, pid, state: null, imgs: {}, closed: false };
+  history.replaceState(null, "", location.pathname + location.search + "#" + code);
+  playerConnect();
+  go("player");
+}
+function playerConnect() {
+  clientOpen({ prefix: PEER_PREFIX, code: P.code, hello: () => ({ t: "hello", pid: P.pid, name: P.name }), onMsg: playerMsg, active: () => !!P && !P.closed, render });
+}
+function playerMsg(m) {
+  if (!P || !m || typeof m !== "object") return;
+  if (m.t === "welcome") { P.name = m.name; const o = ls.get("pq.player", {}); ls.set("pq.player", { ...o, name: m.name }); }
+  else if (m.t === "img") { P.imgs[m.round] = m.data; for (const k of Object.keys(P.imgs)) if (+k < m.round - 1) delete P.imgs[k]; render(); return; }
+  else if (m.t === "state") {
+    const prev = P.state;
+    m.recv = Date.now();
+    P.state = m;
+    if (!prev || prev.round !== m.round || m.phase !== "question") P.editing = false;
+    if (m.phase === "question" && (!prev || prev.round !== m.round)) { P.draft = ""; navigator.vibrate && navigator.vibrate(60); }
+  }
+  else if (m.t === "late") toast("Zu spät – die Runde ist schon aufgelöst.");
+  else if (m.t === "kicked") { P.closed = true; ls.del("pq.player"); clientClose(); toast("Die Spielleitung hat dich entfernt."); P = null; go("home"); return; }
+  else if (m.t === "closed") { P.closed = true; ls.del("pq.player"); P.ended = true; }
+  render();
+}
+function playerAnswer(text) {
+  text = String(text || "").trim();
+  if (!P || !P.state || !text) return;
+  clientSend({ t: "answer", round: P.state.round, text });
+  P.editing = false; P.draft = "";
+}
+function playerLeave() {
+  if (P) P.closed = true;
+  clientClose(); P = null; ls.del("pq.player");
+  history.replaceState(null, "", location.pathname + location.search);
+  go("home");
+}
+
+/* ============================================================
+   ANZEIGE
+   ============================================================ */
+function go(screen) { S.screen = screen; S.confirm = null; window.scrollTo(0, 0); render(); }
+
+const V = {};
+
+V.home = () => {
+  const sv = ls.get("pq.host"), pl = ls.get("pq.player");
+  const resumeHost = sv && setById(sv.setId) && Date.now() - (sv.savedAt || 0) < 12 * 3600e3;
+  const resumePlayer = pl && pl.code && Date.now() - (pl.at || 0) < 6 * 3600e3;
+  return `<header class="head"><div><div class="eyebrow">Bilder raten mit Freunden</div><h1>Promi <span>Quiz</span></h1></div><a class="navlink" href="./">← Quiz</a></header>
+  ${resumeHost ? `<section class="panel"><div class="eyebrow">Laufendes Quiz</div><b>${esc(sv.title)} · Raum ${esc(sv.code)}</b>
+     <div class="row"><button class="primary" data-a="hostResume" style="flex:1">Fortsetzen</button><button class="ghost" data-a="hostDiscard">${S.confirm === "hd" ? "Wirklich beenden?" : "Beenden"}</button></div></section>` : ""}
+  ${resumePlayer && !resumeHost ? `<section class="panel"><div class="eyebrow">Zuletzt mitgespielt</div><b>Raum ${esc(pl.code)} als ${esc(pl.name)}</b>
+     <div class="row"><button class="primary" data-a="rejoin" style="flex:1">Wieder beitreten</button></div></section>` : ""}
+  <button class="primary big" data-a="toJoin">👋 Mitspielen</button>
+  <button class="big" data-a="toLibrary" style="font-family:var(--f-display);text-transform:uppercase">🎤 Quiz leiten</button>
+  <section class="panel small muted">
+    <b style="color:var(--ink)">So geht's</b>
+    <div>1. Die Spielleitung öffnet „Quiz leiten“, lädt Promi-Bilder und startet einen Raum.</div>
+    <div>2. Alle anderen scannen den QR-Code oder geben den Raumcode ein.</div>
+    <div>3. Bild erscheint (erst unscharf), alle tippen den Namen ins Handy. Punkte gibt's automatisch.</div>
+    <div>Die Bilder bleiben auf dem Gerät der Spielleitung. Es gibt keinen Server und keine Anmeldung.</div>
+  </section>
+  <div class="eyebrow" style="text-align:center">Version ${APP_VERSION}</div>`;
+};
+
+V.join = () => {
+  const pl = ls.get("pq.player", {});
+  const code = (location.hash.slice(1) || "").toUpperCase().slice(0, 4);
+  return `<header class="head"><div><div class="eyebrow">Promi Quiz</div><h1>Mit<span>spielen</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  <form class="panel" id="joinForm" autocomplete="off">
+    <label class="f"><span>Raumcode</span><input id="jCode" maxlength="4" value="${esc(code || "")}" placeholder="z. B. K7QM" style="font-family:var(--f-display);font-size:2.2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center" inputmode="text" autocapitalize="characters"></label>
+    <label class="f"><span>Dein Name</span><input id="jName" maxlength="24" value="${esc(pl.name || "")}" placeholder="Spitzname"></label>
+    <button class="primary" type="submit">Beitreten</button>
+  </form>`;
+};
+
+V.library = () => {
+  const list = [...S.sets].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Quiz</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  <div class="row"><button class="primary" data-a="newSet" style="flex:1">+ Neues Quiz</button><button data-a="importSet">Importieren</button></div>
+  ${S.busy ? `<div class="notice">${esc(S.busy)}</div>` : ""}
+  <div class="sets">${list.length ? list.map(s => {
+    const n = s.items.length, miss = s.items.filter(i => !i.name).length;
+    return `<div class="panel set"><div class="cover" style="background-image:url('${s.items[0] ? s.items[0].img : ""}')"></div>
+      <div style="min-width:0"><b>${esc(s.title)}</b><span class="muted small">${plural(n, "Bild", "Bilder")}${miss ? ` · <span style="color:var(--half)">${miss} ohne Namen</span>` : ""}</span></div>
+      <div class="acts"><button class="primary" data-a="play" data-id="${s.id}" ${n ? "" : "disabled"}>Spielen</button><button data-a="edit" data-id="${s.id}">Bearbeiten</button></div></div>`;
+  }).join("") : `<div class="panel muted">Noch kein Quiz angelegt. Leg eins an und zieh deine Promi-Bilder hinein – heißt die Datei <b>Arnold_Schwarzenegger.jpg</b>, wird der Name automatisch erkannt.</div>`}</div>`;
+};
+
+V.edit = () => {
+  const s = setById(S.editId); if (!s) return V.library();
+  const miss = s.items.filter(i => !i.name).length;
+  return `<header class="head"><div><div class="eyebrow">Quiz bearbeiten</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Fertig</button></header>
+  <section class="panel">
+    <label class="f"><span>Name des Quiz</span><input id="eTitle" value="${esc(s.title)}" maxlength="40"></label>
+    <div id="drop" class="drop">
+      <b>Bilder hierher ziehen oder auswählen</b>
+      <span class="muted small">Mehrere auf einmal möglich · Dateiname = Lösung (z. B. Helene_Fischer.jpg) · große Bilder werden verkleinert</span>
+      <button class="primary" data-a="pick" ${S.busy ? "disabled" : ""}>Bilder auswählen</button>
+      ${S.busy ? `<span class="muted small">${esc(S.busy)}</span>` : ""}
+    </div>
+    <div class="row spread"><span class="muted small">${plural(s.items.length, "Bild", "Bilder")}${miss ? ` · <b style="color:var(--half)">${miss} ohne Namen</b>` : ""}</span>
+      <span class="muted small">Alternativen mit „/“: <i>Christina Rusch / Shakira</i></span></div>
+  </section>
+  <div class="thumbs">${s.items.map((it, i) => `
+    <div class="th"><div class="im" style="background-image:url('${it.img}')"><span class="no">${i + 1}</span></div>
+      <div class="ctl">
+        <input data-name="${i}" value="${esc(it.name)}" placeholder="Name (Lösung)" maxlength="60" class="${it.name ? "" : "miss"}">
+        <input data-cat="${i}" value="${esc(it.cat || "")}" placeholder="Kategorie (optional)" maxlength="24" list="cats">
+        <div class="acts"><span><button data-a="mv" data-i="${i}" data-d="-1" ${i ? "" : "disabled"} aria-label="nach vorne">←</button>
+          <button data-a="mv" data-i="${i}" data-d="1" ${i < s.items.length - 1 ? "" : "disabled"} aria-label="nach hinten">→</button></span>
+          <button class="danger" data-a="delImg" data-i="${i}">${S.confirm === "img" + i ? "Sicher?" : "Entfernen"}</button></div>
+      </div></div>`).join("")}</div>
+  <datalist id="cats">${CATS.map(c => `<option value="${c}">`).join("")}</datalist>
+  <section class="panel">
+    <h3>Teilen &amp; Sichern</h3>
+    <div class="muted small">Als Datei speichern, um das Quiz auf ein anderes Gerät zu bringen oder jemand anderem zu geben.</div>
+    <div class="row"><button data-a="export">Als Datei exportieren</button>
+    <button class="danger ghost" data-a="delSet">${S.confirm === "set" ? "Wirklich ganzes Quiz löschen?" : "Quiz löschen"}</button></div>
+  </section>`;
+};
+
+function optSeg(key, vals) {
+  return `<div class="seg">${vals.map(([v, l]) => `<button data-a="opt" data-k="${key}" data-v="${v}" aria-pressed="${String(S.opts[key]) === String(v)}">${l}</button>`).join("")}</div>`;
+}
+V.setup = () => {
+  const s = setById(S.playId); if (!s) return V.library();
+  const n = s.items.length, miss = s.items.filter(i => !i.name).length;
+  return `<header class="head"><div><div class="eyebrow">Einstellungen</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Zurück</button></header>
+  ${miss ? `<div class="notice">${plural(miss, "Bild hat", "Bilder haben")} noch keinen Namen – dort gibt es keine automatischen Punkte (du kannst sie im Spiel von Hand vergeben).</div>` : ""}
+  <section class="panel">
+    <label class="f"><span>Zeit pro Bild</span></label>${optSeg("timer", [[0, "ohne"], [15, "15 s"], [20, "20 s"], [30, "30 s"], [45, "45 s"], [60, "60 s"]])}
+    <label class="f"><span>Bild zeigen</span></label>${optSeg("mode", [["fade", "wird langsam scharf"], ["blur", "unscharf bis Auflösung"], ["clear", "sofort scharf"]])}
+    <label class="f"><span>Anzahl Bilder</span></label>${optSeg("limit", [[0, "alle " + n], ...[10, 20, 30].filter(x => x < n).map(x => [x, x])])}
+    <label class="check"><input type="checkbox" data-o="shuffle" ${S.opts.shuffle ? "checked" : ""}> Zufällige Reihenfolge</label>
+    <label class="check"><input type="checkbox" data-o="bonus" ${S.opts.bonus ? "checked" : ""}> Tempo-Bonus: die 3 Schnellsten mit ganzem Namen bekommen +3 / +2 / +1</label>
+    <div class="muted small">Punkte: ganzer Name <b>10</b> · Vor- oder Nachname <b>5</b> · kleine Tippfehler zählen trotzdem.</div>
+  </section>
+  <button class="primary" data-a="openRoom">Raum öffnen</button>`;
+};
+
+function playerChips(showAnswered) {
+  const ps = Object.entries(H.players);
+  if (!ps.length) return `<span class="muted">Noch niemand da.</span>`;
+  return `<div class="chips">${ps.map(([pid, p]) => `<span class="chip ${p.conn ? "" : "off"} ${showAnswered && H.answers[pid] ? "done" : ""}">${esc(p.name)}${showAnswered && H.answers[pid] ? " ✓" : ""}${H.phase === "lobby" ? `<button data-a="kick" data-pid="${esc(pid)}" aria-label="${esc(p.name)} entfernen">×</button>` : ""}</span>`).join("")}</div>`;
+}
+V.lobby = () => {
+  if (!H) return V.home();
+  const link = joinLink(H.code), n = Object.keys(H.players).length;
+  return `<header class="head"><div><div class="eyebrow">${esc(H.title)} · ${plural(H.items.length, "Bild", "Bilder")}</div><h1>Warte<span>raum</span></h1></div>${netBadge()}</header>
+  ${errBox()}
+  <div class="lobby">
+    <section class="panel" style="align-items:center;text-align:center">
+      <div class="eyebrow">Raumcode</div>
+      <div class="code">${esc(H.code)}</div>
+      <div class="qr">${qrSvg(link)}</div>
+      <div class="muted small" style="word-break:break-all">${esc(link)}</div>
+      <div class="row" style="justify-content:center"><button class="sm" data-a="copy">Link kopieren</button>${navigator.share ? `<button class="sm" data-a="share">Teilen …</button>` : ""}</div>
+    </section>
+    <section class="panel">
+      <div class="row spread"><h3>Spieler (${n})</h3></div>
+      ${playerChips(false)}
+      <div class="muted small">Wer später kommt, kann jederzeit noch einsteigen.</div>
+      ${H.phase === "lobby" ? `<button class="primary" data-a="start" ${n && NET.status === "ok" ? "" : "disabled"}>Quiz starten</button>`
+        : `<button class="primary" data-a="backToGame">Zurück zum Spiel</button>`}
+      <button class="ghost" data-a="hostEnd">${S.confirm === "end" ? "Wirklich schließen?" : "Raum schließen"}</button>
+    </section>
+  </div>`;
+};
+
+V.host = () => {
+  if (!H) return V.home();
+  const it = H.items[H.round] || {}, h = H.hist[H.round], q = H.phase === "question";
+  const st = standings(), online = Object.values(H.players).filter(p => p.conn).length, nAns = Object.keys(H.answers).length;
+  const rp = h && !q ? roundPts(h) : {};
+  const mode = q ? H.opts.mode : "clear";
+  return `<div class="hud"><div><div class="eyebrow">${esc(H.title)} · Raum <b>${esc(H.code)}</b></div><div class="n">Bild ${H.round + 1}<small>von ${H.items.length}</small></div></div>${netBadge()}</div>
+  ${errBox()}
+  <div class="game">
+    <div class="stack">
+      <div class="stage" id="stageBox">${it.cat ? `<span class="badge cat">${esc(it.cat)}</span>` : ""}
+        <img id="stageImg" alt="Quizbild" data-mode="${mode}" data-start="${H.qStart}" data-fade="${fadeDur()}">
+        ${!q && h ? `<div class="sol">${esc(h.name || "?")}</div>` : ""}</div>
+      ${q && H.timerEnd ? `<div class="bar" data-end="${H.timerEnd}" data-dur="${H.allIn ? 3000 : H.opts.timer * 1000}"><i></i></div>` : ""}
+      <div class="row">
+        <button class="primary" data-a="next" style="flex:1">${q ? "Auflösen" : H.round + 1 < H.items.length ? "Nächstes Bild" : "Zum Ergebnis"} <kbd>Leertaste</kbd></button>
+      </div>
+      ${q ? `<div class="muted">${H.allIn ? "<b style='color:var(--ok)'>Alle haben geantwortet</b> – gleich wird aufgelöst." : `${nAns} von ${online} haben geantwortet${H.timerEnd ? ` · <span data-left="${H.timerEnd}"></span>` : ""}`}</div>` : ""}
+    </div>
+    <div class="stack">
+      ${q ? `<section class="panel"><h3>Spieler</h3>${playerChips(true)}</section>` : `
+      <section class="panel">
+        <label class="f"><span>Lösung ${it.name ? "" : "(fehlt – bitte eintragen)"}</span><input id="solIn" value="${esc(h ? h.name : "")}" placeholder="Name des Promis" maxlength="60"></label>
+        <h3>Antworten</h3>
+        ${h && Object.keys(h.res).length ? `<ul class="ans">${Object.entries(h.res).sort((a, b) => a[1].at - b[1].at).map(([pid, r]) => {
+          const k = r.over || r.base, p = H.players[pid];
+          return `<li><div><div class="who">${esc(p ? p.name : "?")} · ${(r.at / 1000).toFixed(1)} s${rp[pid] && rp[pid].bonus ? ` · Bonus +${rp[pid].bonus}` : ""}</div><div class="txt">${esc(r.text)}</div></div>
+            <div class="k">${["full", "part", "none"].map(x => `<button class="${x}" data-a="over" data-pid="${esc(pid)}" data-k="${x}" aria-pressed="${k === x}">${x === "full" ? "10" : x === "part" ? "5" : "0"}</button>`).join("")}</div></li>`;
+        }).join("")}</ul>` : `<div class="muted">Keine Antworten eingegangen.</div>`}
+      </section>`}
+      <section class="panel"><h3>Stand</h3>${boardHtml(st.map(x => ({ ...x, last: q ? 0 : x.last })), null)}</section>
+      <div class="row"><button class="ghost sm" data-a="toLobby">Spieler einladen</button><button class="ghost sm danger" data-a="hostEnd">${S.confirm === "end" ? "Wirklich beenden?" : "Quiz beenden"}</button></div>
+    </div>
+  </div>`;
+};
+
+V.final = () => {
+  if (!H) return V.home();
+  const st = standings().map(x => ({ ...x, last: 0 }));
+  return `<header class="head"><div><div class="eyebrow">${esc(H.title)}</div><h1>End<span>stand</span></h1></div>${netBadge()}</header>
+  <section class="panel">${podiumHtml(st)}</section>
+  <section class="panel">${boardHtml(st, null)}</section>
+  <div class="row"><button class="primary" data-a="again" style="flex:1">Nochmal spielen</button><button data-a="hostEnd">${S.confirm === "end" ? "Wirklich schließen?" : "Raum schließen"}</button></div>`;
+};
+
+V.player = () => {
+  if (!P) return V.home();
+  const s = P.state;
+  const head = `<header class="head"><div><div class="eyebrow">Raum ${esc(P.code)}${s ? " · " + esc(s.title) : ""}</div><h2>${esc(P.name)}</h2></div><div class="stack" style="align-items:flex-end;gap:4px">${netBadge()}${s && s.me ? `<b>${s.me.score} Punkte</b>` : ""}</div></header>`;
+  if (P.ended) return head + `<section class="panel"><h3>Quiz beendet</h3><div class="muted">Die Spielleitung hat den Raum geschlossen. Danke fürs Mitspielen!</div></section>${s && s.top ? `<section class="panel">${boardHtml(s.top, P.name)}</section>` : ""}<button class="primary" data-a="leave">Zur Startseite</button>`;
+  if (!s) return head + errBox() + `<section class="panel"><h3>Verbinde mit Raum ${esc(P.code)} …</h3><div class="muted">Einen Moment. Falls es nicht klappt: Sind beide Geräte online?</div></section><button class="ghost" data-a="leave">Abbrechen</button>`;
+  if (s.phase === "lobby") return head + errBox() + `<section class="panel"><h3>Du bist drin!</h3><div class="muted">Warte, bis die Spielleitung startet. ${plural(s.players, "Spieler", "Spieler")} im Raum.</div></section><button class="ghost" data-a="leave">Verlassen</button>`;
+  if (s.phase === "final") {
+    return head + `<section class="panel" style="text-align:center"><div class="eyebrow">Dein Platz</div><div class="code">${s.me.rank || "–"}</div><div class="muted">${s.me.score} Punkte</div></section>
+      <section class="panel">${podiumHtml(s.top)}${boardHtml(s.top, P.name)}</section><button class="ghost" data-a="leave">Verlassen</button>`;
+  }
+  const img = P.imgs[s.round], q = s.phase === "question";
+  const start = s.recv - s.el, end = s.left > 0 ? s.recv + s.left : 0;
+  const stage = `<div class="stage phone">${s.cat ? `<span class="badge cat">${esc(s.cat)}</span>` : ""}<span class="badge">${s.round + 1} / ${s.total}</span>
+      ${img ? `<img id="stageImg" alt="Quizbild" data-mode="${q ? s.mode : "clear"}" data-start="${start}" data-fade="${s.fade}">` : `<span class="wait">Bild lädt …</span>`}
+      ${!q ? `<div class="sol">${esc(s.sol)}</div>` : ""}</div>
+    ${q && end ? `<div class="bar" data-end="${end}" data-dur="${s.allIn ? 3000 : s.dur}"><i></i></div>` : ""}`;
+  if (q) {
+    const has = s.me.answer && !P.editing;
+    return head + errBox() + stage + (has
+      ? `<section class="panel"><div class="sent">✓ Gesendet: „${esc(s.me.answer)}“</div><button class="ghost" data-a="changeAns">Antwort ändern</button><div class="muted small" style="text-align:center">${s.answered} von ${s.online} haben geantwortet</div></section>`
+      : `<form class="panel" id="ansForm" autocomplete="off"><label class="f"><span>Wer ist das?</span><input id="ansIn" maxlength="80" placeholder="Name des Promis" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="send"></label><button class="primary" type="submit">Senden</button></form>`);
+  }
+  const r = s.me.res || { k: "none", pts: 0 };
+  const label = r.k === "full" ? "Richtig!" : r.k === "part" ? "Halb richtig" : s.me.answer ? "Leider falsch" : "Keine Antwort";
+  return head + stage + `<div class="result ${r.k}">${label} · +${r.pts}${r.bonus ? `<div class="small" style="font-family:var(--f-body);text-transform:none;margin-top:4px">inkl. Tempo-Bonus +${r.bonus}</div>` : ""}</div>
+    ${s.me.answer ? `<div class="muted" style="text-align:center">Deine Antwort: „${esc(s.me.answer)}“</div>` : ""}
+    <section class="panel"><div class="row spread"><h3>Stand</h3><span class="muted">Du bist auf Platz ${s.me.rank}</span></div>${boardHtml(s.top, P.name)}</section>`;
+};
+
+function render() {
+  const a = document.activeElement, keep = a && a.id && a.tagName === "INPUT" ? { id: a.id, v: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
+  const drafts = {};
+  app.querySelectorAll("input[id]").forEach(i => { if (i.type !== "file" && i.type !== "checkbox") drafts[i.id] = i.value; });
+  app.className = S.screen === "host" ? "wide" : S.screen === "lobby" || S.screen === "edit" ? "wide" : "";
+  app.innerHTML = (V[S.screen] || V.home)();
+  // Eingaben bei Neuzeichnen erhalten (z. B. wenn während des Tippens jemand anderes antwortet)
+  for (const [id, v] of Object.entries(drafts)) { const el = document.getElementById(id); if (el && id !== "eTitle" && id !== "solIn") el.value = v; }
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
+  mountImage();
+}
+// Das Bild wird nur ausgetauscht, wenn es sich ändert (kein Flackern bei jedem Neuzeichnen)
+const IMG = new Image(); IMG.alt = "Quizbild"; IMG.id = "stageImg";
+function mountImage() {
+  const ph = document.getElementById("stageImg"); if (!ph || ph === IMG) return;
+  let src = "";
+  if (S.screen === "host" && H) src = (H.items[H.round] || {}).img || "";
+  if (S.screen === "player" && P && P.state) src = P.imgs[P.state.round] || "";
+  for (const k of ["mode", "start", "fade"]) IMG.dataset[k] = ph.dataset[k];
+  if (IMG.getAttribute("src") !== src) IMG.src = src;
+  applyBlur();
+  ph.replaceWith(IMG);
+}
+function applyBlur() {
+  const d = IMG.dataset;
+  let b = 0;
+  if (d.mode === "blur") b = 26;
+  else if (d.mode === "fade") b = 26 * Math.max(0, 1 - (Date.now() - +d.start) / (+d.fade || 25000));
+  IMG.style.filter = b > 0.3 ? `blur(${b.toFixed(1)}px)` : "none";
+  IMG.style.transform = b > 0.3 ? "scale(1.06)" : "none";
+}
+// Uhr: Zeitbalken, Restsekunden, Unschärfe, Zeitablauf bei der Spielleitung
+setInterval(() => {
+  const now = Date.now();
+  document.querySelectorAll("[data-end]").forEach(el => {
+    const left = Math.max(0, +el.dataset.end - now), dur = +el.dataset.dur || 1;
+    el.firstElementChild.style.width = Math.min(100, left / dur * 100) + "%";
+    el.classList.toggle("low", left < 5000);
+  });
+  document.querySelectorAll("[data-left]").forEach(el => { el.textContent = "noch " + Math.ceil(Math.max(0, +el.dataset.left - now) / 1000) + " s"; });
+  if (IMG.isConnected) applyBlur();
+  if (H && H.phase === "question" && H.timerEnd && now >= H.timerEnd) hostReveal();
+}, 100);
+
+/* ============================================================
+   EINGABEN
+   ============================================================ */
+const A = {
+  home: () => go("home"),
+  toJoin: () => go("join"),
+  toLibrary: () => go("library"),
+  rejoin: () => { const pl = ls.get("pq.player", {}); playerJoin(pl.code, pl.name); },
+  hostResume: () => { if (!hostResume()) { toast("Das Quiz ist nicht mehr vorhanden."); render(); } },
+  hostDiscard: () => { if (S.confirm !== "hd") { S.confirm = "hd"; return render(); } ls.del("pq.host"); S.confirm = null; render(); },
+  async newSet() {
+    const set = { id: uid(), title: "Promis " + (S.sets.length + 1), items: [] };
+    S.sets.push(set); await DB.put(set); S.editId = set.id; go("edit");
+    const t = $("#eTitle"); if (t) { t.focus(); t.select(); }
+  },
+  importSet: () => $("#importIn").click(),
+  edit: b => { S.editId = b.dataset.id; go("edit"); },
+  play: b => { S.playId = b.dataset.id; if (S.opts.limit) S.opts.limit = 0; go("setup"); },
+  pick: () => $("#fileIn").click(),
+  mv(b) {
+    const s = setById(S.editId), i = +b.dataset.i, j = i + +b.dataset.d;
+    [s.items[i], s.items[j]] = [s.items[j], s.items[i]]; DB.put(s); render();
+  },
+  delImg(b) {
+    const i = +b.dataset.i; if (S.confirm !== "img" + i) { S.confirm = "img" + i; return render(); }
+    const s = setById(S.editId); s.items.splice(i, 1); S.confirm = null; DB.put(s); render();
+  },
+  async delSet() {
+    if (S.confirm !== "set") { S.confirm = "set"; return render(); }
+    await DB.del(S.editId); S.sets = S.sets.filter(s => s.id !== S.editId); go("library");
+  },
+  export() {
+    const s = setById(S.editId);
+    const data = JSON.stringify({ app: "promiquiz", format: 1, title: s.title, items: s.items.map(({ name, cat, img }) => ({ name, cat, img })) });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    a.download = s.title.replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "-") + ".promiquiz.json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  },
+  opt(b) { const k = b.dataset.k; S.opts[k] = k === "mode" ? b.dataset.v : +b.dataset.v; ls.set("pq.opts", S.opts); render(); },
+  openRoom() { const s = setById(S.playId); if (s && s.items.length) hostCreate(s); },
+  async copy() { try { await navigator.clipboard.writeText(joinLink(H.code)); toast("Link kopiert"); } catch (e) { toast("Kopieren nicht möglich"); } },
+  async share() { try { await navigator.share({ title: "Promi Quiz", text: "Spiel mit! Raumcode " + H.code, url: joinLink(H.code) }); } catch (e) {} },
+  kick(b) {
+    const pid = b.dataset.pid, p = H.players[pid]; if (!p) return;
+    send(p.conn, { t: "kicked" }); delete H.players[pid];
+    (H.kicked = H.kicked || []).push(pid);
+    hostSave(); hostBroadcast(); render();
+  },
+  start: () => hostQuestion(0),
+  next: () => hostNext(),
+  over(b) {
+    const h = H.hist[H.round], r = h && h.res[b.dataset.pid]; if (!r) return;
+    r.over = b.dataset.k === r.base ? null : b.dataset.k;
+    hostSave(); hostBroadcast(); render();
+  },
+  toLobby: () => go("lobby"),
+  backToGame: () => go(H.phase === "final" ? "final" : "host"),
+  hostEnd() { if (S.confirm !== "end") { S.confirm = "end"; return render(); } hostEnd(); },
+  again: () => hostAgain(),
+  changeAns: () => { P.editing = true; render(); const i = $("#ansIn"); if (i) { i.value = P.state.me.answer || ""; i.focus(); i.select(); } },
+  leave: () => playerLeave(),
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b || b.disabled) return;
+  const f = A[b.dataset.a]; if (f) { e.preventDefault(); f(b); }
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "joinForm") {
+    const code = $("#jCode").value, name = $("#jName").value;
+    if (code.replace(/\W/g, "").length !== 4) { $("#jCode").focus(); return toast("Bitte den 4-stelligen Raumcode eingeben"); }
+    if (!name.trim()) { $("#jName").focus(); return toast("Bitte einen Namen eingeben"); }
+    playerJoin(code, name);
+  }
+  if (e.target.id === "ansForm") { playerAnswer($("#ansIn").value); render(); }
+});
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if (t.id === "eTitle") { const s = setById(S.editId); s.title = t.value.trim() || s.title; await DB.put(s); render(); }
+  if (t.dataset.name !== undefined) { const s = setById(S.editId); s.items[+t.dataset.name].name = t.value.trim(); await DB.put(s); t.classList.toggle("miss", !t.value.trim()); }
+  if (t.dataset.cat !== undefined) { const s = setById(S.editId); s.items[+t.dataset.cat].cat = t.value.trim(); await DB.put(s); }
+  if (t.dataset.o) { S.opts[t.dataset.o] = t.checked; ls.set("pq.opts", S.opts); }
+  if (t.id === "solIn") hostRename(t.value.trim());
+  if (t.id === "fileIn") { addImages(t.files); t.value = ""; }
+  if (t.id === "importIn") { importFile(t.files[0]); t.value = ""; }
+});
+document.addEventListener("keydown", e => {
+  if (S.screen !== "host" || !H || e.target.matches("input,textarea,select")) return;
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); hostNext(); }
+});
+document.addEventListener("dragover", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.add("over"); } });
+document.addEventListener("dragleave", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) d.classList.remove("over"); });
+document.addEventListener("drop", e => { const d = e.target.closest && e.target.closest("#drop"); if (d) { e.preventDefault(); d.classList.remove("over"); addImages(e.dataTransfer.files); } });
+
+async function addImages(files) {
+  const s = setById(S.editId); if (!s || S.busy) return;
+  const list = [...files].filter(f => f.type.startsWith("image/")).sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+  if (!list.length) return;
+  let i = 0;
+  for (const f of list) {
+    S.busy = `Lade Bild ${++i} von ${list.length} …`; render();
+    try { s.items.push({ id: uid(), name: nameFromFile(f.name), cat: "", img: await compressImage(f) }); }
+    catch (e) { console.warn(f.name, e); }
+  }
+  S.busy = "";
+  try { await DB.put(s); toast(plural(list.length, "Bild", "Bilder") + " hinzugefügt"); }
+  catch (e) { toast("Speichern fehlgeschlagen – Speicher voll?"); }
+  render();
+}
+async function importFile(file) {
+  if (!file) return;
+  S.busy = "Importiere …"; render();
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.app !== "promiquiz" || !Array.isArray(d.items)) throw new Error("format");
+    const set = { id: uid(), title: String(d.title || "Import").slice(0, 40), items: d.items.filter(i => typeof i.img === "string" && i.img.startsWith("data:image/")).map(i => ({ id: uid(), name: String(i.name || "").slice(0, 60), cat: String(i.cat || "").slice(0, 24), img: i.img })) };
+    await DB.put(set); S.sets.push(set);
+    toast(`„${set.title}“ importiert (${plural(set.items.length, "Bild", "Bilder")})`);
+  } catch (e) { toast("Diese Datei ist kein Promi-Quiz-Export."); }
+  S.busy = ""; render();
+}
+
+/* ---------- Schutz & Komfort ---------- */
+window.addEventListener("beforeunload", e => { if ((H && H.phase !== "lobby" && H.phase !== "final") || (P && !P.closed && P.state && P.state.phase === "question")) { e.preventDefault(); e.returnValue = ""; } });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (P && !P.closed && (!NET.conn || !NET.conn.open)) playerConnect();     // Handy war im Standby
+  if (H && NET.peer && NET.peer.disconnected && !NET.peer.destroyed) try { NET.peer.reconnect(); } catch (e) {}
+});
+window.addEventListener("hashchange", () => { if (!H && !P && location.hash.length > 1) go("join"); });
+
+/* ---------- Start ---------- */
+(async () => {
+  try { S.sets = await DB.all(); } catch (e) { S.sets = []; }
+  const hash = location.hash.slice(1).toUpperCase();
+  const pl = ls.get("pq.player");
+  if (hash && pl && pl.code === hash && pl.name && Date.now() - (pl.at || 0) < 6 * 3600e3) playerJoin(pl.code, pl.name);
+  else if (hash) go("join");
+  else render();
+  keepAwake();
+})();
+</script>
+</body></html>
