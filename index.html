@@ -66,6 +66,7 @@ label{font-weight:700}
 .order button.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .order button.done{opacity:.5;text-decoration:line-through}
 .joker{margin-top:6px;border:2px dashed var(--accent);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.duel{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .notes{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--soft);border-radius:8px;padding:10px 12px;line-height:1.4}
 .joker.special{border-color:var(--white)}
 .jhint{font-family:var(--f-mono);font-size:1.4rem;letter-spacing:.05em;margin-top:4px;overflow-wrap:anywhere}
@@ -145,7 +146,7 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const APP_VERSION = 10; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 11; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -369,7 +370,7 @@ function eliminate(i,cause){
   if(cause==="avenge") notes.push(`⚔️ Von der Rächerin mitgenommen.`);
   if(sp.narr&&r.out.length===1){p.narrWin=true;notes.push(`🤡 ${n(p)} ist der Narr und fliegt als Erster raus: +4 Punkte!`);}
   if(sp.duel!=null&&!r.duelDone){const q=r.roles[sp.duel];r.duelDone=true;p.duelRes=-2;q.duelRes=2;
-    notes.push(`🤠 ${n(p)} verliert das Duell gegen ${n(q)}: −2 Punkte für ${n(p)}, +2 für ${n(q)}.`);}
+    /* Ergebnis wird erst bei der Auflösung verraten */}
   if(sp.ghost) notes.push(`👻 ${n(p)} ist der Geist und darf weiter mit abstimmen.`);
   if(sp.lover!=null){const q=r.roles[sp.lover];if(q.alive){r.queue=r.queue||[];r.queue.push({i:sp.lover,cause:"love"});notes.push(`💔 ${n(p)} und ${n(q)} waren verliebt. ${n(q)} geht mit.`);}}
   if(sp.avenger) notes.push(`⚔️ ${n(p)} ist die Rächerin und darf gleich jemanden mitnehmen.`);
@@ -621,6 +622,14 @@ function orderPanel(r){
   </div>`;
 }
 
+function duelResult(r){
+  const a=r.roles.findIndex(p=>p.sp&&p.sp.duel!=null); if(a<0) return "";
+  const A=r.roles[a], B=r.roles[A.sp.duel], L=[A,B].find(p=>p.duelRes<0), W=[A,B].find(p=>p.duelRes>0);
+  return `<div class="duel"><div class="eyebrow">🤠 Geheimes Duell</div>${L
+    ?`<strong>${esc(W.name)}</strong> gewinnt das Duell gegen <strong>${esc(L.name)}</strong>: +2 für ${esc(W.name)}, −2 für ${esc(L.name)}.`
+    :`<strong>${esc(A.name)}</strong> und <strong>${esc(B.name)}</strong> haben sich duelliert. Keiner ist rausgeflogen, unentschieden.`}</div>`;
+}
+
 function check(){
   const r=S.round, a=r.roles.filter(x=>x.alive);
   const civ=a.filter(x=>x.role==="civ").length, imp=a.length-civ;
@@ -655,7 +664,7 @@ function end(){
   const r=S.round;
   const title = {civ:"Die Zivilisten gewinnen", imp:"Die Agenten gewinnen", white:"Mr. White gewinnt", spy:"Undercover gewinnt durch Raten"}[r.winner];
   return header("Auflösung") + `<div class="panel result"><h2>${title}</h2>
-    <div>Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong></div></div>
+    <div>Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong></div>${duelResult(r)}</div>
     <section class="panel"><table><thead><tr><th>Spieler</th><th>Rolle</th><th>Wort</th></tr></thead><tbody>
     ${r.roles.map(p=>`<tr><td>${esc(p.name)}${p.alive?"":" ✕"}</td><td class="${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.joker?`<div class="tag muted">🃏 ${JOKERS[p.joker].name}${p.jokerUsed?" ✓":""}</div>`:""}${spTags(p).map(t=>`<div class="tag muted">${esc(t)}</div>`).join("")}${p.narrWin?`<div class="tag muted">+4 Narr</div>`:""}${p.duelRes?`<div class="tag muted">${p.duelRes>0?"+2":"−2"} Duell</div>`:""}</td><td>${p.word?esc(p.word):"–"}</td></tr>`).join("")}
     </tbody></table></section>
