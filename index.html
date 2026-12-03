@@ -80,6 +80,14 @@ label{font-weight:700}
 .newach{border:2px solid var(--accent)}
 .newach .row{flex-wrap:nowrap;align-items:flex-start}
 .paused{gap:8px}
+details.sec{display:block}
+details.sec>summary{display:flex;align-items:baseline;gap:8px;cursor:pointer;list-style:none;font-weight:700}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";display:inline-block;color:var(--muted);transition:transform .15s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+.sinfo{margin-left:auto;font-weight:400;font-size:.85rem;color:var(--muted);text-align:right;min-width:0;overflow-wrap:anywhere}
+details.sec .secb{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.linkbox{font-family:var(--f-mono);font-size:.8rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;max-height:7.5em;overflow:auto}
 #home{position:relative;z-index:11;background:var(--surface)} /* auch über offenen Fenstern erreichbar */
 .wheel{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0}
 .wheel span{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-weight:700;transition:background .08s,color .08s}
@@ -173,7 +181,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 14; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 15; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -202,6 +210,7 @@ let S = {
   specials: store.get("specials",{}),
   spFreq: store.get("spFreq","always"),
   spMax: store.get("spMax",0), // 0 = alle
+  open: store.get("open",{}), // welche Bereiche der Einrichtung aufgeklappt sind
   // neue Standard-Kategorien automatisch an, Themenpakete bleiben aus, bis man sie anwählt
   cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.filter(k=>!PACKS.includes(k)));CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k)&&!PACKS.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
   used: store.get("used",[]),
@@ -227,7 +236,8 @@ const okPair = i => S.cats.includes(PAIRS[i].c) && !S.blocked.includes(pkey(PAIR
 const swapBox = () => S.round&&S.round.swapAsk?`<div class="overlay" role="dialog" aria-modal="true"><div class="modal"><div class="name">Wortpaar austauschen?</div><div class="muted">Das Paar wird aussortiert und kommt nicht mehr dran. Danach werden Wörter und Rollen neu verteilt.</div><div class="grid"><button id="swapno">Zurück</button><button class="primary" id="swapyes" style="font-size:1.2rem;padding:10px">Austauschen</button></div></div></div>`:"";
 function blockPair(k){ if(k&&!S.blocked.includes(k)) S.blocked.push(k); save(); }
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+let RNG=Math.random; // wird für Online-Runden durch einen Seed-Generator ersetzt
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]/g,"");
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
@@ -235,8 +245,9 @@ const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. 
 function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.round=g.round;S.round.shown=false;S.round.pending=null;
   if(g.paused){S.screen="setup";S.resume=g.screen;}else S.screen=g.screen;}})();
+window.addEventListener("hashchange",()=>{if(/#join=/.test(location.hash))openJoin(location.hash);});
 function saveGame(){
-  if(S.screen==="reveal"||S.screen==="play"||S.screen==="end") store.set("game",{screen:S.screen,round:S.round});
+  if(["reveal","play","end","share","self"].includes(S.screen)) store.set("game",{screen:S.screen,round:S.round});
   else if(S.resume&&S.round) store.set("game",{screen:S.resume,round:S.round,paused:true}); // pausiert im Hauptmenü
   else store.set("game",null);
 }
@@ -273,7 +284,7 @@ keepAwake();
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 function render(){
-  const f = {setup, reveal, play, end, words, stats}[S.screen];
+  const f = {setup, reveal, play, end, words, stats, share, self:selfScreen, join}[S.screen];
   $("#app").innerHTML = f();
   bind();
   saveGame();
@@ -281,7 +292,7 @@ function render(){
 
 function header(sub){
   return `<div class="head"><div><div class="eyebrow">${sub}</div><h1>Undercover</h1></div><div class="headr"><div class="stamp">Streng geheim</div>
-    ${["reveal","play","end"].includes(S.screen)?`<button class="iconbtn" id="home" aria-label="Zum Hauptmenü" title="Hauptmenü">🏠</button>`:""}
+    ${["reveal","play","end","share","self","join"].includes(S.screen)?`<button class="iconbtn" id="home" aria-label="Zum Hauptmenü" title="Hauptmenü">🏠</button>`:""}
     <button class="iconbtn" id="theme" aria-label="${isDark()?"Hell":"Dunkel"}es Design einschalten" title="${isDark()?"Hell":"Dunkel"}es Design">${isDark()?"☀️":"🌙"}</button></div></div>`;
 }
 
@@ -293,12 +304,10 @@ function groupPanel(){
   else if(S.grpEdit==="del") edit=`<div class="panel confirm"><strong>„${esc(g.name)}“ löschen?</strong><div class="muted">Spieler und Punktestand dieser Gruppe gehen verloren.</div>
       <div class="grid"><button id="gcancel">Behalten</button><button id="gdelyes">Löschen</button></div></div>`;
   else edit=`<div class="row"><button class="ghost" id="gren">Umbenennen</button>${S.groups.length>1?`<button class="ghost" id="gdel">Gruppe löschen</button>`:""}</div>`;
-  return `<section class="panel">
-    <label>Gruppe</label>
+  return `
     <div class="chips">${S.groups.map(x=>`<button class="chip" data-grp="${x.id}" aria-pressed="${x.id===g.id}">${esc(x.name)} <span class="muted">${x.players.length}</span></button>`).join("")}
       <button class="chip add" id="gnew">+ Neue Gruppe</button></div>
-    ${edit}${S.grpMsg?`<div class="muted" role="status">${esc(S.grpMsg)}</div>`:""}
-  </section>`;
+    ${edit}${S.grpMsg?`<div class="muted" role="status">${esc(S.grpMsg)}</div>`:""}`;
 }
 
 function words(){
@@ -333,26 +342,26 @@ const JOKERS={
 };
 const JFREQ={rare:[.25,"Selten"],normal:[.5,"Normal"],always:[1,"Immer"]};
 const jOn=k=>S.joker.types[k]!==false;
-function dealJoker(list){
-  if(!S.joker.on||Math.random()>=(JFREQ[S.joker.freq]||JFREQ.normal)[0]) return;
-  const opts=shuffle(Object.keys(JOKERS).filter(jOn));
+function dealJoker(list,J=S.joker){
+  if(!J.on||RNG()>=(JFREQ[J.freq]||JFREQ.normal)[0]) return;
+  const opts=shuffle(Object.keys(JOKERS).filter(k=>(J.types||{})[k]!==false));
   for(const k of opts){
     const cand=list.filter(p=>JOKERS[k].who.includes(p.role));
     if(!cand.length) continue;
-    const p=cand[Math.floor(Math.random()*cand.length)];
+    const p=cand[Math.floor(RNG()*cand.length)];
     p.joker=k;
-    if(k==="trust"){const civs=list.filter(x=>x.role==="civ"&&x!==p);p.trust=civs[Math.floor(Math.random()*civs.length)].name;}
+    if(k==="trust"){const civs=list.filter(x=>x.role==="civ"&&x!==p);p.trust=civs[Math.floor(RNG()*civs.length)].name;}
     return;
   }
 }
-function wordHint(w){
-  if(!S.joker.len) return `${esc(w[0].toUpperCase())} …`;
+function wordHint(w,len){
+  if(!len) return `${esc(w[0].toUpperCase())} …`;
   return [...w].map((c,i)=>i===0?esc(c.toUpperCase()):/[\p{L}\p{N}]/u.test(c)?"_":c===" "?"&nbsp;&nbsp;":esc(c)).join(" ");
 }
 function jokerBox(p,r){
   if(!p.joker) return "";
   const t={
-    letter:`Das Wort der Zivilisten beginnt so:<div class="jhint">${wordHint(r.civWord)}</div>`,
+    letter:`Das Wort der Zivilisten beginnt so:<div class="jhint">${wordHint(r.civWord, r.jlen!=null?r.jlen:S.joker.len)}</div>`,
     hunch:`Du bist <strong>Undercover</strong>. Die anderen haben ein ähnliches, aber anderes Wort.`,
     trust:`<strong>${esc(p.trust)}</strong> ist sicher Zivilist.`,
     shield:`Wirst du rausgewählt, bleibst du einmal im Spiel, und deine Rolle bleibt geheim.`,
@@ -370,14 +379,14 @@ const SPECIALS={
   duel:{icon:"🤠",name:"Duellanten",min:5,desc:"Wer von zwei Duellanten zuerst rausfliegt, verliert 2 Punkte, der andere bekommt 2"},
 };
 const spOn=(k,n)=>!!S.specials[k]&&n>=SPECIALS[k].min;
-function dealSpecials(list){
+function dealSpecials(list,C=S){
   const n=list.length, pool=shuffle([...list.keys()]);
   const take=(not)=>{let i=pool.findIndex(x=>x!==not);if(i>=0)return pool.splice(i,1)[0];
-    let j;do{j=Math.floor(Math.random()*n)}while(j===not);return j;};
+    let j;do{j=Math.floor(RNG()*n)}while(j===not);return j;};
   list.forEach(p=>p.sp={});
-  const roll=k=>spOn(k,n)&&Math.random()<(JFREQ[S.spFreq]||JFREQ.always)[0];
+  const roll=k=>!!(C.specials||{})[k]&&n>=SPECIALS[k].min&&RNG()<(JFREQ[C.spFreq]||JFREQ.always)[0];
   let pick=shuffle(Object.keys(SPECIALS).filter(roll));
-  if(S.spMax) pick=pick.slice(0,S.spMax);
+  if(C.spMax) pick=pick.slice(0,C.spMax);
   for(const k of ["lovers","duel"]) if(pick.includes(k)){const a=take(),b=take(a);const f=k==="lovers"?"lover":"duel";list[a].sp[f]=b;list[b].sp[f]=a;}
   for(const k of ["narr","ghost","avenger"]) if(pick.includes(k)) list[take()].sp[k]=true;
 }
@@ -420,15 +429,14 @@ function nextOut(){
 
 function jokerPanel(){
   const J=S.joker, hasW=S.white;
-  return `<section class="panel">
+  return `
     <label class="toggle"><input type="checkbox" id="jon" ${J.on?"checked":""}> Joker verteilen</label>
     ${J.on?`<div class="muted">Pro Runde bekommt höchstens ein zufälliger Spieler einen Joker. Er sieht ihn geheim zusammen mit seinem Wort.</div>
     <div><div class="eyebrow">Häufigkeit</div><div class="chips">${Object.entries(JFREQ).map(([k,[,l]])=>`<button class="chip" data-jfreq="${k}" aria-pressed="${J.freq===k}">${l}</button>`).join("")}</div></div>
     <div><div class="eyebrow">Joker im Spiel</div><ul class="jlist">${Object.entries(JOKERS).map(([k,j])=>`<li><label class="toggle"><input type="checkbox" data-jtype="${k}" ${jOn(k)?"checked":""}>
       <span><strong>${j.name}</strong><br><span class="muted">${j.desc}${k==="letter"&&!hasW?" (nur wenn Mr. White mitspielt)":""}</span></span></label></li>`).join("")}</ul></div>
     ${jOn("letter")?`<label class="toggle"><input type="checkbox" id="jlen" ${J.len?"checked":""}> Anfangsbuchstabe zeigt auch die Wortlänge</label>`:""}
-    `:""}
-  </section>`;
+    `:""}`;
 }
 
 // ---------- Erfolge ----------
@@ -561,46 +569,49 @@ function setup(){
   const avail = PAIRS.filter((p,i)=>okPair(i)).length;
   const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0 && avail>0;
   const R=S.resume&&S.round?S.round:null;
-  const pausedBox=R?`<section class="panel confirm paused"><div class="eyebrow">⏸ Laufende Runde${R.gid&&R.gid!==S.gid?` · Gruppe „${esc((S.groups.find(g=>g.id===R.gid)||{}).name||"")}“`:""}</div>
+  const pausedBox=R?`<section class="panel confirm paused"><div class="eyebrow">⏸ Laufende Runde${R.online?" · online":""}${R.gid&&R.gid!==S.gid?` · Gruppe „${esc((S.groups.find(g=>g.id===R.gid)||{}).name||"")}“`:""}</div>
     <div><strong>${R.roles.filter(p=>p.alive).length} von ${R.roles.length}</strong> Spielern noch im Spiel · Kategorie: ${esc(R.cat)}${S.resume==="reveal"?` · Verteilung bei Spieler ${R.idx+1}`:""}</div>
     ${S.pAbort?`<div class="muted">Runde wirklich abbrechen? Es werden keine Punkte vergeben.</div><div class="grid"><button id="pano">Nein</button><button id="payes">Abbrechen</button></div>`
       :`<div class="grid"><button class="primary" id="resume" style="font-size:1.2rem;padding:10px">Fortsetzen</button><button class="ghost" id="pabort">Runde abbrechen</button></div>`}
   </section>`:"";
-  return header("Spiel einrichten") + pausedBox + groupPanel() + `
-  <section class="panel">
-    <div class="row spread"><label for="pname">Spieler in „${esc(grp().name)}“ (${n})</label><span class="muted">Reihenfolge = Weitergabe</span></div>
+  const spCount=Object.keys(SPECIALS).filter(k=>S.specials[k]).length;
+  const scores=scoreRows();
+  return header("Spiel einrichten") + pausedBox
+  + sec("grp","Gruppe",esc(grp().name),groupPanel(),true,!!S.grpEdit)
+  + sec("players","Spieler",`${n}`,`
+    <div class="muted">Reihenfolge = Weitergabe</div>
     <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
-    <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}
-  </section>
-  <section class="panel">
+    <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}`,true,!!S.addMsg)
+  + sec("roles","Rollen",`${S.undercover} Undercover${S.white?" · Mr. White":""}`,`
     <div class="row spread"><label>Undercover-Agenten</label>
       <div class="stepper"><button data-uc="-1" aria-label="weniger">−</button><output>${S.undercover}</output><button data-uc="1" aria-label="mehr">+</button></div></div>
     <label class="toggle"><input type="checkbox" id="white" ${S.white?"checked":""}> Mr. White mitspielen (bekommt kein Wort)</label>
-    <div class="muted">${n-imp} Zivilisten · ${S.undercover} Undercover${S.white?" · 1 Mr. White":""}</div>
-  </section>
-  ${jokerPanel()}
-  <section class="panel"><label>Spezialrollen</label>
+    <div class="muted">${n-imp} Zivilisten · ${S.undercover} Undercover${S.white?" · 1 Mr. White":""}</div>`)
+  + sec("joker","Joker",S.joker.on?"an · "+(JFREQ[S.joker.freq]||JFREQ.normal)[1]:"aus",jokerPanel(),false)
+  + sec("special","Spezialrollen",spCount?`${spCount} gewählt · ${(JFREQ[S.spFreq]||JFREQ.always)[1]}`:"aus",`
     <div class="muted">Kommen zusätzlich zur normalen Rolle dazu. Jede angehakte Rolle wird pro Runde einzeln ausgelost. Wer sie hat, sieht es geheim beim Aufdecken.</div>
     <div><div class="eyebrow">Häufigkeit je Rolle</div><div class="chips">${Object.entries(JFREQ).map(([k,[,l]])=>`<button class="chip" data-spfreq="${k}" aria-pressed="${S.spFreq===k}">${l}</button>`).join("")}</div>
       <div class="muted" style="font-size:.85rem;margin-top:4px">${{rare:"Jede Rolle ist etwa in jeder 4. Runde dabei.",normal:"Jede Rolle ist etwa in jeder 2. Runde dabei.",always:"Alle angehakten Rollen sind in jeder Runde dabei."}[S.spFreq]||""}</div></div>
     <div><div class="eyebrow">Höchstens pro Runde</div><div class="chips">${[[1,"1 Rolle"],[2,"2 Rollen"],[3,"3 Rollen"],[0,"Alle"]].map(([v,l])=>`<button class="chip" data-spmax="${v}" aria-pressed="${S.spMax===v}">${l}</button>`).join("")}</div>
       <div class="muted" style="font-size:.85rem;margin-top:4px">${S.spMax?`Sind mehr Rollen ausgelost, bleiben zufällig ${S.spMax===1?"eine":S.spMax} übrig.${S.spFreq==="always"?` Mit „Immer“ sind also jede Runde genau ${S.spMax===1?"eine":S.spMax} dabei (sofern so viele angehakt sind).`:""}`:"Keine Begrenzung."}</div></div>
     <ul class="jlist">${Object.entries(SPECIALS).map(([k,x])=>`<li><label class="toggle"><input type="checkbox" data-sp="${k}" ${S.specials[k]?"checked":""}>
-      <span><strong>${x.icon} ${x.name}</strong><br><span class="muted">${x.desc}${x.min>3?` (ab ${x.min} Spielern${n<x.min?", gerade nicht aktiv":""})`:""}</span></span></label></li>`).join("")}</ul>
-  </section>
-  <section class="panel">
-    <div class="row spread"><label>Kategorien</label><span class="muted">${avail} Begriffspaare</span></div>
+      <span><strong>${x.icon} ${x.name}</strong><br><span class="muted">${x.desc}${x.min>3?` (ab ${x.min} Spielern${n<x.min?", gerade nicht aktiv":""})`:""}</span></span></label></li>`).join("")}</ul>`,false)
+  + sec("cats","Kategorien",`${S.cats.length} gewählt · ${avail} Paare`,`
     <div class="chips">${CATS.filter(c=>!PACKS.includes(c)).map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
     <div class="eyebrow">Themenpakete</div>
     <div class="chips">${PACKS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
-    <button class="ghost" id="words">Alle Wörter ansehen & eigene hinzufügen</button>
-  </section>
-  ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":!avail?"In den gewählten Kategorien gibt es keine Wortpaare.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
+    <button class="ghost" id="words">Alle Wörter ansehen & eigene hinzufügen</button>`,false)
+  + `${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":!avail?"In den gewählten Kategorien gibt es keine Wortpaare.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
   <button class="${R?"":"primary"}" id="start" ${ok?"":"disabled"}>${R?"Neue Runde starten (laufende wird verworfen)":"Runde starten"}</button>
-  <button id="stats">Statistik · ${esc(grp().name)}</button>
-  ${scoreTable()}
-  ${S.blocked.length?`<details class="panel"><summary>Aussortierte Wortpaare (${S.blocked.length})</summary><ul class="players">${S.blocked.map((k,i)=>`<li><span>${esc(k.replace("|"," / "))}</span><button class="ghost" data-unblock="${i}">Zurückholen</button></li>`).join("")}</ul></details>`:""}
-  <details class="panel" ${S.bMsg||S.bPending?"open":""}><summary>Datensicherung</summary>
+  <button id="online" ${ok?"":"disabled"}>📱 Online spielen · jeder am eigenen Handy</button>
+  <button id="stats">Statistik · ${esc(grp().name)}</button>`
+  + (scores.length?sec("score","Punktestand",`${esc(scores[0][0])} führt`,scoreInner(scores),true):"")
+  + sec("joincode","Online-Runde beitreten","",`
+    <div class="muted">Hast du einen Link bekommen, öffne ihn einfach. Klappt das nicht, füge ihn hier ein.</div>
+    <input type="text" id="jcode" placeholder="Link oder Code einfügen" autocomplete="off">
+    <button id="jgo">Beitreten</button>`,false)
+  + (S.blocked.length?sec("blocked","Aussortierte Wortpaare",`${S.blocked.length}`,`<ul class="players">${S.blocked.map((k,i)=>`<li><span>${esc(k.replace("|"," / "))}</span><button class="ghost" data-unblock="${i}">Zurückholen</button></li>`).join("")}</ul>`,false):"")
+  + sec("backup","Datensicherung","",`
     <div class="muted">Sichert alle Gruppen, Spieler, Punktestände, Statistiken und eigenen Wortpaare in einer Datei. So nimmst du alles auf ein neues Handy mit.</div>
     ${S.bPending?`<div class="panel confirm"><strong>Sicherung wiederherstellen?</strong>
       <div>Vom ${esc(fmtDate(S.bPending.createdAt))}: ${S.bPending.data.groups.length} Gruppe${S.bPending.data.groups.length===1?"":"n"} (${esc(S.bPending.data.groups.map(g=>g.name).join(", "))}), ${(c=>c===1?"1 eigenes Wortpaar":c+" eigene Wortpaare")((S.bPending.data.custom||[]).length)}.</div>
@@ -608,42 +619,145 @@ function setup(){
       <div class="grid"><button id="bno">Abbrechen</button><button id="byes">Ersetzen</button></div></div>`
     :`<div class="grid"><button id="bexp">Sichern</button><button id="bimp">Wiederherstellen</button></div>`}
     <input type="file" id="bfile" accept="application/json,.json" hidden>
-    ${S.bMsg?`<div class="muted" role="status">${esc(S.bMsg)}</div>`:""}
-  </details>
-  <details class="panel rules"><summary>Spielregeln</summary>
+    ${S.bMsg?`<div class="muted" role="status">${esc(S.bMsg)}</div>`:""}`,false,!!(S.bMsg||S.bPending))
+  + sec("rules","Spielregeln","",`<div class="rules">
     <p>Alle Zivilisten bekommen dasselbe Wort. Undercover-Agenten bekommen ein ähnliches Wort, wissen aber nicht, dass sie Undercover sind. Mr. White bekommt gar kein Wort.</p>
     <p>Reihum sagt jeder ein Wort, das seinen Begriff beschreibt, ohne ihn zu verraten. Danach wird diskutiert und abgestimmt, wer rausfliegt.</p>
     <p>Zivilisten gewinnen, wenn alle Agenten und Mr. White raus sind. Die Agenten gewinnen, wenn nur noch ein Zivilist übrig ist. Fliegt Mr. White raus, darf er das Wort der Zivilisten raten und gewinnt bei Treffer sofort. Undercover-Agenten dürfen nicht raten.</p>
     <p>Punkte: Zivilisten 2, Undercover 10, Mr. White 6.</p>
     <p>Spezialrollen (wenn angehakt): Narr, Geist, Rächerin, Liebhaber und Duellanten kommen zur normalen Rolle dazu, je nach eingestellter Häufigkeit. Die App setzt ihre Wirkung beim Rauswurf automatisch um. Schutzschild schützt nur vor dem Rauswählen, nicht vor Rächerin oder Liebeskummer.</p>
     <p>Joker (wenn eingeschaltet): Ein zufälliger Spieler bekommt beim Verteilen geheim einen Vorteil, z. B. den Anfangsbuchstaben für Mr. White oder ein Schutzschild. Schutzschild und Zweite Chance setzt die App beim Rauswurf automatisch ein.</p>
-  </details>
-  <div class="progress" style="text-align:center">Version ${APP_VERSION}</div>`;
+    <p>Online spielen: Der Host schickt einen Link. Jeder öffnet ihn auf dem eigenen Handy, tippt seinen Namen an und sieht nur sein Wort. Das Handy des Hosts ist die Spielleitung.</p></div>`,false)
+  + `<div class="progress" style="text-align:center">Version ${APP_VERSION}</div>`;
 }
 
+function scoreRows(){ return Object.entries(S.scores).filter(([,v])=>v!==0).sort((a,b)=>b[1]-a[1]); }
+function scoreInner(e){
+  return `<table><thead><tr><th>Spieler</th><th class="num">Punkte</th></tr></thead><tbody>${e.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table>
+  <button class="ghost" id="reset">Punktestand zurücksetzen</button>`;
+}
 function scoreTable(){
-  const e = Object.entries(S.scores).filter(([,v])=>v!==0).sort((a,b)=>b[1]-a[1]);
-  if(!e.length) return "";
-  return `<section class="panel"><div class="row spread"><label>Punktestand · ${esc(grp().name)}</label><button class="ghost" id="reset">Zurücksetzen</button></div>
-  <table><thead><tr><th>Spieler</th><th class="num">Punkte</th></tr></thead><tbody>${e.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></section>`;
+  const e=scoreRows(); if(!e.length) return "";
+  return `<section class="panel"><label>Punktestand · ${esc(grp().name)}</label>${scoreInner(e)}</section>`;
+}
+// Ausklappbarer Bereich; der Zustand wird gemerkt
+function sec(key,title,info,body,def=true,force){
+  const open=force||(key in S.open?S.open[key]:def);
+  return `<details class="panel sec" data-sec="${key}" ${open?"open":""}><summary><span>${title}</span>${info?`<span class="sinfo">${info}</span>`:""}</summary><div class="secb">${body}</div></details>`;
+}
+
+// Lost eine Runde aus. R ist der Zufallsgenerator (Math.random oder ein Seed).
+function makeRound(c,R){
+  RNG=R;
+  try{
+    const p=c.pool[Math.floor(RNG()*c.pool.length)], flip=RNG()<.5;
+    const civWord=flip?p.b:p.a, spyWord=flip?p.a:p.b, n=c.players.length;
+    const roles=shuffle(Array(c.undercover).fill("spy").concat(c.white?["white"]:[]).concat(Array(n-c.undercover-(c.white?1:0)).fill("civ")));
+    const list=c.players.map((name,i)=>({name,role:roles[i],word:roles[i]==="civ"?civWord:roles[i]==="spy"?spyWord:null,alive:true}));
+    dealJoker(list,c.joker); dealSpecials(list,c);
+    const starters=list.filter(x=>x.role!=="white");
+    return {roles:list,civWord,spyWord,cat:p.c,pk:pkey(p),starter:starters[Math.floor(RNG()*starters.length)].name,jlen:!!(c.joker&&c.joker.on&&c.joker.len)};
+  } finally { RNG=Math.random; }
+}
+const localCfg=pool=>({players:S.players.slice(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,pool});
+function newRound(base){
+  S.resume=null; S.pAbort=false;
+  S.round={gid:S.gid,...base,idx:0,shown:false,pending:null,msg:null,winner:null,guess:null};
 }
 
 function startRound(){
   let pool = PAIRS.map((p,i)=>i).filter(i=>okPair(i) && !S.used.includes(i));
   if(!pool.length){ S.used = S.used.filter(i=>!S.cats.includes(PAIRS[i].c)); pool = PAIRS.map((p,i)=>i).filter(okPair); }
   if(!pool.length){ S.screen="setup"; S.round=null; S.addMsg=""; render(); return; }
-  const pi = pool[Math.floor(Math.random()*pool.length)];
-  S.used.push(pi);
-  const p = PAIRS[pi], flip = Math.random()<.5;
-  const civWord = flip?p.b:p.a, spyWord = flip?p.a:p.b;
-  const roles = shuffle(Array(S.undercover).fill("spy").concat(S.white?["white"]:[]).concat(Array(S.players.length-S.undercover-(S.white?1:0)).fill("civ")));
-  const list = S.players.map((name,i)=>({name, role:roles[i], word: roles[i]==="civ"?civWord:roles[i]==="spy"?spyWord:null, alive:true}));
-  dealJoker(list);
-  dealSpecials(list);
-  const starters = list.filter(x=>x.role!=="white");
-  S.resume=null; S.pAbort=false;
-  S.round = {gid:S.gid, roles:list, civWord, spyWord, cat:p.c, pk:pkey(p), idx:0, shown:false, starter:starters[Math.floor(Math.random()*starters.length)].name, pending:null, msg:null, winner:null, guess:null};
+  const base=makeRound(localCfg(pool.map(i=>PAIRS[i])),Math.random);
+  S.used.push(PAIRS.findIndex(p=>pkey(p)===base.pk));
+  newRound(base);
   S.screen = "reveal"; save(); render();
+}
+
+// ---------- Online-Runde per Link (ohne Server) ----------
+// Alle Handys berechnen aus denselben Einstellungen + Seed dieselbe Verteilung.
+const DEAL_VERSION=1; // erhöhen, wenn sich die Auslosung ändert
+function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+const COMPAT=fnv(JSON.stringify(RAW)+"|"+DEAL_VERSION+"|"+Object.keys(JOKERS)+"|"+Object.keys(SPECIALS));
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const b64e=t=>{const u=new TextEncoder().encode(t);let b="";u.forEach(x=>b+=String.fromCharCode(x));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
+const b64d=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)));
+function onlinePool(o){
+  return PAIRS.filter(p=>!p.own&&o.c.includes(p.c)).concat((o.x||[]).map(([a,b])=>({c:OWN,a,b,own:true}))).filter(p=>!(o.b||[]).includes(pkey(p)));
+}
+function roundFromCfg(o){
+  return makeRound({players:o.p,undercover:o.u,white:o.w,joker:o.j,specials:o.sp.specials,spFreq:o.sp.spFreq,spMax:o.sp.spMax,pool:onlinePool(o)},mulberry32(o.s));
+}
+const onlineLink=code=>location.origin+location.pathname+"#join="+code;
+function startOnline(){
+  const cats=S.cats.filter(c=>c!==OWN), own=S.cats.includes(OWN)?CUSTOM.map(p=>[p.a,p.b]):[];
+  const o={v:1,h:COMPAT,av:APP_VERSION,s:(crypto.getRandomValues(new Uint32Array(1))[0]),p:S.players.slice(),u:S.undercover,w:S.white,c:cats,x:own,
+    b:S.blocked.filter(k=>PAIRS.some(p=>pkey(p)===k&&S.cats.includes(p.c))),
+    j:{on:S.joker.on,freq:S.joker.freq,len:S.joker.len,types:S.joker.types},sp:{specials:S.specials,spFreq:S.spFreq,spMax:S.spMax}};
+  if(!onlinePool(o).length){S.screen="setup";render();return;}
+  newRound(roundFromCfg(o));
+  S.round.online=b64e(JSON.stringify(o));
+  S.oMsg=""; S.screen="share"; save(); render(); scrollTo(0,0);
+}
+function parseJoin(text){
+  let code=String(text||"").trim(); const m=code.match(/join=([A-Za-z0-9_-]+)/); if(m) code=m[1];
+  let o; try{o=JSON.parse(b64d(code));}catch(e){return {err:"Der Link oder Code ist ungültig. Bitte den ganzen Link kopieren."};}
+  const okP=o&&o.v===1&&Array.isArray(o.p)&&o.p.length>=3&&o.p.length<=20&&o.p.every(x=>typeof x==="string")&&Array.isArray(o.c)&&o.j&&o.sp&&Number.isInteger(o.u)&&Number.isInteger(o.s);
+  if(!okP) return {err:"Der Link oder Code ist ungültig."};
+  if(o.h!==COMPAT) return {err:`Der Host hat eine andere App-Version (Version ${esc(o.av)}, du hast Version ${APP_VERSION}). Bitte beide die App einmal mit Internet neu öffnen, damit alle dieselben Wörter haben.`};
+  if(!onlinePool(o).length) return {err:"In dieser Runde sind keine Wortpaare ausgewählt."};
+  return {o,round:roundFromCfg(o),pick:null,shown:false,done:false};
+}
+function openJoin(text){
+  if(S.round&&["reveal","play","share","self"].includes(S.screen)) S.resume=S.screen; // eigene Runde pausieren
+  S.join=parseJoin(text); S.screen="join"; render(); scrollTo(0,0);
+}
+function leaveJoin(){
+  try{history.replaceState(history.state,"",location.pathname+location.search);}catch(e){}
+  S.join=null; S.screen="setup"; render(); scrollTo(0,0);
+}
+function cardHtml(p,r){
+  const inner = p.role==="white"
+    ? `<div class="eyebrow">Deine Rolle, ${esc(p.name)}</div><div class="word">Mr. White</div><div class="muted">Du hast kein Wort. Hör gut zu und bluffe.</div>`
+    : `<div class="eyebrow">Dein Wort, ${esc(p.name)}</div><div class="word">${esc(p.word)}</div><div class="muted">Merk es dir und verrate es niemandem.</div>`;
+  return `<div class="card">${inner}${jokerBox(p,r)}${specialBox(p,r)}</div>`;
+}
+function share(){
+  const r=S.round, link=onlineLink(r.online);
+  return header("Online-Runde") + `
+  <section class="panel"><div class="eyebrow">Schritt 1</div><h2>Link an alle schicken</h2>
+    <div class="muted">Jeder öffnet den Link auf seinem Handy, tippt auf seinen Namen und sieht nur sein eigenes Wort. Alle brauchen dieselbe App-Version.</div>
+    <div class="linkbox" id="olink">${esc(link)}</div>
+    <div class="grid"><button class="primary" id="oshare" style="font-size:1.2rem;padding:10px">Link teilen</button><button id="ocopy">Kopieren</button></div>
+    ${S.oMsg?`<div class="muted" role="status">${esc(S.oMsg)}</div>`:""}
+  </section>
+  <section class="panel"><div class="eyebrow">Schritt 2</div><h2>Wer bist du?</h2>
+    <div class="muted">Dieses Handy ist danach die Spielleitung: Reihenfolge, Rauswürfe und Auflösung. Spielst du mit, siehst du hier nur dein eigenes Wort.</div>
+    <div class="chips">${r.roles.map((p,i)=>`<button class="chip" data-self="${i}">${esc(p.name)}</button>`).join("")}</div>
+    <button class="ghost" id="onoplay">Ich spiele nicht mit, nur Spielleitung</button>
+  </section>`;
+}
+function selfScreen(){
+  const r=S.round, p=r.roles[r.selfIdx];
+  if(!r.selfShown) return header("Online-Runde") + `<div class="card"><div class="eyebrow">Nur für</div><div class="who">${esc(p.name)}</div><div class="muted">Die anderen sehen ihr Wort auf dem eigenen Handy.</div></div>
+    <button class="primary" id="sshow">Mein Wort zeigen</button><button class="ghost" id="sback2">Anderer Name</button>`;
+  return header("Online-Runde") + `<div class="progress">Kategorie: ${esc(r.cat)}</div>${cardHtml(p,r)}<button class="primary" id="shide">Verstanden · Spiel starten</button>`;
+}
+function join(){
+  const J=S.join;
+  if(!J||J.err) return header("Online-Runde") + `<section class="panel confirm"><h2>Beitreten nicht möglich</h2><div>${J?J.err:""}</div></section><button class="primary" id="jhome">Zum Hauptmenü</button>`;
+  const r=J.round;
+  if(J.pick==null) return header("Online-Runde") + `<section class="panel"><h2>Wer bist du?</h2>
+    <div class="muted">Tippe auf deinen Namen. Du siehst nur dein eigenes Wort. Die Spielleitung läuft auf dem Handy des Hosts.</div>
+    <div class="chips">${r.roles.map((p,i)=>`<button class="chip" data-jpick="${i}">${esc(p.name)}</button>`).join("")}</div></section>
+    <button class="ghost" id="jhome">Abbrechen</button>`;
+  const p=r.roles[J.pick];
+  if(J.shown) return header("Online-Runde") + `<div class="progress">Kategorie: ${esc(r.cat)}</div>${cardHtml(p,r)}<button class="primary" id="jhide">Verbergen</button>`;
+  if(J.done) return header("Online-Runde") + `<div class="card"><div class="eyebrow">${esc(p.name)}</div><div class="who">Alles klar!</div><div class="muted">Leg das Handy weg. Beschreiben, Abstimmen und Auflösung laufen beim Host.</div></div>
+    <button id="jshow">Nochmal ansehen</button><button class="ghost" id="jhome">Zum Hauptmenü</button>`;
+  return header("Online-Runde") + `<div class="card"><div class="eyebrow">Bist du</div><div class="who">${esc(p.name)}?</div><div class="muted">Schau, dass niemand mitliest.</div></div>
+    <button class="primary" id="jshow">Mein Wort zeigen</button><button class="ghost" id="jback">Anderer Name</button>`;
 }
 
 function reveal(){
@@ -847,7 +961,7 @@ function bind(){
   on("#abort","click",()=>{S.round.abortAsk=true;render();});
   on("#abortno","click",()=>{S.round.abortAsk=false;render();});
   on("#abortyes","click",()=>{S.screen="setup";S.round=null;S.resume=null;render();});
-  on("#again","click",startRound);
+  on("#again","click",()=>S.round&&S.round.online?startOnline():startRound());
   on("#swap","click",()=>{S.round.swapAsk=true;render();});
   on("#swapno","click",()=>{S.round.swapAsk=false;render();});
   on("#swapyes","click",()=>{blockPair(S.round.pk);startRound();});
@@ -928,6 +1042,7 @@ function bind(){
     S.cMsg=`„${p.a} / ${p.b}“ gelöscht.`;save();render();});
   if(S.screen==="words") filterWords();
   on("#home","click",()=>{
+    if(S.screen==="join") return leaveJoin();
     if(S.screen==="end"){S.round=null;S.resume=null;}
     else{S.resume=S.screen;S.round.shown=false;S.round.abortAsk=false;S.round.swapAsk=false;}
     S.screen="setup";S.pAbort=false;render();scrollTo(0,0);});
@@ -936,11 +1051,34 @@ function bind(){
   on("#pabort","click",()=>{S.pAbort=true;render();});
   on("#pano","click",()=>{S.pAbort=false;render();});
   on("#payes","click",()=>{S.round=null;S.resume=null;S.pAbort=false;render();});
+  // Online
+  on("#online","click",startOnline);
+  const copyLink=async()=>{const link=onlineLink(S.round.online);
+    try{await navigator.clipboard.writeText(link);S.oMsg="Link kopiert. Jetzt z. B. in WhatsApp einfügen.";}
+    catch(e){S.oMsg="Kopieren ging nicht automatisch. Bitte den Link oben gedrückt halten und kopieren.";}
+    render();};
+  on("#ocopy","click",copyLink);
+  on("#oshare","click",async()=>{const link=onlineLink(S.round.online);
+    if(navigator.share){try{await navigator.share({title:"Undercover",text:"Mach mit bei unserer Undercover-Runde! Link öffnen und deinen Namen antippen:",url:link});S.oMsg="Geteilt.";render();return;}catch(e){if(e&&e.name==="AbortError")return;}}
+    copyLink();});
+  on("[data-self]","click",e=>{S.round.selfIdx=+e.currentTarget.dataset.self;S.round.selfShown=false;S.screen="self";render();scrollTo(0,0);});
+  on("#onoplay","click",()=>{S.screen="play";S.round.spin=true;render();scrollTo(0,0);});
+  on("#sshow","click",()=>{S.round.selfShown=true;render();});
+  on("#sback2","click",()=>{S.screen="share";render();});
+  on("#shide","click",()=>{S.round.selfShown=false;S.screen="play";S.round.spin=true;render();scrollTo(0,0);});
+  on("[data-jpick]","click",e=>{S.join.pick=+e.currentTarget.dataset.jpick;S.join.shown=false;S.join.done=false;render();});
+  on("#jshow","click",()=>{S.join.shown=true;render();});
+  on("#jhide","click",()=>{S.join.shown=false;S.join.done=true;render();});
+  on("#jback","click",()=>{S.join.pick=null;render();});
+  on("#jhome","click",leaveJoin);
+  on("#jgo","click",()=>{const v=$("#jcode")?.value||"";if(v.trim())openJoin(v);});
+  // Einklappbare Bereiche merken
+  on("details[data-sec]","toggle",e=>{S.open[e.currentTarget.dataset.sec]=e.currentTarget.open;store.set("open",S.open);});
   on("#spinok","click",()=>{S.round.spin=false;render();});
   if(S.screen==="play"&&S.round&&S.round.spin) startSpin();
 }
 
-function start(d){ if(d&&d.S) S=d.S; render(); }
+function start(d){ if(d&&d.S) S=d.S; if(/#join=/.test(location.hash)) return openJoin(location.hash); render(); }
 window.claude?.hot?.snapshot?.(()=>({S}));
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 </script>
