@@ -1,6 +1,23 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Undercover Offline</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Undercover</title>
+<meta name="description" content="Undercover – das Partyspiel zum Weitergeben, funktioniert offline.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#E9EDF1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F151C" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Undercover">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+/* App-Modus: kein Zoomen/Markieren aus Versehen, kein Pull-to-Refresh */
+@media (display-mode: standalone), (display-mode: fullscreen){body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input{user-select:text;-webkit-user-select:text}}
+#exitHint{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#16202B;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#exitHint.on{opacity:.95}
+[hidden]{display:none!important}</style>
+</head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -132,8 +149,34 @@ const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. 
 function save(){ ["players","undercover","white","cats","scores","used","blocked"].forEach(k=>store.set(k,S[k])); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
 function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
-try{history.pushState({uc:1},"");window.addEventListener("popstate",()=>{try{history.pushState({uc:1},"")}catch(e){}});}catch(e){}
+// Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
+// und verlässt die App nur nach zweimaligem Zurück auf dem Startbildschirm.
+let lastBack=0, hintTimer=null;
+function hint(t){let h=$("#exitHint");if(!h){h=document.createElement("div");h.id="exitHint";h.setAttribute("role","status");document.body.appendChild(h);}
+  h.textContent=t;h.classList.add("on");clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.classList.remove("on"),2000);}
+function closeDialog(){const r=S.round;if(!r)return false;
+  for(const k of ["swapAsk","abortAsk"]) if(r[k]){r[k]=false;render();return true;}
+  if(r.pending!==null){r.pending=null;render();return true;}
+  return false;}
+try{history.pushState({uc:1},"");window.addEventListener("popstate",()=>{
+  if(closeDialog()){history.pushState({uc:1},"");return;}
+  if(S.screen==="setup"){const now=Date.now();
+    if(now-lastBack<2000){history.back();return;}
+    lastBack=now;hint("Zum Verlassen nochmal Zurück drücken");}
+  else hint(S.screen==="end"?"Weiter mit „Nächste Runde“ oder Einstellungen":"Spiel läuft – beenden über „Runde abbrechen“");
+  history.pushState({uc:1},"");
+});}catch(e){}
 window.addEventListener("beforeunload",e=>{if(S.screen==="reveal"||S.screen==="play"){e.preventDefault();e.returnValue="";}});
+
+// Bildschirm bleibt an, solange die App offen ist (sonst geht das Handy beim Weitergeben aus)
+let wakeLock=null;
+async function keepAwake(){try{if("wakeLock" in navigator&&document.visibilityState==="visible"&&!wakeLock){wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null});}}catch(e){}}
+document.addEventListener("visibilitychange",keepAwake);
+document.addEventListener("pointerdown",keepAwake,{passive:true});
+keepAwake();
+
+// Offline-Fähigkeit
+if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 function render(){
   const f = {setup, reveal, play, end}[S.screen];

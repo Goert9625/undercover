@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#16202B"/>
+  <g transform="rotate(-8 256 256)">
+    <rect x="76" y="186" width="360" height="140" rx="14" fill="none" stroke="#FF6B5E" stroke-width="18"/>
+    <text x="256" y="286" text-anchor="middle" font-family="Impact, Arial, sans-serif" font-weight="900" font-size="92" textLength="316" lengthAdjust="spacingAndGlyphs" fill="#FF6B5E">GEHEIM</text>
+  </g>
+  <path d="M146 150h220l-26-56H172z" fill="#E6EBF0"/>
+  <rect x="116" y="146" width="280" height="16" rx="8" fill="#E6EBF0"/>
+  <g fill="#E6EBF0"><circle cx="196" cy="392" r="34"/><circle cx="316" cy="392" r="34"/><rect x="226" y="386" width="60" height="10" rx="5"/></g>
+</svg>
