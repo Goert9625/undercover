@@ -51,6 +51,15 @@ h2{font-size:2rem}
 .spread{justify-content:space-between}
 label{font-weight:700}
 .muted{color:var(--muted)}
+.headr{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.iconbtn{width:44px;height:44px;padding:0;border-radius:999px;font-size:1.25rem;line-height:1;display:flex;align-items:center;justify-content:center}
+.chip.add{border-style:dashed;color:var(--accent)}
+.chip .muted{font-family:var(--f-mono);font-size:.75rem}
+.chip[aria-pressed="true"] .muted{color:inherit;opacity:.7}
+.small{padding:6px 10px;font-size:.85rem;font-weight:600;flex-shrink:0}
+.players li.blocked span{text-decoration:line-through;color:var(--muted)}
+.wcat summary .muted{font-weight:400}
+input[type=search]{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
 input[type=text]{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;font-weight:700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -125,15 +134,28 @@ const store = {
 
 let S = {
   screen:"setup",
-  players: store.get("players",["Jonas","Anna","Ben","Clara","David"]),
+  // Gruppen (z. B. „Arbeit“, „Freunde“) mit eigenen Spielern und eigenem Punktestand
+  groups: store.get("groups",null) || [{id:"g1",name:"Meine Runde",players:store.get("players",["Jonas","Anna","Ben","Clara","David"]),scores:store.get("scores",{})}],
+  gid: store.get("gid","g1"),
   undercover: store.get("undercover",1),
   white: store.get("white",false),
   cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.slice());CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
-  scores: store.get("scores",{}),
   used: store.get("used",[]),
   blocked: store.get("blocked",[]),
   round:null, // {roles:[{name,role,word,alive}], civWord, spyWord, idx, shown, starter, pending, msg, winner, guess}
 };
+
+const grp = () => S.groups.find(g=>g.id===S.gid) || S.groups[0];
+Object.defineProperty(S,"players",{get:()=>grp().players,set:v=>{grp().players=v}});
+Object.defineProperty(S,"scores",{get:()=>grp().scores,set:v=>{grp().scores=v}});
+
+// Farbschema: "auto" folgt dem Handy, sonst fest hell/dunkel
+let theme = store.get("theme","auto");
+const isDark = () => theme==="dark" || (theme==="auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+function applyTheme(){ const r=document.documentElement; if(theme==="auto") delete r.dataset.theme; else r.dataset.theme=theme;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=isDark()?"#0F151C":"#E9EDF1"); }
+applyTheme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{applyTheme();render();});
 
 const $ = s => document.querySelector(s);
 const pkey = p => p.a+"|"+p.b;
@@ -146,7 +168,7 @@ const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe")
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
-function save(){ ["players","undercover","white","cats","scores","used","blocked"].forEach(k=>store.set(k,S[k])); }
+function save(){ ["groups","gid","undercover","white","cats","used","blocked"].forEach(k=>store.set(k,S[k])); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
 function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
 // Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
@@ -154,7 +176,10 @@ function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,
 let lastBack=0, hintTimer=null;
 function hint(t){let h=$("#exitHint");if(!h){h=document.createElement("div");h.id="exitHint";h.setAttribute("role","status");document.body.appendChild(h);}
   h.textContent=t;h.classList.add("on");clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.classList.remove("on"),2000);}
-function closeDialog(){const r=S.round;if(!r)return false;
+function closeDialog(){
+  if(S.screen==="words"){S.screen="setup";render();return true;}
+  if(S.screen==="setup"&&S.grpEdit){S.grpEdit=null;render();return true;}
+  const r=S.round;if(!r)return false;
   for(const k of ["swapAsk","abortAsk"]) if(r[k]){r[k]=false;render();return true;}
   if(r.pending!==null){r.pending=null;render();return true;}
   return false;}
@@ -179,23 +204,59 @@ keepAwake();
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 function render(){
-  const f = {setup, reveal, play, end}[S.screen];
+  const f = {setup, reveal, play, end, words}[S.screen];
   $("#app").innerHTML = f();
   bind();
   saveGame();
 }
 
 function header(sub){
-  return `<div class="head"><div><div class="eyebrow">${sub}</div><h1>Undercover</h1></div><div class="stamp">Streng geheim</div></div>`;
+  return `<div class="head"><div><div class="eyebrow">${sub}</div><h1>Undercover</h1></div><div class="headr"><div class="stamp">Streng geheim</div>
+    <button class="iconbtn" id="theme" aria-label="${isDark()?"Hell":"Dunkel"}es Design einschalten" title="${isDark()?"Hell":"Dunkel"}es Design">${isDark()?"☀️":"🌙"}</button></div></div>`;
+}
+
+function groupPanel(){
+  const g=grp();
+  let edit="";
+  if(S.grpEdit==="new"||S.grpEdit==="ren") edit=`<div class="row"><input type="text" id="gname" placeholder="z. B. Arbeit, Freunde, Familie" maxlength="24" autocomplete="off" enterkeyhint="done" value="${S.grpEdit==="ren"?esc(g.name):""}">
+      <button type="button" id="gsave">${S.grpEdit==="new"?"Anlegen":"Speichern"}</button><button type="button" class="ghost" id="gcancel">Abbrechen</button></div>`;
+  else if(S.grpEdit==="del") edit=`<div class="panel confirm"><strong>„${esc(g.name)}“ löschen?</strong><div class="muted">Spieler und Punktestand dieser Gruppe gehen verloren.</div>
+      <div class="grid"><button id="gcancel">Behalten</button><button id="gdelyes">Löschen</button></div></div>`;
+  else edit=`<div class="row"><button class="ghost" id="gren">Umbenennen</button>${S.groups.length>1?`<button class="ghost" id="gdel">Gruppe löschen</button>`:""}</div>`;
+  return `<section class="panel">
+    <label>Gruppe</label>
+    <div class="chips">${S.groups.map(x=>`<button class="chip" data-grp="${x.id}" aria-pressed="${x.id===g.id}">${esc(x.name)} <span class="muted">${x.players.length}</span></button>`).join("")}
+      <button class="chip add" id="gnew">+ Neue Gruppe</button></div>
+    ${edit}${S.grpMsg?`<div class="muted" role="status">${esc(S.grpMsg)}</div>`:""}
+  </section>`;
+}
+
+function words(){
+  const q=norm(S.wq||"");
+  const total=PAIRS.length;
+  return header("Alle Wörter") + `
+  <div class="panel"><div class="muted">${total} Wortpaare in ${CATS.length} Kategorien. Achtung: Wer hier reinschaut, kennt die Wörter.</div>
+    <input type="search" id="wq" placeholder="Wort suchen …" value="${esc(S.wq||"")}" autocomplete="off" enterkeyhint="search"></div>
+  ${CATS.map(c=>{const list=PAIRS.map((p,i)=>({p,i})).filter(({p})=>p.c===c);
+    return `<details class="panel wcat" ${q?"open":""}><summary>${esc(c)} <span class="muted">(${list.length})${S.cats.includes(c)?"":" · nicht ausgewählt"}</span></summary>
+      <ul class="players">${list.map(({p})=>{const k=pkey(p),bl=S.blocked.includes(k);
+        return `<li data-w="${esc(norm(p.a)+" "+norm(p.b))}" class="${bl?"blocked":""}"><span>${esc(p.a)} / ${esc(p.b)}</span><button class="ghost small" data-wtog="${esc(k)}">${bl?"Zurückholen":"Aussortieren"}</button></li>`;}).join("")}</ul></details>`;}).join("")}
+  <button class="primary" id="wback">Zurück</button>`;
+}
+function filterWords(){
+  const q=norm(S.wq||"");
+  document.querySelectorAll(".wcat").forEach(d=>{let n=0;
+    d.querySelectorAll("li[data-w]").forEach(li=>{const hit=!q||li.dataset.w.includes(q);li.hidden=!hit;if(hit)n++;});
+    d.hidden=!!q&&!n; if(q) d.open=true;});
 }
 
 function setup(){
   const n=S.players.length, imp=S.undercover+(S.white?1:0);
   const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0;
   const avail = PAIRS.filter((p,i)=>okPair(i)).length;
-  return header("Spiel einrichten") + `
+  return header("Spiel einrichten") + groupPanel() + `
   <section class="panel">
-    <div class="row spread"><label for="pname">Spieler (${n})</label><span class="muted">Reihenfolge = Weitergabe</span></div>
+    <div class="row spread"><label for="pname">Spieler in „${esc(grp().name)}“ (${n})</label><span class="muted">Reihenfolge = Weitergabe</span></div>
     <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
     <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}
   </section>
@@ -208,6 +269,7 @@ function setup(){
   <section class="panel">
     <div class="row spread"><label>Kategorien</label><span class="muted">${avail} Begriffspaare</span></div>
     <div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
+    <button class="ghost" id="words">Alle Wörter ansehen</button>
   </section>
   ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
   <button class="primary" id="start" ${ok?"":"disabled"}>Runde starten</button>
@@ -224,7 +286,7 @@ function setup(){
 function scoreTable(){
   const e = Object.entries(S.scores).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   if(!e.length) return "";
-  return `<section class="panel"><div class="row spread"><label>Punktestand</label><button class="ghost" id="reset">Zurücksetzen</button></div>
+  return `<section class="panel"><div class="row spread"><label>Punktestand · ${esc(grp().name)}</label><button class="ghost" id="reset">Zurücksetzen</button></div>
   <table><thead><tr><th>Spieler</th><th class="num">Punkte</th></tr></thead><tbody>${e.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join("")}</tbody></table></section>`;
 }
 
@@ -365,6 +427,32 @@ function bind(){
   on("#ratebad","click",()=>{blockPair(S.round.pk);S.round.rated="bad";render();});
   on("[data-unblock]","click",e=>{S.blocked.splice(+e.currentTarget.dataset.unblock,1);save();render();});
   on("#tosetup","click",()=>{S.screen="setup";S.round=null;render();});
+  // Design
+  on("#theme","click",()=>{theme=isDark()?"light":"dark";store.set("theme",theme);applyTheme();render();});
+  // Gruppen
+  on("[data-grp]","click",e=>{S.gid=e.currentTarget.dataset.grp;S.grpEdit=null;S.grpMsg="";S.addMsg="";S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
+  on("#gnew","click",()=>{S.grpEdit="new";S.grpMsg="";render();const i=$("#gname");if(i)i.focus();});
+  on("#gren","click",()=>{S.grpEdit="ren";S.grpMsg="";render();const i=$("#gname");if(i){i.focus();i.select();}});
+  on("#gdel","click",()=>{S.grpEdit="del";render();});
+  on("#gcancel","click",()=>{S.grpEdit=null;S.grpMsg="";render();});
+  on("#gdelyes","click",()=>{S.groups=S.groups.filter(x=>x.id!==S.gid);S.gid=S.groups[0].id;S.grpEdit=null;save();render();});
+  const gsave=()=>{const v=($("#gname")?.value||"").trim();
+    if(!v){S.grpMsg="Bitte einen Namen eingeben.";render();$("#gname")?.focus();return;}
+    if(S.groups.some(x=>x.name.toLowerCase()===v.toLowerCase()&&!(S.grpEdit==="ren"&&x.id===S.gid))){S.grpMsg=`„${v}“ gibt es schon.`;render();$("#gname")?.focus();return;}
+    if(S.grpEdit==="new"){const id="g"+Date.now().toString(36);S.groups.push({id,name:v,players:[],scores:{}});S.gid=id;}
+    else grp().name=v;
+    S.grpEdit=null;S.grpMsg="";save();render();if(!S.players.length)$("#pname")?.focus();};
+  on("#gsave","click",gsave);
+  on("#gname","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();gsave();}else if(e.key==="Escape"){S.grpEdit=null;render();}});
+  // Wortliste
+  on("#words","click",()=>{S.screen="words";S.wq="";render();scrollTo(0,0);});
+  on("#wback","click",()=>{S.screen="setup";render();scrollTo(0,0);});
+  on("#wq","input",e=>{S.wq=e.target.value;filterWords();});
+  on("[data-wtog]","click",e=>{const k=e.currentTarget.dataset.wtog,li=e.currentTarget.closest("li");
+    if(S.blocked.includes(k)){S.blocked=S.blocked.filter(x=>x!==k);li.classList.remove("blocked");e.currentTarget.textContent="Aussortieren";}
+    else{S.blocked.push(k);li.classList.add("blocked");e.currentTarget.textContent="Zurückholen";}
+    save();});
+  if(S.screen==="words") filterWords();
 }
 
 function start(d){ if(d&&d.S) S=d.S; render(); }

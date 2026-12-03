@@ -14,4 +14,4 @@ Läuft komplett offline als installierbare App (PWA).
 - Wird die App trotzdem geschlossen, geht die Runde beim nächsten Öffnen genau dort weiter.
 
 ## Updates
-Nach Änderungen an der App in `sw.js` die Versionsnummer (`undercover-v1`) erhöhen.
+Nach Änderungen an der App in `sw.js` die Versionsnummer (`undercover-v2`) erhöhen.
