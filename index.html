@@ -59,6 +59,12 @@ label{font-weight:700}
 .small{padding:6px 10px;font-size:.85rem;font-weight:600;flex-shrink:0}
 .players li.blocked span{text-decoration:line-through;color:var(--muted)}
 .wcat summary .muted{font-weight:400}
+.order{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;counter-reset:o}
+.order li{counter-increment:o}
+.order button{padding:6px 12px;border-radius:999px;font-weight:600;font-size:.95rem}
+.order button::before{content:counter(o) ". ";font-family:var(--f-mono);font-size:.8rem;opacity:.7}
+.order button.now{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.order button.done{opacity:.5;text-decoration:line-through}
 .pairin{display:flex;align-items:center;gap:8px}
 .hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .hl .panel{gap:4px;padding:12px}
@@ -132,7 +138,7 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const APP_VERSION = 4; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 5; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -196,7 +202,7 @@ function hint(t){let h=$("#exitHint");if(!h){h=document.createElement("div");h.i
   h.textContent=t;h.classList.add("on");clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.classList.remove("on"),2000);}
 function closeDialog(){
   if(S.screen==="words"||S.screen==="stats"){S.screen="setup";render();return true;}
-  if(S.screen==="setup"&&S.grpEdit){S.grpEdit=null;render();return true;}
+  if(S.screen==="setup"&&(S.grpEdit||S.bPending)){S.grpEdit=null;S.bPending=null;render();return true;}
   const r=S.round;if(!r)return false;
   for(const k of ["swapAsk","abortAsk"]) if(r[k]){r[k]=false;render();return true;}
   if(r.pending!==null){r.pending=null;render();return true;}
@@ -301,6 +307,49 @@ function stats(){
   <button class="primary" id="sback">Zurück</button>`;
 }
 
+// ---------- Datensicherung ----------
+const BKEYS=["groups","gid","undercover","white","cats","known","used","blocked","custom","theme"];
+const fmtDate=iso=>{try{return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return "?"}};
+async function exportData(){
+  save();
+  const data={};BKEYS.forEach(k=>{try{const v=localStorage.getItem("uc_"+k);if(v!==null)data[k]=JSON.parse(v)}catch(e){}});
+  const obj={app:"undercover",format:1,version:APP_VERSION,createdAt:new Date().toISOString(),data};
+  const d=new Date(),name=`undercover-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+  const file=new File([JSON.stringify(obj)],name,{type:"application/json"});
+  // Auf dem Handy: Teilen-Menü (in Dateien sichern, per Messenger schicken …); sonst Download
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:"Undercover-Sicherung"});S.bMsg="Sicherung erstellt. Bewahre die Datei gut auf.";render();return;}
+    catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
+  S.bMsg=`Sicherung gespeichert: ${name}`;render();
+}
+function readBackup(f){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    let o=null;try{o=JSON.parse(fr.result)}catch(e){}
+    const okGroups=o&&o.app==="undercover"&&o.data&&Array.isArray(o.data.groups)&&o.data.groups.length&&
+      o.data.groups.every(g=>g&&typeof g.id==="string"&&typeof g.name==="string"&&Array.isArray(g.players));
+    if(!okGroups){S.bPending=null;S.bMsg="Das ist keine gültige Undercover-Sicherung.";render();return;}
+    S.bPending=o;S.bMsg="";render();
+  };
+  fr.onerror=()=>{S.bMsg="Die Datei konnte nicht gelesen werden.";render();};
+  fr.readAsText(f);
+}
+function restoreBackup(){
+  const d=S.bPending&&S.bPending.data;if(!d)return;
+  // Daten säubern, damit eine kaputte Datei die App nicht lahmlegt
+  d.groups=d.groups.map(g=>({id:String(g.id),name:String(g.name).slice(0,24),
+    players:g.players.filter(x=>typeof x==="string").map(x=>x.slice(0,20)).slice(0,20),
+    scores:g.scores&&typeof g.scores==="object"?g.scores:{},stats:g.stats&&typeof g.stats==="object"?g.stats:{}}));
+  if(!d.groups.some(g=>g.id===d.gid)) d.gid=d.groups[0].id;
+  if(d.custom!==undefined) d.custom=Array.isArray(d.custom)?d.custom.filter(p=>p&&typeof p.a==="string"&&typeof p.b==="string"):[];
+  Object.keys(localStorage).filter(k=>k.startsWith("uc_")).forEach(k=>localStorage.removeItem(k));
+  BKEYS.forEach(k=>{if(d[k]!==undefined)localStorage.setItem("uc_"+k,JSON.stringify(d[k]))});
+  location.reload();
+}
+
 function filterWords(){
   const q=norm(S.wq||"");
   document.querySelectorAll(".wcat").forEach(d=>{let n=0;
@@ -334,6 +383,16 @@ function setup(){
   <button id="stats">Statistik · ${esc(grp().name)}</button>
   ${scoreTable()}
   ${S.blocked.length?`<details class="panel"><summary>Aussortierte Wortpaare (${S.blocked.length})</summary><ul class="players">${S.blocked.map((k,i)=>`<li><span>${esc(k.replace("|"," / "))}</span><button class="ghost" data-unblock="${i}">Zurückholen</button></li>`).join("")}</ul></details>`:""}
+  <details class="panel" ${S.bMsg||S.bPending?"open":""}><summary>Datensicherung</summary>
+    <div class="muted">Sichert alle Gruppen, Spieler, Punktestände, Statistiken und eigenen Wortpaare in einer Datei. So nimmst du alles auf ein neues Handy mit.</div>
+    ${S.bPending?`<div class="panel confirm"><strong>Sicherung wiederherstellen?</strong>
+      <div>Vom ${esc(fmtDate(S.bPending.createdAt))}: ${S.bPending.data.groups.length} Gruppe${S.bPending.data.groups.length===1?"":"n"} (${esc(S.bPending.data.groups.map(g=>g.name).join(", "))}), ${(c=>c===1?"1 eigenes Wortpaar":c+" eigene Wortpaare")((S.bPending.data.custom||[]).length)}.</div>
+      <div class="muted">Alle aktuellen Daten auf diesem Handy werden dadurch ersetzt.</div>
+      <div class="grid"><button id="bno">Abbrechen</button><button id="byes">Ersetzen</button></div></div>`
+    :`<div class="grid"><button id="bexp">Sichern</button><button id="bimp">Wiederherstellen</button></div>`}
+    <input type="file" id="bfile" accept="application/json,.json" hidden>
+    ${S.bMsg?`<div class="muted" role="status">${esc(S.bMsg)}</div>`:""}
+  </details>
   <details class="panel rules"><summary>Spielregeln</summary>
     <p>Alle Zivilisten bekommen dasselbe Wort. Undercover-Agenten bekommen ein ähnliches Wort, wissen aber nicht, dass sie Undercover sind. Mr. White bekommt gar kein Wort.</p>
     <p>Reihum sagt jeder ein Wort, das seinen Begriff beschreibt, ohne ihn zu verraten. Danach wird diskutiert und abgestimmt, wer rausfliegt.</p>
@@ -399,11 +458,25 @@ function play(){
     modal = box(roleLine(p) + (r.pop.txt?`<div class="muted">${r.pop.txt}</div>`:"") + `<button class="primary" id="popok">Weiter</button>`);
   }
   return header("Beschreiben & Abstimmen") + top + `
-    <div class="panel"><div class="eyebrow">Es beginnt</div><h2>${esc(r.starter)}</h2>
-    <div class="muted">Reihum beschreibt jeder seinen Begriff mit einem Wort. Danach diskutieren, abstimmen und hier den Rausgeworfenen antippen.</div></div>
+    ${orderPanel(r)}
+    <label>Wer fliegt raus? Antippen:</label>
     <div class="grid">${r.roles.map((p,i)=>`<button class="pbtn ${p.alive?"":"dead"}" data-kick="${i}" ${p.alive?"":"disabled"}><span class="n">${esc(p.name)}</span>${p.alive?`<span class="tag muted">im Spiel</span>`:`<span class="tag ${ROLE[p.role][1]}">${ROLE[p.role][0]}</span>`}</button>`).join("")}</div>
     <div class="progress">${alive.length} von ${r.roles.length} noch im Spiel</div>
     ${r.abortAsk?`<div class="panel confirm"><strong>Runde wirklich abbrechen?</strong><div class="muted">Es werden keine Punkte vergeben.</div><div class="grid"><button id="abortno">Weiterspielen</button><button id="abortyes">Abbrechen</button></div></div>`:`<div class="grid"><button class="ghost" id="swap">Wörter austauschen</button><button class="ghost" id="abort">Runde abbrechen</button></div>`}${modal}${swapBox()}`;
+}
+
+// Reihenfolge: ab dem Startspieler im Kreis, Rausgeflogene werden übersprungen
+function order(r){const n=r.roles.length;let s=r.roles.findIndex(x=>x.name===r.starter);if(s<0)s=0;
+  const o=[];for(let k=0;k<n;k++){const p=r.roles[(s+k)%n];if(p.alive)o.push(p);}return o;}
+function orderPanel(r){
+  const o=order(r), t=Math.min(r.turn||0,o.length), done=t>=o.length;
+  return `<div class="panel">
+    ${done?`<div class="eyebrow">Alle haben beschrieben</div><h2>Diskutieren & abstimmen</h2>`
+      :`<div class="eyebrow">Beschreiben · ${t+1} von ${o.length}</div><h2>${esc(o[t].name)} ist dran</h2>`}
+    <ol class="order">${o.map((p,k)=>`<li><button data-turn="${k}" class="${k<t?"done":k===t?"now":""}" ${k===t?'aria-current="step"':""}>${esc(p.name)}</button></li>`).join("")}</ol>
+    ${done?`<div class="muted">Dann unten den Rausgeworfenen antippen.</div><button class="ghost" id="tagain">Noch eine Beschreibungsrunde</button>`
+      :`<div class="grid"><button class="ghost" id="tprev" ${t?"":"disabled"}>← Zurück</button><button class="primary" id="tnext" style="font-size:1.2rem;padding:10px">${t===o.length-1?"Fertig":"Nächster →"}</button></div>`}
+  </div>`;
 }
 
 function check(){
@@ -476,7 +549,7 @@ function bind(){
     r.msg=`<strong>${esc(p.name)}</strong> war <span class="${ROLE[p.role][1]}">${ROLE[p.role][0]}</span>.`;
     r.pop={i,txt:""};render();
   });
-  on("#popok","click",()=>{S.round.pop=null;check();});
+  on("#popok","click",()=>{S.round.pop=null;S.round.turn=0;check();});
   const guess=()=>{const r=S.round,el=$("#gw"),g=(el&&el.value||"").trim();const i=r.guess,gp=r.roles[i],name=gp.name;r.guess=null;
     if(g && norm(g)===norm(r.civWord)) return finish(gp.role==="spy"?"spy":"white");
     r.msg=`<strong>${esc(name)}</strong> war <span class="${ROLE[gp.role][1]}">${ROLE[gp.role][0]}</span> und hat falsch geraten${g?` („${esc(g)}“)`:""}.`;
@@ -494,6 +567,17 @@ function bind(){
   on("#ratebad","click",()=>{blockPair(S.round.pk);S.round.rated="bad";render();});
   on("[data-unblock]","click",e=>{S.blocked.splice(+e.currentTarget.dataset.unblock,1);save();render();});
   on("#tosetup","click",()=>{S.screen="setup";S.round=null;render();});
+  // Reihenfolge
+  on("#tnext","click",()=>{S.round.turn=(S.round.turn||0)+1;render();});
+  on("#tprev","click",()=>{S.round.turn=Math.max(0,(S.round.turn||0)-1);render();});
+  on("#tagain","click",()=>{S.round.turn=0;render();});
+  on("[data-turn]","click",e=>{S.round.turn=+e.currentTarget.dataset.turn;render();});
+  // Datensicherung
+  on("#bexp","click",exportData);
+  on("#bimp","click",()=>$("#bfile")?.click());
+  on("#bfile","change",e=>{const f=e.target.files&&e.target.files[0];if(f)readBackup(f);e.target.value="";});
+  on("#bno","click",()=>{S.bPending=null;S.bMsg="";render();});
+  on("#byes","click",restoreBackup);
   // Design
   on("#theme","click",()=>{theme=isDark()?"light":"dark";store.set("theme",theme);applyTheme();render();});
   // Gruppen
