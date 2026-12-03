@@ -59,6 +59,15 @@ label{font-weight:700}
 .small{padding:6px 10px;font-size:.85rem;font-weight:600;flex-shrink:0}
 .players li.blocked span{text-decoration:line-through;color:var(--muted)}
 .wcat summary .muted{font-weight:400}
+.pairin{display:flex;align-items:center;gap:8px}
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hl .panel{gap:4px;padding:12px}
+.hlname{font-family:var(--f-display);font-weight:900;font-size:1.5rem;text-transform:uppercase;line-height:1;overflow-wrap:anywhere;min-width:0}
+.stat .big{font-family:var(--f-display);font-weight:900;font-size:1.8rem;color:var(--accent);font-variant-numeric:tabular-nums}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.roles>div{background:var(--soft);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.roles b{font-family:var(--f-mono);font-size:1.1rem;font-variant-numeric:tabular-nums}
+.roles small{color:var(--muted);font-size:.8rem}
 input[type=search]{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
 input[type=text]{flex:1;min-width:0;font:inherit;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:10px 14px;font-weight:700}
@@ -123,9 +132,17 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const CATS = Object.keys(RAW);
-const PAIRS = [];
-CATS.forEach(c => RAW[c].split(";").forEach(p => { const [a,b]=p.split("|"); PAIRS.push({c, a:a.replace(/ \(.*\)$/,""), b:b.replace(/ \(.*\)$/,"")}); }));
+const OWN = "Eigene Wörter";
+const CATS = Object.keys(RAW).concat(OWN);
+let PAIRS = [];
+let CUSTOM = (()=>{try{const v=JSON.parse(localStorage.getItem("uc_custom"));return Array.isArray(v)?v:[]}catch(e){return []}})();
+// Eigene Paare stehen immer hinten, damit sich die Nummern der eingebauten Paare nie verschieben
+function buildPairs(){
+  PAIRS = [];
+  Object.keys(RAW).forEach(c => RAW[c].split(";").forEach(p => { const [a,b]=p.split("|"); PAIRS.push({c, a:a.replace(/ \(.*\)$/,""), b:b.replace(/ \(.*\)$/,"")}); }));
+  CUSTOM.forEach(p => PAIRS.push({c:OWN, a:p.a, b:p.b, own:true}));
+}
+buildPairs();
 
 const store = {
   get(k,d){try{const v=localStorage.getItem("uc_"+k);return v?JSON.parse(v):d}catch(e){return d}},
@@ -168,7 +185,7 @@ const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe")
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
-function save(){ ["groups","gid","undercover","white","cats","used","blocked"].forEach(k=>store.set(k,S[k])); }
+function save(){ ["groups","gid","undercover","white","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.screen=g.screen;S.round=g.round;S.round.shown=false;S.round.pending=null;}})();
 function saveGame(){ store.set("game", S.screen==="setup"?null:{screen:S.screen,round:S.round}); }
 // Zurück-Taste / Wischgeste abfangen: schließt erst offene Dialoge, beendet nie ein laufendes Spiel
@@ -177,7 +194,7 @@ let lastBack=0, hintTimer=null;
 function hint(t){let h=$("#exitHint");if(!h){h=document.createElement("div");h.id="exitHint";h.setAttribute("role","status");document.body.appendChild(h);}
   h.textContent=t;h.classList.add("on");clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.classList.remove("on"),2000);}
 function closeDialog(){
-  if(S.screen==="words"){S.screen="setup";render();return true;}
+  if(S.screen==="words"||S.screen==="stats"){S.screen="setup";render();return true;}
   if(S.screen==="setup"&&S.grpEdit){S.grpEdit=null;render();return true;}
   const r=S.round;if(!r)return false;
   for(const k of ["swapAsk","abortAsk"]) if(r[k]){r[k]=false;render();return true;}
@@ -204,7 +221,7 @@ keepAwake();
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 function render(){
-  const f = {setup, reveal, play, end, words}[S.screen];
+  const f = {setup, reveal, play, end, words, stats}[S.screen];
   $("#app").innerHTML = f();
   bind();
   saveGame();
@@ -237,12 +254,52 @@ function words(){
   return header("Alle Wörter") + `
   <div class="panel"><div class="muted">${total} Wortpaare in ${CATS.length} Kategorien. Achtung: Wer hier reinschaut, kennt die Wörter.</div>
     <input type="search" id="wq" placeholder="Wort suchen …" value="${esc(S.wq||"")}" autocomplete="off" enterkeyhint="search"></div>
-  ${CATS.map(c=>{const list=PAIRS.map((p,i)=>({p,i})).filter(({p})=>p.c===c);
-    return `<details class="panel wcat" ${q?"open":""}><summary>${esc(c)} <span class="muted">(${list.length})${S.cats.includes(c)?"":" · nicht ausgewählt"}</span></summary>
-      <ul class="players">${list.map(({p})=>{const k=pkey(p),bl=S.blocked.includes(k);
-        return `<li data-w="${esc(norm(p.a)+" "+norm(p.b))}" class="${bl?"blocked":""}"><span>${esc(p.a)} / ${esc(p.b)}</span><button class="ghost small" data-wtog="${esc(k)}">${bl?"Zurückholen":"Aussortieren"}</button></li>`;}).join("")}</ul></details>`;}).join("")}
+  <section class="panel"><label for="ca">Eigenes Wortpaar hinzufügen</label>
+    <div class="muted">Zwei ähnliche Begriffe, z. B. Insider aus eurer Runde. Wer welches Wort bekommt, entscheidet der Zufall.</div>
+    <div class="pairin"><input type="text" id="ca" placeholder="Wort 1" maxlength="30" autocomplete="off" enterkeyhint="next" value="${esc(S.ca||"")}">
+      <span class="muted">/</span><input type="text" id="cb" placeholder="Wort 2" maxlength="30" autocomplete="off" enterkeyhint="done" value="${esc(S.cb||"")}"></div>
+    <button id="cadd">Hinzufügen</button>${S.cMsg?`<div class="muted" role="status">${esc(S.cMsg)}</div>`:""}
+  </section>
+  ${CATS.map(c=>{const list=PAIRS.filter(p=>p.c===c), own=c===OWN;
+    return `<details class="panel wcat" ${q||(own&&S.ownOpen)?"open":""}><summary>${esc(c)} <span class="muted">(${list.length})${S.cats.includes(c)?"":" · nicht ausgewählt"}</span></summary>
+      ${own&&!list.length?`<div class="muted">Noch keine eigenen Wortpaare. Leg oben das erste an.</div>`:""}
+      <ul class="players">${list.map((p,j)=>{const k=pkey(p),bl=S.blocked.includes(k);
+        return `<li data-w="${esc(norm(p.a)+" "+norm(p.b))}" class="${bl?"blocked":""}"><span>${esc(p.a)} / ${esc(p.b)}</span>${own
+          ?`<button class="ghost small" data-cdel="${j}">${S.cDel===j?"Sicher?":"Löschen"}</button>`
+          :`<button class="ghost small" data-wtog="${esc(k)}">${bl?"Zurückholen":"Aussortieren"}</button>`}</li>`;}).join("")}</ul></details>`;}).join("")}
   <button class="primary" id="wback">Zurück</button>`;
 }
+function stats(){
+  const g=grp(), all=Object.entries(g.stats||{}).filter(([,s])=>s.games>0);
+  const pct=(a,b)=>b?Math.round(a/b*100)+" %":"–";
+  const list=all.map(([name,s])=>({name,...s,rate:s.wins/s.games})).sort((a,b)=>(b.rate-a.rate)||(b.games-a.games));
+  const top=(f,min=1)=>{const c=all.map(([n,s])=>({n,v:f(s)})).filter(x=>x.v>=min);if(!c.length)return null;
+    const v=Math.max(...c.map(x=>x.v)),names=c.filter(x=>x.v===v).map(x=>x.n);
+    return {v,n:names.length>1?names.slice(0,-1).join(", ")+" & "+names[names.length-1]:names[0]};};
+  const hl=[
+    ["Meisterspion",top(s=>s.spyWin),x=>`${x.v}× als Undercover gewonnen`],
+    ["Treuester Zivilist",top(s=>s.civWin),x=>`${x.v}× als Zivilist gewonnen`],
+    ["Bester Bluffer",top(s=>s.whiteWin),x=>`${x.v}× als Mr. White gewonnen`],
+    ["Fliegt am öftesten raus",top(s=>s.out),x=>`${x.v}× rausgewählt`],
+  ].filter(h=>h[1]);
+  return header("Statistik") + `
+  <div class="panel"><div class="eyebrow">Gruppe</div><h2>${esc(g.name)}</h2>
+    <div class="muted">Gezählt werden nur Runden, die zu Ende gespielt wurden.</div></div>
+  ${!list.length?`<div class="panel muted">Noch keine Statistik für diese Gruppe. Nach der ersten fertigen Runde geht's los.</div>`:`
+  ${hl.length?`<div class="hl">${hl.map(([t,x,f])=>`<div class="panel"><div class="eyebrow">${t}</div><div class="hlname">${esc(x.n)}</div><div class="muted">${f(x)}</div></div>`).join("")}</div>`:""}
+  ${list.map(s=>`<section class="panel stat">
+    <div class="row spread"><div class="hlname">${esc(s.name)}</div><div class="big">${pct(s.wins,s.games)}</div></div>
+    <div class="muted">${s.games} Runde${s.games===1?"":"n"} · ${s.wins} gewonnen · ${s.pts} Punkte · ${s.out}× rausgewählt</div>
+    <div class="roles">
+      <div><span class="tag t-civ">Zivilist</span><b>${s.civ}×</b><small>${s.civWin} gew.</small></div>
+      <div><span class="tag t-spy">Undercover</span><b>${s.spy}×</b><small>${s.spyWin} gew.</small></div>
+      <div><span class="tag t-white">Mr. White</span><b>${s.white}×</b><small>${s.whiteWin} gew.</small></div>
+    </div></section>`).join("")}
+  ${S.statReset?`<div class="panel confirm"><strong>Statistik von „${esc(g.name)}“ löschen?</strong><div class="grid"><button id="srno">Behalten</button><button id="sryes">Löschen</button></div></div>`
+    :`<button class="ghost" id="sreset">Statistik zurücksetzen</button>`}`}
+  <button class="primary" id="sback">Zurück</button>`;
+}
+
 function filterWords(){
   const q=norm(S.wq||"");
   document.querySelectorAll(".wcat").forEach(d=>{let n=0;
@@ -252,8 +309,8 @@ function filterWords(){
 
 function setup(){
   const n=S.players.length, imp=S.undercover+(S.white?1:0);
-  const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0;
   const avail = PAIRS.filter((p,i)=>okPair(i)).length;
+  const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0 && avail>0;
   return header("Spiel einrichten") + groupPanel() + `
   <section class="panel">
     <div class="row spread"><label for="pname">Spieler in „${esc(grp().name)}“ (${n})</label><span class="muted">Reihenfolge = Weitergabe</span></div>
@@ -269,10 +326,11 @@ function setup(){
   <section class="panel">
     <div class="row spread"><label>Kategorien</label><span class="muted">${avail} Begriffspaare</span></div>
     <div class="chips">${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${S.cats.includes(c)}">${esc(c)}</button>`).join("")}</div>
-    <button class="ghost" id="words">Alle Wörter ansehen</button>
+    <button class="ghost" id="words">Alle Wörter ansehen & eigene hinzufügen</button>
   </section>
-  ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
+  ${!ok?`<div class="muted">${n<3?"Mindestens 3 Spieler nötig.":S.cats.length===0?"Wähle mindestens eine Kategorie.":!avail?"In den gewählten Kategorien gibt es keine Wortpaare.":"Zu viele Agenten für diese Spielerzahl."}</div>`:""}
   <button class="primary" id="start" ${ok?"":"disabled"}>Runde starten</button>
+  <button id="stats">Statistik · ${esc(grp().name)}</button>
   ${scoreTable()}
   ${S.blocked.length?`<details class="panel"><summary>Aussortierte Wortpaare (${S.blocked.length})</summary><ul class="players">${S.blocked.map((k,i)=>`<li><span>${esc(k.replace("|"," / "))}</span><button class="ghost" data-unblock="${i}">Zurückholen</button></li>`).join("")}</ul></details>`:""}
   <details class="panel rules"><summary>Spielregeln</summary>
@@ -364,6 +422,13 @@ function finish(w){
     if(w==="white" && p.role==="white") pts=6;
     if(w==="spy" && p.role==="spy") pts=10;
     if(pts) S.scores[p.name]=(S.scores[p.name]||0)+pts;
+    // Statistik
+    const g=grp(); g.stats=g.stats||{};
+    const st=g.stats[p.name]=g.stats[p.name]||{games:0,wins:0,civ:0,spy:0,white:0,civWin:0,spyWin:0,whiteWin:0,out:0,pts:0};
+    const won = (w==="civ"&&p.role==="civ") || (w==="imp"&&p.role!=="civ") || (w==="white"&&p.role==="white") || (w==="spy"&&p.role==="spy");
+    st.games++; st[p.role]++; st.pts+=pts;
+    if(won){st.wins++; st[p.role+"Win"]++;}
+    if(!p.alive) st.out++;
   });
   S.screen="end"; save(); render();
 }
@@ -445,13 +510,39 @@ function bind(){
   on("#gsave","click",gsave);
   on("#gname","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();gsave();}else if(e.key==="Escape"){S.grpEdit=null;render();}});
   // Wortliste
-  on("#words","click",()=>{S.screen="words";S.wq="";render();scrollTo(0,0);});
+  on("#words","click",()=>{S.screen="words";S.wq="";S.cMsg="";S.cDel=null;S.ownOpen=false;render();scrollTo(0,0);});
   on("#wback","click",()=>{S.screen="setup";render();scrollTo(0,0);});
   on("#wq","input",e=>{S.wq=e.target.value;filterWords();});
   on("[data-wtog]","click",e=>{const k=e.currentTarget.dataset.wtog,li=e.currentTarget.closest("li");
     if(S.blocked.includes(k)){S.blocked=S.blocked.filter(x=>x!==k);li.classList.remove("blocked");e.currentTarget.textContent="Aussortieren";}
     else{S.blocked.push(k);li.classList.add("blocked");e.currentTarget.textContent="Zurückholen";}
     save();});
+  // Statistik
+  on("#stats","click",()=>{S.screen="stats";S.statReset=false;render();scrollTo(0,0);});
+  on("#sback","click",()=>{S.screen="setup";render();scrollTo(0,0);});
+  on("#sreset","click",()=>{S.statReset=true;render();});
+  on("#srno","click",()=>{S.statReset=false;render();});
+  on("#sryes","click",()=>{grp().stats={};S.statReset=false;save();render();});
+  // Eigene Wortpaare
+  const cadd=()=>{const a=($("#ca")?.value||"").trim(), b=($("#cb")?.value||"").trim();
+    S.ca=a;S.cb=b;
+    if(!a||!b) S.cMsg="Bitte beide Wörter eintragen.";
+    else if(norm(a)===norm(b)) S.cMsg="Die beiden Wörter müssen sich unterscheiden.";
+    else if(PAIRS.some(p=>{const x=[norm(p.a),norm(p.b)];return x.includes(norm(a))&&x.includes(norm(b));})) S.cMsg=`„${a} / ${b}“ gibt es schon.`;
+    else{CUSTOM.push({a,b});buildPairs();if(!S.cats.includes(OWN))S.cats.push(OWN);
+      S.cMsg=`„${a} / ${b}“ hinzugefügt.`;S.ca=S.cb="";S.ownOpen=true;save();}
+    render();$(S.ca&&!S.cb?"#cb":"#ca")?.focus();};
+  on("#cadd","click",cadd);
+  on("#ca","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();$("#cb")?.focus();}});
+  on("#cb","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();cadd();}});
+  on("#ca,#cb","input",e=>{S[e.target.id]=e.target.value;});
+  on("[data-cdel]","click",e=>{const j=+e.currentTarget.dataset.cdel;
+    if(S.cDel!==j){S.cDel=j;S.ownOpen=true;render();return;}
+    S.cDel=null;const base=PAIRS.length-CUSTOM.length, gone=base+j;
+    const [p]=CUSTOM.splice(j,1);buildPairs();
+    S.used=S.used.filter(i=>i!==gone).map(i=>i>gone?i-1:i);
+    S.blocked=S.blocked.filter(k=>k!==p.a+"|"+p.b);
+    S.cMsg=`„${p.a} / ${p.b}“ gelöscht.`;save();render();});
   if(S.screen==="words") filterWords();
 }
 
