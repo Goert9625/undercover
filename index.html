@@ -145,7 +145,7 @@ const RAW = {
 "Filme, Serien & Games":"Aschenputtel|Dornröschen;Rotkäppchen|Hänsel und Gretel;Harry Potter|Herr der Ringe;Star Wars|Star Trek;Batman|Superman;Spider-Man|Iron Man;Micky Maus|Donald Duck;Pippi Langstrumpf|Michel aus Lönneberga;Sams|Pumuckl;Peppa Wutz|Paw Patrol;Bibi Blocksberg|Benjamin Blümchen;Sendung mit der Maus|Sesamstraße;Titanic|Avatar;Super Mario|Sonic;Minecraft|Fortnite;Pac-Man|Tetris;Pokémon|Yu-Gi-Oh;James Bond|Mission Impossible;Simpsons|SpongeBob;König der Löwen|Dschungelbuch;Die Eiskönigin|Rapunzel;Shrek|Ice Age;Netflix|Disney+;Mario|Luigi",
 "Marken":"Adidas|Nike;McDonald's|Burger King;Coca-Cola|Pepsi;Fanta|Sprite;Mercedes|BMW;VW|Opel;Ferrari|Lamborghini;iPhone|Samsung;Aldi|Lidl;Rewe|Edeka;dm|Rossmann;Amazon|eBay;Red Bull|Monster;YouTube|Spotify;Milka|Ritter Sport"
 };
-const APP_VERSION = 7; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 8; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -708,6 +708,8 @@ function bind(){
   on("[data-jfreq]","click",e=>{S.joker.freq=e.currentTarget.dataset.jfreq;save();render();});
   on("[data-jtype]","change",e=>{S.joker.types[e.target.dataset.jtype]=e.target.checked;save();render();});
   on("#jlen","change",e=>{S.joker.len=e.target.checked;save();render();});
+  // Spezialrollen
+  on("[data-sp]","change",e=>{S.specials[e.target.dataset.sp]=e.target.checked;save();render();});
   // Reihenfolge
   on("#tnext","click",()=>{S.round.turn=(S.round.turn||0)+1;render();});
   on("#tprev","click",()=>{S.round.turn=Math.max(0,(S.round.turn||0)-1);render();});
