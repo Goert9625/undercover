@@ -14,7 +14,7 @@ Wie die Verbindung zustande kommt:
 
 - **Direktverbindung** (WebRTC über PeerJS), ganz ohne eigenen Server. PeerJS vermittelt nur den
   Kontakt und bringt STUN-/TURN-Server mit, damit es auch im Mobilfunknetz klappt.
-  Die PeerJS-Bibliothek liegt der App bei (`peerjs.min.js`), es wird nichts von einem CDN geladen.
+  Die PeerJS-Bibliothek liegt der App bei (`peerjs.min.js`), ein CDN wird nur im Notfall benutzt.
 - Bricht die Verbindung ab, wird das Spiel pausiert und automatisch wieder verbunden
   (bis zu 2 Minuten lang). Der Host versucht sich selbst immer wieder anzumelden, bis der Gast da ist.
 - Oben rechts im Spiel steht der Ping.
