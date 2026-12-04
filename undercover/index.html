@@ -181,7 +181,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 18; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 19; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -292,7 +292,7 @@ function render(){
 
 function header(sub){
   return `<div class="head"><div><div class="eyebrow">${sub}</div><h1>Undercover</h1></div><div class="headr"><div class="stamp">Streng geheim</div>
-    ${["reveal","play","end","share","self","join"].includes(S.screen)?`<button class="iconbtn" id="home" aria-label="Zum Hauptmenü" title="Hauptmenü">🏠</button>`:""}
+    ${["reveal","play","end","share","self","join"].includes(S.screen)?`<button class="iconbtn" id="home" aria-label="Zum Hauptmenü" title="Hauptmenü">🏠</button>`:`<button class="iconbtn" id="allgames" aria-label="Alle Spiele" title="Alle Spiele">🎮</button>`}
     <button class="iconbtn" id="theme" aria-label="${isDark()?"Hell":"Dunkel"}es Design einschalten" title="${isDark()?"Hell":"Dunkel"}es Design">${isDark()?"☀️":"🌙"}</button></div></div>`;
 }
 
@@ -990,6 +990,7 @@ function bind(){
   on("#bno","click",()=>{S.bPending=null;S.bMsg="";render();});
   on("#byes","click",restoreBackup);
   // Design
+  on("#allgames","click",()=>{location.href="../";});
   on("#theme","click",()=>{theme=isDark()?"light":"dark";store.set("theme",theme);applyTheme();render();});
   // Gruppen
   on("[data-grp]","click",e=>{S.gid=e.currentTarget.dataset.grp;S.grpEdit=null;S.grpMsg="";S.addMsg="";S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
