@@ -2,7 +2,7 @@
 
 Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
 (eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
-Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v2`) erhöhen.
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v3`) erhöhen.
 
 ## Online gegen Freunde
 
@@ -55,4 +55,12 @@ Feldformen, die Anstoß-Sperre, Kapitäne und bewegliche Hindernisse.
   das eigene Tor.
 - **Profi/Weltklasse** schauen einen Zug voraus: Für die besten Züge wird der stärkste Konter des
   Gegners durchgerechnet. Züge, nach denen der Gegner ein Tor schießen kann, werden verworfen.
-- Die Suche ist auf 8 ms pro Bild begrenzt, das Spiel läuft dabei mit 60 FPS weiter.
+- **Weltklasse** probiert zusätzlich jeden Winkel durch, mit dem der Ball getroffen werden kann
+  (mehrere Stärken), rechnet knappe Fehlschüsse noch einmal fein nach und schießt ohne Zielfehler
+  mit exakt der berechneten Bahn.
+- Die Suche ist auf 8 ms pro Bild begrenzt (Weltklasse 12 ms), das Spiel läuft dabei flüssig weiter.
+
+## Farben
+
+Gleiche oder zu ähnliche Teamfarben (z. B. Rot/Orange) lassen sich nicht wählen; sie werden im
+Auswahlfeld ausgegraut. Online bekommt der Gast automatisch eine andere Farbe, falls es doch passiert.

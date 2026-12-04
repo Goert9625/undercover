@@ -640,6 +640,46 @@ function ensureColorInTeamColors(key){
   // Unknown color — create a placeholder with the key as hex if it looks like a hex
   if(/^#[0-9a-f]{6}$/i.test(key)){TEAM_COLORS[key]={h:key,l:key,name:key};return;}
 }
+// ── Farbkonflikte: beide Teams müssen klar unterscheidbar sein ──
+function _colHex(k){const c=TEAM_COLORS[k]||(typeof SHOP_COLORS!=='undefined'&&SHOP_COLORS[k]);return c&&c.h;}
+function _hexRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255];}
+// Wahrnehmungsnahe Farbdistanz ("redmean"); unter 150 sehen Scheiben auf dem Rasen zu ähnlich aus
+function colorDist(a,b){const A=_hexRgb(a),B=_hexRgb(b),r=(A[0]+B[0])/2,dr=A[0]-B[0],dg=A[1]-B[1],db=A[2]-B[2];
+  return Math.sqrt((2+r/256)*dr*dr+4*dg*dg+(2+(255-r)/256)*db*db);}
+function colorsClash(k1,k2){
+  if(!k1||!k2)return false;
+  if(k1===k2)return true;
+  const a=_colHex(k1),b=_colHex(k2);
+  if(!a||!b||!/^#?[0-9a-f]{3,6}$/i.test(a)||!/^#?[0-9a-f]{3,6}$/i.test(b))return false;
+  return colorDist(a,b)<150;
+}
+const _CLASH_ORDER=['blue','red','yellow','green','white','purple','black','orange','teal','pink','lime'];
+// Farbe für `team`, die sich von `otherKey` deutlich abhebt (deterministisch → Host und Gast rechnen gleich)
+function distinctColor(preferKey,otherKey){
+  if(!colorsClash(preferKey,otherKey))return preferKey;
+  let best=null,bd=-1;
+  for(const k of _CLASH_ORDER){if(!colorsClash(k,otherKey))return k;}
+  for(const k of _CLASH_ORDER){const d=colorDist(_colHex(k),_colHex(otherKey)||'#888888');if(d>bd){bd=d;best=k;}}
+  return best||'blue';
+}
+// Vor jedem Spiel: Rot behält seine Farbe, Blau (Gast/Bot/2. Spieler) weicht bei Konflikt aus
+function resolveColorClash(){
+  if(!colorsClash(teamColorRed,teamColorBlue))return false;
+  teamColorBlue=distinctColor(teamColorBlue,teamColorRed);
+  return true;
+}
+// Farbknöpfe (data-ck + data-team) sperren, die zu ähnlich wie die Gegnerfarbe sind
+function refreshClashMarks(root){
+  (root||document).querySelectorAll('[data-ck][data-team]').forEach(b=>{
+    const other=b.dataset.team==='red'?teamColorBlue:teamColorRed;
+    const clash=colorsClash(b.dataset.ck,other);
+    b.dataset.clash=clash?'1':'';
+    b.style.opacity=clash?'.25':'1';
+    b.style.cursor=clash?'not-allowed':'pointer';
+    b.title=clash?'Zu ähnlich wie die Farbe des Gegners':(TEAM_COLORS[b.dataset.ck]||{}).name||'';
+  });
+}
+
 function getUnlockedColors(){
   const progress=getChallengeProgress();
   const stored=JSON.parse(localStorage.getItem('unlockedColors')||'[]');
@@ -958,9 +998,16 @@ function handlePeerMsg(msg){
       }
       break;
     case 'color':
-      if(msg.colorBlue&&isHost) teamColorBlue=msg.colorBlue;
+      if(msg.colorBlue&&isHost){ensureColorInTeamColors(msg.colorBlue);teamColorBlue=msg.colorBlue;}
       if(msg.colorRed&&!isHost){ensureColorInTeamColors(msg.colorRed);teamColorRed=msg.colorRed;}
       if(msg.skin) window._opponentSkin=msg.skin;
+      // Zu ähnliche Farben: der Gast (Blau) weicht aus — beide Seiten rechnen dasselbe Ergebnis
+      if(colorsClash(teamColorRed,teamColorBlue)){
+        resolveColorClash();
+        if(!isHost)peerSend({type:'color',colorBlue:teamColorBlue,skin:selectedSkin});
+      }
+      refreshClashMarks();
+      if(G)updateHudSwatches();
       updateHudNames();
       if(isHost&&window._onlineColorLobbyUpdateGuest) window._onlineColorLobbyUpdateGuest(msg.colorBlue||teamColorBlue, msg.skin||window._opponentSkin);
       if(!isHost&&window._guestLobbyUpdateHost) window._guestLobbyUpdateHost(msg.colorRed||teamColorRed, msg.hostSkin||window._opponentSkin);
@@ -1282,9 +1329,10 @@ function showOnlineColorLobby(){
     Object.entries(TEAM_COLORS).filter(([k])=>!k.startsWith('_')&&unlockedKeys.includes(k)).forEach(([k,col])=>{
       const btn=document.createElement('button');
       const sel=k===currentKey;
-      btn.dataset.ck=k;
+      btn.dataset.ck=k;btn.dataset.team=team;
       btn.style.cssText=`width:32px;height:32px;border-radius:50%;background:${col.h};border:none;outline:3px solid ${sel?'#fff':'transparent'};outline-offset:2px;cursor:pointer;padding:0;transition:all .15s`;
       btn.onclick=()=>{
+        if(btn.dataset.clash==='1'){sysMsg('Zu ähnlich wie die Farbe deines Gegners');return;}
         grid.querySelectorAll('[data-ck]').forEach(b=>{b.style.outline='3px solid transparent';b.style.outlineOffset='2px';});
         btn.style.outline='3px solid #fff';btn.style.outlineOffset='2px';
         onChange(k);
@@ -1310,8 +1358,9 @@ function showOnlineColorLobby(){
   hostTitle.textContent='DU (HOST)';
   let currentHostColor=teamColorRed;
   const redGrid=buildColorGrid('red',teamColorRed,k=>{
-    currentHostColor=k;
+    currentHostColor=k;teamColorRed=k;
     drawHostDisc(k);
+    refreshClashMarks();
     peerSend({type:'color',colorRed:k,hostSkin:selectedSkin});
   });
   function drawHostDisc(colorKey){
@@ -1328,6 +1377,7 @@ function showOnlineColorLobby(){
   hostBox.appendChild(hostDisc);
   hostBox.appendChild(redGrid);
   ov.appendChild(hostBox);
+  setTimeout(()=>refreshClashMarks(),0);
 
   // Guest disc + color (shown live when guest sends color)
   const guestBox=document.createElement('div');
@@ -1722,6 +1772,8 @@ function drawShotPowerBehindGoal(){
 
 function startBot(diff){
   saveCFG();botDifficulty=diff;isOnline=false;myTeam='red';
+  // Free play: no challenge; each tier plays at its strongest
+  _currentChallenge=null;_challengePos=diff==='hard'?1:0.6;_currentChalDefCount=2;
   if(_msDiscSel&&_msDiscSel!=='none') selectedSkin=_msDiscSel;
   if(_msFieldSel&&_msFieldSel!=='none') selectedField=_msFieldSel;
   if(_msBgSel&&_msBgSel!=='none') selectedBg=_msBgSel;
@@ -1762,7 +1814,7 @@ function botThink(dt){
     if(_botShowTimer<=0){
       const p=_botPlanned;
       _botPlanned=null;_botSearchState=null;
-      _botShoot(p.d,p.ang,p.spd);
+      _botShoot(p.d,p.ang,p.spd,p.vx,p.vy);
     }
     return;
   }
@@ -1912,7 +1964,7 @@ function botThink(dt){
     const activeCutsAuto=isHard||isMed?cuts:isSemi?[-0.65,-0.2,0,0.2,0.65]:[-0.2,0,0.2];
     const activeCuts=(_adminMode&&_adminCfg.cutCount>0)?cuts.slice(0,_adminCfg.cutCount):activeCutsAuto;
     // Shot power levels: stronger bots also play soft passes / controlled touches
-    const powers=isHard?[0.97,0.74,0.52]:isMed?[0.97,0.7]:isSemi?[0.97,0.75]:[0.97];
+    const powers=isHard?[0.97,0.8,0.62,0.45]:isMed?[0.97,0.7]:isSemi?[0.97,0.75]:[0.97];
 
     // Best disc: ball should be BETWEEN disc and goal
     const ballToGoalAng2=Math.atan2(FH-ball2.y, FW/2-ball2.x);
@@ -1978,10 +2030,26 @@ function botThink(dt){
     let workList=[].concat(...workByPower);
     const cap=_adminMode?_adminCfg.candidates*powers.length:(isLevel50?3000:isHard?2600:isMed?1700:900);
     if(workList.length>cap)workList=workList.slice(0,cap);
+    // Weltklasse: brute-force sweep of every angle that touches the ball
+    if(isHard&&!_adminMode){
+      const sweep=[];
+      sortedShooters.forEach(disc=>{
+        const dx=ball2.x-disc.x,dy=ball2.y-disc.y,dl=Math.hypot(dx,dy);
+        if(dl<1)return;
+        const base=Math.atan2(dy,dx),half=Math.asin(Math.min(1,(disc.r+ball2.r)/dl))*0.97;
+        const N=Math.max(24,Math.min(70,Math.round(half/0.0045)));
+        [0.97,0.72,0.5].forEach(pw=>{
+          for(let k=0;k<=N;k++)sweep.push({disc,tgt:{sweep:true,ang:base-half+2*half*k/N},cut:0,pw,simDiscs:null});
+        });
+      });
+      // shuffle so every shooter/power gets covered early
+      for(let i=sweep.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=sweep[i];sweep[i]=sweep[j];sweep[j]=t;}
+      workList=workList.concat(sweep.slice(0,6500));
+    }
 
     // Batch size and show timer by difficulty
     const showTime2={easy:0.6,semipro:1.2,medium:2.0,hard:3.0}[botDifficulty]||2.0;
-    const hardTimeout=(isLevel50?8000:isHard?4500:isMed?2600:1800)*(_adminMode?_adminCfg.searchScale:1.0);
+    const hardTimeout=(isLevel50?8000:isHard?5000:isMed?2600:1800)*(_adminMode?_adminCfg.searchScale:1.0);
 
     _botSearchState={
       ball:ball2,spd:spd2,inDanger:inDanger2,
@@ -1996,7 +2064,7 @@ function botThink(dt){
       threatW:isHard?2600:isMed?1500:isSemi?600:0,
       topK:isHard?10:isMed?5:0,
       replyPen:isHard?9000:6000,
-      goalCandidates:[],
+      goalCandidates:[],near:[],refine:isHard&&!_adminMode,
       allCandidates:_adminMode?[]:null,
       showTime2,hardTimeout,
       startTime:performance.now(),
@@ -2007,10 +2075,10 @@ function botThink(dt){
   if(!st.startTime)st.startTime=performance.now();
   const elapsed=performance.now()-st.startTime;
   if(st.phase===1&&elapsed>st.hardTimeout)st.idx=st.workList.length; // force finish
-  if(st.phase===2&&elapsed>st.hardTimeout+(isHard?2500:1500))st.phase=3;
+  if(st.phase===2&&elapsed>st.hardTimeout+(isHard?2000:1500))st.phase=3;
 
   const t0=performance.now();
-  const BUDGET=8; // ms per frame (keeps 60 fps)
+  const BUDGET=isHard?12:8; // ms per frame (keeps 60 fps)
 
   // ── Phase 1: evaluate own shots ──
   while(st.phase===1&&st.idx<st.workList.length&&performance.now()-t0<BUDGET){
@@ -2025,16 +2093,21 @@ function botThink(dt){
       const toMateX=mate.x-w.disc.x,toMateY=mate.y-w.disc.y;
       if(Math.hypot(toMateX,toMateY)<1)continue;
       const ang=Math.atan2(toMateY,toMateX)+(Math.random()-.5)*w.cut*0.1;
-      const res=_simBodies(st.start,si,Math.cos(ang)*spdW,Math.sin(ang)*spdW,240);
+      const cvx=Math.cos(ang)*spdW,cvy=Math.sin(ang)*spdW;
+      const res=_simBodies(st.start,si,cvx,cvy,240);
       if(res.goal&&res.goalTeam==='red'&&!res.foul){
         const score=(w.tgt.chain2?8000:5000)-res.step;
-        if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal={disc:w.disc,ang,spd:spdW,score};
+        if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal={disc:w.disc,ang,spd:spdW,vx:cvx,vy:cvy,score};
       }
       continue;
     }
 
     let vx,vy,shootAng;
-    if(w.tgt.block){
+    if(w.tgt.sweep||w.tgt.refine){
+      shootAng=w.tgt.ang;
+      const v=w.tgt.refine?w.tgt.v:spdW;
+      vx=Math.cos(shootAng)*v;vy=Math.sin(shootAng)*v;
+    } else if(w.tgt.block){
       // Velocity so the disc stops near the target point (friction series ≈ v·65.7)
       const dx=w.tgt.tx-w.disc.x,dy=w.tgt.ty-w.disc.y,dl=Math.hypot(dx,dy);
       if(dl<12)continue;
@@ -2075,8 +2148,15 @@ function botThink(dt){
       st.allCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,isGoal,score:Math.round(score)});
       if(st.allCandidates.length>500)st.allCandidates.shift();
     }
-    const cand={disc:w.disc,ang:shootAng,spd:_len(vx,vy),score,end:res.end,block:!!w.tgt.block};
+    const cand={disc:w.disc,ang:shootAng,spd:_len(vx,vy),vx,vy,score,end:res.end,block:!!w.tgt.block};
+    // Remember near misses for the fine-tuning pass
+    if(st.refine&&!isGoal&&!w.tgt.block&&!w.tgt.refine&&!res.foul&&res.near<60){
+      const nl=st.near,e={disc:w.disc,ang:shootAng,v:_len(vx,vy),near:res.near};
+      if(nl.length<30)nl.push(e);
+      else{let wi=0;for(let i=1;i<nl.length;i++)if(nl[i].near>nl[wi].near)wi=i;if(nl[wi].near>res.near)nl[wi]=e;}
+    }
     if(isGoal){
+      if(!st.bestGoal&&(isHard||isMed))st.workList.length=Math.min(st.workList.length,st.idx+250); // found one: polish briefly, then shoot
       if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal=cand;
       if(_adminMode){
         st.goalCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,bx:res.bx,by:res.by,score:Math.round(score)});
@@ -2092,6 +2172,18 @@ function botThink(dt){
       // Always keep the best blocking move in the list
       if(cand.block&&(!st.bestBlock||score>st.bestBlock.score))st.bestBlock=cand;
     }
+  }
+  if(st.phase===1&&st.idx>=st.workList.length&&st.refine&&!st.bestGoal&&st.near.length&&elapsed<st.hardTimeout){
+    // Fine-tune the closest misses: tiny angle/power steps around each
+    st.refine=false;
+    const extra=[];
+    st.near.sort((a,b)=>a.near-b.near).forEach(n=>{
+      for(let k=-12;k<=12;k++){if(!k)continue;
+        [1,0.93].forEach(f=>extra.push({disc:n.disc,tgt:{refine:true,ang:n.ang+k*0.0022,v:n.v*f},cut:0,pw:1,simDiscs:null}));
+      }
+    });
+    st.workList=st.workList.concat(extra);
+    st.hardTimeout+=1200;
   }
   if(st.phase===1&&st.idx>=st.workList.length){
     st.phase=(st.lookahead&&!st.bestGoal&&st.top.length)?2:3;
@@ -2141,7 +2233,7 @@ function botThink(dt){
       easy:   [0.80, 0.55],
       semipro:[0.30, 0.15],
       medium: [0.08, 0.03],
-      hard:   [0.016,0.00005],
+      hard:   [0.016,0],
     }[botDifficulty]||[0.1,0.05];
     const pos=_challengePos||0;
     const noiseAmt=(tierNoise[0]+(tierNoise[1]-tierNoise[0])*pos)*(_adminMode?_adminCfg.noiseScale:1.0);
@@ -2154,6 +2246,7 @@ function botThink(dt){
       :pick.disc;
     const speedM=_adminMode?_adminCfg.speedMult:1.0;
     _botPlanned={d:finalDisc,ang:noisyAng,spd:pick.spd*speedM};
+    if(noiseAmt===0&&speedM===1&&finalDisc===pick.disc&&pick.vx!==undefined){_botPlanned.vx=pick.vx;_botPlanned.vy=pick.vy;}
     const ts=_adminMode?_adminCfg.timeScale:1.0;
     // Thinking time already spent counts toward the "show" pause
     const spent=(performance.now()-st.startTime)/1000;
@@ -2198,11 +2291,15 @@ function _simBodies(start,si,vx,vy,steps,pos,barrier){
     if(a===ball||b===ball){hit=true;if(a===shooter||b===shooter)shooterHit=true;return;}
     if(!shooterHit&&(a===shooter||b===shooter)){const o=a===shooter?b:a;if(o.team!==shooter.team)foul=true;}
   }};
-  let s=0,goal=false,goalTeam=null;
+  let s=0,goal=false,goalTeam=null,near=1e9;
   for(;s<steps;s++){
     if(CFG.movingObs)W._elapsed+=FIXED_DT;
     physCore(W,all,FIXED_DT,H);
     const inX=ball.x>GOAL_X0&&ball.x<GOAL_X1;
+    if(hit&&ball.y>FH*0.6){
+      const nx=ball.x<GOAL_X0?GOAL_X0-ball.x:ball.x>GOAL_X1?ball.x-GOAL_X1:0,ny=FH-ball.y;
+      const nd=nx*nx+ny*ny;if(nd<near)near=nd;
+    }
     // Naming kept from the original: 'red' = bottom goal (blue scores), 'blue' = top goal
     if(ball.y>FH&&inX){goal=true;goalTeam='red';break;}
     if(ball.y<0&&inX){goal=true;goalTeam='blue';break;}
@@ -2213,7 +2310,7 @@ function _simBodies(start,si,vx,vy,steps,pos,barrier){
   }
   const end=new Float64Array(n*2);
   for(let i=0;i<n;i++){end[i*2]=all[i].x;end[i*2+1]=all[i].y;}
-  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal,goalTeam,step:s,hit,foul:CFG.fouls&&foul,end};
+  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal,goalTeam,step:s,hit,foul:CFG.fouls&&foul,end,near:Math.sqrt(near)};
 }
 // Legacy signature (chain shots, admin tools)
 function _simShot(discX,discY,discVx,discVy,discR,ballX,ballY,ballR,otherDiscs,obstacles,steps,shooterRef){
@@ -2542,12 +2639,12 @@ function _pathClear(ax,ay,bx,by,r,obstacles,enemies){
   for(var i=0;i<enemies.length;i++){var e=enemies[i];if(_segCircleDist(ax,ay,bx,by,e.x,e.y)<e.r+r+2)return false;}
   return true;
 }
-function _botShoot(d,ang,v){
+function _botShoot(d,ang,v,exVx,exVy){
   _botPlanned=null;
   _shooter=d;G._lastShooterTeam=d.team;
   d.foulCalled=false;d.hitBall=false;
   savePreShotSnapshot(); // save for foul restoration
-  const vx=Math.cos(ang)*v, vy=Math.sin(ang)*v;
+  const vx=exVx!==undefined?exVx:Math.cos(ang)*v, vy=exVy!==undefined?exVy:Math.sin(ang)*v;
   // Record trajectory NOW with actual current positions
   if(_adminMode){
     _adminLastTraj=_recordTraj(d.x,d.y,vx,vy,d.r,
@@ -2672,9 +2769,10 @@ function showGuestSettings(){
     const sel=k===currentGuestColor;
     let bg=col.h;
     if(col.effect==='rainbow') bg='linear-gradient(135deg,#f00,#ff8800,#ff0,#0f0,#00f,#80f)';
-    btn.dataset.ck=k;
+    btn.dataset.ck=k;btn.dataset.team='blue';
     btn.style.cssText=`width:32px;height:32px;border-radius:50%;background:${bg};border:none;outline:3px solid ${sel?'#fff':'transparent'};outline-offset:2px;cursor:pointer;padding:0`;
     btn.onclick=()=>{
+      if(btn.dataset.clash==='1'){sysMsg('Zu ähnlich wie die Farbe des Hosts');return;}
       currentGuestColor=k;
       colorGrid.querySelectorAll('[data-ck]').forEach(b=>b.style.outline='3px solid transparent');
       btn.style.outline='3px solid #fff';
@@ -2688,6 +2786,7 @@ function showGuestSettings(){
   guestBox.appendChild(guestTitle);
   guestBox.appendChild(guestDisc);
   guestBox.appendChild(colorGrid);
+  setTimeout(()=>refreshClashMarks(),0);
   ov.appendChild(guestBox);
 
   // Send initial color to host
@@ -2724,9 +2823,9 @@ function applyCfgToUI(isGuest){
 // ── Team Colors ──
 function setTeamColor(team,colorKey){
   if(team==='red')teamColorRed=colorKey; else teamColorBlue=colorKey;
-  if(teamColorRed===teamColorBlue){
-    if(team==='red')teamColorBlue=teamColorRed==='blue'?'red':'blue';
-    else teamColorRed=teamColorBlue==='red'?'blue':'red';
+  if(colorsClash(teamColorRed,teamColorBlue)){
+    if(team==='red')teamColorBlue=distinctColor(teamColorBlue,teamColorRed);
+    else teamColorRed=distinctColor(teamColorRed,teamColorBlue);
   }
   localStorage.setItem('teamColorRed',teamColorRed);
   localStorage.setItem('teamColorBlue',teamColorBlue);
@@ -2786,7 +2885,7 @@ function showColorPickerModal(team, unlockedKeys){
 
   ownedEntries.forEach(([key,col])=>{
     const isCurrent=(team==='red'?teamColorRed:teamColorBlue)===key;
-    const isOther=otherTeamKey===key;
+    const isOther=colorsClash(key,otherTeamKey);
     if(!col)return;
 
     const btn=document.createElement('button');
@@ -2799,7 +2898,8 @@ function showColorPickerModal(team, unlockedKeys){
     else if(col.effect==='glow') bg=`radial-gradient(circle,#ffffff,#df80ff,#7000cc)`;
     else if(col.effect==='electric') bg=`radial-gradient(circle,#80dfff,#00bfff,#0060aa)`;
     btn.style.cssText=`width:38px;height:38px;border-radius:50%;background:${bg};border:none;outline:3px solid ${borderColor};outline-offset:2px;cursor:${isOther?'not-allowed':'pointer'};opacity:${isOther?.5:1};padding:0;position:relative;flex-shrink:0;image-rendering:pixelated`;
-    btn.title=col.name||key;
+    btn.title=isOther?'Zu ähnlich wie die andere Mannschaft':(col.name||key);
+    if(isOther)btn.style.opacity='.25';
     if(!isOther){
       btn.onclick=()=>{setTeamColor(team,key);ov.remove();renderColorPickers();};
     }
@@ -4442,13 +4542,15 @@ function showRankedColorPick(rank, challengeData){
 
   // Color grid
   const grid=box.querySelector('#ranked-color-grid');
-  let selectedColor=colors[0];
+  let selectedColor=colors.find(k=>!colorsClash(k,botColorKey))||colors[0];
   colors.forEach(k=>{
     const tc=TEAM_COLORS[k];if(!tc)return;
     const btn=document.createElement('button');
-    btn.style.cssText=`width:36px;height:36px;border-radius:50%;background:${tc.h};border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:transform .1s`;
-    btn.title=tc.name||k;
+    const clash=colorsClash(k,botColorKey);
+    btn.style.cssText=`width:36px;height:36px;border-radius:50%;background:${tc.h};border:2px solid rgba(255,255,255,.15);cursor:${clash?'not-allowed':'pointer'};opacity:${clash?.25:1};transition:transform .1s`;
+    btn.title=clash?'Zu ähnlich wie die Farbe des Gegners':(tc.name||k);
     btn.onclick=()=>{
+      if(clash)return;
       selectedColor=k;
       grid.querySelectorAll('button').forEach(b=>b.style.border='2px solid rgba(255,255,255,.15)');
       btn.style.border=`3px solid #fff`;
@@ -4977,6 +5079,8 @@ function showChallengeMatchup(c){
   const playerColorKeys=allOwnedKeys;
   // Default to player's current Mein Stadion selections
   let selectedPlayerColor=teamColorRed||'red';
+  if(/^#[0-9a-f]{6}$/i.test(oppColor)&&TEAM_COLORS[selectedPlayerColor]&&colorDist(TEAM_COLORS[selectedPlayerColor].h,oppColor)<150)
+    selectedPlayerColor=playerColorKeys.find(k=>TEAM_COLORS[k]&&colorDist(TEAM_COLORS[k].h,oppColor)>=150)||selectedPlayerColor;
   // Make sure it's in owned list, else fall back
   if(!allOwnedKeys.includes(selectedPlayerColor)) selectedPlayerColor=allOwnedKeys[0]||'red';
   let selectedPlayerSkin=(_msDiscSel&&_msDiscSel!=='none')?_msDiscSel:'none';
@@ -5005,6 +5109,8 @@ function showChallengeMatchup(c){
       <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:16px">
         ${playerColorKeys.map(k=>{const col=TEAM_COLORS[k];const sel=k===selectedPlayerColor;
           const shadow=sel?('0 0 7px '+col.h):'none';
+          const clash=col.h&&/^#[0-9a-f]{6}$/i.test(col.h)&&colorDist(col.h,oppColor)<150;
+          if(clash)return '<div title="Zu ähnlich wie die Farbe des Gegners" style="width:26px;height:26px;border-radius:50%;background:'+col.h+';border:2.5px solid transparent;opacity:.25;cursor:not-allowed"></div>';
           return '<div onclick="window._mpSetColor(\''+k+'\')" style="width:26px;height:26px;border-radius:50%;background:'+col.h+';border:2.5px solid '+(sel?'#fff':'transparent')+';cursor:pointer;box-shadow:'+shadow+'"></div>';}).join('')}
       </div>
       <div style="display:flex;gap:8px">
@@ -8154,6 +8260,8 @@ function togglePause(){
 }
 
 function launchGame(seed){
+  // Teams immer klar unterscheidbar (Gast/Bot/2. Team weicht aus)
+  resolveColorClash();
   // Reset bot state first
   _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];_botTurnElapsed=0;_botTurnTotalTime=0;
   // Switch to game screen FIRST before anything else
