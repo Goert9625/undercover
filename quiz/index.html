@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BSmart Quiz</title>
 <meta name="description" content="BSmart Quiz – Quizabend mit Multiple Choice, Schätzfragen, Karte, Jahreszahlen und Buzzer. Jeder spielt am eigenen Handy, ohne Server und ohne Anmeldung.">
+<script>/* BSmart Quiz gilt als App nur für index.html, damit promi.html eine eigene App sein kann */
+if(/\/$/.test(location.pathname))location.replace(location.pathname+"index.html"+location.search+location.hash);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1118" media="(prefers-color-scheme: dark)">
@@ -122,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
    - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
    - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
-const APP_VERSION = 1; // mit CACHE in sw.js gemeinsam erhöhen
+const APP_VERSION = 2; // mit CACHE in sw.js gemeinsam erhöhen
 const PEER_PREFIX = "bsmart-qz-";
 const LETTERS = "ABCDEF";
 const THIS_YEAR = new Date().getFullYear();
