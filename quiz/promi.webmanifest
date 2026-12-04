@@ -1,0 +1,17 @@
+{
+  "name": "Promi Quiz",
+  "short_name": "Promi Quiz",
+  "description": "Bilder raten mit Freunden – jeder am eigenen Handy.",
+  "lang": "de",
+  "start_url": "promi.html",
+  "scope": "promi",
+  "id": "promi.html",
+  "display": "standalone",
+  "background_color": "#F3EEF2",
+  "theme_color": "#C2185B",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
