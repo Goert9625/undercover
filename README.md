@@ -14,7 +14,9 @@ Läuft komplett offline als installierbare App (PWA).
 - Wird die App trotzdem geschlossen, geht die Runde beim nächsten Öffnen genau dort weiter.
 
 ## Updates
-Nach Änderungen an der App in `sw.js` die Versionsnummer (`undercover-v17`) und in `index.html` `APP_VERSION` erhöhen.
+Undercover liegt in `undercover/` (eigene App, eigener Service Worker). Nach Änderungen in `undercover/sw.js` die Versionsnummer (`uc-undercover-v18`) und in `undercover/index.html` `APP_VERSION` erhöhen.
+
+Die Hauptadresse (`index.html`) ist nur eine Startseite mit Links zu den drei Apps. `sw.js` auf der Hauptadresse entfernt den alten Undercover-Service-Worker, der früher alle Unterordner übernommen hat.
 
 ---
 
