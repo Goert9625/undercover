@@ -1,6 +1,8 @@
 # Kick League
 
-Flick-Fußball fürs Handy: eine einzige Datei (`index.html`), läuft im Browser.
+Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
+(eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v1`) erhöhen.
 
 ## Online gegen Freunde
 
