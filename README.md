@@ -14,13 +14,15 @@ Läuft komplett offline als installierbare App (PWA).
 - Wird die App trotzdem geschlossen, geht die Runde beim nächsten Öffnen genau dort weiter.
 
 ## Updates
-Nach Änderungen an der App in `sw.js` die Versionsnummer (`undercover-v18`) und in `index.html` `APP_VERSION` erhöhen.
+Undercover liegt in `undercover/` (eigene App, eigener Service Worker). Nach Änderungen in `undercover/sw.js` die Versionsnummer (`uc-undercover-v19`) und in `undercover/index.html` `APP_VERSION` erhöhen.
+
+Die Hauptadresse (`index.html`) ist nur eine Startseite mit Links zu den drei Apps. `sw.js` auf der Hauptadresse entfernt den alten Undercover-Service-Worker, der früher alle Unterordner übernommen hat.
 
 ---
 
 # BSmart Quiz (`quiz/`) und Promi Quiz (`quiz/promi.html`)
 
-Quizabend mit Freunden, jeder am eigenen Handy. Erreichbar unter `…/quiz/` auf derselben Seite wie Undercover; das Promi Quiz ist von dort verlinkt.
+Quizabend mit Freunden, jeder am eigenen Handy. Erreichbar unter `…/quiz/` (Startseite `…/` verlinkt alle Spiele); das Promi Quiz ist von dort verlinkt.
 Es braucht **keinen eigenen Server** (kein NAS, kein PHP): Spielleitung und Mitspieler verbinden sich direkt miteinander (WebRTC über PeerJS).
 Für das erste Zusammenfinden wird der kostenlose öffentliche PeerJS-Vermittlungsdienst genutzt.
 
@@ -61,7 +63,7 @@ Für das erste Zusammenfinden wird der kostenlose öffentliche PeerJS-Vermittlun
   (z. B. `npx peer --port 9000` hinter HTTPS); er wird automatisch in Einladungslink und QR-Code übernommen.
 - Kartenfragen laden die Kacheln von CARTO/OpenStreetMap bzw. Esri (Satellit), die Ortssuche im Editor nutzt Nominatim (OpenStreetMap). Beides braucht Internet.
 - Test mit eigenem Vermittlungsserver: `npx peer --port 9000` und die Seite mit `?peer=localhost:9000` öffnen.
-- Nach Änderungen in `quiz/` die Versionsnummer in `quiz/sw.js` (`bsmartquiz-v7`) und `APP_VERSION` der geänderten Seite erhöhen.
+- Nach Änderungen in `quiz/` die Versionsnummer in `quiz/sw.js` (`bsmartquiz-v8`) und `APP_VERSION` der geänderten Seite erhöhen.
 
 ---
 

@@ -127,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
    - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
    - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
-const APP_VERSION = 5; // mit CACHE in sw.js gemeinsam erhöhen
+const APP_VERSION = 6; // mit CACHE in sw.js gemeinsam erhöhen
 const PEER_PREFIX = "bsmart-qz-";
 const LETTERS = "ABCDEF";
 const THIS_YEAR = new Date().getFullYear();
@@ -733,7 +733,7 @@ V.home = () => {
   const resumeHost = sv && setById(sv.setId) && Date.now() - (sv.savedAt || 0) < 12 * 3600e3;
   const resumePlayer = pl && pl.code && Date.now() - (pl.at || 0) < 6 * 3600e3;
   const lc = ls.get("qz.local"), resumeLocal = lc && lc.phase !== "final" && setById(lc.setId) && Date.now() - (lc.savedAt || 0) < 24 * 3600e3;
-  return `<header class="head"><div><div class="eyebrow">Quizabend mit Freunden</div><h1>BSmart <span>Quiz</span></h1></div><a class="navlink" href="promi.html">Promi Quiz →</a></header>
+  return `<header class="head"><div><div class="eyebrow">Quizabend mit Freunden</div><h1>BSmart <span>Quiz</span></h1></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><a class="navlink" href="promi.html">Promi Quiz →</a><a class="navlink" href="../">🎮 Alle Spiele</a></div></header>
   ${resumeHost ? `<section class="panel"><div class="eyebrow">Laufendes Quiz</div><b>${esc(sv.title)} · Raum ${esc(sv.code)}</b>
      <div class="row"><button class="primary" data-a="hostResume" style="flex:1">Fortsetzen</button><button class="ghost" data-a="hostDiscard">${S.confirm === "hd" ? "Wirklich beenden?" : "Beenden"}</button></div></section>` : ""}
   ${resumePlayer && !resumeHost ? `<section class="panel"><div class="eyebrow">Zuletzt mitgespielt</div><b>Raum ${esc(pl.code)} als ${esc(pl.name)}</b>

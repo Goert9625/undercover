@@ -1,7 +1,7 @@
 // Service Worker für Kick League: eigene App, offline gegen Bots spielbar.
 // Bei Änderungen an index.html die Versionsnummer erhöhen.
-const CACHE = "kickleague-v1";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+const CACHE = "kickleague-v7";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "peerjs.min.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

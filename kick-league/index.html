@@ -162,6 +162,12 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <button class="btn" onclick="showSettings()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:1em;padding:14px;letter-spacing:2px">
         👥 LOKAL SPIELEN
       </button>
+      <button class="btn" onclick="showTraining()" style="background:rgba(80,200,255,.08);border:1px solid rgba(80,200,255,.35);color:#7fd8ff;font-size:1em;padding:14px;letter-spacing:2px">
+        🎯 TRAINING
+      </button>
+      <button class="btn" onclick="location.href='../'" style="background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:.85em;padding:9px;letter-spacing:2px;order:99">
+        🎮 ALLE SPIELE
+      </button>
 
       <!-- Secondary row: Challenges + Stadion + Shop -->
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px">
@@ -637,6 +643,46 @@ function ensureColorInTeamColors(key){
   // Unknown color — create a placeholder with the key as hex if it looks like a hex
   if(/^#[0-9a-f]{6}$/i.test(key)){TEAM_COLORS[key]={h:key,l:key,name:key};return;}
 }
+// ── Farbkonflikte: beide Teams müssen klar unterscheidbar sein ──
+function _colHex(k){const c=TEAM_COLORS[k]||(typeof SHOP_COLORS!=='undefined'&&SHOP_COLORS[k]);return c&&c.h;}
+function _hexRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255];}
+// Wahrnehmungsnahe Farbdistanz ("redmean"); unter 150 sehen Scheiben auf dem Rasen zu ähnlich aus
+function colorDist(a,b){const A=_hexRgb(a),B=_hexRgb(b),r=(A[0]+B[0])/2,dr=A[0]-B[0],dg=A[1]-B[1],db=A[2]-B[2];
+  return Math.sqrt((2+r/256)*dr*dr+4*dg*dg+(2+(255-r)/256)*db*db);}
+function colorsClash(k1,k2){
+  if(!k1||!k2)return false;
+  if(k1===k2)return true;
+  const a=_colHex(k1),b=_colHex(k2);
+  if(!a||!b||!/^#?[0-9a-f]{3,6}$/i.test(a)||!/^#?[0-9a-f]{3,6}$/i.test(b))return false;
+  return colorDist(a,b)<150;
+}
+const _CLASH_ORDER=['blue','red','yellow','green','white','purple','black','orange','teal','pink','lime'];
+// Farbe für `team`, die sich von `otherKey` deutlich abhebt (deterministisch → Host und Gast rechnen gleich)
+function distinctColor(preferKey,otherKey){
+  if(!colorsClash(preferKey,otherKey))return preferKey;
+  let best=null,bd=-1;
+  for(const k of _CLASH_ORDER){if(!colorsClash(k,otherKey))return k;}
+  for(const k of _CLASH_ORDER){const d=colorDist(_colHex(k),_colHex(otherKey)||'#888888');if(d>bd){bd=d;best=k;}}
+  return best||'blue';
+}
+// Vor jedem Spiel: Rot behält seine Farbe, Blau (Gast/Bot/2. Spieler) weicht bei Konflikt aus
+function resolveColorClash(){
+  if(!colorsClash(teamColorRed,teamColorBlue))return false;
+  teamColorBlue=distinctColor(teamColorBlue,teamColorRed);
+  return true;
+}
+// Farbknöpfe (data-ck + data-team) sperren, die zu ähnlich wie die Gegnerfarbe sind
+function refreshClashMarks(root){
+  (root||document).querySelectorAll('[data-ck][data-team]').forEach(b=>{
+    const other=b.dataset.team==='red'?teamColorBlue:teamColorRed;
+    const clash=colorsClash(b.dataset.ck,other);
+    b.dataset.clash=clash?'1':'';
+    b.style.opacity=clash?'.25':'1';
+    b.style.cursor=clash?'not-allowed':'pointer';
+    b.title=clash?'Zu ähnlich wie die Farbe des Gegners':(TEAM_COLORS[b.dataset.ck]||{}).name||'';
+  });
+}
+
 function getUnlockedColors(){
   const progress=getChallengeProgress();
   const stored=JSON.parse(localStorage.getItem('unlockedColors')||'[]');
@@ -652,20 +698,22 @@ function getUnlockedColors(){
 // ════════════════════════════════════════════════════════
 //  WEBSOCKET RELAY — works through any NAT/CGNAT
 // ════════════════════════════════════════════════════════
-// Two transports, used side by side:
-//  • Relay server (WebSocket) — the existing server, works through any NAT/CGNAT
-//  • Direct connection (WebRTC via PeerJS) — needs no own server; used when the
-//    relay is unreachable and as automatic fallback to reconnect a running match.
-// Override the relay with ?server=wss://host:port (remembered on this device).
+// Transports:
+//  • Direct connection (WebRTC via PeerJS) — the default, needs no own server.
+//    PeerJS brings STUN + TURN servers, so it also works behind most mobile NATs.
+//  • Relay server (WebSocket) — optional, only if one is set up:
+//    ?server=wss://host:port (remembered on this device), ?server=off removes it.
 const WS_URL=(()=>{
   try{
     const q=new URLSearchParams(location.search).get('server');
-    if(q&&/^wss?:\/\//.test(q))localStorage.setItem('klServer',q);
-    return localStorage.getItem('klServer')||'wss://bsmart.synology.me:3002';
-  }catch(e){return 'wss://bsmart.synology.me:3002';}
+    if(q==='off')localStorage.removeItem('klServer');
+    else if(q&&/^wss?:\/\//.test(q))localStorage.setItem('klServer',q);
+    return localStorage.getItem('klServer')||null;
+  }catch(e){return null;}
 })();
 const PEER_PREFIX='kickleague-v3-';
-const PEERJS_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+// Shipped with the app (works offline-first, no CDN needed); CDN only as fallback
+const PEERJS_SRC=['peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 let ws=null;
 // mode: transport used for game messages ('ws'|'p2p'); relay/p2p: lobby status
 const NET={mode:null,code:null,peer:null,conn:null,relay:'idle',p2p:'idle',lastRx:0,
@@ -681,6 +729,7 @@ function genRoomCode(){
 }
 
 function wsConnect(onOpen){
+  if(!WS_URL){NET.relay='off';return;}
   if(ws&&ws.readyState===WebSocket.OPEN){onOpen();return;}
   if(ws){try{ws.onclose=null;ws.close();}catch(e){}}
   NET.relay='wait';lobbyStatus();
@@ -728,11 +777,15 @@ function loadPeerJS(){
   if(window.Peer)return Promise.resolve();
   if(_peerLib)return _peerLib;
   _peerLib=new Promise((res,rej)=>{
-    const sc=document.createElement('script');
-    sc.src=PEERJS_SRC;sc.async=true;
-    sc.onload=()=>window.Peer?res():rej();
-    sc.onerror=()=>{_peerLib=null;rej();};
-    document.head.appendChild(sc);
+    const tryLoad=i=>{
+      if(i>=PEERJS_SRC.length){_peerLib=null;rej();return;}
+      const sc=document.createElement('script');
+      sc.src=PEERJS_SRC[i];sc.async=true;
+      sc.onload=()=>window.Peer?res():tryLoad(i+1);
+      sc.onerror=()=>{sc.remove();tryLoad(i+1);};
+      document.head.appendChild(sc);
+    };
+    tryLoad(0);
   });
   return _peerLib;
 }
@@ -782,7 +835,7 @@ function netStop(){
   if(NET.conn){try{NET.conn.close();}catch(e){}}
   if(NET.peer){try{NET.peer.destroy();}catch(e){}}
   NET.conn=null;NET.peer=null;NET.mode=null;NET.joined=false;NET.lost=false;NET.rtt=0;
-  NET.relay='idle';NET.p2p='idle';NET._joinedShown=false;
+  NET.relay='idle';NET.p2p='idle';NET._joinedShown=false;NET.left=false;
   updateNetBadge();
 }
 
@@ -801,8 +854,14 @@ function p2pHost(code){
       conn.on('error',()=>{});
     });
     peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1000);});
-    peer.on('error',e=>{if(e&&e.type==='unavailable-id'){NET.p2p='fail';lobbyStatus();}else if(NET.p2p!=='ok'){NET.p2p='fail';lobbyStatus();}});
-  }).catch(()=>{NET.p2p='fail';lobbyStatus();});
+    peer.on('error',e=>{
+      if(NET.p2p==='ok'&&!(e&&e.type==='unavailable-id'))return; // connection-level errors are handled per connection
+      NET.p2p='fail';lobbyStatus();
+      if(e&&e.type==='unavailable-id')setStatus('lc','⏳ Raum-Code noch belegt — versuche erneut…');
+      // No server needed: just keep trying to register while we wait for the guest
+      setTimeout(()=>{if(NET.code===code&&isHost&&(!NET.joined||NET.lost)&&NET.peer===peer)p2pHost(code);},4000);
+    });
+  }).catch(()=>{NET.p2p='fail';lobbyStatus();setTimeout(()=>{if(NET.code===code&&isHost&&(!NET.joined||NET.lost))p2pHost(code);},4000);});
 }
 
 // Guest: open a direct connection to the host of this room
@@ -844,9 +903,9 @@ function netConnectionLost(){
   NET.reconnUntil=Date.now()+120000;
   const attempt=()=>{
     if(!NET.lost||!isOnline){clearInterval(NET.reconnTimer);return;}
-    if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);sysMsg('❌ Verbindung verloren');return;}
+    if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);clearResume();sysMsg('❌ Verbindung verloren');return;}
     // Way back 1: relay server (if our own socket dropped)
-    if(!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
+    if(WS_URL&&!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
     // Way back 2: direct connection (the host keeps listening, the guest dials)
     if(!isHost)p2pDial(NET.code,conn=>{guestAttachConn(conn);netRecovered();},()=>{});
   };
@@ -862,11 +921,12 @@ function netRecovered(){
 }
 
 function lobbyStatus(){
-  const tag=(NET.relay==='ok'?'Server ✓':NET.relay==='fail'?'Server ✗':'Server …')+' · '+
+  const relayOff=!WS_URL||NET.relay==='off';
+  const tag=(relayOff?'':(NET.relay==='ok'?'Server ✓':NET.relay==='fail'?'Server ✗':'Server …')+' · ')+
             (NET.p2p==='ok'?'Direkt ✓':NET.p2p==='fail'?'Direkt ✗':'Direkt …');
   if(isHost&&NET.code&&!NET.joined){
     if(NET.relay==='ok'||NET.p2p==='ok'){setStatus('lc','Warte auf Gegner…  ('+tag+')');setDot('lc','yellow');}
-    else if(NET.relay==='fail'&&NET.p2p==='fail'){setStatus('lc','❌ Keine Verbindung — Internet prüfen');setDot('lc','');}
+    else if((relayOff||NET.relay==='fail')&&NET.p2p==='fail'){setStatus('lc','❌ Keine Verbindung — Internet prüfen');setDot('lc','');}
     else{setStatus('lc','Verbinde…  ('+tag+')');setDot('lc','yellow');}
   }
 }
@@ -901,6 +961,332 @@ function shareInvite(){
 }
 
 
+// ══ TRAININGSZENTRUM ══
+// Feste Spielsituationen: Rot schießt aufs obere Tor, Blau steht nur im Weg.
+// par = Schüsse für 3 Sterne; es gibt par+2 Versuche.
+const DRILLS=[
+  {cat:'Grundlagen',name:'Elfmeter',desc:'Der Ball liegt vor dem Tor. Einfach rein damit!',par:1,
+    red:[[180,235]],blue:[],ball:[180,140]},
+  {cat:'Grundlagen',name:'Schräg',desc:'Triff den Ball seitlich, damit er ins Tor abprallt.',par:1,
+    red:[[70,260]],blue:[],ball:[115,175]},
+  {cat:'Grundlagen',name:'Weitschuss',desc:'Von weit hinten — volle Kraft.',par:1,
+    red:[[180,505]],blue:[],ball:[180,420]},
+  {cat:'Grundlagen',name:'Auswahl',desc:'Mehrere Scheiben — welche hat den besten Winkel?',par:1,
+    red:[[60,330],[180,380],[300,250]],blue:[[180,230]],ball:[240,170]},
+  {cat:'Technik',name:'Am Verteidiger vorbei',desc:'Ein Verteidiger steht direkt in der Schusslinie.',par:1,
+    red:[[100,320]],blue:[[180,120]],ball:[180,240]},
+  {cat:'Technik',name:'Torwart',desc:'Der Torwart deckt die Mitte. Ziel auf die Ecken.',par:1,
+    red:[[105,270]],blue:[[180,22]],ball:[135,190]},
+  {cat:'Technik',name:'Bande',desc:'Der direkte Weg ist zu. Spiel über die Bande!',par:1,
+    red:[[140,440]],blue:[[120,190],[170,175],[220,190],[260,215]],ball:[75,330]},
+  {cat:'Technik',name:'Aus der Ecke',desc:'Der Ball klebt in der Ecke.',par:2,
+    red:[[70,120]],blue:[[180,25]],ball:[28,45]},
+  {cat:'Taktik',name:'Doppelpass',desc:'Leg dir den Ball mit der ersten Scheibe auf.',par:2,
+    red:[[60,600],[250,330]],blue:[[180,140],[110,250]],ball:[80,520]},
+  {cat:'Taktik',name:'Die Mauer',desc:'Vier Verteidiger bilden eine Mauer. Über die Bande geht was!',par:1,
+    red:[[180,360],[90,420],[270,420]],blue:[[118,120],[152,112],[208,112],[242,120]],ball:[180,270]},
+  {cat:'Taktik',name:'Konter',desc:'Ball in der eigenen Hälfte — schnell nach vorn!',par:2,
+    red:[[180,610],[90,450],[280,380]],blue:[[120,300],[240,260],[180,150],[180,40]],ball:[180,560]},
+  {cat:'Meister',name:'Abwehrbollwerk',desc:'Fünf Verteidiger. Finde die Lücke.',par:2,
+    red:[[60,560],[180,590],[300,560],[110,440],[250,440]],
+    blue:[[180,30],[110,110],[250,110],[150,220],[230,230]],ball:[180,380]},
+];
+let _trainCfgBak=null;
+function _trainProgress(){try{return JSON.parse(localStorage.getItem('klTraining')||'{}')||{};}catch(e){return{};}}
+function _trainStarsStr(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
+function showTraining(){
+  document.getElementById('train-list')?.remove();
+  const prog=_trainProgress();
+  const total=DRILLS.reduce((a,d,i)=>a+(prog[i]||0),0);
+  const ov=document.createElement('div');ov.id='train-list';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(4,10,6,.97);z-index:9990;overflow-y:auto;padding:22px 14px 40px';
+  let html=`<div style="max-width:420px;margin:0 auto;text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8em;color:#fff;letter-spacing:4px">🎯 TRAININGSZENTRUM</div>
+    <div style="color:#f5c842;font-size:.85em;margin:2px 0 16px">${total} / ${DRILLS.length*3} ★</div>`;
+  let cat='';
+  DRILLS.forEach((d,i)=>{
+    if(d.cat!==cat){cat=d.cat;html+=`<div style="text-align:left;color:rgba(255,255,255,.4);font-size:.7em;letter-spacing:2px;margin:14px 4px 6px">${cat.toUpperCase()}</div>`;}
+    const st=prog[i]||0;
+    html+=`<button data-i="${i}" style="display:flex;width:100%;align-items:center;gap:10px;background:rgba(255,255,255,${st?'.07':'.04'});border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:#fff;text-align:left">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2em;color:rgba(255,255,255,.35);width:22px">${i+1}</span>
+      <span style="flex:1"><b style="font-weight:600">${d.name}</b><br><span style="font-size:.72em;color:rgba(255,255,255,.45)">${d.desc}</span></span>
+      <span style="color:#f5c842;font-size:.9em;white-space:nowrap">${_trainStarsStr(st)}</span></button>`;
+  });
+  html+=`<button id="train-close" class="btn btn-ghost" style="width:100%;margin-top:14px">← Zurück</button></div>`;
+  ov.innerHTML=html;
+  ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ov.remove();startDrill(+b.dataset.i);});
+  ov.querySelector('#train-close').onclick=()=>ov.remove();
+  document.body.appendChild(ov);
+}
+function startDrill(i){
+  const dr=DRILLS[i];if(!dr)return;
+  if(!_trainCfgBak)_trainCfgBak=JSON.parse(JSON.stringify(CFG));
+  Object.assign(CFG,{mode:'goals',goalLimit:99,timeLimit:0,turnTime:0,fouls:false,obstacles:0,
+    fieldShape:'rect',captain:false,movingObs:false,goldenGoal:false,n:5});
+  botDifficulty=null;isOnline=false;isHost=false;myTeam=null;_currentChallenge=null;_rankedMatchActive=false;
+  launchGame();
+  const R=16;
+  const discs=[];
+  dr.red.forEach((p,k)=>discs.push(mkDisc(p[0],p[1],R,'red',k)));
+  dr.blue.forEach((p,k)=>{const d=mkDisc(p[0],p[1],R,'blue',k);d.canShoot=false;discs.push(d);});
+  G.discs=discs;
+  G.ball.x=dr.ball[0];G.ball.y=dr.ball[1];G.ball.vx=0;G.ball.vy=0;
+  G.kickoffBarrier=false;G.activeTurn='red';G.turnLeft=Infinity;G.timeLeft=Infinity;
+  G.training={i,shots:dr.par+2,used:0,done:false,tip:null,tipUsed:false};
+  const sb=document.getElementById('ov-settings-btn');if(sb)sb.style.display='none';
+  _trainBadge();updateHUD();
+}
+function _trainBadge(){
+  let el=document.getElementById('train-badge');
+  if(!G||!G.training){if(el)el.remove();return;}
+  if(!el){
+    el=document.createElement('div');el.id='train-badge';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(50px + env(safe-area-inset-top,0px));z-index:60;display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px 8px;font:600 13px "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap';
+    document.body.appendChild(el);
+  }
+  const t=G.training,dr=DRILLS[t.i],left=t.shots-t.used;
+  el.innerHTML=`<span style="padding:0 4px">🎯 ${dr.name}</span>
+    <span style="color:${left<=1?'#ff8866':'#7dff8a'};padding:0 4px">Schüsse ${left}/${t.shots}</span>
+    <button id="tb-tip" style="background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.5);color:#f5c842;border-radius:9px;padding:4px 8px;cursor:pointer">💡 Tipp</button>
+    <button id="tb-re" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:4px 8px;cursor:pointer">↺</button>`;
+  el.querySelector('#tb-tip').onclick=_trainShowTip;
+  el.querySelector('#tb-re').onclick=()=>startDrill(t.i);
+}
+// Search a solution for red (top goal) with the real physics
+function _trainFindTip(){
+  const start=_worldBodies(),ball=G.ball;
+  let best=null,bestScore=-Infinity;
+  start.forEach((b,si)=>{
+    if(b.isBall||b.team!=='red')return;
+    const d=b.ref;if(!d.canShoot)return;
+    const dx=ball.x-d.x,dy=ball.y-d.y,dl=Math.hypot(dx,dy);if(dl<1)return;
+    const base=Math.atan2(dy,dx),half=Math.asin(Math.min(1,(d.r+ball.r)/dl))*0.97;
+    for(const pw of [1,0.8,0.62,0.45]){
+      const v=SHOOT_BASE*CFG.speedMult*pw;
+      for(let k=0;k<=60;k++){
+        const a=base-half+2*half*k/60,vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+        const r=_simBodies(start,si,vx,vy,400,null,false);
+        if(r.goal&&r.goalTeam==='red')continue; // own goal (bottom)
+        let sc;
+        if(r.goal&&r.goalTeam==='blue')sc=100000-r.step-Math.abs(r.bx-FW/2)*0.5+pw*10;
+        else if(!r.hit)continue;
+        else{ // no goal: leave the ball close to the top goal, in front of a red disc
+          const gd=Math.hypot(r.bx-FW/2,r.by);sc=-gd;
+        }
+        if(sc>bestScore){bestScore=sc;best={si,vx,vy,goal:!!(r.goal&&r.goalTeam==='blue'),d};}
+      }
+    }
+  });
+  if(!best)return null;
+  const rec=[];_simBodies(start,best.si,best.vx,best.vy,400,null,false,rec);
+  best.path=rec;return best;
+}
+function _trainShowTip(){
+  if(!G||!G.training||G.shotFired||G.waitingSettle||G.training.done)return;
+  const tip=_trainFindTip();
+  if(!tip){sysMsg('Kein Tipp gefunden');return;}
+  G.training.tip=tip;G.training.tipUsed=true;
+  sysMsg(tip.goal?'💡 Bis zum gelben Punkt zurückziehen — Tor! (mit Tipp max. 1 ★)':'💡 Kein direktes Tor — so legst du dir den Ball auf (mit Tipp max. 1 ★)');
+}
+function drawTrainTip(){
+  const tip=G&&G.training&&G.training.tip;if(!tip||G.shotFired)return;
+  const p=tip.path;
+  ctx.save();
+  // shooter: arrow in shot direction
+  const d=tip.d,sp=Math.hypot(tip.vx,tip.vy),ux=tip.vx/sp,uy=tip.vy/sp;
+  ctx.strokeStyle='rgba(245,200,66,.95)';ctx.lineWidth=3*DPR;ctx.lineCap='round';
+  const L=8+62*Math.min(1,sp/(SHOOT_BASE*CFG.speedMult)); // drag distance for this power
+  ctx.beginPath();ctx.moveTo(px(d.x),py(d.y));ctx.lineTo(px(d.x-ux*L),py(d.y-uy*L));ctx.stroke();
+  ctx.beginPath();ctx.arc(px(d.x-ux*L),py(d.y-uy*L),5*DPR,0,Math.PI*2);ctx.fillStyle='rgba(245,200,66,.95)';ctx.fill(); // pull back to here
+  ctx.setLineDash([4*DPR,5*DPR]);ctx.strokeStyle='rgba(255,220,0,.5)';ctx.lineWidth=2*DPR;
+  ctx.beginPath();ctx.moveTo(px(p[2]),py(p[3]));for(let i=4;i<p.length;i+=4)ctx.lineTo(px(p[i+2]),py(p[i+3]));ctx.stroke();
+  ctx.setLineDash([]);ctx.strokeStyle='rgba(0,220,255,.85)';ctx.lineWidth=2.5*DPR;
+  ctx.beginPath();ctx.moveTo(px(p[0]),py(p[1]));for(let i=4;i<p.length;i+=4)ctx.lineTo(px(p[i]),py(p[i+1]));ctx.stroke();
+  ctx.restore();
+}
+function _trainSettled(){
+  const t=G.training;if(!t||t.done)return;
+  t.used++;t.tip=null;
+  if(t.used>=t.shots){_trainResult(false,'Keine Schüsse mehr');return;}
+  G.activeTurn='red';G.turnLeft=Infinity;
+  G.discs.forEach(d=>{if(d.team==='red'){d.canShoot=true;d.cooldown=0;}});
+  _shooter=null;_trainBadge();updateHUD();
+}
+function _trainGoal(scorer){
+  const t=G.training;if(t.done)return;
+  G.goalFreeze=99;G.ball.vx*=0.3;G.ball.vy*=0.3;
+  t.used++;
+  if(scorer==='red'){
+    goalFlash('red',false);
+    if(selectedGoalFx&&selectedGoalFx!=='none')spawnGoalExplosion('red');
+    setTimeout(()=>_trainResult(true),1300);
+  } else setTimeout(()=>_trainResult(false,'Eigentor!'),900);
+}
+function _trainResult(ok,why){
+  const t=G&&G.training;if(!t||t.done)return;
+  t.done=true;
+  const dr=DRILLS[t.i];
+  let stars=0,coins=0;
+  if(ok){
+    stars=t.used<=dr.par?3:t.used<=dr.par+1?2:1;
+    if(t.tipUsed)stars=1;
+    const prog=_trainProgress(),old=prog[t.i]||0;
+    if(stars>old){coins=(stars-old)*15;prog[t.i]=stars;localStorage.setItem('klTraining',JSON.stringify(prog));addCoins(coins);}
+  }
+  const next=DRILLS[t.i+1];
+  const ov=document.createElement('div');ov.id='train-res';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9991;display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML=`<div style="background:linear-gradient(150deg,#182818,#0a120a);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px 20px;width:min(300px,88vw);text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7em;letter-spacing:3px;color:${ok?'#7dff8a':'#ff8866'}">${ok?'✅ GESCHAFFT!':'❌ '+why}</div>
+    ${ok?`<div style="font-size:2em;color:#f5c842;margin:6px 0">${_trainStarsStr(stars)}</div>
+      <div style="color:rgba(255,255,255,.55);font-size:.8em">${t.used} ${t.used===1?'Schuss':'Schüsse'} · 3 ★ mit ${dr.par}${t.tipUsed?' · mit Tipp':''}</div>
+      ${coins?`<div style="color:#f5c842;font-size:.85em;margin-top:4px">+${coins} 🪙</div>`:''}`:''}
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+      ${ok&&next?'<button class="btn btn-gold" data-a="next">▶ Nächste Übung</button>':''}
+      <button class="btn ${ok&&next?'btn-ghost':'btn-gold'}" data-a="again">↺ Nochmal</button>
+      <button class="btn btn-ghost" data-a="list">🎯 Übersicht</button></div></div>`;
+  ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    ov.remove();const a=b.dataset.a;
+    if(a==='next')startDrill(t.i+1);
+    else if(a==='again')startDrill(t.i);
+    else{goMenu();showTraining();}
+  });
+  document.body.appendChild(ov);
+}
+function _trainExit(){
+  document.getElementById('train-badge')?.remove();
+  document.getElementById('train-res')?.remove();
+  if(_trainCfgBak){Object.assign(CFG,_trainCfgBak);_trainCfgBak=null;}
+  if(G)G.training=null;
+}
+
+// ══ Bilanz gegen Freunde (online) ══
+function _friendsLoad(){try{return JSON.parse(localStorage.getItem('klFriends')||'{}')||{};}catch(e){return{};}}
+function _friendKey(n){return cleanName(n).toLowerCase();}
+function friendRecord(name,myGoals,oppGoals){
+  const k=_friendKey(name);if(!k)return null;
+  const all=_friendsLoad();
+  const f=all[k]||{name:cleanName(name),w:0,d:0,l:0,gf:0,ga:0,streak:0,best:0,last:0};
+  f.name=cleanName(name);
+  if(myGoals>oppGoals){f.w++;f.streak=f.streak>0?f.streak+1:1;}
+  else if(myGoals<oppGoals){f.l++;f.streak=f.streak<0?f.streak-1:-1;}
+  else{f.d++;f.streak=0;}
+  if(f.streak>f.best)f.best=f.streak;
+  f.gf+=myGoals;f.ga+=oppGoals;f.last=Date.now();
+  all[k]=f;
+  try{localStorage.setItem('klFriends',JSON.stringify(all));}catch(e){}
+  return f;
+}
+function friendGet(name){return _friendsLoad()[_friendKey(name)]||null;}
+function friendLine(f){
+  if(!f)return '';
+  const st=f.streak>=2?` · 🔥 ${f.streak} Siege in Folge`:f.streak<=-2?` · ${-f.streak} Niederlagen in Folge`:'';
+  return `Bilanz gegen ${escHtml(f.name)}: ${f.w} S · ${f.d} U · ${f.l} N · Tore ${f.gf}:${f.ga}${st}`;
+}
+function showFriendStats(){
+  const list=Object.values(_friendsLoad()).sort((a,b)=>b.last-a.last);
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9995;display:flex;align-items:center;justify-content:center;padding:16px';
+  const rows=list.length?list.map(f=>{
+    const n=f.w+f.d+f.l,pct=n?Math.round(f.w/n*100):0;
+    const st=f.streak>=2?`🔥${f.streak}`:f.streak<=-2?`❄${-f.streak}`:'';
+    return `<tr><td style="text-align:left;padding:6px 4px;color:#fff">${escHtml(f.name)} <span style="color:#f5c842">${st}</span></td>
+      <td>${n}</td><td style="color:#7dff8a">${f.w}</td><td>${f.d}</td><td style="color:#ff8866">${f.l}</td>
+      <td>${f.gf}:${f.ga}</td><td>${pct}%</td><td>${f.best>=2?f.best:'–'}</td></tr>`;}).join('')
+    :'<tr><td colspan="8" style="padding:18px;color:rgba(255,255,255,.4)">Noch keine Online-Spiele.</td></tr>';
+  ov.innerHTML=`<div style="background:#0d1f0f;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 14px;width:min(460px,96vw);max-height:86vh;overflow:auto;text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4em;color:#fff;letter-spacing:3px;margin-bottom:12px">📊 BILANZ GEGEN FREUNDE</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.8em;color:rgba(255,255,255,.75)">
+      <tr style="color:rgba(255,255,255,.4);font-size:.85em"><th style="text-align:left">Gegner</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Quote</th><th title="Längste Siegesserie">Serie</th></tr>
+      ${rows}</table>
+    <button class="btn btn-ghost" style="margin-top:14px;width:100%">Schließen</button></div>`;
+  ov.querySelector('button').onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  document.body.appendChild(ov);
+}
+
+// ══ Revanche ══
+const _rm={me:false,opp:false};
+function _rmReset(){_rm.me=false;_rm.opp=false;}
+function _rmRender(){
+  const btn=document.getElementById('btn-rematch');
+  const ov=document.getElementById('ov-win');
+  if(!btn||!isOnline||!ov||!ov.classList.contains('on'))return;
+  const info=document.getElementById('ov-rematch');
+  if(NET.left){btn.style.display='none';if(info)info.textContent='🚪 '+opponentName+' hat das Spiel verlassen.';return;}
+  btn.style.display='flex';
+  if(_rm.me&&!_rm.opp){btn.textContent='⏳ Warte auf '+opponentName+'…';btn.disabled=true;}
+  else if(_rm.opp&&!_rm.me){btn.textContent='✅ Revanche annehmen';btn.disabled=false;}
+  else{btn.textContent='🔄 Revanche';btn.disabled=false;}
+  if(info)info.textContent=_rm.opp&&!_rm.me?'⚔️ '+opponentName+' will eine Revanche!':'';
+}
+function onRematchMsg(){
+  _rm.opp=true;
+  if(isHost&&_rm.me){_rmReset();hostStartGame();return;}
+  _rmRender();
+  if(!document.getElementById('ov-win').classList.contains('on'))sysMsg('⚔️ '+opponentName+' will eine Revanche!');
+}
+
+// ══ Fortsetzen nach dem Neuladen ══
+const RESUME_KEY='klResume';
+let _netStartMsg=null; // 'start' message of the running online match
+function saveResume(){
+  try{
+    if(!isOnline||!G||G.over||!NET.code||!_netStartMsg)return;
+    const r={code:NET.code,host:isHost,opp:opponentName,start:_netStartMsg,t:Date.now(),
+      cr:teamColorRed,cb:teamColorBlue,skin:selectedSkin,oskin:window._opponentSkin||null};
+    if(isHost)r.st={b:_bodies(),gf:G.goalFreeze,el:G._elapsed||0,m:_netMeta(),ob:G.obstacles,stats:G.stats};
+    localStorage.setItem(RESUME_KEY,JSON.stringify(r));
+  }catch(e){}
+}
+function clearResume(){try{localStorage.removeItem(RESUME_KEY);}catch(e){}}
+setInterval(saveResume,2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveResume();});
+window.addEventListener('pagehide',saveResume);
+function offerResume(){
+  let r=null;try{r=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch(e){}
+  if(!r||!r.start||!r.code||Date.now()-r.t>110000){clearResume();return;}
+  if(!localStorage.getItem('soccerName'))return;
+  const sc=r.st&&r.st.m?`${r.st.m.sr}:${r.st.m.sb}`:'';
+  const ov=document.createElement('div');ov.id='resume-ov';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9996;display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML=`<div style="background:#0d1f0f;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px 20px;width:min(300px,88vw);text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3em;color:#fff;letter-spacing:2px;margin-bottom:8px">⚡ SPIEL LÄUFT NOCH</div>
+    <div style="font-size:.85em;color:rgba(255,255,255,.6);margin-bottom:18px">Online gegen <b style="color:#fff">${escHtml(cleanName(r.opp)||'Gegner')}</b>${sc?' · Stand '+sc:''}<br>Weiterspielen?</div>
+    <button class="btn btn-gold" style="width:100%;margin-bottom:8px">▶ Fortsetzen</button>
+    <button class="btn btn-ghost" style="width:100%">Verwerfen</button></div>`;
+  const [b1,b2]=ov.querySelectorAll('button');
+  b1.onclick=()=>{ov.remove();resumeMatch(r);};
+  b2.onclick=()=>{ov.remove();clearResume();};
+  document.body.appendChild(ov);
+}
+function resumeMatch(r){
+  const msg=r.start;
+  Object.assign(CFG,msg.cfg);if(CFG.n<2)CFG.n=5;
+  botDifficulty=null;_currentChallenge=null;_rankedMatchActive=false;
+  isOnline=true;isHost=!!r.host;myTeam=isHost?'red':'blue';
+  opponentName=cleanName(r.opp)||'Gegner';
+  if(r.cr){ensureColorInTeamColors(r.cr);teamColorRed=r.cr;}
+  if(r.cb){ensureColorInTeamColors(r.cb);teamColorBlue=r.cb;}
+  if(r.skin)selectedSkin=r.skin;
+  window._opponentSkin=r.oskin||null;
+  if(msg.field)selectedField=msg.field;
+  if(msg.bg)selectedBg=msg.bg;
+  netStop();NET.code=r.code;NET.left=false;_netStartMsg=msg;
+  launchGame(msg.seed||0);
+  if(isHost&&r.st){
+    _applyMeta(r.st.m);
+    if(r.st.ob)G.obstacles=r.st.ob.map(o=>Object.assign({},o));
+    _loadState(r.st.b,r.st.gf,r.st.el);
+    if(r.st.stats)G.stats=r.st.stats;
+    updateHUD();
+  }
+  NET.joined=true;netWatch();
+  if(isHost)p2pHost(NET.code);
+  netConnectionLost(); // pause; the guest dials, the host listens — until both are back
+  sysMsg('🔄 Verbinde wieder mit '+opponentName+'…');
+}
+
 function handlePeerMsg(msg){
   switch(msg.type){
     case 'start':
@@ -918,6 +1304,7 @@ function handlePeerMsg(msg){
       if(msg.hostSkin) window._opponentSkin=msg.hostSkin;
       if(msg.field) selectedField=msg.field;
       if(msg.bg) selectedBg=msg.bg;
+      _netStartMsg=msg;NET.left=false;
       showOnlineVS(opponentName, playerName, msg.cfg, ()=>{
         launchGame(msg.seed||0);
         sendName();
@@ -951,13 +1338,21 @@ function handlePeerMsg(msg){
       if(!G){
         const oppEl=document.getElementById('lc-opp-name');
         if(oppEl) oppEl.textContent=opponentName;
-        setStatus('lc',`🟢 ${opponentName} verbunden!`);
+        const fr=friendGet(opponentName);
+        setStatus('lc',`🟢 ${opponentName} verbunden!`+(fr?` (Bilanz ${fr.w}:${fr.l})`:''));
       }
       break;
     case 'color':
-      if(msg.colorBlue&&isHost) teamColorBlue=msg.colorBlue;
+      if(msg.colorBlue&&isHost){ensureColorInTeamColors(msg.colorBlue);teamColorBlue=msg.colorBlue;}
       if(msg.colorRed&&!isHost){ensureColorInTeamColors(msg.colorRed);teamColorRed=msg.colorRed;}
       if(msg.skin) window._opponentSkin=msg.skin;
+      // Zu ähnliche Farben: der Gast (Blau) weicht aus — beide Seiten rechnen dasselbe Ergebnis
+      if(colorsClash(teamColorRed,teamColorBlue)){
+        resolveColorClash();
+        if(!isHost)peerSend({type:'color',colorBlue:teamColorBlue,skin:selectedSkin});
+      }
+      refreshClashMarks();
+      if(G)updateHudSwatches();
       updateHudNames();
       if(isHost&&window._onlineColorLobbyUpdateGuest) window._onlineColorLobbyUpdateGuest(msg.colorBlue||teamColorBlue, msg.skin||window._opponentSkin);
       if(!isHost&&window._guestLobbyUpdateHost) window._guestLobbyUpdateHost(msg.colorRed||teamColorRed, msg.hostSkin||window._opponentSkin);
@@ -1004,7 +1399,12 @@ function handlePeerMsg(msg){
       }
       break;
     case 'rematch':
-      if(isHost) hostStartGame();
+      onRematchMsg();
+      break;
+    case 'left':
+      NET.left=true;clearResume();
+      if(G&&G.over)_rmRender();
+      else sysMsg('🚪 '+opponentName+' hat das Spiel verlassen');
       break;
   }
 }
@@ -1132,6 +1532,8 @@ function goMenu(){
     // Show brief forfeit message before going to menu
     setTimeout(()=>sysMsg(`Aufgegeben: ${rpDelta} RP`),300);
   }
+  if(isOnline&&netReady()){try{peerSend({type:'left'});}catch(e){}}
+  clearResume();_rmReset();_trainExit();
   isOnline=false;myTeam=null;isHost=false;
   _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];
   _rankedMatchActive=false;
@@ -1158,7 +1560,10 @@ function showOnlineModal(){
   const bc=document.createElement('button');
   bc.style.cssText='display:block;width:100%;margin-top:16px;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:.75em';
   bc.textContent='Abbrechen';bc.onclick=()=>ov.remove();
-  box.appendChild(b1);box.appendChild(b2);box.appendChild(bc);
+  const b3=document.createElement('button');
+  b3.className='btn';b3.style.cssText='width:100%;margin-top:10px;background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.75);padding:10px;font-size:.8em;letter-spacing:1px';
+  b3.textContent='📊 BILANZ GEGEN FREUNDE';b3.onclick=()=>{ov.remove();showFriendStats();};
+  box.appendChild(b1);box.appendChild(b2);box.appendChild(b3);box.appendChild(bc);
   ov.appendChild(box);
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
   document.body.appendChild(ov);
@@ -1240,7 +1645,8 @@ function joinRoom(){
     setStatus('lj','❌ Raum nicht gefunden — Code korrekt? Ist der Host noch im Raum?');setDot('lj','');
   };
   handleRelayMsg._retries=0;
-  if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'join',code:raw});
+  if(!WS_URL)failed.ws=true;
+  else if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'join',code:raw});
   else wsConnect(()=>{if(!over)wsSend({type:'join',code:raw});});
   setTimeout(()=>{if(!over&&NET.relay==='fail')window._joinRaceFail&&window._joinRaceFail('ws');},6500);
   let tries=0;
@@ -1279,9 +1685,10 @@ function showOnlineColorLobby(){
     Object.entries(TEAM_COLORS).filter(([k])=>!k.startsWith('_')&&unlockedKeys.includes(k)).forEach(([k,col])=>{
       const btn=document.createElement('button');
       const sel=k===currentKey;
-      btn.dataset.ck=k;
+      btn.dataset.ck=k;btn.dataset.team=team;
       btn.style.cssText=`width:32px;height:32px;border-radius:50%;background:${col.h};border:none;outline:3px solid ${sel?'#fff':'transparent'};outline-offset:2px;cursor:pointer;padding:0;transition:all .15s`;
       btn.onclick=()=>{
+        if(btn.dataset.clash==='1'){sysMsg('Zu ähnlich wie die Farbe deines Gegners');return;}
         grid.querySelectorAll('[data-ck]').forEach(b=>{b.style.outline='3px solid transparent';b.style.outlineOffset='2px';});
         btn.style.outline='3px solid #fff';btn.style.outlineOffset='2px';
         onChange(k);
@@ -1307,8 +1714,9 @@ function showOnlineColorLobby(){
   hostTitle.textContent='DU (HOST)';
   let currentHostColor=teamColorRed;
   const redGrid=buildColorGrid('red',teamColorRed,k=>{
-    currentHostColor=k;
+    currentHostColor=k;teamColorRed=k;
     drawHostDisc(k);
+    refreshClashMarks();
     peerSend({type:'color',colorRed:k,hostSkin:selectedSkin});
   });
   function drawHostDisc(colorKey){
@@ -1325,6 +1733,7 @@ function showOnlineColorLobby(){
   hostBox.appendChild(hostDisc);
   hostBox.appendChild(redGrid);
   ov.appendChild(hostBox);
+  setTimeout(()=>refreshClashMarks(),0);
 
   // Guest disc + color (shown live when guest sends color)
   const guestBox=document.createElement('div');
@@ -1396,7 +1805,9 @@ function hostStartGame(){
   if(_msBgSel&&_msBgSel!=='none') selectedBg=_msBgSel;
   // Apply Mein Stadion disc skin for online
   if(_msDiscSel&&_msDiscSel!=='none') selectedSkin=_msDiscSel;
-  peerSend({type:'start',cfg:{...CFG},seed,hostName:playerName,colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin,field:selectedField,bg:selectedBg});
+  _netStartMsg={type:'start',cfg:{...CFG},seed,hostName:playerName,colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin,field:selectedField,bg:selectedBg};
+  NET.left=false;
+  peerSend(_netStartMsg);
   wsSend({type:'game_started'});
   showOnlineVS(playerName, opponentName, CFG, ()=>{
     NETS.waitPeer=true;NETS.waitSince=performance.now();
@@ -1719,6 +2130,8 @@ function drawShotPowerBehindGoal(){
 
 function startBot(diff){
   saveCFG();botDifficulty=diff;isOnline=false;myTeam='red';
+  // Free play: no challenge; each tier plays at its strongest
+  _currentChallenge=null;_challengePos=diff==='hard'?1:0.6;_currentChalDefCount=2;
   if(_msDiscSel&&_msDiscSel!=='none') selectedSkin=_msDiscSel;
   if(_msFieldSel&&_msFieldSel!=='none') selectedField=_msFieldSel;
   if(_msBgSel&&_msBgSel!=='none') selectedBg=_msBgSel;
@@ -1726,6 +2139,64 @@ function startBot(diff){
 }
 
 // ── BOT AI ──
+let _botSpec=null; // {pred:Map(body→{x,y}), spec:bool, checked:bool} — predicted resting world
+// Run the physics forward until everything is exactly at rest (velocities snap to 0).
+// Returns Map(body→{x,y}) or null if a goal or a disc in a goal would interfere.
+function _predictRest(){
+  const refs=G.discs.filter(d=>!d.fouled).concat(G.ball);
+  const all=refs.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,r:d.r,team:d.isBall?null:d.team,
+    isCaptain:!!d.isCaptain,isBall:!!d.isBall,fouled:false,dragging:false}));
+  const ball=all[all.length-1];
+  const W={ball,obstacles:G.obstacles||[],kickoffBarrier:G.kickoffBarrier,fieldShape:G.fieldShape,
+    obstacleSeed:G.obstacleSeed,_elapsed:G._elapsed||0};
+  const H={contact(){}};
+  let s=0;
+  for(;s<1500;s++){
+    let moving=false;for(const b of all)if(b.vx!==0||b.vy!==0){moving=true;break;}
+    if(!moving)break;
+    physCore(W,all,FIXED_DT,H);
+    if((ball.y<0||ball.y>FH)&&ball.x>GOAL_X0&&ball.x<GOAL_X1)return null;
+  }
+  if(s>=1500)return null;
+  const out=new Map();
+  for(let i=0;i<all.length;i++){
+    const b=all[i];
+    if(!b.isBall&&(b.y<0||b.y>FH)&&b.x>GOAL_X0&&b.x<GOAL_X1)return null;
+    out.set(refs[i],{x:b.x,y:b.y});
+  }
+  return out;
+}
+function _predMatches(pred){
+  const refs=G.discs.filter(d=>!d.fouled).concat(G.ball);
+  if(refs.length!==pred.size)return false;
+  for(const d of refs){const q=pred.get(d);if(!q||Math.abs(q.x-d.x)>6||Math.abs(q.y-d.y)>6)return false;}
+  return true;
+}
+// Temporarily put the world into the predicted resting state (optionally as at the start of our turn)
+function _withPred(pred,asOurTurn,fn){
+  const saved=[];
+  pred.forEach((q,d)=>{saved.push([d,d.x,d.y,d.vx,d.vy,d.canShoot]);d.x=q.x;d.y=q.y;d.vx=0;d.vy=0;});
+  const kb=G.kickoffBarrier;
+  if(asOurTurn){G.kickoffBarrier=false;G.discs.forEach(d=>{if(d.team==='blue'&&!d.fouled)d.canShoot=true;});}
+  try{fn();}
+  finally{
+    G.kickoffBarrier=kb;
+    for(const v of saved){const d=v[0];d.x=v[1];d.y=v[2];d.vx=v[3];d.vy=v[4];d.canShoot=v[5];}
+  }
+}
+// While the opponent's shot is still rolling, already search the move for the resting position
+function _botSpeculate(){
+  if(G.activeTurn!=='red'||isOnline||!(botDifficulty==='hard'||botDifficulty==='medium'))return;
+  if(!_botSpec){
+    _botSearchState=null;_botPlanned=null;
+    if(CFG.movingObs||_drag||G.discs.some(d=>d.team==='blue'&&d.fouled)){_botSpec={fail:true};return;}
+    const pred=_predictRest();
+    _botSpec=pred?{pred,spec:true,checked:false}:{fail:true};
+    if(!pred)return;
+  }
+  if(!_botSpec.pred||_botPlanned)return;
+  _withPred(_botSpec.pred,true,_botSearch);
+}
 let botDifficulty=null;
 let _botTimer=0;
 let _botTrajPoints=[];
@@ -1744,8 +2215,22 @@ function showBotMenu(){showScr('s-settings');}
 
 function botThink(dt){
   if(!G||G.over){_botPlanned=null;if(!_adminMode)_botTrajPoints=[];_botSearchState=null;_botTimer=0;_botTurnElapsed=0;return;}
-  if(G.goalFreeze>0){_botPlanned=null;_botTrajPoints=[];_botSearchState=null;return;}
-  if(G.activeTurn!=='blue'){_botTurnElapsed=0;_botTurnTotalTime=0;return;}
+  if(G.goalFreeze>0){_botPlanned=null;_botTrajPoints=[];_botSearchState=null;_botSpec=null;return;}
+  if(G.activeTurn!=='blue'){
+    _botTurnElapsed=0;_botTurnTotalTime=0;
+    if(!G.shotFired&&!G.waitingSettle){_botSpec=null;return;} // opponent is still aiming
+    _botSpeculate(); // opponent's shot is rolling: think ahead on where everything will stop
+    return;
+  }
+  // First frame of our turn after thinking ahead: is the world where we predicted it?
+  if(_botSpec&&_botSpec.spec&&!_botSpec.checked&&!G.shotFired&&!G.waitingSettle){
+    _botSpec.checked=true;
+    if(!_botSpec.pred||!_predMatches(_botSpec.pred)){_botSpec=null;_botPlanned=null;_botSearchState=null;}
+    else if(_botPlanned){
+      // Already decided: just show the aim briefly
+      _botShowTimerMax=_botShowTimer=({medium:0.9,hard:1.1}[botDifficulty]||1)*(_adminMode?_adminCfg.timeScale:1);
+    }
+  }
 
   // Clear stale plan
   if(_botPlanned){
@@ -1759,7 +2244,10 @@ function botThink(dt){
     if(_botShowTimer<=0){
       const p=_botPlanned;
       _botPlanned=null;_botSearchState=null;
-      _botShoot(p.d,p.ang,p.spd);
+      // Snap the last slow crawl to the resting spots the plan was computed for
+      if(_botSpec&&_botSpec.pred&&_predMatches(_botSpec.pred))
+        _botSpec.pred.forEach((q,ref)=>{ref.x=q.x;ref.y=q.y;ref.vx=0;ref.vy=0;});
+      _botShoot(p.d,p.ang,p.spd,p.vx,p.vy);
     }
     return;
   }
@@ -1792,6 +2280,15 @@ function botThink(dt){
     // Don't reset _botTimer here — leave it past delay so we don't re-trigger
   }
 
+  // Plan against the exact resting position (things may still crawl a little)
+  if(!_botSpec||!_botSpec.pred){
+    _botSpec={pred:CFG.movingObs?null:_predictRest(),checked:true};
+  }
+  if(_botSpec.pred)_withPred(_botSpec.pred,false,_botSearch);
+  else _botSearch();
+}
+
+function _botSearch(){
   // ── Bot: iterative search ──
   const isHard=botDifficulty==='hard';
   const isMed=botDifficulty==='medium';
@@ -1909,7 +2406,7 @@ function botThink(dt){
     const activeCutsAuto=isHard||isMed?cuts:isSemi?[-0.65,-0.2,0,0.2,0.65]:[-0.2,0,0.2];
     const activeCuts=(_adminMode&&_adminCfg.cutCount>0)?cuts.slice(0,_adminCfg.cutCount):activeCutsAuto;
     // Shot power levels: stronger bots also play soft passes / controlled touches
-    const powers=isHard?[0.97,0.74,0.52]:isMed?[0.97,0.7]:isSemi?[0.97,0.75]:[0.97];
+    const powers=isHard?[0.97,0.8,0.62,0.45]:isMed?[0.97,0.7]:isSemi?[0.97,0.75]:[0.97];
 
     // Best disc: ball should be BETWEEN disc and goal
     const ballToGoalAng2=Math.atan2(FH-ball2.y, FW/2-ball2.x);
@@ -1975,10 +2472,26 @@ function botThink(dt){
     let workList=[].concat(...workByPower);
     const cap=_adminMode?_adminCfg.candidates*powers.length:(isLevel50?3000:isHard?2600:isMed?1700:900);
     if(workList.length>cap)workList=workList.slice(0,cap);
+    // Weltklasse: brute-force sweep of every angle that touches the ball
+    if(isHard&&!_adminMode){
+      const sweep=[];
+      sortedShooters.forEach(disc=>{
+        const dx=ball2.x-disc.x,dy=ball2.y-disc.y,dl=Math.hypot(dx,dy);
+        if(dl<1)return;
+        const base=Math.atan2(dy,dx),half=Math.asin(Math.min(1,(disc.r+ball2.r)/dl))*0.97;
+        const N=Math.max(24,Math.min(70,Math.round(half/0.0045)));
+        [0.97,0.72,0.5].forEach(pw=>{
+          for(let k=0;k<=N;k++)sweep.push({disc,tgt:{sweep:true,ang:base-half+2*half*k/N},cut:0,pw,simDiscs:null});
+        });
+      });
+      // shuffle so every shooter/power gets covered early
+      for(let i=sweep.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=sweep[i];sweep[i]=sweep[j];sweep[j]=t;}
+      workList=workList.concat(sweep.slice(0,6500));
+    }
 
     // Batch size and show timer by difficulty
     const showTime2={easy:0.6,semipro:1.2,medium:2.0,hard:3.0}[botDifficulty]||2.0;
-    const hardTimeout=(isLevel50?8000:isHard?4500:isMed?2600:1800)*(_adminMode?_adminCfg.searchScale:1.0);
+    const hardTimeout=(isLevel50?8000:isHard?5000:isMed?2600:1800)*(_adminMode?_adminCfg.searchScale:1.0);
 
     _botSearchState={
       ball:ball2,spd:spd2,inDanger:inDanger2,
@@ -1993,7 +2506,7 @@ function botThink(dt){
       threatW:isHard?2600:isMed?1500:isSemi?600:0,
       topK:isHard?10:isMed?5:0,
       replyPen:isHard?9000:6000,
-      goalCandidates:[],
+      goalCandidates:[],near:[],refine:isHard&&!_adminMode,
       allCandidates:_adminMode?[]:null,
       showTime2,hardTimeout,
       startTime:performance.now(),
@@ -2004,10 +2517,10 @@ function botThink(dt){
   if(!st.startTime)st.startTime=performance.now();
   const elapsed=performance.now()-st.startTime;
   if(st.phase===1&&elapsed>st.hardTimeout)st.idx=st.workList.length; // force finish
-  if(st.phase===2&&elapsed>st.hardTimeout+(isHard?2500:1500))st.phase=3;
+  if(st.phase===2&&elapsed>st.hardTimeout+(isHard?2000:1500))st.phase=3;
 
   const t0=performance.now();
-  const BUDGET=8; // ms per frame (keeps 60 fps)
+  const BUDGET=isHard?12:8; // ms per frame (keeps 60 fps)
 
   // ── Phase 1: evaluate own shots ──
   while(st.phase===1&&st.idx<st.workList.length&&performance.now()-t0<BUDGET){
@@ -2022,16 +2535,21 @@ function botThink(dt){
       const toMateX=mate.x-w.disc.x,toMateY=mate.y-w.disc.y;
       if(Math.hypot(toMateX,toMateY)<1)continue;
       const ang=Math.atan2(toMateY,toMateX)+(Math.random()-.5)*w.cut*0.1;
-      const res=_simBodies(st.start,si,Math.cos(ang)*spdW,Math.sin(ang)*spdW,240);
+      const cvx=Math.cos(ang)*spdW,cvy=Math.sin(ang)*spdW;
+      const res=_simBodies(st.start,si,cvx,cvy,240);
       if(res.goal&&res.goalTeam==='red'&&!res.foul){
         const score=(w.tgt.chain2?8000:5000)-res.step;
-        if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal={disc:w.disc,ang,spd:spdW,score};
+        if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal={disc:w.disc,ang,spd:spdW,vx:cvx,vy:cvy,score};
       }
       continue;
     }
 
     let vx,vy,shootAng;
-    if(w.tgt.block){
+    if(w.tgt.sweep||w.tgt.refine){
+      shootAng=w.tgt.ang;
+      const v=w.tgt.refine?w.tgt.v:spdW;
+      vx=Math.cos(shootAng)*v;vy=Math.sin(shootAng)*v;
+    } else if(w.tgt.block){
       // Velocity so the disc stops near the target point (friction series ≈ v·65.7)
       const dx=w.tgt.tx-w.disc.x,dy=w.tgt.ty-w.disc.y,dl=Math.hypot(dx,dy);
       if(dl<12)continue;
@@ -2072,8 +2590,15 @@ function botThink(dt){
       st.allCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,isGoal,score:Math.round(score)});
       if(st.allCandidates.length>500)st.allCandidates.shift();
     }
-    const cand={disc:w.disc,ang:shootAng,spd:_len(vx,vy),score,end:res.end,block:!!w.tgt.block};
+    const cand={disc:w.disc,ang:shootAng,spd:_len(vx,vy),vx,vy,score,end:res.end,block:!!w.tgt.block};
+    // Remember near misses for the fine-tuning pass
+    if(st.refine&&!isGoal&&!w.tgt.block&&!w.tgt.refine&&!res.foul&&res.near<60){
+      const nl=st.near,e={disc:w.disc,ang:shootAng,v:_len(vx,vy),near:res.near};
+      if(nl.length<30)nl.push(e);
+      else{let wi=0;for(let i=1;i<nl.length;i++)if(nl[i].near>nl[wi].near)wi=i;if(nl[wi].near>res.near)nl[wi]=e;}
+    }
     if(isGoal){
+      if(!st.bestGoal&&(isHard||isMed))st.workList.length=Math.min(st.workList.length,st.idx+250); // found one: polish briefly, then shoot
       if(!st.bestGoal||score>st.bestGoal.score)st.bestGoal=cand;
       if(_adminMode){
         st.goalCandidates.push({dx:w.disc.x,dy:w.disc.y,ang:shootAng,bx:res.bx,by:res.by,score:Math.round(score)});
@@ -2089,6 +2614,18 @@ function botThink(dt){
       // Always keep the best blocking move in the list
       if(cand.block&&(!st.bestBlock||score>st.bestBlock.score))st.bestBlock=cand;
     }
+  }
+  if(st.phase===1&&st.idx>=st.workList.length&&st.refine&&!st.bestGoal&&st.near.length&&elapsed<st.hardTimeout){
+    // Fine-tune the closest misses: tiny angle/power steps around each
+    st.refine=false;
+    const extra=[];
+    st.near.sort((a,b)=>a.near-b.near).forEach(n=>{
+      for(let k=-12;k<=12;k++){if(!k)continue;
+        [1,0.93].forEach(f=>extra.push({disc:n.disc,tgt:{refine:true,ang:n.ang+k*0.0022,v:n.v*f},cut:0,pw:1,simDiscs:null}));
+      }
+    });
+    st.workList=st.workList.concat(extra);
+    st.hardTimeout+=1200;
   }
   if(st.phase===1&&st.idx>=st.workList.length){
     st.phase=(st.lookahead&&!st.bestGoal&&st.top.length)?2:3;
@@ -2138,7 +2675,7 @@ function botThink(dt){
       easy:   [0.80, 0.55],
       semipro:[0.30, 0.15],
       medium: [0.08, 0.03],
-      hard:   [0.016,0.00005],
+      hard:   [0.016,0],
     }[botDifficulty]||[0.1,0.05];
     const pos=_challengePos||0;
     const noiseAmt=(tierNoise[0]+(tierNoise[1]-tierNoise[0])*pos)*(_adminMode?_adminCfg.noiseScale:1.0);
@@ -2151,6 +2688,7 @@ function botThink(dt){
       :pick.disc;
     const speedM=_adminMode?_adminCfg.speedMult:1.0;
     _botPlanned={d:finalDisc,ang:noisyAng,spd:pick.spd*speedM};
+    if(noiseAmt===0&&speedM===1&&finalDisc===pick.disc&&pick.vx!==undefined){_botPlanned.vx=pick.vx;_botPlanned.vy=pick.vy;}
     const ts=_adminMode?_adminCfg.timeScale:1.0;
     // Thinking time already spent counts toward the "show" pause
     const spent=(performance.now()-st.startTime)/1000;
@@ -2177,7 +2715,7 @@ function _worldBodies(){
 }
 // Simulate a shot of body `si` with (vx,vy) from `start` (positions optionally
 // overridden by `pos` = [x0,y0,x1,y1,…]). Returns outcome + end positions.
-function _simBodies(start,si,vx,vy,steps,pos,barrier){
+function _simBodies(start,si,vx,vy,steps,pos,barrier,rec){
   const n=start.length,all=new Array(n);
   for(let i=0;i<n;i++){
     const s=start[i];
@@ -2195,11 +2733,16 @@ function _simBodies(start,si,vx,vy,steps,pos,barrier){
     if(a===ball||b===ball){hit=true;if(a===shooter||b===shooter)shooterHit=true;return;}
     if(!shooterHit&&(a===shooter||b===shooter)){const o=a===shooter?b:a;if(o.team!==shooter.team)foul=true;}
   }};
-  let s=0,goal=false,goalTeam=null;
+  let s=0,goal=false,goalTeam=null,near=1e9;
   for(;s<steps;s++){
     if(CFG.movingObs)W._elapsed+=FIXED_DT;
     physCore(W,all,FIXED_DT,H);
+    if(rec&&(s&1)===0)rec.push(ball.x,ball.y,shooter.x,shooter.y);
     const inX=ball.x>GOAL_X0&&ball.x<GOAL_X1;
+    if(hit&&ball.y>FH*0.6){
+      const nx=ball.x<GOAL_X0?GOAL_X0-ball.x:ball.x>GOAL_X1?ball.x-GOAL_X1:0,ny=FH-ball.y;
+      const nd=nx*nx+ny*ny;if(nd<near)near=nd;
+    }
     // Naming kept from the original: 'red' = bottom goal (blue scores), 'blue' = top goal
     if(ball.y>FH&&inX){goal=true;goalTeam='red';break;}
     if(ball.y<0&&inX){goal=true;goalTeam='blue';break;}
@@ -2210,7 +2753,7 @@ function _simBodies(start,si,vx,vy,steps,pos,barrier){
   }
   const end=new Float64Array(n*2);
   for(let i=0;i<n;i++){end[i*2]=all[i].x;end[i*2+1]=all[i].y;}
-  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal,goalTeam,step:s,hit,foul:CFG.fouls&&foul,end};
+  return{bx:ball.x,by:ball.y,bvx:ball.vx,bvy:ball.vy,goal,goalTeam,step:s,hit,foul:CFG.fouls&&foul,end,near:Math.sqrt(near)};
 }
 // Legacy signature (chain shots, admin tools)
 function _simShot(discX,discY,discVx,discVy,discR,ballX,ballY,ballR,otherDiscs,obstacles,steps,shooterRef){
@@ -2539,12 +3082,12 @@ function _pathClear(ax,ay,bx,by,r,obstacles,enemies){
   for(var i=0;i<enemies.length;i++){var e=enemies[i];if(_segCircleDist(ax,ay,bx,by,e.x,e.y)<e.r+r+2)return false;}
   return true;
 }
-function _botShoot(d,ang,v){
-  _botPlanned=null;
+function _botShoot(d,ang,v,exVx,exVy){
+  _botPlanned=null;_botSpec=null;
   _shooter=d;G._lastShooterTeam=d.team;
   d.foulCalled=false;d.hitBall=false;
   savePreShotSnapshot(); // save for foul restoration
-  const vx=Math.cos(ang)*v, vy=Math.sin(ang)*v;
+  const vx=exVx!==undefined?exVx:Math.cos(ang)*v, vy=exVy!==undefined?exVy:Math.sin(ang)*v;
   // Record trajectory NOW with actual current positions
   if(_adminMode){
     _adminLastTraj=_recordTraj(d.x,d.y,vx,vy,d.r,
@@ -2669,9 +3212,10 @@ function showGuestSettings(){
     const sel=k===currentGuestColor;
     let bg=col.h;
     if(col.effect==='rainbow') bg='linear-gradient(135deg,#f00,#ff8800,#ff0,#0f0,#00f,#80f)';
-    btn.dataset.ck=k;
+    btn.dataset.ck=k;btn.dataset.team='blue';
     btn.style.cssText=`width:32px;height:32px;border-radius:50%;background:${bg};border:none;outline:3px solid ${sel?'#fff':'transparent'};outline-offset:2px;cursor:pointer;padding:0`;
     btn.onclick=()=>{
+      if(btn.dataset.clash==='1'){sysMsg('Zu ähnlich wie die Farbe des Hosts');return;}
       currentGuestColor=k;
       colorGrid.querySelectorAll('[data-ck]').forEach(b=>b.style.outline='3px solid transparent');
       btn.style.outline='3px solid #fff';
@@ -2685,6 +3229,7 @@ function showGuestSettings(){
   guestBox.appendChild(guestTitle);
   guestBox.appendChild(guestDisc);
   guestBox.appendChild(colorGrid);
+  setTimeout(()=>refreshClashMarks(),0);
   ov.appendChild(guestBox);
 
   // Send initial color to host
@@ -2721,9 +3266,9 @@ function applyCfgToUI(isGuest){
 // ── Team Colors ──
 function setTeamColor(team,colorKey){
   if(team==='red')teamColorRed=colorKey; else teamColorBlue=colorKey;
-  if(teamColorRed===teamColorBlue){
-    if(team==='red')teamColorBlue=teamColorRed==='blue'?'red':'blue';
-    else teamColorRed=teamColorBlue==='red'?'blue':'red';
+  if(colorsClash(teamColorRed,teamColorBlue)){
+    if(team==='red')teamColorBlue=distinctColor(teamColorBlue,teamColorRed);
+    else teamColorRed=distinctColor(teamColorRed,teamColorBlue);
   }
   localStorage.setItem('teamColorRed',teamColorRed);
   localStorage.setItem('teamColorBlue',teamColorBlue);
@@ -2783,7 +3328,7 @@ function showColorPickerModal(team, unlockedKeys){
 
   ownedEntries.forEach(([key,col])=>{
     const isCurrent=(team==='red'?teamColorRed:teamColorBlue)===key;
-    const isOther=otherTeamKey===key;
+    const isOther=colorsClash(key,otherTeamKey);
     if(!col)return;
 
     const btn=document.createElement('button');
@@ -2796,7 +3341,8 @@ function showColorPickerModal(team, unlockedKeys){
     else if(col.effect==='glow') bg=`radial-gradient(circle,#ffffff,#df80ff,#7000cc)`;
     else if(col.effect==='electric') bg=`radial-gradient(circle,#80dfff,#00bfff,#0060aa)`;
     btn.style.cssText=`width:38px;height:38px;border-radius:50%;background:${bg};border:none;outline:3px solid ${borderColor};outline-offset:2px;cursor:${isOther?'not-allowed':'pointer'};opacity:${isOther?.5:1};padding:0;position:relative;flex-shrink:0;image-rendering:pixelated`;
-    btn.title=col.name||key;
+    btn.title=isOther?'Zu ähnlich wie die andere Mannschaft':(col.name||key);
+    if(isOther)btn.style.opacity='.25';
     if(!isOther){
       btn.onclick=()=>{setTeamColor(team,key);ov.remove();renderColorPickers();};
     }
@@ -4439,13 +4985,15 @@ function showRankedColorPick(rank, challengeData){
 
   // Color grid
   const grid=box.querySelector('#ranked-color-grid');
-  let selectedColor=colors[0];
+  let selectedColor=colors.find(k=>!colorsClash(k,botColorKey))||colors[0];
   colors.forEach(k=>{
     const tc=TEAM_COLORS[k];if(!tc)return;
     const btn=document.createElement('button');
-    btn.style.cssText=`width:36px;height:36px;border-radius:50%;background:${tc.h};border:2px solid rgba(255,255,255,.15);cursor:pointer;transition:transform .1s`;
-    btn.title=tc.name||k;
+    const clash=colorsClash(k,botColorKey);
+    btn.style.cssText=`width:36px;height:36px;border-radius:50%;background:${tc.h};border:2px solid rgba(255,255,255,.15);cursor:${clash?'not-allowed':'pointer'};opacity:${clash?.25:1};transition:transform .1s`;
+    btn.title=clash?'Zu ähnlich wie die Farbe des Gegners':(tc.name||k);
     btn.onclick=()=>{
+      if(clash)return;
       selectedColor=k;
       grid.querySelectorAll('button').forEach(b=>b.style.border='2px solid rgba(255,255,255,.15)');
       btn.style.border=`3px solid #fff`;
@@ -4974,6 +5522,8 @@ function showChallengeMatchup(c){
   const playerColorKeys=allOwnedKeys;
   // Default to player's current Mein Stadion selections
   let selectedPlayerColor=teamColorRed||'red';
+  if(/^#[0-9a-f]{6}$/i.test(oppColor)&&TEAM_COLORS[selectedPlayerColor]&&colorDist(TEAM_COLORS[selectedPlayerColor].h,oppColor)<150)
+    selectedPlayerColor=playerColorKeys.find(k=>TEAM_COLORS[k]&&colorDist(TEAM_COLORS[k].h,oppColor)>=150)||selectedPlayerColor;
   // Make sure it's in owned list, else fall back
   if(!allOwnedKeys.includes(selectedPlayerColor)) selectedPlayerColor=allOwnedKeys[0]||'red';
   let selectedPlayerSkin=(_msDiscSel&&_msDiscSel!=='none')?_msDiscSel:'none';
@@ -5002,6 +5552,8 @@ function showChallengeMatchup(c){
       <div style="display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-bottom:16px">
         ${playerColorKeys.map(k=>{const col=TEAM_COLORS[k];const sel=k===selectedPlayerColor;
           const shadow=sel?('0 0 7px '+col.h):'none';
+          const clash=col.h&&/^#[0-9a-f]{6}$/i.test(col.h)&&colorDist(col.h,oppColor)<150;
+          if(clash)return '<div title="Zu ähnlich wie die Farbe des Gegners" style="width:26px;height:26px;border-radius:50%;background:'+col.h+';border:2.5px solid transparent;opacity:.25;cursor:not-allowed"></div>';
           return '<div onclick="window._mpSetColor(\''+k+'\')" style="width:26px;height:26px;border-radius:50%;background:'+col.h+';border:2.5px solid '+(sel?'#fff':'transparent')+';cursor:pointer;box-shadow:'+shadow+'"></div>';}).join('')}
       </div>
       <div style="display:flex;gap:8px">
@@ -6414,6 +6966,7 @@ function settled(){
 // ════════════════════════════════════════════════════════
 function onGoal(scorer){
   if(G.goalFreeze>0||G.over)return;
+  if(G.training){_trainGoal(scorer);return;}
   G.goalFreeze=2.8;
   if(isOnline&&!isHost){
     // Guest: same physical effect as the host (keeps simulations identical);
@@ -6507,6 +7060,20 @@ function endGame(w){
   ovTitle.textContent=title;
   ovTitle.style.color=winColor;
   ovSub.textContent=sub;
+  // Online: Bilanz gegen diesen Freund + Revanche-Status
+  let info=document.getElementById('ov-rematch');
+  if(!info){info=document.createElement('p');info.id='ov-rematch';info.style.cssText='color:#f5c842;font-size:.85em;margin:6px 0 0;min-height:1em';ovSub.after(info);}
+  let fl=document.getElementById('ov-friend');
+  if(!fl){fl=document.createElement('p');fl.id='ov-friend';fl.style.cssText='color:rgba(255,255,255,.55);font-size:.75em;margin:6px 0 10px';ovSub.after(fl);}
+  info.textContent='';fl.innerHTML='';
+  if(isOnline){
+    clearResume();
+    if(!G._friendRecorded){
+      G._friendRecorded=true;
+      const mine=myTeam==='red'?G.scoreRed:G.scoreBlue,theirs=myTeam==='red'?G.scoreBlue:G.scoreRed;
+      fl.innerHTML=friendLine(friendRecord(opponentName,mine,theirs));
+    } else fl.innerHTML=friendLine(friendGet(opponentName));
+  }
 
   // Color the overlay box border with winner's color
   const ovBox=document.querySelector('#ov-win .ov-box');
@@ -6529,10 +7096,12 @@ function endGame(w){
       setTimeout(()=>checkChallengeResult(true), 50);
     };
   } else {
-    rematchBtn.textContent='🔄 Nochmal';
+    rematchBtn.textContent=isOnline?'🔄 Revanche':'🔄 Nochmal';
+    rematchBtn.disabled=false;
     rematchBtn.onclick=rematch;
   }
   document.getElementById('ov-win').classList.add('on');
+  if(isOnline)_rmRender();
 
   const stats=G.stats||{red:{goals:0,ownGoals:0},blue:{goals:0,ownGoals:0}};
   const elapsed=G?G._elapsed||0:0;
@@ -6557,13 +7126,16 @@ function endGame(w){
 }
 
 function rematch(){
-  document.getElementById('ov-win').classList.remove('on');
-  if(isOnline&&isHost){hostStartGame();}
-  else if(isOnline&&!isHost){
+  if(isOnline){
+    if(NET.left||!netReady()){sysMsg('Gegner ist nicht mehr verbunden');return;}
+    _rm.me=true;
     peerSend({type:'rematch'});
-    sysMsg('Rematch angefragt… warte auf Host ⏳');
+    if(isHost&&_rm.opp){_rmReset();hostStartGame();return;}
+    _rmRender();
+    return;
   }
-  else{G=newGame();paused=false;updateHUD();}
+  document.getElementById('ov-win').classList.remove('on');
+  G=newGame();paused=false;updateHUD();
 }
 
 function turnTick(dt){
@@ -6571,6 +7143,7 @@ function turnTick(dt){
   if(G.shotFired||G.waitingSettle){
     if(settled()){
       G.shotFired=false;G.waitingSettle=false;
+      if(G.training){_trainSettled();return;}
       // Online: stop the last slow crawl so both sides start the next turn from one exact state
       if(isOnline&&isHost){G.discs.forEach(d=>{d.vx=0;d.vy=0;});G.ball.vx=0;G.ball.vy=0;}
       // Teleport any disc in goal at turn switch - with small delay
@@ -6959,7 +7532,7 @@ function draw(){
   if(clip){
     ctx.save();
     ctx.clip(clip);
-    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs();drawSling();drawBotCountdown();}
+    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs();drawSling();drawTrainTip();drawBotCountdown();}
     ctx.restore();
     ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3.5*DPR;
     ctx.stroke(clip);
@@ -6969,7 +7542,7 @@ function draw(){
     drawKickoffBarrier();
     // Scores + time — drawn before discs so players appear on top
     if(G) drawFieldScoresScreen();
-    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs(false);drawSling();drawBotCountdown();}
+    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs(false);drawSling();drawTrainTip();drawBotCountdown();}
     drawGoalParticles();
   }
 
@@ -6982,7 +7555,7 @@ function draw(){
 
 function drawFallback(){
   drawGrassStripes();drawField(false);
-  if(G){drawObstacles();drawDiscs();drawSling();}
+  if(G){drawObstacles();drawDiscs();drawSling();drawTrainTip();}
     drawParticles();
 }
 
@@ -8151,8 +8724,11 @@ function togglePause(){
 }
 
 function launchGame(seed){
+  // Teams immer klar unterscheidbar (Gast/Bot/2. Team weicht aus)
+  resolveColorClash();
   // Reset bot state first
-  _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];_botTurnElapsed=0;_botTurnTotalTime=0;
+  _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];_botTurnElapsed=0;_botTurnTotalTime=0;_botSpec=null;
+  _rmReset();
   // Switch to game screen FIRST before anything else
   showScr('s-game');
   resizeCanvas();
@@ -8260,7 +8836,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 (function(){
   try{
     const q=new URLSearchParams(location.search).get('join');
-    if(!q)return;
+    if(!q){setTimeout(offerResume,500);return;}
     const code=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     history.replaceState(null,'',location.pathname);
     if(code.length>=4)setTimeout(()=>showJoin(code),300);
