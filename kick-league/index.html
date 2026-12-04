@@ -162,6 +162,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <button class="btn" onclick="showSettings()" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:1em;padding:14px;letter-spacing:2px">
         👥 LOKAL SPIELEN
       </button>
+      <button class="btn" onclick="showTraining()" style="background:rgba(80,200,255,.08);border:1px solid rgba(80,200,255,.35);color:#7fd8ff;font-size:1em;padding:14px;letter-spacing:2px">
+        🎯 TRAINING
+      </button>
       <button class="btn" onclick="location.href='../'" style="background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:.85em;padding:9px;letter-spacing:2px;order:99">
         🎮 ALLE SPIELE
       </button>
@@ -958,6 +961,205 @@ function shareInvite(){
 }
 
 
+// ══ TRAININGSZENTRUM ══
+// Feste Spielsituationen: Rot schießt aufs obere Tor, Blau steht nur im Weg.
+// par = Schüsse für 3 Sterne; es gibt par+2 Versuche.
+const DRILLS=[
+  {cat:'Grundlagen',name:'Elfmeter',desc:'Der Ball liegt vor dem Tor. Einfach rein damit!',par:1,
+    red:[[180,235]],blue:[],ball:[180,140]},
+  {cat:'Grundlagen',name:'Schräg',desc:'Triff den Ball seitlich, damit er ins Tor abprallt.',par:1,
+    red:[[70,260]],blue:[],ball:[115,175]},
+  {cat:'Grundlagen',name:'Weitschuss',desc:'Von weit hinten — volle Kraft.',par:1,
+    red:[[180,505]],blue:[],ball:[180,420]},
+  {cat:'Grundlagen',name:'Auswahl',desc:'Mehrere Scheiben — welche hat den besten Winkel?',par:1,
+    red:[[60,330],[180,380],[300,250]],blue:[[180,230]],ball:[240,170]},
+  {cat:'Technik',name:'Am Verteidiger vorbei',desc:'Ein Verteidiger steht direkt in der Schusslinie.',par:1,
+    red:[[100,320]],blue:[[180,120]],ball:[180,240]},
+  {cat:'Technik',name:'Torwart',desc:'Der Torwart deckt die Mitte. Ziel auf die Ecken.',par:1,
+    red:[[105,270]],blue:[[180,22]],ball:[135,190]},
+  {cat:'Technik',name:'Bande',desc:'Der direkte Weg ist zu. Spiel über die Bande!',par:1,
+    red:[[140,440]],blue:[[120,190],[170,175],[220,190],[260,215]],ball:[75,330]},
+  {cat:'Technik',name:'Aus der Ecke',desc:'Der Ball klebt in der Ecke.',par:2,
+    red:[[70,120]],blue:[[180,25]],ball:[28,45]},
+  {cat:'Taktik',name:'Doppelpass',desc:'Leg dir den Ball mit der ersten Scheibe auf.',par:2,
+    red:[[60,600],[250,330]],blue:[[180,140],[110,250]],ball:[80,520]},
+  {cat:'Taktik',name:'Die Mauer',desc:'Vier Verteidiger bilden eine Mauer. Über die Bande geht was!',par:1,
+    red:[[180,360],[90,420],[270,420]],blue:[[118,120],[152,112],[208,112],[242,120]],ball:[180,270]},
+  {cat:'Taktik',name:'Konter',desc:'Ball in der eigenen Hälfte — schnell nach vorn!',par:2,
+    red:[[180,610],[90,450],[280,380]],blue:[[120,300],[240,260],[180,150],[180,40]],ball:[180,560]},
+  {cat:'Meister',name:'Abwehrbollwerk',desc:'Fünf Verteidiger. Finde die Lücke.',par:2,
+    red:[[60,560],[180,590],[300,560],[110,440],[250,440]],
+    blue:[[180,30],[110,110],[250,110],[150,220],[230,230]],ball:[180,380]},
+];
+let _trainCfgBak=null;
+function _trainProgress(){try{return JSON.parse(localStorage.getItem('klTraining')||'{}')||{};}catch(e){return{};}}
+function _trainStarsStr(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
+function showTraining(){
+  document.getElementById('train-list')?.remove();
+  const prog=_trainProgress();
+  const total=DRILLS.reduce((a,d,i)=>a+(prog[i]||0),0);
+  const ov=document.createElement('div');ov.id='train-list';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(4,10,6,.97);z-index:9990;overflow-y:auto;padding:22px 14px 40px';
+  let html=`<div style="max-width:420px;margin:0 auto;text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8em;color:#fff;letter-spacing:4px">🎯 TRAININGSZENTRUM</div>
+    <div style="color:#f5c842;font-size:.85em;margin:2px 0 16px">${total} / ${DRILLS.length*3} ★</div>`;
+  let cat='';
+  DRILLS.forEach((d,i)=>{
+    if(d.cat!==cat){cat=d.cat;html+=`<div style="text-align:left;color:rgba(255,255,255,.4);font-size:.7em;letter-spacing:2px;margin:14px 4px 6px">${cat.toUpperCase()}</div>`;}
+    const st=prog[i]||0;
+    html+=`<button data-i="${i}" style="display:flex;width:100%;align-items:center;gap:10px;background:rgba(255,255,255,${st?'.07':'.04'});border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;margin-bottom:6px;cursor:pointer;color:#fff;text-align:left">
+      <span style="font-family:'Bebas Neue',sans-serif;font-size:1.2em;color:rgba(255,255,255,.35);width:22px">${i+1}</span>
+      <span style="flex:1"><b style="font-weight:600">${d.name}</b><br><span style="font-size:.72em;color:rgba(255,255,255,.45)">${d.desc}</span></span>
+      <span style="color:#f5c842;font-size:.9em;white-space:nowrap">${_trainStarsStr(st)}</span></button>`;
+  });
+  html+=`<button id="train-close" class="btn btn-ghost" style="width:100%;margin-top:14px">← Zurück</button></div>`;
+  ov.innerHTML=html;
+  ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ov.remove();startDrill(+b.dataset.i);});
+  ov.querySelector('#train-close').onclick=()=>ov.remove();
+  document.body.appendChild(ov);
+}
+function startDrill(i){
+  const dr=DRILLS[i];if(!dr)return;
+  if(!_trainCfgBak)_trainCfgBak=JSON.parse(JSON.stringify(CFG));
+  Object.assign(CFG,{mode:'goals',goalLimit:99,timeLimit:0,turnTime:0,fouls:false,obstacles:0,
+    fieldShape:'rect',captain:false,movingObs:false,goldenGoal:false,n:5});
+  botDifficulty=null;isOnline=false;isHost=false;myTeam=null;_currentChallenge=null;_rankedMatchActive=false;
+  launchGame();
+  const R=16;
+  const discs=[];
+  dr.red.forEach((p,k)=>discs.push(mkDisc(p[0],p[1],R,'red',k)));
+  dr.blue.forEach((p,k)=>{const d=mkDisc(p[0],p[1],R,'blue',k);d.canShoot=false;discs.push(d);});
+  G.discs=discs;
+  G.ball.x=dr.ball[0];G.ball.y=dr.ball[1];G.ball.vx=0;G.ball.vy=0;
+  G.kickoffBarrier=false;G.activeTurn='red';G.turnLeft=Infinity;G.timeLeft=Infinity;
+  G.training={i,shots:dr.par+2,used:0,done:false,tip:null,tipUsed:false};
+  const sb=document.getElementById('ov-settings-btn');if(sb)sb.style.display='none';
+  _trainBadge();updateHUD();
+}
+function _trainBadge(){
+  let el=document.getElementById('train-badge');
+  if(!G||!G.training){if(el)el.remove();return;}
+  if(!el){
+    el=document.createElement('div');el.id='train-badge';
+    el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(50px + env(safe-area-inset-top,0px));z-index:60;display:flex;gap:6px;align-items:center;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px 8px;font:600 13px "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap';
+    document.body.appendChild(el);
+  }
+  const t=G.training,dr=DRILLS[t.i],left=t.shots-t.used;
+  el.innerHTML=`<span style="padding:0 4px">🎯 ${dr.name}</span>
+    <span style="color:${left<=1?'#ff8866':'#7dff8a'};padding:0 4px">Schüsse ${left}/${t.shots}</span>
+    <button id="tb-tip" style="background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.5);color:#f5c842;border-radius:9px;padding:4px 8px;cursor:pointer">💡 Tipp</button>
+    <button id="tb-re" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:9px;padding:4px 8px;cursor:pointer">↺</button>`;
+  el.querySelector('#tb-tip').onclick=_trainShowTip;
+  el.querySelector('#tb-re').onclick=()=>startDrill(t.i);
+}
+// Search a solution for red (top goal) with the real physics
+function _trainFindTip(){
+  const start=_worldBodies(),ball=G.ball;
+  let best=null,bestScore=-Infinity;
+  start.forEach((b,si)=>{
+    if(b.isBall||b.team!=='red')return;
+    const d=b.ref;if(!d.canShoot)return;
+    const dx=ball.x-d.x,dy=ball.y-d.y,dl=Math.hypot(dx,dy);if(dl<1)return;
+    const base=Math.atan2(dy,dx),half=Math.asin(Math.min(1,(d.r+ball.r)/dl))*0.97;
+    for(const pw of [1,0.8,0.62,0.45]){
+      const v=SHOOT_BASE*CFG.speedMult*pw;
+      for(let k=0;k<=60;k++){
+        const a=base-half+2*half*k/60,vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+        const r=_simBodies(start,si,vx,vy,400,null,false);
+        if(r.goal&&r.goalTeam==='red')continue; // own goal (bottom)
+        let sc;
+        if(r.goal&&r.goalTeam==='blue')sc=100000-r.step-Math.abs(r.bx-FW/2)*0.5+pw*10;
+        else if(!r.hit)continue;
+        else{ // no goal: leave the ball close to the top goal, in front of a red disc
+          const gd=Math.hypot(r.bx-FW/2,r.by);sc=-gd;
+        }
+        if(sc>bestScore){bestScore=sc;best={si,vx,vy,goal:!!(r.goal&&r.goalTeam==='blue'),d};}
+      }
+    }
+  });
+  if(!best)return null;
+  const rec=[];_simBodies(start,best.si,best.vx,best.vy,400,null,false,rec);
+  best.path=rec;return best;
+}
+function _trainShowTip(){
+  if(!G||!G.training||G.shotFired||G.waitingSettle||G.training.done)return;
+  const tip=_trainFindTip();
+  if(!tip){sysMsg('Kein Tipp gefunden');return;}
+  G.training.tip=tip;G.training.tipUsed=true;
+  sysMsg(tip.goal?'💡 Bis zum gelben Punkt zurückziehen — Tor! (mit Tipp max. 1 ★)':'💡 Kein direktes Tor — so legst du dir den Ball auf (mit Tipp max. 1 ★)');
+}
+function drawTrainTip(){
+  const tip=G&&G.training&&G.training.tip;if(!tip||G.shotFired)return;
+  const p=tip.path;
+  ctx.save();
+  // shooter: arrow in shot direction
+  const d=tip.d,sp=Math.hypot(tip.vx,tip.vy),ux=tip.vx/sp,uy=tip.vy/sp;
+  ctx.strokeStyle='rgba(245,200,66,.95)';ctx.lineWidth=3*DPR;ctx.lineCap='round';
+  const L=8+62*Math.min(1,sp/(SHOOT_BASE*CFG.speedMult)); // drag distance for this power
+  ctx.beginPath();ctx.moveTo(px(d.x),py(d.y));ctx.lineTo(px(d.x-ux*L),py(d.y-uy*L));ctx.stroke();
+  ctx.beginPath();ctx.arc(px(d.x-ux*L),py(d.y-uy*L),5*DPR,0,Math.PI*2);ctx.fillStyle='rgba(245,200,66,.95)';ctx.fill(); // pull back to here
+  ctx.setLineDash([4*DPR,5*DPR]);ctx.strokeStyle='rgba(255,220,0,.5)';ctx.lineWidth=2*DPR;
+  ctx.beginPath();ctx.moveTo(px(p[2]),py(p[3]));for(let i=4;i<p.length;i+=4)ctx.lineTo(px(p[i+2]),py(p[i+3]));ctx.stroke();
+  ctx.setLineDash([]);ctx.strokeStyle='rgba(0,220,255,.85)';ctx.lineWidth=2.5*DPR;
+  ctx.beginPath();ctx.moveTo(px(p[0]),py(p[1]));for(let i=4;i<p.length;i+=4)ctx.lineTo(px(p[i]),py(p[i+1]));ctx.stroke();
+  ctx.restore();
+}
+function _trainSettled(){
+  const t=G.training;if(!t||t.done)return;
+  t.used++;t.tip=null;
+  if(t.used>=t.shots){_trainResult(false,'Keine Schüsse mehr');return;}
+  G.activeTurn='red';G.turnLeft=Infinity;
+  G.discs.forEach(d=>{if(d.team==='red'){d.canShoot=true;d.cooldown=0;}});
+  _shooter=null;_trainBadge();updateHUD();
+}
+function _trainGoal(scorer){
+  const t=G.training;if(t.done)return;
+  G.goalFreeze=99;G.ball.vx*=0.3;G.ball.vy*=0.3;
+  t.used++;
+  if(scorer==='red'){
+    goalFlash('red',false);
+    if(selectedGoalFx&&selectedGoalFx!=='none')spawnGoalExplosion('red');
+    setTimeout(()=>_trainResult(true),1300);
+  } else setTimeout(()=>_trainResult(false,'Eigentor!'),900);
+}
+function _trainResult(ok,why){
+  const t=G&&G.training;if(!t||t.done)return;
+  t.done=true;
+  const dr=DRILLS[t.i];
+  let stars=0,coins=0;
+  if(ok){
+    stars=t.used<=dr.par?3:t.used<=dr.par+1?2:1;
+    if(t.tipUsed)stars=1;
+    const prog=_trainProgress(),old=prog[t.i]||0;
+    if(stars>old){coins=(stars-old)*15;prog[t.i]=stars;localStorage.setItem('klTraining',JSON.stringify(prog));addCoins(coins);}
+  }
+  const next=DRILLS[t.i+1];
+  const ov=document.createElement('div');ov.id='train-res';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9991;display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML=`<div style="background:linear-gradient(150deg,#182818,#0a120a);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px 20px;width:min(300px,88vw);text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.7em;letter-spacing:3px;color:${ok?'#7dff8a':'#ff8866'}">${ok?'✅ GESCHAFFT!':'❌ '+why}</div>
+    ${ok?`<div style="font-size:2em;color:#f5c842;margin:6px 0">${_trainStarsStr(stars)}</div>
+      <div style="color:rgba(255,255,255,.55);font-size:.8em">${t.used} ${t.used===1?'Schuss':'Schüsse'} · 3 ★ mit ${dr.par}${t.tipUsed?' · mit Tipp':''}</div>
+      ${coins?`<div style="color:#f5c842;font-size:.85em;margin-top:4px">+${coins} 🪙</div>`:''}`:''}
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px">
+      ${ok&&next?'<button class="btn btn-gold" data-a="next">▶ Nächste Übung</button>':''}
+      <button class="btn ${ok&&next?'btn-ghost':'btn-gold'}" data-a="again">↺ Nochmal</button>
+      <button class="btn btn-ghost" data-a="list">🎯 Übersicht</button></div></div>`;
+  ov.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    ov.remove();const a=b.dataset.a;
+    if(a==='next')startDrill(t.i+1);
+    else if(a==='again')startDrill(t.i);
+    else{goMenu();showTraining();}
+  });
+  document.body.appendChild(ov);
+}
+function _trainExit(){
+  document.getElementById('train-badge')?.remove();
+  document.getElementById('train-res')?.remove();
+  if(_trainCfgBak){Object.assign(CFG,_trainCfgBak);_trainCfgBak=null;}
+  if(G)G.training=null;
+}
+
 // ══ Bilanz gegen Freunde (online) ══
 function _friendsLoad(){try{return JSON.parse(localStorage.getItem('klFriends')||'{}')||{};}catch(e){return{};}}
 function _friendKey(n){return cleanName(n).toLowerCase();}
@@ -1331,7 +1533,7 @@ function goMenu(){
     setTimeout(()=>sysMsg(`Aufgegeben: ${rpDelta} RP`),300);
   }
   if(isOnline&&netReady()){try{peerSend({type:'left'});}catch(e){}}
-  clearResume();_rmReset();
+  clearResume();_rmReset();_trainExit();
   isOnline=false;myTeam=null;isHost=false;
   _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];
   _rankedMatchActive=false;
@@ -2513,7 +2715,7 @@ function _worldBodies(){
 }
 // Simulate a shot of body `si` with (vx,vy) from `start` (positions optionally
 // overridden by `pos` = [x0,y0,x1,y1,…]). Returns outcome + end positions.
-function _simBodies(start,si,vx,vy,steps,pos,barrier){
+function _simBodies(start,si,vx,vy,steps,pos,barrier,rec){
   const n=start.length,all=new Array(n);
   for(let i=0;i<n;i++){
     const s=start[i];
@@ -2535,6 +2737,7 @@ function _simBodies(start,si,vx,vy,steps,pos,barrier){
   for(;s<steps;s++){
     if(CFG.movingObs)W._elapsed+=FIXED_DT;
     physCore(W,all,FIXED_DT,H);
+    if(rec&&(s&1)===0)rec.push(ball.x,ball.y,shooter.x,shooter.y);
     const inX=ball.x>GOAL_X0&&ball.x<GOAL_X1;
     if(hit&&ball.y>FH*0.6){
       const nx=ball.x<GOAL_X0?GOAL_X0-ball.x:ball.x>GOAL_X1?ball.x-GOAL_X1:0,ny=FH-ball.y;
@@ -6763,6 +6966,7 @@ function settled(){
 // ════════════════════════════════════════════════════════
 function onGoal(scorer){
   if(G.goalFreeze>0||G.over)return;
+  if(G.training){_trainGoal(scorer);return;}
   G.goalFreeze=2.8;
   if(isOnline&&!isHost){
     // Guest: same physical effect as the host (keeps simulations identical);
@@ -6939,6 +7143,7 @@ function turnTick(dt){
   if(G.shotFired||G.waitingSettle){
     if(settled()){
       G.shotFired=false;G.waitingSettle=false;
+      if(G.training){_trainSettled();return;}
       // Online: stop the last slow crawl so both sides start the next turn from one exact state
       if(isOnline&&isHost){G.discs.forEach(d=>{d.vx=0;d.vy=0;});G.ball.vx=0;G.ball.vy=0;}
       // Teleport any disc in goal at turn switch - with small delay
@@ -7327,7 +7532,7 @@ function draw(){
   if(clip){
     ctx.save();
     ctx.clip(clip);
-    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs();drawSling();drawBotCountdown();}
+    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs();drawSling();drawTrainTip();drawBotCountdown();}
     ctx.restore();
     ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3.5*DPR;
     ctx.stroke(clip);
@@ -7337,7 +7542,7 @@ function draw(){
     drawKickoffBarrier();
     // Scores + time — drawn before discs so players appear on top
     if(G) drawFieldScoresScreen();
-    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs(false);drawSling();drawBotCountdown();}
+    if(G){drawObstacles();if(!isOnline||isHost)drawParticles();drawDiscs(false);drawSling();drawTrainTip();drawBotCountdown();}
     drawGoalParticles();
   }
 
@@ -7350,7 +7555,7 @@ function draw(){
 
 function drawFallback(){
   drawGrassStripes();drawField(false);
-  if(G){drawObstacles();drawDiscs();drawSling();}
+  if(G){drawObstacles();drawDiscs();drawSling();drawTrainTip();}
     drawParticles();
 }
 

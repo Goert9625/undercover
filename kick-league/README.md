@@ -2,7 +2,7 @@
 
 Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
 (eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
-Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v6`) erhöhen.
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v7`) erhöhen.
 
 ## Online gegen Freunde
 
@@ -53,6 +53,18 @@ CERT=fullchain.pem KEY=privkey.pem node relay.js   # wss:// (für https-Seiten n
 Nur nötig, falls die Direktverbindung in einem Netz nicht klappt. Im Spiel einmal
 `index.html?server=wss://dein-server:3002` öffnen (`?server=off` schaltet ihn wieder ab). Die Adresse
 wird auf dem Gerät gespeichert, dann wird Server und Direktverbindung gleichzeitig versucht. Der Server hält Räume nach einem Verbindungsabbruch 2 Minuten offen.
+
+## 🎯 Trainingszentrum
+
+12 feste Spielsituationen in vier Stufen (Grundlagen, Technik, Taktik, Meister): Elfmeter,
+Weitschuss, Torwart, Bande, Mauer, Doppelpass, Konter … Rot spielt allein aufs obere Tor,
+die blauen Verteidiger stehen nur im Weg. Fouls sind aus.
+
+- Pro Übung gibt es „Par“ + 2 Schüsse. Tor mit Par-Schüssen = ★★★, einer mehr = ★★, sonst ★.
+  Jeder neue Stern bringt 15 🪙.
+- **💡 Tipp**: Die KI rechnet mit der echten Physik eine Lösung aus und zeichnet sie ein
+  (bis zum gelben Punkt zurückziehen). Mit Tipp gibt es höchstens ★.
+- Jede Übung wurde mit dem Löser geprüft: Alle sind in der Par-Anzahl lösbar.
 
 ## Bot-KI
 
