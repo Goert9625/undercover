@@ -832,7 +832,7 @@ function netStop(){
   if(NET.conn){try{NET.conn.close();}catch(e){}}
   if(NET.peer){try{NET.peer.destroy();}catch(e){}}
   NET.conn=null;NET.peer=null;NET.mode=null;NET.joined=false;NET.lost=false;NET.rtt=0;
-  NET.relay='idle';NET.p2p='idle';NET._joinedShown=false;
+  NET.relay='idle';NET.p2p='idle';NET._joinedShown=false;NET.left=false;
   updateNetBadge();
 }
 
@@ -856,9 +856,9 @@ function p2pHost(code){
       NET.p2p='fail';lobbyStatus();
       if(e&&e.type==='unavailable-id')setStatus('lc','⏳ Raum-Code noch belegt — versuche erneut…');
       // No server needed: just keep trying to register while we wait for the guest
-      setTimeout(()=>{if(NET.code===code&&isHost&&!NET.joined&&NET.peer===peer)p2pHost(code);},4000);
+      setTimeout(()=>{if(NET.code===code&&isHost&&(!NET.joined||NET.lost)&&NET.peer===peer)p2pHost(code);},4000);
     });
-  }).catch(()=>{NET.p2p='fail';lobbyStatus();setTimeout(()=>{if(NET.code===code&&isHost&&!NET.joined)p2pHost(code);},4000);});
+  }).catch(()=>{NET.p2p='fail';lobbyStatus();setTimeout(()=>{if(NET.code===code&&isHost&&(!NET.joined||NET.lost))p2pHost(code);},4000);});
 }
 
 // Guest: open a direct connection to the host of this room
@@ -900,7 +900,7 @@ function netConnectionLost(){
   NET.reconnUntil=Date.now()+120000;
   const attempt=()=>{
     if(!NET.lost||!isOnline){clearInterval(NET.reconnTimer);return;}
-    if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);sysMsg('❌ Verbindung verloren');return;}
+    if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);clearResume();sysMsg('❌ Verbindung verloren');return;}
     // Way back 1: relay server (if our own socket dropped)
     if(WS_URL&&!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
     // Way back 2: direct connection (the host keeps listening, the guest dials)
@@ -958,6 +958,133 @@ function shareInvite(){
 }
 
 
+// ══ Bilanz gegen Freunde (online) ══
+function _friendsLoad(){try{return JSON.parse(localStorage.getItem('klFriends')||'{}')||{};}catch(e){return{};}}
+function _friendKey(n){return cleanName(n).toLowerCase();}
+function friendRecord(name,myGoals,oppGoals){
+  const k=_friendKey(name);if(!k)return null;
+  const all=_friendsLoad();
+  const f=all[k]||{name:cleanName(name),w:0,d:0,l:0,gf:0,ga:0,streak:0,best:0,last:0};
+  f.name=cleanName(name);
+  if(myGoals>oppGoals){f.w++;f.streak=f.streak>0?f.streak+1:1;}
+  else if(myGoals<oppGoals){f.l++;f.streak=f.streak<0?f.streak-1:-1;}
+  else{f.d++;f.streak=0;}
+  if(f.streak>f.best)f.best=f.streak;
+  f.gf+=myGoals;f.ga+=oppGoals;f.last=Date.now();
+  all[k]=f;
+  try{localStorage.setItem('klFriends',JSON.stringify(all));}catch(e){}
+  return f;
+}
+function friendGet(name){return _friendsLoad()[_friendKey(name)]||null;}
+function friendLine(f){
+  if(!f)return '';
+  const st=f.streak>=2?` · 🔥 ${f.streak} Siege in Folge`:f.streak<=-2?` · ${-f.streak} Niederlagen in Folge`:'';
+  return `Bilanz gegen ${escHtml(f.name)}: ${f.w} S · ${f.d} U · ${f.l} N · Tore ${f.gf}:${f.ga}${st}`;
+}
+function showFriendStats(){
+  const list=Object.values(_friendsLoad()).sort((a,b)=>b.last-a.last);
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9995;display:flex;align-items:center;justify-content:center;padding:16px';
+  const rows=list.length?list.map(f=>{
+    const n=f.w+f.d+f.l,pct=n?Math.round(f.w/n*100):0;
+    const st=f.streak>=2?`🔥${f.streak}`:f.streak<=-2?`❄${-f.streak}`:'';
+    return `<tr><td style="text-align:left;padding:6px 4px;color:#fff">${escHtml(f.name)} <span style="color:#f5c842">${st}</span></td>
+      <td>${n}</td><td style="color:#7dff8a">${f.w}</td><td>${f.d}</td><td style="color:#ff8866">${f.l}</td>
+      <td>${f.gf}:${f.ga}</td><td>${pct}%</td><td>${f.best>=2?f.best:'–'}</td></tr>`;}).join('')
+    :'<tr><td colspan="8" style="padding:18px;color:rgba(255,255,255,.4)">Noch keine Online-Spiele.</td></tr>';
+  ov.innerHTML=`<div style="background:#0d1f0f;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px 14px;width:min(460px,96vw);max-height:86vh;overflow:auto;text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.4em;color:#fff;letter-spacing:3px;margin-bottom:12px">📊 BILANZ GEGEN FREUNDE</div>
+    <table style="width:100%;border-collapse:collapse;font-size:.8em;color:rgba(255,255,255,.75)">
+      <tr style="color:rgba(255,255,255,.4);font-size:.85em"><th style="text-align:left">Gegner</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Quote</th><th title="Längste Siegesserie">Serie</th></tr>
+      ${rows}</table>
+    <button class="btn btn-ghost" style="margin-top:14px;width:100%">Schließen</button></div>`;
+  ov.querySelector('button').onclick=()=>ov.remove();
+  ov.onclick=e=>{if(e.target===ov)ov.remove();};
+  document.body.appendChild(ov);
+}
+
+// ══ Revanche ══
+const _rm={me:false,opp:false};
+function _rmReset(){_rm.me=false;_rm.opp=false;}
+function _rmRender(){
+  const btn=document.getElementById('btn-rematch');
+  const ov=document.getElementById('ov-win');
+  if(!btn||!isOnline||!ov||!ov.classList.contains('on'))return;
+  const info=document.getElementById('ov-rematch');
+  if(NET.left){btn.style.display='none';if(info)info.textContent='🚪 '+opponentName+' hat das Spiel verlassen.';return;}
+  btn.style.display='flex';
+  if(_rm.me&&!_rm.opp){btn.textContent='⏳ Warte auf '+opponentName+'…';btn.disabled=true;}
+  else if(_rm.opp&&!_rm.me){btn.textContent='✅ Revanche annehmen';btn.disabled=false;}
+  else{btn.textContent='🔄 Revanche';btn.disabled=false;}
+  if(info)info.textContent=_rm.opp&&!_rm.me?'⚔️ '+opponentName+' will eine Revanche!':'';
+}
+function onRematchMsg(){
+  _rm.opp=true;
+  if(isHost&&_rm.me){_rmReset();hostStartGame();return;}
+  _rmRender();
+  if(!document.getElementById('ov-win').classList.contains('on'))sysMsg('⚔️ '+opponentName+' will eine Revanche!');
+}
+
+// ══ Fortsetzen nach dem Neuladen ══
+const RESUME_KEY='klResume';
+let _netStartMsg=null; // 'start' message of the running online match
+function saveResume(){
+  try{
+    if(!isOnline||!G||G.over||!NET.code||!_netStartMsg)return;
+    const r={code:NET.code,host:isHost,opp:opponentName,start:_netStartMsg,t:Date.now(),
+      cr:teamColorRed,cb:teamColorBlue,skin:selectedSkin,oskin:window._opponentSkin||null};
+    if(isHost)r.st={b:_bodies(),gf:G.goalFreeze,el:G._elapsed||0,m:_netMeta(),ob:G.obstacles,stats:G.stats};
+    localStorage.setItem(RESUME_KEY,JSON.stringify(r));
+  }catch(e){}
+}
+function clearResume(){try{localStorage.removeItem(RESUME_KEY);}catch(e){}}
+setInterval(saveResume,2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveResume();});
+window.addEventListener('pagehide',saveResume);
+function offerResume(){
+  let r=null;try{r=JSON.parse(localStorage.getItem(RESUME_KEY)||'null');}catch(e){}
+  if(!r||!r.start||!r.code||Date.now()-r.t>110000){clearResume();return;}
+  if(!localStorage.getItem('soccerName'))return;
+  const sc=r.st&&r.st.m?`${r.st.m.sr}:${r.st.m.sb}`:'';
+  const ov=document.createElement('div');ov.id='resume-ov';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9996;display:flex;align-items:center;justify-content:center;padding:20px';
+  ov.innerHTML=`<div style="background:#0d1f0f;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:24px 20px;width:min(300px,88vw);text-align:center">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.3em;color:#fff;letter-spacing:2px;margin-bottom:8px">⚡ SPIEL LÄUFT NOCH</div>
+    <div style="font-size:.85em;color:rgba(255,255,255,.6);margin-bottom:18px">Online gegen <b style="color:#fff">${escHtml(cleanName(r.opp)||'Gegner')}</b>${sc?' · Stand '+sc:''}<br>Weiterspielen?</div>
+    <button class="btn btn-gold" style="width:100%;margin-bottom:8px">▶ Fortsetzen</button>
+    <button class="btn btn-ghost" style="width:100%">Verwerfen</button></div>`;
+  const [b1,b2]=ov.querySelectorAll('button');
+  b1.onclick=()=>{ov.remove();resumeMatch(r);};
+  b2.onclick=()=>{ov.remove();clearResume();};
+  document.body.appendChild(ov);
+}
+function resumeMatch(r){
+  const msg=r.start;
+  Object.assign(CFG,msg.cfg);if(CFG.n<2)CFG.n=5;
+  botDifficulty=null;_currentChallenge=null;_rankedMatchActive=false;
+  isOnline=true;isHost=!!r.host;myTeam=isHost?'red':'blue';
+  opponentName=cleanName(r.opp)||'Gegner';
+  if(r.cr){ensureColorInTeamColors(r.cr);teamColorRed=r.cr;}
+  if(r.cb){ensureColorInTeamColors(r.cb);teamColorBlue=r.cb;}
+  if(r.skin)selectedSkin=r.skin;
+  window._opponentSkin=r.oskin||null;
+  if(msg.field)selectedField=msg.field;
+  if(msg.bg)selectedBg=msg.bg;
+  netStop();NET.code=r.code;NET.left=false;_netStartMsg=msg;
+  launchGame(msg.seed||0);
+  if(isHost&&r.st){
+    _applyMeta(r.st.m);
+    if(r.st.ob)G.obstacles=r.st.ob.map(o=>Object.assign({},o));
+    _loadState(r.st.b,r.st.gf,r.st.el);
+    if(r.st.stats)G.stats=r.st.stats;
+    updateHUD();
+  }
+  NET.joined=true;netWatch();
+  if(isHost)p2pHost(NET.code);
+  netConnectionLost(); // pause; the guest dials, the host listens — until both are back
+  sysMsg('🔄 Verbinde wieder mit '+opponentName+'…');
+}
+
 function handlePeerMsg(msg){
   switch(msg.type){
     case 'start':
@@ -975,6 +1102,7 @@ function handlePeerMsg(msg){
       if(msg.hostSkin) window._opponentSkin=msg.hostSkin;
       if(msg.field) selectedField=msg.field;
       if(msg.bg) selectedBg=msg.bg;
+      _netStartMsg=msg;NET.left=false;
       showOnlineVS(opponentName, playerName, msg.cfg, ()=>{
         launchGame(msg.seed||0);
         sendName();
@@ -1008,7 +1136,8 @@ function handlePeerMsg(msg){
       if(!G){
         const oppEl=document.getElementById('lc-opp-name');
         if(oppEl) oppEl.textContent=opponentName;
-        setStatus('lc',`🟢 ${opponentName} verbunden!`);
+        const fr=friendGet(opponentName);
+        setStatus('lc',`🟢 ${opponentName} verbunden!`+(fr?` (Bilanz ${fr.w}:${fr.l})`:''));
       }
       break;
     case 'color':
@@ -1068,7 +1197,12 @@ function handlePeerMsg(msg){
       }
       break;
     case 'rematch':
-      if(isHost) hostStartGame();
+      onRematchMsg();
+      break;
+    case 'left':
+      NET.left=true;clearResume();
+      if(G&&G.over)_rmRender();
+      else sysMsg('🚪 '+opponentName+' hat das Spiel verlassen');
       break;
   }
 }
@@ -1196,6 +1330,8 @@ function goMenu(){
     // Show brief forfeit message before going to menu
     setTimeout(()=>sysMsg(`Aufgegeben: ${rpDelta} RP`),300);
   }
+  if(isOnline&&netReady()){try{peerSend({type:'left'});}catch(e){}}
+  clearResume();_rmReset();
   isOnline=false;myTeam=null;isHost=false;
   _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];
   _rankedMatchActive=false;
@@ -1222,7 +1358,10 @@ function showOnlineModal(){
   const bc=document.createElement('button');
   bc.style.cssText='display:block;width:100%;margin-top:16px;background:none;border:none;color:rgba(255,255,255,.3);cursor:pointer;font-size:.75em';
   bc.textContent='Abbrechen';bc.onclick=()=>ov.remove();
-  box.appendChild(b1);box.appendChild(b2);box.appendChild(bc);
+  const b3=document.createElement('button');
+  b3.className='btn';b3.style.cssText='width:100%;margin-top:10px;background:none;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.75);padding:10px;font-size:.8em;letter-spacing:1px';
+  b3.textContent='📊 BILANZ GEGEN FREUNDE';b3.onclick=()=>{ov.remove();showFriendStats();};
+  box.appendChild(b1);box.appendChild(b2);box.appendChild(b3);box.appendChild(bc);
   ov.appendChild(box);
   ov.onclick=e=>{if(e.target===ov)ov.remove();};
   document.body.appendChild(ov);
@@ -1464,7 +1603,9 @@ function hostStartGame(){
   if(_msBgSel&&_msBgSel!=='none') selectedBg=_msBgSel;
   // Apply Mein Stadion disc skin for online
   if(_msDiscSel&&_msDiscSel!=='none') selectedSkin=_msDiscSel;
-  peerSend({type:'start',cfg:{...CFG},seed,hostName:playerName,colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin,field:selectedField,bg:selectedBg});
+  _netStartMsg={type:'start',cfg:{...CFG},seed,hostName:playerName,colorRed:teamColorRed,colorBlue:teamColorBlue,hostSkin:selectedSkin,field:selectedField,bg:selectedBg};
+  NET.left=false;
+  peerSend(_netStartMsg);
   wsSend({type:'game_started'});
   showOnlineVS(playerName, opponentName, CFG, ()=>{
     NETS.waitPeer=true;NETS.waitSince=performance.now();
@@ -6715,6 +6856,20 @@ function endGame(w){
   ovTitle.textContent=title;
   ovTitle.style.color=winColor;
   ovSub.textContent=sub;
+  // Online: Bilanz gegen diesen Freund + Revanche-Status
+  let info=document.getElementById('ov-rematch');
+  if(!info){info=document.createElement('p');info.id='ov-rematch';info.style.cssText='color:#f5c842;font-size:.85em;margin:6px 0 0;min-height:1em';ovSub.after(info);}
+  let fl=document.getElementById('ov-friend');
+  if(!fl){fl=document.createElement('p');fl.id='ov-friend';fl.style.cssText='color:rgba(255,255,255,.55);font-size:.75em;margin:6px 0 10px';ovSub.after(fl);}
+  info.textContent='';fl.innerHTML='';
+  if(isOnline){
+    clearResume();
+    if(!G._friendRecorded){
+      G._friendRecorded=true;
+      const mine=myTeam==='red'?G.scoreRed:G.scoreBlue,theirs=myTeam==='red'?G.scoreBlue:G.scoreRed;
+      fl.innerHTML=friendLine(friendRecord(opponentName,mine,theirs));
+    } else fl.innerHTML=friendLine(friendGet(opponentName));
+  }
 
   // Color the overlay box border with winner's color
   const ovBox=document.querySelector('#ov-win .ov-box');
@@ -6737,10 +6892,12 @@ function endGame(w){
       setTimeout(()=>checkChallengeResult(true), 50);
     };
   } else {
-    rematchBtn.textContent='🔄 Nochmal';
+    rematchBtn.textContent=isOnline?'🔄 Revanche':'🔄 Nochmal';
+    rematchBtn.disabled=false;
     rematchBtn.onclick=rematch;
   }
   document.getElementById('ov-win').classList.add('on');
+  if(isOnline)_rmRender();
 
   const stats=G.stats||{red:{goals:0,ownGoals:0},blue:{goals:0,ownGoals:0}};
   const elapsed=G?G._elapsed||0:0;
@@ -6765,13 +6922,16 @@ function endGame(w){
 }
 
 function rematch(){
-  document.getElementById('ov-win').classList.remove('on');
-  if(isOnline&&isHost){hostStartGame();}
-  else if(isOnline&&!isHost){
+  if(isOnline){
+    if(NET.left||!netReady()){sysMsg('Gegner ist nicht mehr verbunden');return;}
+    _rm.me=true;
     peerSend({type:'rematch'});
-    sysMsg('Rematch angefragt… warte auf Host ⏳');
+    if(isHost&&_rm.opp){_rmReset();hostStartGame();return;}
+    _rmRender();
+    return;
   }
-  else{G=newGame();paused=false;updateHUD();}
+  document.getElementById('ov-win').classList.remove('on');
+  G=newGame();paused=false;updateHUD();
 }
 
 function turnTick(dt){
@@ -8362,7 +8522,8 @@ function launchGame(seed){
   // Teams immer klar unterscheidbar (Gast/Bot/2. Team weicht aus)
   resolveColorClash();
   // Reset bot state first
-  _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];_botTurnElapsed=0;_botTurnTotalTime=0;
+  _botPlanned=null;_botSearchState=null;_botTimer=0;_botTrajPoints=[];_botTurnElapsed=0;_botTurnTotalTime=0;_botSpec=null;
+  _rmReset();
   // Switch to game screen FIRST before anything else
   showScr('s-game');
   resizeCanvas();
@@ -8470,7 +8631,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 (function(){
   try{
     const q=new URLSearchParams(location.search).get('join');
-    if(!q)return;
+    if(!q){setTimeout(offerResume,500);return;}
     const code=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
     history.replaceState(null,'',location.pathname);
     if(code.length>=4)setTimeout(()=>showJoin(code),300);

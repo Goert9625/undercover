@@ -2,7 +2,7 @@
 
 Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
 (eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
-Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v5`) erhöhen.
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v6`) erhöhen.
 
 ## Online gegen Freunde
 
@@ -18,6 +18,14 @@ Wie die Verbindung zustande kommt:
 - Bricht die Verbindung ab, wird das Spiel pausiert und automatisch wieder verbunden
   (bis zu 2 Minuten lang). Der Host versucht sich selbst immer wieder anzumelden, bis der Gast da ist.
 - Oben rechts im Spiel steht der Ping.
+
+- **Revanche**: Nach dem Spiel drückt einer „🔄 Revanche“, der andere sieht „✅ Revanche annehmen“.
+  Sobald beide wollen, startet das nächste Spiel. Geht einer ins Menü, sieht der andere das.
+- **Neu laden / App geschlossen**: Das laufende Spiel wird gemerkt. Wer die App innerhalb von
+  knapp 2 Minuten wieder öffnet, bekommt „▶ Fortsetzen“ angeboten und landet im selben Spielstand.
+  Das klappt für Host und Gast.
+- **📊 Bilanz gegen Freunde** (unter „Online spielen“): Siege, Unentschieden, Niederlagen, Tore,
+  Quote und Serien pro Gegner. Wird auf dem Gerät gespeichert und nach jedem Spiel angezeigt.
 
 ### Netcode
 
