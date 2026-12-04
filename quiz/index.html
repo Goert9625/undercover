@@ -124,7 +124,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
    - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
    - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
-const APP_VERSION = 2; // mit CACHE in sw.js gemeinsam erhöhen
+const APP_VERSION = 3; // mit CACHE in sw.js gemeinsam erhöhen
 const PEER_PREFIX = "bsmart-qz-";
 const LETTERS = "ABCDEF";
 const THIS_YEAR = new Date().getFullYear();
@@ -135,9 +135,17 @@ const TYPES = {
   map: { icon: "🗺️", name: "Wo ist …? (Karte)", short: "Karte", time: 40 },
   buz: { icon: "🔔", name: "Buzzer", short: "Buzzer", time: 20 },
 };
-const TILE_NOLABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png";
-const TILE_LABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const TILE_ATTR = "© OpenStreetMap · © CARTO";
+// Kartenstile: Straßenkarte (CARTO/OpenStreetMap) und Satellitenbild (Esri), beide ohne Schlüssel.
+// Mitspieler sehen nie Ortsnamen; nur der Editor der Spielleitung zeigt Beschriftungen.
+const CARTO = "© OpenStreetMap · © CARTO", ESRI = "Bilder © Esri, Maxar, Earthstar Geographics";
+const TILES = {
+  street:  [["https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png", CARTO]],
+  streetL: [["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", CARTO]],
+  sat:     [["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", ESRI]],
+  satL:    [["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", ESRI],
+            ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", ""]],
+};
+const AI_KEY = "bsq.apikey"; // Claude-API-Schlüssel, nur auf diesem Gerät gespeichert
 
 const app = $("#app");
 const DB = makeStore("bsmartquiz");
@@ -176,6 +184,7 @@ function normQ(r) {
     q.lat = num(r.lat); q.lng = num(r.lng); if (q.lat == null || q.lng == null || Math.abs(q.lat) > 90) return null;
     q.tol = Math.max(1, num(r.tol ?? r.tolerance) || 100);
     q.place = String(r.place || "").slice(0, 80);
+    if (r.sat) q.sat = true;
   } else if (type === "buz") {
     q.sol = String(r.sol ?? r.answer ?? "").slice(0, 120);
   }
@@ -442,6 +451,7 @@ function pubQ(q) {
   if (q.type === "mc") o.options = q.options;
   if (q.type === "est") o.unit = q.unit;
   if (q.type === "yr") { o.yrMin = q.yrMin; o.yrMax = q.yrMax; }
+  if (q.type === "map" && q.sat) o.sat = true;
   return o;
 }
 function pubSol(q) {
@@ -545,13 +555,18 @@ function mountMaps() {
       const el = document.createElement("div"); el.className = "lmap";
       ph.replaceWith(el);
       const map = L.map(el, { worldCopyJump: true, minZoom: 1, zoomSnap: .5 }).setView([30, 10], key === "ed" ? 3 : 1.5);
-      L.tileLayer(ph.dataset.labels ? TILE_LABEL : TILE_NOLABEL, { maxZoom: 18, attribution: TILE_ATTR }).addTo(map);
-      m = MAPS[key] = { el, map, layer: L.layerGroup().addTo(map), sig: "" };
+      m = MAPS[key] = { el, map, layer: L.layerGroup().addTo(map), sig: "", tiles: [], style: "" };
       map.on("click", e => mapClick(key, e.latlng));
     } else ph.replaceWith(m.el);
     setTimeout(() => m.map.invalidateSize(), 0);
     MAP_UPDATE[key] && MAP_UPDATE[key](m);
   });
+}
+function mapStyle(m, style) {
+  if (m.style === style) return;
+  m.tiles.forEach(t => t.remove());
+  m.tiles = TILES[style].map(([url, attr]) => L.tileLayer(url, { maxZoom: 18, attribution: attr }).addTo(m.map));
+  m.layer.bringToFront && m.layer.bringToFront(); m.style = style;
 }
 const pinIcon = (txt = "📍") => L.divIcon({ html: `<div class="pin">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 29], className: "" });
 const dotIcon = () => L.divIcon({ html: `<div class="pdot"></div>`, iconSize: [14, 14], iconAnchor: [7, 7], className: "" });
@@ -571,12 +586,14 @@ function drawResult(m, sol, rows, me) {
 const MAP_UPDATE = {
   stage(m) {
     const s = pubNow(); if (!s) return;
+    mapStyle(m, s.q && s.q.sat ? "sat" : "street");
     const sig = s.idx + "|" + (s.sol ? "r" : "q");
     if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
     if (s.sol) drawResult(m, s.sol, s.res && s.res.rows); else m.map.setView([30, 10], 1.5);
   },
   player(m) {
     const s = P && P.state; if (!s) return;
+    mapStyle(m, s.q && s.q.sat ? "sat" : "street");
     const mine = P.sel || (s.me && s.me.a && s.me.a.lat != null ? s.me.a : null);
     const sig = s.idx + "|" + (s.sol ? "r" : "q") + "|" + (mine ? mine.lat + "," + mine.lng : "");
     if (sig === m.sig) return;
@@ -587,6 +604,7 @@ const MAP_UPDATE = {
   },
   ed(m) {
     const q = S.q; if (!q) return;
+    mapStyle(m, q.sat ? "satL" : "streetL");
     const sig = q.id + "|" + q.lat + "," + q.lng + "|" + q.tol;
     if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
     if (q.lat != null) { L.marker([q.lat, q.lng], { icon: pinIcon() }).addTo(m.layer); L.circle([q.lat, q.lng], { radius: (q.tol || 100) * 1000, weight: 1, fillOpacity: .06 }).addTo(m.layer); if (!m.moved) m.map.setView([q.lat, q.lng], 5); }
@@ -643,7 +661,7 @@ V.join = () => {
 V.library = () => {
   const list = [...S.sets].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const all = S.sets.flatMap(s => s.qs), byType = t => new Set(all.filter(q => q.type === t).map(q => q.text)).size;
-  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Runden</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Runden</span></h1></div><div class="row"><button class="ghost sm" data-a="toSettings" aria-label="Einstellungen">⚙️ Einstellungen</button><button class="ghost sm" data-a="home">Zurück</button></div></header>
   <div class="row"><button class="primary" data-a="newSet" style="flex:1">+ Neue Fragenrunde</button><button data-a="importFile">Datei importieren</button></div>
   ${S.busy ? `<div class="notice">${esc(S.busy)}</div>` : ""}
   <div class="sets">${list.length ? list.map(s => {
@@ -689,8 +707,9 @@ V.qedit = () => {
       <label class="f"><span>Regler von</span><input id="qMin" data-qf="yrMin" inputmode="numeric" value="${q.yrMin ?? ""}" placeholder="automatisch"></label><label class="f"><span>Regler bis</span><input id="qMaxY" data-qf="yrMax" inputmode="numeric" value="${q.yrMax ?? ""}" placeholder="${THIS_YEAR}"></label></div>
       <div class="muted small">Wer am nächsten dran ist, bekommt volle Punkte, die anderen anteilig.</div>`;
   if (t === "map") f = `<div class="row"><input id="geoQ" placeholder="Ort suchen, z. B. Eiffelturm" style="flex:1"><button data-a="geo">Suchen</button></div>
-      <div class="mapbox ed"><div data-map="ed" data-labels="1"></div></div>
-      <div class="muted small">${q.lat != null ? `📍 ${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}` : "Auf die Karte tippen, um die richtige Stelle zu setzen."} Die Mitspieler sehen eine Karte ohne Beschriftung.</div>
+      <div class="mapbox ed"><div data-map="ed"></div></div>
+      <label class="check"><input type="checkbox" data-qsat ${q.sat ? "checked" : ""}> 🛰️ Satellitenbild statt Straßenkarte (für die Mitspieler ohne Ortsnamen)</label>
+      <div class="muted small">${q.lat != null ? `📍 ${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}` : "Auf die Karte tippen, um die richtige Stelle zu setzen."} Die Mitspieler sehen die Karte ohne Ortsnamen.</div>
       <div class="grid2"><label class="f"><span>Volle Punkte im Umkreis (km)</span><input id="qTol" data-qf="tol" inputmode="numeric" value="${q.tol ?? 100}"></label><label class="f"><span>Name der Lösung (optional)</span><input id="qPlace" data-qf="place" value="${esc(q.place || "")}" placeholder="z. B. Paris" maxlength="80"></label></div>`;
   if (t === "buz") f = `<label class="f"><span>Lösung (nur für dich, wird bei der Auflösung gezeigt)</span><input id="qSol" data-qf="sol" value="${esc(q.sol || "")}" maxlength="120"></label>
       <div class="muted small">Wer zuerst buzzert, antwortet laut. Du entscheidest mit ✓ oder ✗ – bei ✗ ist der Buzzer für die anderen wieder offen.</div>`;
@@ -714,7 +733,7 @@ V.qedit = () => {
 };
 
 /* ---- KI ---- */
-function aiPrompt(a) {
+function aiPrompt(a, api) {
   const fmt = {
     mc: `Multiple Choice mit genau 4 Antworten: {"type":"mc","text":"Frage?","options":["A","B","C","D"],"correct":0,"pts":10} – correct ist der Index (0–3) der richtigen Antwort, die Position der richtigen Antwort soll zufällig variieren.`,
     est: `Schätzfragen mit Zahl als Antwort: {"type":"est","text":"Frage?","answer":42,"unit":"km","tol":2,"pts":10} – tol = Abweichung, bis zu der es volle Punkte gibt.`,
@@ -722,7 +741,54 @@ function aiPrompt(a) {
     map: `Ortsfragen ("Wo liegt …?"): {"type":"map","text":"Wo liegt …?","lat":48.8584,"lng":2.2945,"tol":100,"place":"Eiffelturm, Paris","pts":10} – exakte Koordinaten, tol = Radius in km für volle Punkte (klein bei Städten, groß bei Ländern).`,
   };
   const body = a.type === "mix" ? "Mische diese Fragetypen:\n- " + Object.values(fmt).join("\n- ") : fmt[a.type];
-  return `Du bist ein Quiz-Generator. Erstelle ${a.count} Quizfragen zum Thema "${a.topic || "Allgemeinwissen"}" auf Schwierigkeitsstufe "${a.diff}" auf Deutsch.\n\n${body}\n\nPrüfe jede Antwort sorgfältig auf Richtigkeit.\nWICHTIG: Antworte NUR mit einem gültigen JSON-Array. Kein Text davor oder danach, keine Code-Blöcke. Beginne direkt mit [ und ende mit ].`;
+  return `Du bist ein Quiz-Generator. Erstelle ${a.count} Quizfragen zum Thema "${a.topic || "Allgemeinwissen"}" auf Schwierigkeitsstufe "${a.diff}" auf Deutsch.\n\n${body}\n\nPrüfe jede Antwort sorgfältig auf Richtigkeit. Keine doppelten Fragen.` + (api ? `\nGib die Fragen im Feld "questions" zurück. Felder, die für einen Fragetyp nicht gelten, setzt du auf null.` : `\nWICHTIG: Antworte NUR mit einem gültigen JSON-Array. Kein Text davor oder danach, keine Code-Blöcke. Beginne direkt mit [ und ende mit ].`);
+}
+// Strukturierte Antwort: eine Liste von Fragen; jeder Fragetyp hat sein eigenes Schema.
+const AI_SCHEMA = (() => {
+  const obj = (type, props) => ({ type: "object", additionalProperties: false, required: ["type", "text", "pts", ...Object.keys(props)],
+    properties: { type: { type: "string", enum: [type] }, text: { type: "string" }, pts: { type: "integer" }, ...props } });
+  const n = { type: "number" }, i = { type: "integer" }, str = { type: "string" };
+  return { type: "object", additionalProperties: false, required: ["questions"], properties: { questions: { type: "array", items: { anyOf: [
+    obj("mc", { options: { type: "array", items: str }, correct: i }),
+    obj("est", { answer: n, unit: str, tol: n }),
+    obj("yr", { answer: i, yrMin: i, yrMax: i }),
+    obj("map", { lat: n, lng: n, tol: n, place: str }),
+  ] } } } };
+})();
+let anthropicLoad = null;
+function loadAnthropic() {
+  // Die Claude-Bibliothek (≈400 KB) wird erst geladen, wenn sie gebraucht wird.
+  return anthropicLoad = anthropicLoad || new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = "vendor/anthropic/anthropic.js";
+    sc.onload = () => ok(window.Anthropic); sc.onerror = () => { anthropicLoad = null; fail(new Error("offline")); };
+    document.head.appendChild(sc);
+  });
+}
+async function aiGenerate(a) {
+  const Anthropic = await loadAnthropic();
+  const client = new Anthropic({ apiKey: ls.get(AI_KEY, ""), dangerouslyAllowBrowser: true });
+  const msg = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default", // lehnt das Modell ab, springt automatisch ein passendes anderes ein
+    output_config: { effort: "medium", format: { type: "json_schema", schema: AI_SCHEMA } },
+    messages: [{ role: "user", content: aiPrompt(a, true) }],
+  });
+  if (msg.stop_reason === "refusal") throw new Error("refusal");
+  const text = msg.content.filter(b => b.type === "text").map(b => b.text).join("");
+  return parseQuestions(text);
+}
+function aiError(e) {
+  const A = window.Anthropic;
+  if (A && e instanceof A.AuthenticationError) return "Der API-Schlüssel wurde abgelehnt – bitte in den Einstellungen prüfen.";
+  if (A && e instanceof A.PermissionDeniedError) return "Der Schlüssel darf dieses Modell nicht nutzen.";
+  if (A && e instanceof A.RateLimitError) return "Zu viele Anfragen oder kein Guthaben mehr – kurz warten bzw. Guthaben in der Console prüfen.";
+  if (A && e instanceof A.APIConnectionError) return "Keine Verbindung zu Claude – bist du online?";
+  if (A && e instanceof A.APIError) return "Claude meldet einen Fehler (" + (e.status || "?") + "). Bitte später nochmal versuchen.";
+  if (e && e.message === "refusal") return "Zu diesem Thema erstellt Claude keine Fragen. Bitte ein anderes Thema wählen.";
+  if (e && e.message === "offline") return "Die KI-Funktion konnte nicht geladen werden – bist du online?";
+  return "Die Antwort war unvollständig. Bitte nochmal versuchen.";
 }
 V.ai = () => {
   const a = S.ai, s = setById(S.editId);
@@ -734,18 +800,40 @@ V.ai = () => {
     <div class="seg">${[5, 10, 15, 20].map(v => `<button data-a="aiOpt" data-k="count" data-v="${v}" aria-pressed="${a.count == v}">${v} Fragen</button>`).join("")}</div>
     <div class="seg">${["leicht", "mittel", "schwer"].map(v => `<button data-a="aiOpt" data-k="diff" data-v="${v}" aria-pressed="${a.diff === v}">${v}</button>`).join("")}</div>
   </section>
-  <section class="panel">
+  ${ls.get(AI_KEY, "") ? `<section class="panel">
+    <div class="eyebrow">2 · Erstellen</div>
+    ${a.busy ? `<div class="notice">✨ Claude denkt sich Fragen aus … das dauert meist 20–60 Sekunden.</div>` : `<button class="primary" data-a="aiGen">✨ Fragen jetzt erstellen</button>`}
+    <div class="muted small">Läuft über deinen Claude-API-Schlüssel (⚙️ Einstellungen), kostet wenige Cent pro Runde.</div>
+  </section>` : `<section class="panel">
     <div class="eyebrow">2 · Auftrag an Claude geben</div>
-    <div class="muted small">Kopieren, bei claude.ai (oder einer anderen KI) einfügen und abschicken. Kein Konto-Schlüssel nötig.</div>
+    <div class="muted small">Kopieren, bei claude.ai (oder einer anderen KI) einfügen und abschicken. Mit einem Claude-API-Schlüssel (<a href="#" data-a="toSettings">⚙️ Einstellungen</a>) geht es auch direkt hier.</div>
     <button class="primary" data-a="aiCopy">Auftrag kopieren &amp; claude.ai öffnen</button>
-  </section>
+  </section>`}
   <section class="panel">
-    <div class="eyebrow">3 · Antwort hier einfügen</div>
+    ${ls.get(AI_KEY, "") ? `<details><summary class="muted small">… oder Antwort von claude.ai einfügen</summary>` : `<div class="eyebrow">3 · Antwort hier einfügen</div>`}
     <textarea id="aiIn" rows="6" placeholder='[{"type":"mc","text":"…"}]' style="font-family:var(--f-mono);font-size:.85rem"></textarea>
-    <button data-a="aiRead">Einlesen</button>
+    <button data-a="aiRead">Einlesen</button>${ls.get(AI_KEY, "") ? `</details>` : ""}
     ${a.res ? `<div class="aires">${a.res.map((q, i) => `<label><input type="checkbox" data-aisel="${i}" ${a.sel[i] ? "checked" : ""}><span>${tb(q.type)} ${esc(q.text)}<br><small style="color:var(--ok)">✓ ${esc(solText(q))}</small></span></label>`).join("")}</div>
       <button class="primary" data-a="aiAdd">${plural(a.sel.filter(Boolean).length, "Frage", "Fragen")} übernehmen</button>` : ""}
   </section>`;
+};
+
+/* ---- Einstellungen ---- */
+V.settings = () => {
+  const key = ls.get(AI_KEY, ""), peer = ls.get(PEER_KEY, "");
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Einstel<span>lungen</span></h1></div><button class="ghost sm" data-a="toLibrary">Fertig</button></header>
+  <form class="panel" id="keyForm" autocomplete="off">
+    <h3>✨ KI-Fragen direkt im Quiz</h3>
+    <div class="muted small">Mit einem eigenen Claude-API-Schlüssel erstellt das Quiz Fragen selbst. Den Schlüssel bekommst du unter <b>console.anthropic.com</b> → API Keys (Abrechnung nach Nutzung, wenige Cent pro Fragenrunde). Er wird nur auf diesem Gerät gespeichert und geht nur an Anthropic. Jeder, der dieses Gerät benutzt, kann ihn verwenden – also nur auf deinem eigenen Gerät eintragen.</div>
+    ${key ? `<div class="sent">✓ Schlüssel gespeichert (…${esc(key.slice(-4))})</div><button type="button" class="ghost danger" data-a="delKey">Schlüssel entfernen</button>`
+      : `<label class="f"><span>Claude-API-Schlüssel</span><input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off"></label><button class="primary">Speichern</button>`}
+  </form>
+  <form class="panel" id="peerForm" autocomplete="off">
+    <h3>🔌 Vermittlungsserver</h3>
+    <div class="muted small">Über diesen Server finden sich die Handys beim Beitreten. Leer lassen = kostenloser öffentlicher PeerJS-Server (empfohlen). Ein eigener Server wird automatisch in den Einladungslink und QR-Code übernommen. Gilt für BSmart Quiz und Promi Quiz.</div>
+    <label class="f"><span>Eigener PeerJS-Server (optional)</span><input id="peerIn" value="${esc(peer)}" placeholder="z. B. https://peer.meinserver.de"></label>
+    <div class="row"><button class="primary" style="flex:1">Speichern</button>${peer ? `<button type="button" class="ghost" data-a="delPeer">Öffentlichen Server nutzen</button>` : ""}</div>
+  </form>`;
 };
 
 /* ---- Spiel vorbereiten ---- */
@@ -1061,6 +1149,18 @@ const A = {
     await saveSet(s); S.q = null; toast("Gespeichert"); go("edit");
   },
   // KI
+  toSettings: () => go("settings"),
+  delKey() { ls.del(AI_KEY); toast("Schlüssel entfernt"); render(); },
+  delPeer() { ls.del(PEER_KEY); toast("Öffentlicher Server wird genutzt"); render(); },
+  async aiGen() {
+    S.ai.busy = true; render();
+    try {
+      const r = await aiGenerate(S.ai);
+      if (!r.qs.length) throw new Error("leer");
+      S.ai.res = r.qs; S.ai.sel = r.qs.map(() => true); toast(plural(r.qs.length, "Frage", "Fragen") + " erstellt");
+    } catch (e) { toast(aiError(e)); }
+    S.ai.busy = false; render();
+  },
   toAi() { S.ai = S.ai || { topic: "", type: "mc", count: 10, diff: "mittel" }; go("ai"); },
   backEdit: () => go("edit"),
   aiOpt(b) { S.ai[b.dataset.k] = b.dataset.v; render(); },
@@ -1110,6 +1210,17 @@ document.addEventListener("submit", e => {
     playerJoin(code, name);
   }
   if (id === "estForm") { const v = num($("#estIn").value); if (v == null) return toast("Bitte eine Zahl eingeben"); playerAnswer(v); $("#estIn").value = ""; render(); }
+  if (id === "keyForm") {
+    const k = ($("#apiKey").value || "").trim();
+    if (!/^sk-ant-/.test(k)) return toast("Das sieht nicht nach einem Claude-API-Schlüssel aus (beginnt mit sk-ant-)");
+    ls.set(AI_KEY, k); toast("Schlüssel gespeichert"); render();
+  }
+  if (id === "peerForm") {
+    const v = ($("#peerIn").value || "").trim();
+    if (v && !parsePeer(v)) return toast("Bitte eine Adresse wie peer.meinserver.de eingeben");
+    if (v) ls.set(PEER_KEY, v); else ls.del(PEER_KEY);
+    toast(v ? "Eigener Server gespeichert – gilt ab dem nächsten Raum" : "Öffentlicher Server wird genutzt"); render();
+  }
   if (id === "localForm") {
     const n = ($("#localName").value || "").trim().slice(0, 24); if (!n) return;
     if (Object.values(H.players).some(p => p.name.toLowerCase() === n.toLowerCase())) return toast("Den Namen gibt es schon");
@@ -1118,6 +1229,7 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.ai && S.ai) S.ai[t.dataset.ai] = t.value;
   if (t.id === "yrRange") syncYear(t.value);
   if (t.id === "yrNum" && t.value !== "" && t.value !== "-") syncYear(t.value, true);
   if (t.dataset.aisel !== undefined) { S.ai.sel[+t.dataset.aisel] = t.checked; const btn = document.querySelector('[data-a="aiAdd"]'); if (btn) btn.textContent = plural(S.ai.sel.filter(Boolean).length, "Frage", "Fragen") + " übernehmen"; }
@@ -1126,6 +1238,7 @@ document.addEventListener("change", async e => {
   const t = e.target;
   if (t.id === "eTitle") { const s = setById(S.editId); s.title = t.value.trim() || s.title; await saveSet(s); render(); }
   if (t.dataset.qcor !== undefined) S.q.correct = +t.dataset.qcor;
+  if (t.dataset.qsat !== undefined && S.q) { readQForm(); S.q.sat = t.checked; render(); }
   if (t.dataset.qf === "tol" && S.q && S.q.type === "map") { readQForm(); S.q.tol = num(S.q.tol) || 100; render(); }
   if (t.dataset.time) { S.opts.times[t.dataset.time] = clampInt(t.value, 0, 600, 0); ls.set("qz.opts", S.opts); }
   if (t.dataset.rand) { S.rand[t.dataset.rand] = clampInt(t.value, 0, 50, 0); ls.set("qz.rand", S.rand); }
