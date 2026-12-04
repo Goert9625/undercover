@@ -79,15 +79,30 @@ async function compressImage(file, max = 1280) {
    ============================================================ */
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => { let c = ""; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; };
-const joinLink = code => location.origin + location.pathname + location.search + "#" + code;
+const PEER_KEY = "bsq.peer"; // eigener Vermittlungsserver (Einstellungen), gilt für beide Quiz-Seiten
+// Eigener PeerJS-Server: über die Einstellungen (wird dann in den Einladungslink geschrieben) oder ?peer=host:port.
+// Ohne Angabe wird der kostenlose öffentliche PeerJS-Server genutzt.
+const peerSetting = () => new URLSearchParams(location.search).get("peer") || ls.get(PEER_KEY, "") || "";
+function joinLink(code) {
+  const own = ls.get(PEER_KEY, ""), sp = new URLSearchParams(location.search);
+  sp.delete("beamer");
+  if (own && !sp.get("peer")) sp.set("peer", own);
+  const q = sp.toString();
+  return location.origin + location.pathname + (q ? "?" + q.replace(/%3A/gi, ":").replace(/%2F/gi, "/") : "") + "#" + code;
+}
 const NET = { peer: null, status: "", error: "", conn: null, rt: 0, retry: 0 };
 
+function parsePeer(v) {
+  // "server.de", "server.de:9000", "https://server.de/myapp", "127.0.0.1:9000"
+  v = String(v || "").trim(); if (!v) return null;
+  const m = v.match(/^(?:(https?):\/\/)?([^/:]+)(?::(\d+))?(\/.*)?$/i); if (!m) return null;
+  const host = m[2], local = /^(localhost|127\.|192\.168\.|10\.)/.test(host);
+  const secure = m[1] ? m[1].toLowerCase() === "https" : location.protocol === "https:" && !local;
+  return { host, port: +m[3] || (m[1] || !local ? (secure ? 443 : 80) : 9000), path: m[4] || "/", secure };
+}
 function peerOptions() {
-  // Für Tests kann ein eigener PeerJS-Server angegeben werden: ?peer=localhost:9000
-  const q = new URLSearchParams(location.search).get("peer");
-  if (!q) return { debug: 0 };
-  const [host, port] = q.split(":");
-  return { host, port: +port || 9000, path: "/", secure: location.protocol === "https:" && host !== "localhost", debug: 0 };
+  const o = parsePeer(peerSetting());
+  return o ? { ...o, debug: 0 } : { debug: 0 };
 }
 function send(conn, m) { try { if (conn && conn.open) conn.send(m); } catch (e) {} }
 function netFail(msg) { NET.status = "err"; NET.error = msg; }

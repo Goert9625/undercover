@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>BSmart Quiz</title>
 <meta name="description" content="BSmart Quiz – Quizabend mit Multiple Choice, Schätzfragen, Karte, Jahreszahlen und Buzzer. Jeder spielt am eigenen Handy, ohne Server und ohne Anmeldung.">
+<script>/* BSmart Quiz gilt als App nur für index.html, damit promi.html eine eigene App sein kann */
+if(/\/$/.test(location.pathname))location.replace(location.pathname+"index.html"+location.search+location.hash);</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1118" media="(prefers-color-scheme: dark)">
@@ -50,6 +52,8 @@ input[type=number]{border:2px solid var(--line);background:var(--soft);border-ra
 .leaflet-tooltip.mlbl{font-weight:700;font-size:12px;padding:1px 6px}
 /* Präsentation (Spielleitung + Beamer) */
 .pres{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:min(70vh,720px);font-size:16px}
+.locpres .pres{min-height:0;padding:14px}
+.locpres .pres .qtext{font-size:2em}
 body.beamer{padding:0;overflow:hidden}
 body.beamer #app{max-width:none;padding:0;height:100vh}
 body.beamer .pres{border:0;border-radius:0;min-height:100vh;height:100vh;padding:3vh 4vw;font-size:clamp(16px,1.6vw,30px)}
@@ -114,6 +118,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="shared.js"></script>
+<script src="starter.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -122,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
    - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
    - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
-const APP_VERSION = 2; // mit CACHE in sw.js gemeinsam erhöhen
+const APP_VERSION = 6; // mit CACHE in sw.js gemeinsam erhöhen
 const PEER_PREFIX = "bsmart-qz-";
 const LETTERS = "ABCDEF";
 const THIS_YEAR = new Date().getFullYear();
@@ -133,9 +138,17 @@ const TYPES = {
   map: { icon: "🗺️", name: "Wo ist …? (Karte)", short: "Karte", time: 40 },
   buz: { icon: "🔔", name: "Buzzer", short: "Buzzer", time: 20 },
 };
-const TILE_NOLABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png";
-const TILE_LABEL = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-const TILE_ATTR = "© OpenStreetMap · © CARTO";
+// Kartenstile: Straßenkarte (CARTO/OpenStreetMap) und Satellitenbild (Esri), beide ohne Schlüssel.
+// Mitspieler sehen nie Ortsnamen; nur der Editor der Spielleitung zeigt Beschriftungen.
+const CARTO = "© OpenStreetMap · © CARTO", ESRI = "Bilder © Esri, Maxar, Earthstar Geographics";
+const TILES = {
+  street:  [["https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png", CARTO]],
+  streetL: [["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", CARTO]],
+  sat:     [["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", ESRI]],
+  satL:    [["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", ESRI],
+            ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", ""]],
+};
+const AI_KEY = "bsq.apikey"; // Claude-API-Schlüssel, nur auf diesem Gerät gespeichert
 
 const app = $("#app");
 const DB = makeStore("bsmartquiz");
@@ -174,6 +187,7 @@ function normQ(r) {
     q.lat = num(r.lat); q.lng = num(r.lng); if (q.lat == null || q.lng == null || Math.abs(q.lat) > 90) return null;
     q.tol = Math.max(1, num(r.tol ?? r.tolerance) || 100);
     q.place = String(r.place || "").slice(0, 80);
+    if (r.sat) q.sat = true;
   } else if (type === "buz") {
     q.sol = String(r.sol ?? r.answer ?? "").slice(0, 120);
   }
@@ -234,7 +248,8 @@ function scoreQ(q, answers, players, mapMode) {
 /* ---------- Töne (spielen auf dem Gerät der Spielleitung) ---------- */
 let ACTX = null;
 function sound(type) {
-  if (!H || !H.opts.sound) return;
+  const so = S.screen === "local" && LOC ? LOC.opts.sound : H ? H.opts.sound : false;
+  if (!so) return;
   try {
     ACTX = ACTX || new (window.AudioContext || window.webkitAudioContext)();
     const ctx = ACTX, now = ctx.currentTime;
@@ -259,6 +274,7 @@ function sound(type) {
 const S = {
   screen: "home", sets: [], editId: null, playId: null, q: null, qIdx: -1, confirm: null, busy: "", ai: null,
   opts: Object.assign({ times: Object.fromEntries(Object.entries(TYPES).map(([k, v]) => [k, v.time])), mapMode: "radius", shuffle: false, sound: true }, ls.get("qz.opts", {})),
+  localNames: ls.get("qz.localNames", []),
   rand: Object.assign({ mc: 4, est: 2, yr: 2, map: 2, buz: 0 }, ls.get("qz.rand", {})),
 };
 let H = null;   // Spielleitung
@@ -440,13 +456,14 @@ function pubQ(q) {
   if (q.type === "mc") o.options = q.options;
   if (q.type === "est") o.unit = q.unit;
   if (q.type === "yr") { o.yrMin = q.yrMin; o.yrMax = q.yrMax; }
+  if (q.type === "map" && q.sat) o.sat = true;
   return o;
 }
 function pubSol(q) {
   if (q.type === "mc") return { correct: q.correct };
   if (q.type === "est") return { answer: q.answer, unit: q.unit, tol: q.tol };
   if (q.type === "yr") return { answer: q.answer };
-  if (q.type === "map") return { lat: q.lat, lng: q.lng, tol: q.tol, place: q.place, mode: H.opts.mapMode };
+  if (q.type === "map") return { lat: q.lat, lng: q.lng, tol: q.tol, place: q.place, mode: (S.screen === "local" && LOC ? LOC : H).opts.mapMode };
   return { text: q.sol };
 }
 function hostPub() {
@@ -531,6 +548,94 @@ function playerLeave() {
 }
 
 /* ============================================================
+   EIN HANDY, REIHUM: ohne Spielleitung und ohne Netz. Jede Frage geht der Reihe nach an alle
+   (die anderen schauen weg), danach wird gemeinsam aufgelöst. Spielstand in localStorage (qz.local).
+   ============================================================ */
+let LOC = null;
+const curLQ = () => LOC.qs[LOC.idx];
+const locPlayer = () => LOC.players.find(p => p.id === LOC.order[LOC.turn]);
+const locNames = () => Object.fromEntries(LOC.players.map(p => [p.id, p]));
+function locSave() {
+  if (!LOC) { ls.del("qz.local"); return; }
+  const { qs, _pub, yr, sel, end, dur, _tick, ...rest } = LOC;
+  ls.set("qz.local", { ...rest, qIds: qs.map(q => q.id), savedAt: Date.now() });
+}
+function locStart(set, names) {
+  const qs = S.opts.shuffle ? shuffle(set.qs) : [...set.qs];
+  LOC = { setId: set.id, title: set.title, qs, opts: JSON.parse(JSON.stringify(S.opts)), players: names.map(name => ({ id: uid(), name })), idx: 0, hist: [], adj: {} };
+  if (MAPS.stage) MAPS.stage.sig = "";
+  locRound(); locSave(); go("local");
+}
+function locRound() {
+  // Startspieler wechselt jede Frage, damit nicht immer dieselbe Person zuerst ran muss
+  const n = LOC.players.length, st = LOC.idx % n;
+  LOC.order = LOC.players.map((_, i) => LOC.players[(st + i) % n].id);
+  Object.assign(LOC, { turn: 0, answers: {}, phase: curLQ().type === "buz" ? "buz" : "handoff", sel: null, yr: null, end: 0, buzOk: [] });
+}
+function locResume() {
+  const sv = ls.get("qz.local"); if (!sv) return false;
+  const set = setById(sv.setId); if (!set) { ls.del("qz.local"); return false; }
+  const byId = new Map(set.qs.map(q => [q.id, q]));
+  const qs = (sv.qIds || []).map(id => byId.get(id)).filter(Boolean);
+  if (!qs.length) { ls.del("qz.local"); return false; }
+  const { qIds, savedAt, ...rest } = sv;
+  LOC = { ...rest, qs };
+  if (LOC.idx >= qs.length) LOC.idx = qs.length - 1;
+  if (LOC.phase === "answer") LOC.phase = "handoff";
+  if (LOC.phase === "buzsel") LOC.phase = "buz";
+  go("local"); return true;
+}
+function locBegin() {
+  const q = curLQ(), sec = q.time || LOC.opts.times[q.type] || 0;
+  Object.assign(LOC, { phase: "answer", sel: null, yr: null, end: sec ? Date.now() + sec * 1000 : 0, dur: sec * 1000, _tick: 0 });
+  sound("question"); window.scrollTo(0, 0); render();
+}
+function locAnswer(a) {
+  if (!LOC || LOC.phase !== "answer") return;
+  const q = curLQ(), v = a == null ? null : validAnswer(q, a), who = locPlayer();
+  if (v != null) LOC.answers[who.id] = { a: v };
+  LOC.turn++; LOC.end = 0;
+  if (LOC.turn >= LOC.order.length) return locReveal();
+  LOC.phase = "handoff"; locSave(); window.scrollTo(0, 0); render();
+  toast(v == null ? who.name + ": keine Antwort" : "✓ Antwort von " + who.name + " gespeichert");
+}
+function locTimeUp() {
+  // Zeit um: was schon eingestellt ist, zählt
+  const q = curLQ();
+  if (q.type === "map") return locAnswer(LOC.sel);
+  if (q.type === "yr") return locAnswer(LOC.yr);
+  if (q.type === "est") { const el = $("#locEst"); return locAnswer(el ? num(el.value) : null); }
+  locAnswer(null);
+}
+function locReveal() {
+  const q = curLQ(), names = locNames();
+  let r;
+  if (q.type === "buz") {
+    const pts = {}; for (const id of LOC.buzOk) pts[id] = q.pts;
+    r = { pts, res: { winner: LOC.buzOk.map(id => names[id].name).join(" und ") } };
+  } else r = scoreQ(q, LOC.answers, names, LOC.opts.mapMode);
+  LOC.hist[LOC.idx] = r; LOC.phase = "reveal"; LOC._pub = null;
+  sound(Object.values(r.pts).some(p => p > 0) ? "correct" : "wrong");
+  locSave(); window.scrollTo(0, 0); render();
+}
+function locNext() {
+  if (LOC.idx + 1 < LOC.qs.length) { LOC.idx++; LOC._pub = null; locRound(); locSave(); return go("local"); }
+  LOC.phase = "final"; sound("win"); locSave(); go("local");
+}
+function locStandings() {
+  const sc = {};
+  for (const p of LOC.players) sc[p.id] = { pid: p.id, name: p.name, score: LOC.adj[p.id] || 0, last: 0 };
+  LOC.hist.forEach((h, i) => { if (h) for (const [pid, v] of Object.entries(h.pts)) if (sc[pid]) { sc[pid].score += v; if (i === LOC.idx && LOC.phase === "reveal") sc[pid].last = v; } });
+  return rankList(Object.values(sc));
+}
+function locPub() {
+  const q = curLQ(), rev = LOC.phase === "reveal";
+  return { phase: rev ? "reveal" : "question", title: LOC.title, idx: LOC.idx, total: LOC.qs.length, q: pubQ(q), left: 0, dur: 0,
+    answered: [], online: LOC.players.length, players: LOC.players.map(p => p.name), buzz: { open: false, queue: [], wrong: [] },
+    sol: rev ? pubSol(q) : null, res: rev && LOC.hist[LOC.idx] ? LOC.hist[LOC.idx].res : null, top: [] };
+}
+
+/* ============================================================
    KARTEN (Leaflet): Kartenobjekte bleiben erhalten und werden nur umgehängt
    ============================================================ */
 const MAPS = {};
@@ -543,13 +648,18 @@ function mountMaps() {
       const el = document.createElement("div"); el.className = "lmap";
       ph.replaceWith(el);
       const map = L.map(el, { worldCopyJump: true, minZoom: 1, zoomSnap: .5 }).setView([30, 10], key === "ed" ? 3 : 1.5);
-      L.tileLayer(ph.dataset.labels ? TILE_LABEL : TILE_NOLABEL, { maxZoom: 18, attribution: TILE_ATTR }).addTo(map);
-      m = MAPS[key] = { el, map, layer: L.layerGroup().addTo(map), sig: "" };
+      m = MAPS[key] = { el, map, layer: L.layerGroup().addTo(map), sig: "", tiles: [], style: "" };
       map.on("click", e => mapClick(key, e.latlng));
     } else ph.replaceWith(m.el);
     setTimeout(() => m.map.invalidateSize(), 0);
     MAP_UPDATE[key] && MAP_UPDATE[key](m);
   });
+}
+function mapStyle(m, style) {
+  if (m.style === style) return;
+  m.tiles.forEach(t => t.remove());
+  m.tiles = TILES[style].map(([url, attr]) => L.tileLayer(url, { maxZoom: 18, attribution: attr }).addTo(m.map));
+  m.layer.bringToFront && m.layer.bringToFront(); m.style = style;
 }
 const pinIcon = (txt = "📍") => L.divIcon({ html: `<div class="pin">${txt}</div>`, iconSize: [30, 30], iconAnchor: [15, 29], className: "" });
 const dotIcon = () => L.divIcon({ html: `<div class="pdot"></div>`, iconSize: [14, 14], iconAnchor: [7, 7], className: "" });
@@ -569,12 +679,14 @@ function drawResult(m, sol, rows, me) {
 const MAP_UPDATE = {
   stage(m) {
     const s = pubNow(); if (!s) return;
+    mapStyle(m, s.q && s.q.sat ? "sat" : "street");
     const sig = s.idx + "|" + (s.sol ? "r" : "q");
     if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
     if (s.sol) drawResult(m, s.sol, s.res && s.res.rows); else m.map.setView([30, 10], 1.5);
   },
   player(m) {
     const s = P && P.state; if (!s) return;
+    mapStyle(m, s.q && s.q.sat ? "sat" : "street");
     const mine = P.sel || (s.me && s.me.a && s.me.a.lat != null ? s.me.a : null);
     const sig = s.idx + "|" + (s.sol ? "r" : "q") + "|" + (mine ? mine.lat + "," + mine.lng : "");
     if (sig === m.sig) return;
@@ -583,8 +695,18 @@ const MAP_UPDATE = {
     if (s.sol) drawResult(m, s.sol, (s.res && s.res.rows || []).filter(r => r.name !== s.me.name), mine);
     else { if (mine) L.marker([mine.lat, mine.lng], { icon: pinIcon() }).addTo(m.layer); if (first) m.map.setView([30, 10], 1.5); }
   },
+  local(m) {
+    if (!LOC) return; const q = curLQ();
+    mapStyle(m, q.sat ? "sat" : "street");
+    const base = LOC.idx + "|" + LOC.turn, sig = base + "|" + (LOC.sel ? LOC.sel.lat + "," + LOC.sel.lng : "");
+    if (sig === m.sig) return;
+    if (!m.sig.startsWith(base + "|")) m.map.setView([30, 10], 1.5);
+    m.sig = sig; m.layer.clearLayers();
+    if (LOC.sel) L.marker([LOC.sel.lat, LOC.sel.lng], { icon: pinIcon() }).addTo(m.layer);
+  },
   ed(m) {
     const q = S.q; if (!q) return;
+    mapStyle(m, q.sat ? "satL" : "streetL");
     const sig = q.id + "|" + q.lat + "," + q.lng + "|" + q.tol;
     if (sig === m.sig) return; m.sig = sig; m.layer.clearLayers();
     if (q.lat != null) { L.marker([q.lat, q.lng], { icon: pinIcon() }).addTo(m.layer); L.circle([q.lat, q.lng], { radius: (q.tol || 100) * 1000, weight: 1, fillOpacity: .06 }).addTo(m.layer); if (!m.moved) m.map.setView([q.lat, q.lng], 5); }
@@ -594,9 +716,10 @@ const MAP_UPDATE = {
 function mapClick(key, ll) {
   const lng = ((ll.lng + 540) % 360) - 180;
   if (key === "player" && P && P.state && P.state.phase === "question" && (!P.state.me.a || P.editing)) { P.sel = { lat: ll.lat, lng }; render(); }
+  if (key === "local" && LOC && LOC.phase === "answer") { LOC.sel = { lat: ll.lat, lng }; render(); }
   if (key === "ed" && S.q && S.q.type === "map") { S.q.lat = +ll.lat.toFixed(5); S.q.lng = +lng.toFixed(5); MAPS.ed.moved = true; render(); }
 }
-function pubNow() { return IS_BEAMER ? B : H ? (H._pub || hostPub()) : null; }
+function pubNow() { return S.screen === "local" && LOC ? (LOC._pub || locPub()) : IS_BEAMER ? B : H ? (H._pub || hostPub()) : null; }
 
 /* ============================================================
    ANZEIGE
@@ -609,17 +732,22 @@ V.home = () => {
   const sv = ls.get("qz.host"), pl = ls.get("qz.player");
   const resumeHost = sv && setById(sv.setId) && Date.now() - (sv.savedAt || 0) < 12 * 3600e3;
   const resumePlayer = pl && pl.code && Date.now() - (pl.at || 0) < 6 * 3600e3;
+  const lc = ls.get("qz.local"), resumeLocal = lc && lc.phase !== "final" && setById(lc.setId) && Date.now() - (lc.savedAt || 0) < 24 * 3600e3;
   return `<header class="head"><div><div class="eyebrow">Quizabend mit Freunden</div><h1>BSmart <span>Quiz</span></h1></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><a class="navlink" href="promi.html">Promi Quiz →</a><a class="navlink" href="../">🎮 Alle Spiele</a></div></header>
   ${resumeHost ? `<section class="panel"><div class="eyebrow">Laufendes Quiz</div><b>${esc(sv.title)} · Raum ${esc(sv.code)}</b>
      <div class="row"><button class="primary" data-a="hostResume" style="flex:1">Fortsetzen</button><button class="ghost" data-a="hostDiscard">${S.confirm === "hd" ? "Wirklich beenden?" : "Beenden"}</button></div></section>` : ""}
   ${resumePlayer && !resumeHost ? `<section class="panel"><div class="eyebrow">Zuletzt mitgespielt</div><b>Raum ${esc(pl.code)} als ${esc(pl.name)}</b>
      <button class="primary" data-a="rejoin">Wieder beitreten</button></section>` : ""}
   <button class="primary big" data-a="toJoin">👋 Mitspielen</button>
+  ${resumeLocal ? `<section class="panel"><div class="eyebrow">Ein-Handy-Spiel</div><b>${esc(lc.title)} · Frage ${lc.idx + 1} · ${lc.players.map(p => esc(p.name)).join(", ")}</b>
+     <div class="row"><button class="primary" data-a="locResume" style="flex:1">Weiterspielen</button><button class="ghost" data-a="locDiscard">${S.confirm === "ld" ? "Wirklich beenden?" : "Beenden"}</button></div></section>` : ""}
   <button class="big" data-a="toLibrary" style="font-family:var(--f-display);text-transform:uppercase">🎛️ Quiz leiten</button>
+  <button class="big" data-a="toLocal" style="font-family:var(--f-display);text-transform:uppercase">📱 Ein Handy, reihum</button>
   <section class="panel small muted">
     <b style="color:var(--ink)">So geht's</b>
     <div>1. Die Spielleitung legt unter „Quiz leiten“ Fragen an (oder lässt sie von der KI erstellen) und öffnet einen Raum.</div>
     <div>2. Alle anderen scannen den QR-Code oder geben den Raumcode ein und antworten am eigenen Handy.</div>
+    <div>Oder ohne Spielleitung: „Ein Handy, reihum“ – das Handy geht bei jeder Frage von Person zu Person.</div>
     <div>3. Fünf Fragetypen: ${Object.values(TYPES).map(t => t.icon + " " + t.short).join(" · ")}. Punkte werden automatisch vergeben.</div>
     <div>Für den Fernseher/Beamer gibt es ein eigenes Präsentationsfenster ohne Lösungen. Kein Server, keine Anmeldung.</div>
   </section>
@@ -641,7 +769,7 @@ V.join = () => {
 V.library = () => {
   const list = [...S.sets].sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const all = S.sets.flatMap(s => s.qs), byType = t => new Set(all.filter(q => q.type === t).map(q => q.text)).size;
-  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Runden</span></h1></div><button class="ghost sm" data-a="home">Zurück</button></header>
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Deine <span>Runden</span></h1></div><div class="row"><button class="ghost sm" data-a="toSettings" aria-label="Einstellungen">⚙️ Einstellungen</button><button class="ghost sm" data-a="home">Zurück</button></div></header>
   <div class="row"><button class="primary" data-a="newSet" style="flex:1">+ Neue Fragenrunde</button><button data-a="importFile">Datei importieren</button></div>
   ${S.busy ? `<div class="notice">${esc(S.busy)}</div>` : ""}
   <div class="sets">${list.length ? list.map(s => {
@@ -650,6 +778,8 @@ V.library = () => {
       <span class="muted small">${plural(s.qs.length, "Frage", "Fragen")}${types.length ? " · " + types.map(([t, n]) => `${TYPES[t].icon} ${n}`).join(" ") : ""}</span></div>
       <div class="acts"><button class="primary" data-a="play" data-id="${s.id}" ${s.qs.length ? "" : "disabled"}>Spielen</button><button data-a="edit" data-id="${s.id}">Bearbeiten</button></div></div>`;
   }).join("") : `<div class="panel muted">Noch keine Fragenrunde. Leg eine an, lass dir Fragen von der KI erstellen oder importiere eine Datei – auch der Katalog-Export aus dem alten BSmart Quiz (<i>bsmart_catalog.json</i>) funktioniert.</div>`}</div>
+  ${typeof STARTER !== "undefined" && STARTER.some(st => !setById(st.id)) ? `<section class="panel"><h3>📚 Fertige Fragenrunden</h3><div class="muted small">Sofort spielbar, ohne KI. Nach dem Hinzufügen kannst du sie beliebig bearbeiten.</div>
+    <div class="chips">${STARTER.filter(st => !setById(st.id)).map(st => `<button class="chip" data-a="addStarter" data-id="${st.id}">+ ${esc(st.title)} (${st.qs.length})</button>`).join("")}</div></section>` : ""}
   ${all.length ? `<section class="panel"><h3>🎲 Zufallsrunde</h3><div class="muted small">Zieht zufällig Fragen aus allen Runden (${plural(new Set(all.map(q => q.text)).size, "Frage", "Fragen")}).</div>
     <div class="grid5">${Object.entries(TYPES).map(([t, v]) => `<label class="f"><span>${v.icon} ${v.short} <small>(${byType(t)})</small></span><input type="number" min="0" max="50" data-rand="${t}" value="${S.rand[t] || 0}"></label>`).join("")}</div>
     <button data-a="randomSet">Zufallsrunde erstellen</button></section>` : ""}`;
@@ -687,8 +817,9 @@ V.qedit = () => {
       <label class="f"><span>Regler von</span><input id="qMin" data-qf="yrMin" inputmode="numeric" value="${q.yrMin ?? ""}" placeholder="automatisch"></label><label class="f"><span>Regler bis</span><input id="qMaxY" data-qf="yrMax" inputmode="numeric" value="${q.yrMax ?? ""}" placeholder="${THIS_YEAR}"></label></div>
       <div class="muted small">Wer am nächsten dran ist, bekommt volle Punkte, die anderen anteilig.</div>`;
   if (t === "map") f = `<div class="row"><input id="geoQ" placeholder="Ort suchen, z. B. Eiffelturm" style="flex:1"><button data-a="geo">Suchen</button></div>
-      <div class="mapbox ed"><div data-map="ed" data-labels="1"></div></div>
-      <div class="muted small">${q.lat != null ? `📍 ${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}` : "Auf die Karte tippen, um die richtige Stelle zu setzen."} Die Mitspieler sehen eine Karte ohne Beschriftung.</div>
+      <div class="mapbox ed"><div data-map="ed"></div></div>
+      <label class="check"><input type="checkbox" data-qsat ${q.sat ? "checked" : ""}> 🛰️ Satellitenbild statt Straßenkarte (für die Mitspieler ohne Ortsnamen)</label>
+      <div class="muted small">${q.lat != null ? `📍 ${q.lat.toFixed(4)}, ${q.lng.toFixed(4)}` : "Auf die Karte tippen, um die richtige Stelle zu setzen."} Die Mitspieler sehen die Karte ohne Ortsnamen.</div>
       <div class="grid2"><label class="f"><span>Volle Punkte im Umkreis (km)</span><input id="qTol" data-qf="tol" inputmode="numeric" value="${q.tol ?? 100}"></label><label class="f"><span>Name der Lösung (optional)</span><input id="qPlace" data-qf="place" value="${esc(q.place || "")}" placeholder="z. B. Paris" maxlength="80"></label></div>`;
   if (t === "buz") f = `<label class="f"><span>Lösung (nur für dich, wird bei der Auflösung gezeigt)</span><input id="qSol" data-qf="sol" value="${esc(q.sol || "")}" maxlength="120"></label>
       <div class="muted small">Wer zuerst buzzert, antwortet laut. Du entscheidest mit ✓ oder ✗ – bei ✗ ist der Buzzer für die anderen wieder offen.</div>`;
@@ -712,7 +843,7 @@ V.qedit = () => {
 };
 
 /* ---- KI ---- */
-function aiPrompt(a) {
+function aiPrompt(a, api) {
   const fmt = {
     mc: `Multiple Choice mit genau 4 Antworten: {"type":"mc","text":"Frage?","options":["A","B","C","D"],"correct":0,"pts":10} – correct ist der Index (0–3) der richtigen Antwort, die Position der richtigen Antwort soll zufällig variieren.`,
     est: `Schätzfragen mit Zahl als Antwort: {"type":"est","text":"Frage?","answer":42,"unit":"km","tol":2,"pts":10} – tol = Abweichung, bis zu der es volle Punkte gibt.`,
@@ -720,7 +851,54 @@ function aiPrompt(a) {
     map: `Ortsfragen ("Wo liegt …?"): {"type":"map","text":"Wo liegt …?","lat":48.8584,"lng":2.2945,"tol":100,"place":"Eiffelturm, Paris","pts":10} – exakte Koordinaten, tol = Radius in km für volle Punkte (klein bei Städten, groß bei Ländern).`,
   };
   const body = a.type === "mix" ? "Mische diese Fragetypen:\n- " + Object.values(fmt).join("\n- ") : fmt[a.type];
-  return `Du bist ein Quiz-Generator. Erstelle ${a.count} Quizfragen zum Thema "${a.topic || "Allgemeinwissen"}" auf Schwierigkeitsstufe "${a.diff}" auf Deutsch.\n\n${body}\n\nPrüfe jede Antwort sorgfältig auf Richtigkeit.\nWICHTIG: Antworte NUR mit einem gültigen JSON-Array. Kein Text davor oder danach, keine Code-Blöcke. Beginne direkt mit [ und ende mit ].`;
+  return `Du bist ein Quiz-Generator. Erstelle ${a.count} Quizfragen zum Thema "${a.topic || "Allgemeinwissen"}" auf Schwierigkeitsstufe "${a.diff}" auf Deutsch.\n\n${body}\n\nPrüfe jede Antwort sorgfältig auf Richtigkeit. Keine doppelten Fragen.` + (api ? `\nGib die Fragen im Feld "questions" zurück. Felder, die für einen Fragetyp nicht gelten, setzt du auf null.` : `\nWICHTIG: Antworte NUR mit einem gültigen JSON-Array. Kein Text davor oder danach, keine Code-Blöcke. Beginne direkt mit [ und ende mit ].`);
+}
+// Strukturierte Antwort: eine Liste von Fragen; jeder Fragetyp hat sein eigenes Schema.
+const AI_SCHEMA = (() => {
+  const obj = (type, props) => ({ type: "object", additionalProperties: false, required: ["type", "text", "pts", ...Object.keys(props)],
+    properties: { type: { type: "string", enum: [type] }, text: { type: "string" }, pts: { type: "integer" }, ...props } });
+  const n = { type: "number" }, i = { type: "integer" }, str = { type: "string" };
+  return { type: "object", additionalProperties: false, required: ["questions"], properties: { questions: { type: "array", items: { anyOf: [
+    obj("mc", { options: { type: "array", items: str }, correct: i }),
+    obj("est", { answer: n, unit: str, tol: n }),
+    obj("yr", { answer: i, yrMin: i, yrMax: i }),
+    obj("map", { lat: n, lng: n, tol: n, place: str }),
+  ] } } } };
+})();
+let anthropicLoad = null;
+function loadAnthropic() {
+  // Die Claude-Bibliothek (≈400 KB) wird erst geladen, wenn sie gebraucht wird.
+  return anthropicLoad = anthropicLoad || new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = "vendor/anthropic/anthropic.js";
+    sc.onload = () => ok(window.Anthropic); sc.onerror = () => { anthropicLoad = null; fail(new Error("offline")); };
+    document.head.appendChild(sc);
+  });
+}
+async function aiGenerate(a) {
+  const Anthropic = await loadAnthropic();
+  const client = new Anthropic({ apiKey: ls.get(AI_KEY, ""), dangerouslyAllowBrowser: true });
+  const msg = await client.beta.messages.create({
+    model: "claude-opus-5-5",
+    max_tokens: 16000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default", // lehnt das Modell ab, springt automatisch ein passendes anderes ein
+    output_config: { effort: "medium", format: { type: "json_schema", schema: AI_SCHEMA } },
+    messages: [{ role: "user", content: aiPrompt(a, true) }],
+  });
+  if (msg.stop_reason === "refusal") throw new Error("refusal");
+  const text = msg.content.filter(b => b.type === "text").map(b => b.text).join("");
+  return parseQuestions(text);
+}
+function aiError(e) {
+  const A = window.Anthropic;
+  if (A && e instanceof A.AuthenticationError) return "Der API-Schlüssel wurde abgelehnt – bitte in den Einstellungen prüfen.";
+  if (A && e instanceof A.PermissionDeniedError) return "Der Schlüssel darf dieses Modell nicht nutzen.";
+  if (A && e instanceof A.RateLimitError) return "Zu viele Anfragen oder kein Guthaben mehr – kurz warten bzw. Guthaben in der Console prüfen.";
+  if (A && e instanceof A.APIConnectionError) return "Keine Verbindung zu Claude – bist du online?";
+  if (A && e instanceof A.APIError) return "Claude meldet einen Fehler (" + (e.status || "?") + "). Bitte später nochmal versuchen.";
+  if (e && e.message === "refusal") return "Zu diesem Thema erstellt Claude keine Fragen. Bitte ein anderes Thema wählen.";
+  if (e && e.message === "offline") return "Die KI-Funktion konnte nicht geladen werden – bist du online?";
+  return "Die Antwort war unvollständig. Bitte nochmal versuchen.";
 }
 V.ai = () => {
   const a = S.ai, s = setById(S.editId);
@@ -732,18 +910,40 @@ V.ai = () => {
     <div class="seg">${[5, 10, 15, 20].map(v => `<button data-a="aiOpt" data-k="count" data-v="${v}" aria-pressed="${a.count == v}">${v} Fragen</button>`).join("")}</div>
     <div class="seg">${["leicht", "mittel", "schwer"].map(v => `<button data-a="aiOpt" data-k="diff" data-v="${v}" aria-pressed="${a.diff === v}">${v}</button>`).join("")}</div>
   </section>
-  <section class="panel">
+  ${ls.get(AI_KEY, "") ? `<section class="panel">
+    <div class="eyebrow">2 · Erstellen</div>
+    ${a.busy ? `<div class="notice">✨ Claude denkt sich Fragen aus … das dauert meist 20–60 Sekunden.</div>` : `<button class="primary" data-a="aiGen">✨ Fragen jetzt erstellen</button>`}
+    <div class="muted small">Läuft über deinen Claude-API-Schlüssel (⚙️ Einstellungen), kostet wenige Cent pro Runde.</div>
+  </section>` : `<section class="panel">
     <div class="eyebrow">2 · Auftrag an Claude geben</div>
-    <div class="muted small">Kopieren, bei claude.ai (oder einer anderen KI) einfügen und abschicken. Kein Konto-Schlüssel nötig.</div>
+    <div class="muted small">Kopieren, bei claude.ai (oder einer anderen KI) einfügen und abschicken. Mit einem Claude-API-Schlüssel (<a href="#" data-a="toSettings">⚙️ Einstellungen</a>) geht es auch direkt hier.</div>
     <button class="primary" data-a="aiCopy">Auftrag kopieren &amp; claude.ai öffnen</button>
-  </section>
+  </section>`}
   <section class="panel">
-    <div class="eyebrow">3 · Antwort hier einfügen</div>
+    ${ls.get(AI_KEY, "") ? `<details><summary class="muted small">… oder Antwort von claude.ai einfügen</summary>` : `<div class="eyebrow">3 · Antwort hier einfügen</div>`}
     <textarea id="aiIn" rows="6" placeholder='[{"type":"mc","text":"…"}]' style="font-family:var(--f-mono);font-size:.85rem"></textarea>
-    <button data-a="aiRead">Einlesen</button>
+    <button data-a="aiRead">Einlesen</button>${ls.get(AI_KEY, "") ? `</details>` : ""}
     ${a.res ? `<div class="aires">${a.res.map((q, i) => `<label><input type="checkbox" data-aisel="${i}" ${a.sel[i] ? "checked" : ""}><span>${tb(q.type)} ${esc(q.text)}<br><small style="color:var(--ok)">✓ ${esc(solText(q))}</small></span></label>`).join("")}</div>
       <button class="primary" data-a="aiAdd">${plural(a.sel.filter(Boolean).length, "Frage", "Fragen")} übernehmen</button>` : ""}
   </section>`;
+};
+
+/* ---- Einstellungen ---- */
+V.settings = () => {
+  const key = ls.get(AI_KEY, ""), peer = ls.get(PEER_KEY, "");
+  return `<header class="head"><div><div class="eyebrow">Quiz leiten</div><h1>Einstel<span>lungen</span></h1></div><button class="ghost sm" data-a="toLibrary">Fertig</button></header>
+  <form class="panel" id="keyForm" autocomplete="off">
+    <h3>✨ KI-Fragen direkt im Quiz</h3>
+    <div class="muted small">Mit einem eigenen Claude-API-Schlüssel erstellt das Quiz Fragen selbst. Den Schlüssel bekommst du unter <b>console.anthropic.com</b> → API Keys (Abrechnung nach Nutzung, wenige Cent pro Fragenrunde). Er wird nur auf diesem Gerät gespeichert und geht nur an Anthropic. Jeder, der dieses Gerät benutzt, kann ihn verwenden – also nur auf deinem eigenen Gerät eintragen.</div>
+    ${key ? `<div class="sent">✓ Schlüssel gespeichert (…${esc(key.slice(-4))})</div><button type="button" class="ghost danger" data-a="delKey">Schlüssel entfernen</button>`
+      : `<label class="f"><span>Claude-API-Schlüssel</span><input id="apiKey" type="password" placeholder="sk-ant-…" autocomplete="off"></label><button class="primary">Speichern</button>`}
+  </form>
+  <form class="panel" id="peerForm" autocomplete="off">
+    <h3>🔌 Vermittlungsserver</h3>
+    <div class="muted small">Über diesen Server finden sich die Handys beim Beitreten. Leer lassen = kostenloser öffentlicher PeerJS-Server (empfohlen). Ein eigener Server wird automatisch in den Einladungslink und QR-Code übernommen. Gilt für BSmart Quiz und Promi Quiz.</div>
+    <label class="f"><span>Eigener PeerJS-Server (optional)</span><input id="peerIn" value="${esc(peer)}" placeholder="z. B. https://peer.meinserver.de"></label>
+    <div class="row"><button class="primary" style="flex:1">Speichern</button>${peer ? `<button type="button" class="ghost" data-a="delPeer">Öffentlichen Server nutzen</button>` : ""}</div>
+  </form>`;
 };
 
 /* ---- Spiel vorbereiten ---- */
@@ -752,9 +952,16 @@ V.setup = () => {
   const o = S.opts;
   return `<header class="head"><div><div class="eyebrow">Einstellungen</div><h2>${esc(s.title)}</h2></div><button class="ghost sm" data-a="toLibrary">Zurück</button></header>
   <section class="panel">
+    <div class="eyebrow">Wie wird gespielt?</div>
+    <div class="seg"><button data-a="opt" data-k="mode" data-v="room" aria-pressed="${o.mode !== "local"}">📡 Jeder am eigenen Handy</button><button data-a="opt" data-k="mode" data-v="local" aria-pressed="${o.mode === "local"}">📱 Ein Handy, reihum</button></div>
+    ${o.mode === "local" ? `<div class="muted small">Ohne Spielleitung: Das Handy geht bei jeder Frage reihum, danach wird gemeinsam aufgelöst. Buzzer-Fragen werden laut beantwortet.</div>
+      <div class="chips">${S.localNames.map((n, i) => `<span class="chip">${esc(n)}<button data-a="lnDel" data-i="${i}" aria-label="${esc(n)} entfernen">×</button></span>`).join("") || `<span class="muted">Noch keine Spieler.</span>`}</div>
+      <form class="row" id="lnForm" autocomplete="off"><input id="lnName" placeholder="Name hinzufügen" maxlength="24" style="flex:1"><button class="sm">+</button></form>` : ""}
+  </section>
+  <section class="panel">
     <div class="eyebrow">Standard-Zeit pro Fragetyp (Sekunden, 0 = ohne)</div>
     <div class="grid5">${Object.entries(TYPES).map(([t, v]) => `<label class="f"><span>${v.icon} ${v.short}</span><input type="number" min="0" max="600" data-time="${t}" value="${o.times[t] ?? v.time}"></label>`).join("")}</div>
-    <div class="muted small">Fragen mit eigener Zeit behalten diese. Haben alle geantwortet, wird nach 3 Sekunden aufgelöst.</div>
+    <div class="muted small">Fragen mit eigener Zeit behalten diese.${o.mode === "local" ? " Bei „Ein Handy“ gilt die Zeit pro Person." : " Haben alle geantwortet, wird nach 3 Sekunden aufgelöst."}</div>
   </section>
   <section class="panel">
     <div class="eyebrow">🗺️ Punkte bei Kartenfragen</div>
@@ -762,7 +969,7 @@ V.setup = () => {
     <label class="check"><input type="checkbox" data-o="shuffle" ${o.shuffle ? "checked" : ""}> Fragen in zufälliger Reihenfolge</label>
     <label class="check"><input type="checkbox" data-o="sound" ${o.sound ? "checked" : ""}> Töne (Countdown, Buzzer, Richtig/Falsch)</label>
   </section>
-  <button class="primary" data-a="openRoom">Raum öffnen</button>`;
+  ${o.mode === "local" ? `<button class="primary" data-a="locGo" ${S.localNames.length ? "" : "disabled"}>Spiel starten</button>` : `<button class="primary" data-a="openRoom">Raum öffnen</button>`}`;
 };
 
 /* ---- Warteraum ---- */
@@ -830,7 +1037,7 @@ function presHtml(s, recv) {
   } else if (q.type === "buz") {
     const b = s.buzz;
     body = `<div class="center">${rev
-      ? `${sol.text ? `<div class="sub">Lösung</div><div class="big" style="color:var(--ok)">${esc(sol.text)}</div>` : ""}<div class="sub">${res.winner ? "🏆 " + esc(res.winner) + " hat's gewusst!" : "Niemand hat's gewusst."}</div>`
+      ? `${sol.text ? `<div class="sub">Lösung</div><div class="big" style="color:var(--ok)">${esc(sol.text)}</div>` : ""}<div class="sub">${res.winner ? "🏆 " + esc(res.winner) + (res.winner.includes(" und ") ? " haben's gewusst!" : " hat's gewusst!") : "Niemand hat's gewusst."}</div>`
       : b.queue.length ? `<div class="big">🔔 ${esc(b.queue[0])}</div><div class="sub">hat gebuzzert!</div>`
       : `<div class="big">${b.open ? "🔔 Buzzer offen" : "⏸"}</div><div class="sub">${b.wrong.length ? "Raus: " + b.wrong.map(esc).join(", ") : "Wer weiß es zuerst?"}</div>`}</div>`;
   }
@@ -842,7 +1049,7 @@ function presHtml(s, recv) {
     <div class="body">${body}</div>
   </div>`;
 }
-const MEDIA_SRC = i => H && !IS_BEAMER ? ((H.qs[i] || {}).media || {}).src : MEDIA[i];
+const MEDIA_SRC = i => S.screen === "local" && LOC ? ((LOC.qs[i] || {}).media || {}).src : H && !IS_BEAMER ? ((H.qs[i] || {}).media || {}).src : MEDIA[i];
 
 /* ---- Spielleitung: Steuerung ---- */
 V.host = () => {
@@ -893,6 +1100,53 @@ V.final = () => {
   <div class="row"><button class="primary" data-a="again" style="flex:1">Nochmal spielen</button><button data-a="hostEnd">${S.confirm === "end" ? "Wirklich schließen?" : "Raum schließen"}</button></div>`;
 };
 V.beamer = () => presHtml(B, B ? B.recv : 0) + `<button class="sm ghost" data-a="fullscreen" style="position:fixed;right:10px;bottom:10px;opacity:.5">⛶</button>`;
+
+/* ---- Ein Handy, reihum ---- */
+V.local = () => {
+  if (!LOC) return V.home();
+  const q = curLQ(), head = (sub) => `<header class="head"><div><div class="eyebrow">${esc(LOC.title)}${LOC.phase !== "final" ? ` · Frage ${LOC.idx + 1} / ${LOC.qs.length}` : ""}</div><h2>${sub}</h2></div><button class="ghost sm" data-a="locEnd">${S.confirm === "locEnd" ? "Wirklich beenden?" : "Beenden"}</button></header>`;
+  const img = q.media && q.media.kind === "img" ? `<div class="media" style="display:flex;justify-content:center"><img src="${esc(q.media.src)}" alt="" style="max-width:100%;max-height:30vh;border-radius:10px"></div>` : "";
+  const aud = q.media && q.media.kind === "aud" ? `<audio controls src="${esc(q.media.src)}" style="width:100%"></audio>` : "";
+  if (LOC.phase === "final") {
+    const st = locStandings().map(x => ({ ...x, last: 0 }));
+    return head("End<span>stand</span>") + `<section class="panel">${podiumHtml(st)}</section><section class="panel">${boardHtml(st)}</section>
+      <div class="row"><button class="primary" data-a="locAgain" style="flex:1">Nochmal spielen</button><button data-a="locClose">Fertig</button></div>`;
+  }
+  if (LOC.phase === "handoff") {
+    const p = locPlayer(), done = LOC.order.slice(0, LOC.turn).map(id => locNames()[id].name);
+    return head(`${TYPES[q.type].icon} ${TYPES[q.type].short}`) + `<section class="panel" style="text-align:center;align-items:center;padding:28px 16px">
+        <div class="eyebrow">📱 Gib das Handy an</div><div class="code" style="font-size:3.4rem;letter-spacing:0;line-height:1">${esc(p.name)}</div>
+        <div class="muted">Die anderen schauen bitte weg.</div>
+        <button class="primary big" data-a="locBegin" style="width:100%">Ich bin ${esc(p.name)} – los!</button></section>
+      ${done.length ? `<div class="muted small" style="text-align:center">Schon geantwortet: ${done.map(esc).join(", ")}</div>` : ""}`;
+  }
+  if (LOC.phase === "answer") {
+    const p = locPlayer(), bar = LOC.end ? `<div class="bar" data-end="${LOC.end}" data-dur="${LOC.dur}"><i></i></div>` : "";
+    let ui = "";
+    if (q.type === "mc") ui = q.options.map((o, i) => `<button class="pbtn" data-a="locMc" data-i="${i}"><span class="l">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join("");
+    if (q.type === "est") ui = `<form class="stack" id="locEstForm" autocomplete="off"><label class="f"><span>Deine Schätzung${q.unit ? " in " + esc(q.unit) : ""}</span><input id="locEst" inputmode="decimal" placeholder="Zahl" style="font-size:1.8rem;text-align:center"></label><button class="primary">Fertig</button></form>`;
+    if (q.type === "yr") { const v = LOC.yr != null ? LOC.yr : Math.round((q.yrMin + q.yrMax) / 2);
+      ui = `<div class="yrbig" id="yrShow">${fmtYear(v)}</div><input type="range" id="yrRange" min="${q.yrMin}" max="${q.yrMax}" step="1" value="${v}">
+        <div class="row"><button data-a="yrStep" data-d="-10">−10</button><button data-a="yrStep" data-d="-1">−1</button><input id="yrNum" inputmode="numeric" value="${v}" style="flex:1;text-align:center;font-size:1.3rem"><button data-a="yrStep" data-d="1">+1</button><button data-a="yrStep" data-d="10">+10</button></div>
+        <div class="row spread muted small"><span>${fmtYear(q.yrMin)}</span><span>${fmtYear(q.yrMax)}</span></div><button class="primary" data-a="locYr">Fertig</button>`; }
+    if (q.type === "map") ui = `<div class="mapbox"><div data-map="local"></div></div><button class="primary" data-a="locMap" ${LOC.sel ? "" : "disabled"}>${LOC.sel ? "Diesen Punkt nehmen" : "Tippe auf die Karte"}</button>`;
+    return `<div class="row spread"><span class="eyebrow">Frage ${LOC.idx + 1} / ${LOC.qs.length} · ${esc(p.name)} ist dran</span>${tb(q.type)}</div>${bar}
+      <h3 style="text-transform:none;font-size:1.6rem;line-height:1.05">${esc(q.text)}</h3>${img}${aud}<div class="stack">${ui}</div>
+      <button class="ghost sm" data-a="locSkip">Weiß ich nicht</button>`;
+  }
+  if (LOC.phase === "buz" || LOC.phase === "buzsel") {
+    const sel = LOC.phase === "buzsel";
+    return head("🔔 Alle <span>zusammen</span>") + `<section class="panel"><h3 style="text-transform:none;font-size:1.6rem;line-height:1.05">${esc(q.text)}</h3>${img}${aud}
+        ${sel ? `<div class="ctl"><div class="sol">Lösung: <b>${esc(q.sol || "–")}</b></div></div>` : `<div class="muted">Wer es weiß, ruft die Antwort laut. Wer zuerst richtig liegt, bekommt die Punkte.</div>`}</section>
+      ${sel ? `<section class="panel"><div class="eyebrow">Wer hatte es richtig? (+${q.pts})</div><div class="chips">${LOC.players.map(p => `<button class="chip ${LOC.buzOk.includes(p.id) ? "done" : ""}" data-a="locBuzT" data-id="${p.id}" aria-pressed="${LOC.buzOk.includes(p.id)}">${LOC.buzOk.includes(p.id) ? "✓ " : ""}${esc(p.name)}</button>`).join("")}</div>
+        <button class="primary" data-a="locBuzDone">Weiter</button></section>` : `<button class="primary" data-a="locBuzShow">Lösung zeigen</button>`}`;
+  }
+  // Auflösung
+  const st = locStandings(), last = LOC.idx + 1 >= LOC.qs.length;
+  return `<div class="locpres">${presHtml(LOC._pub = locPub(), 0)}</div><section class="panel"><h3>Stand</h3><ol class="board host">${st.map(x => `<li><span class="rk">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="pt">${x.score}${x.last ? `<span class="plus">+${x.last}</span>` : ""}</span>
+      <span class="adj"><button data-a="locAdj" data-pid="${x.pid}" data-d="-1" aria-label="minus">−</button><button data-a="locAdj" data-pid="${x.pid}" data-d="1" aria-label="plus">+</button></span></li>`).join("")}</ol></section>
+    <button class="primary" data-a="locNext">${last ? "Zum Endstand" : "Nächste Frage"}</button>`;
+};
 
 /* ---- Mitspieler ---- */
 V.player = () => {
@@ -956,6 +1210,7 @@ function render() {
   for (const [id, v] of Object.entries(drafts)) { const el = document.getElementById(id); if (el && el.value !== v && !el.dataset.qf && !el.dataset.qopt && id !== "eTitle") el.value = v; }
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.focus(); try { el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
   if (S.screen === "player" && P && P.yr != null) syncYear(P.yr, true);
+  if (S.screen === "local" && LOC && LOC.yr != null) syncYear(LOC.yr, true);
   mountMaps();
 }
 setInterval(() => {
@@ -966,6 +1221,11 @@ setInterval(() => {
     el.classList.toggle("low", left < 5000);
   });
   document.querySelectorAll("[data-left]").forEach(el => { el.textContent = "noch " + Math.ceil(Math.max(0, +el.dataset.left - now) / 1000) + " s"; });
+  if (S.screen === "local" && LOC && LOC.phase === "answer" && LOC.end) {
+    const sec = Math.ceil((LOC.end - now) / 1000);
+    if (sec <= 5 && sec > 0 && sec !== LOC._tick) { LOC._tick = sec; sound("tick"); }
+    if (now >= LOC.end) { LOC.end = 0; locTimeUp(); }
+  }
   if (H && H.phase === "question" && H.timerEnd) {
     const sec = Math.ceil((H.timerEnd - now) / 1000);
     if (sec <= 5 && sec > 0 && sec !== H._tick && !H.allIn) { H._tick = sec; sound("tick"); }
@@ -979,10 +1239,11 @@ setInterval(() => {
 /* ============================================================
    EINGABEN
    ============================================================ */
+const yrHolder = () => S.screen === "local" ? LOC : P;
 function syncYear(v, quiet) {
-  const q = P && P.state && P.state.q; if (!q) return;
+  const q = S.screen === "local" ? LOC && curLQ() : P && P.state && P.state.q; if (!q) return;
   v = Math.min(q.yrMax, Math.max(q.yrMin, Math.round(+v || 0)));
-  P.yr = v;
+  yrHolder().yr = v;
   const r = $("#yrRange"), n = $("#yrNum"), sh = $("#yrShow");
   if (r) r.value = v; if (n && (!quiet || document.activeElement !== n)) n.value = v; if (sh) sh.textContent = fmtYear(v);
 }
@@ -1059,6 +1320,37 @@ const A = {
     await saveSet(s); S.q = null; toast("Gespeichert"); go("edit");
   },
   // KI
+  toSettings: () => go("settings"),
+  async addStarter(b) { const st = STARTER.find(x => x.id === b.dataset.id); if (st && !setById(st.id)) { await addStarter(st); render(); } },
+  toLocal() { S.opts.mode = "local"; ls.set("qz.opts", S.opts); go("library"); toast(S.sets.some(s => s.qs.length) ? "Fragenrunde wählen und „Spielen“ tippen" : "Leg zuerst eine Fragenrunde an"); },
+  lnDel(b) { S.localNames.splice(+b.dataset.i, 1); ls.set("qz.localNames", S.localNames); render(); },
+  locGo() { const s = setById(S.playId); if (s && s.qs.length && S.localNames.length) locStart(s, [...S.localNames]); },
+  locResume() { if (!locResume()) { toast("Die Fragenrunde ist nicht mehr vorhanden."); render(); } },
+  locDiscard() { if (S.confirm !== "ld") { S.confirm = "ld"; return render(); } ls.del("qz.local"); S.confirm = null; render(); },
+  locBegin: () => locBegin(),
+  locMc: b => locAnswer(+b.dataset.i),
+  locYr() { syncYear($("#yrNum").value); locAnswer(LOC.yr); },
+  locMap() { if (LOC.sel) locAnswer(LOC.sel); },
+  locSkip: () => locAnswer(null),
+  locBuzShow() { LOC.phase = "buzsel"; render(); },
+  locBuzT(b) { const id = b.dataset.id, i = LOC.buzOk.indexOf(id); if (i < 0) LOC.buzOk.push(id); else LOC.buzOk.splice(i, 1); render(); },
+  locBuzDone: () => locReveal(),
+  locAdj(b) { LOC.adj[b.dataset.pid] = (LOC.adj[b.dataset.pid] || 0) + +b.dataset.d; locSave(); render(); },
+  locNext: () => locNext(),
+  locAgain() { const s = setById(LOC.setId); if (!s) return A.locClose(); locStart(s, LOC.players.map(p => p.name)); },
+  locClose() { LOC = null; locSave(); go("home"); },
+  locEnd() { if (S.confirm !== "locEnd") { S.confirm = "locEnd"; return render(); } LOC = null; locSave(); go("home"); },
+  delKey() { ls.del(AI_KEY); toast("Schlüssel entfernt"); render(); },
+  delPeer() { ls.del(PEER_KEY); toast("Öffentlicher Server wird genutzt"); render(); },
+  async aiGen() {
+    S.ai.busy = true; render();
+    try {
+      const r = await aiGenerate(S.ai);
+      if (!r.qs.length) throw new Error("leer");
+      S.ai.res = r.qs; S.ai.sel = r.qs.map(() => true); toast(plural(r.qs.length, "Frage", "Fragen") + " erstellt");
+    } catch (e) { toast(aiError(e)); }
+    S.ai.busy = false; render();
+  },
   toAi() { S.ai = S.ai || { topic: "", type: "mc", count: 10, diff: "mittel" }; go("ai"); },
   backEdit: () => go("edit"),
   aiOpt(b) { S.ai[b.dataset.k] = b.dataset.v; render(); },
@@ -1088,7 +1380,7 @@ const A = {
   // Mitspieler
   mcPick(b) { playerAnswer(+b.dataset.i); },
   change() { P.editing = true; if (P.state.q.type === "yr") P.yr = P.state.me.a; render(); },
-  yrStep(b) { syncYear((P.yr ?? +$("#yrNum").value) + +b.dataset.d); },
+  yrStep(b) { syncYear((yrHolder().yr ?? +$("#yrNum").value) + +b.dataset.d); },
   yrSend() { syncYear($("#yrNum").value); playerAnswer(P.yr); P.yr = null; render(); },
   mapSend() { if (P.sel) { playerAnswer(P.sel); P.sel = null; render(); } },
   buzz() { const s = P.state; clientSend({ t: "buzz", idx: s.idx }); navigator.vibrate && navigator.vibrate(120); },
@@ -1108,6 +1400,24 @@ document.addEventListener("submit", e => {
     playerJoin(code, name);
   }
   if (id === "estForm") { const v = num($("#estIn").value); if (v == null) return toast("Bitte eine Zahl eingeben"); playerAnswer(v); $("#estIn").value = ""; render(); }
+  if (id === "locEstForm") { const v = num($("#locEst").value); if (v == null) return toast("Bitte eine Zahl eingeben"); locAnswer(v); }
+  if (id === "lnForm") {
+    const n = ($("#lnName").value || "").replace(/\s+/g, " ").trim().slice(0, 24); if (!n) return;
+    if (S.localNames.some(x => x.toLowerCase() === n.toLowerCase())) return toast("Den Namen gibt es schon");
+    if (S.localNames.length >= 12) return toast("Höchstens 12 Spieler");
+    S.localNames.push(n); ls.set("qz.localNames", S.localNames); $("#lnName").value = ""; render(); $("#lnName").focus();
+  }
+  if (id === "keyForm") {
+    const k = ($("#apiKey").value || "").trim();
+    if (!/^sk-ant-/.test(k)) return toast("Das sieht nicht nach einem Claude-API-Schlüssel aus (beginnt mit sk-ant-)");
+    ls.set(AI_KEY, k); toast("Schlüssel gespeichert"); render();
+  }
+  if (id === "peerForm") {
+    const v = ($("#peerIn").value || "").trim();
+    if (v && !parsePeer(v)) return toast("Bitte eine Adresse wie peer.meinserver.de eingeben");
+    if (v) ls.set(PEER_KEY, v); else ls.del(PEER_KEY);
+    toast(v ? "Eigener Server gespeichert – gilt ab dem nächsten Raum" : "Öffentlicher Server wird genutzt"); render();
+  }
   if (id === "localForm") {
     const n = ($("#localName").value || "").trim().slice(0, 24); if (!n) return;
     if (Object.values(H.players).some(p => p.name.toLowerCase() === n.toLowerCase())) return toast("Den Namen gibt es schon");
@@ -1116,6 +1426,7 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.dataset.ai && S.ai) S.ai[t.dataset.ai] = t.value;
   if (t.id === "yrRange") syncYear(t.value);
   if (t.id === "yrNum" && t.value !== "" && t.value !== "-") syncYear(t.value, true);
   if (t.dataset.aisel !== undefined) { S.ai.sel[+t.dataset.aisel] = t.checked; const btn = document.querySelector('[data-a="aiAdd"]'); if (btn) btn.textContent = plural(S.ai.sel.filter(Boolean).length, "Frage", "Fragen") + " übernehmen"; }
@@ -1124,6 +1435,7 @@ document.addEventListener("change", async e => {
   const t = e.target;
   if (t.id === "eTitle") { const s = setById(S.editId); s.title = t.value.trim() || s.title; await saveSet(s); render(); }
   if (t.dataset.qcor !== undefined) S.q.correct = +t.dataset.qcor;
+  if (t.dataset.qsat !== undefined && S.q) { readQForm(); S.q.sat = t.checked; render(); }
   if (t.dataset.qf === "tol" && S.q && S.q.type === "map") { readQForm(); S.q.tol = num(S.q.tol) || 100; render(); }
   if (t.dataset.time) { S.opts.times[t.dataset.time] = clampInt(t.value, 0, 600, 0); ls.set("qz.opts", S.opts); }
   if (t.dataset.rand) { S.rand[t.dataset.rand] = clampInt(t.value, 0, 50, 0); ls.set("qz.rand", S.rand); }
@@ -1147,6 +1459,11 @@ document.addEventListener("keydown", e => {
   if (S.screen === "host" && H && (e.key === " " || e.key === "Enter")) { e.preventDefault(); hostNext(); }
   if (S.screen === "player" && P && P.state && P.state.q && P.state.q.type === "buz" && e.key === " ") { e.preventDefault(); A.buzz(); }
 });
+async function addStarter(st, quiet) {
+  const set = { id: st.id, title: st.title, qs: st.qs.map(normQ).filter(Boolean) };
+  S.sets.push(set); await saveSet(set);
+  if (!quiet) toast(`„${set.title}“ hinzugefügt`);
+}
 async function importFile(file) {
   if (!file) return;
   S.busy = "Importiere …"; render();
@@ -1172,6 +1489,11 @@ window.addEventListener("hashchange", () => { if (!H && !P && !IS_BEAMER && loca
   if (IS_BEAMER) { render(); beamerSend({ t: "beamer-hello" }); setInterval(() => { if (!B) beamerSend({ t: "beamer-hello" }); }, 2000); return; }
   try { S.sets = await DB.all(); } catch (e) { S.sets = []; }
   for (const s of S.sets) s.qs = (s.qs || []).map(normQ).filter(Boolean);
+  // Fertige Fragenrunden beim ersten Start einmalig übernehmen (gelöschte kommen nicht von selbst zurück)
+  if (typeof STARTER !== "undefined" && (ls.get("qz.starter", 0) || 0) < STARTER_VERSION) {
+    for (const st of STARTER) if (!setById(st.id)) await addStarter(st, true);
+    ls.set("qz.starter", STARTER_VERSION);
+  }
   const hash = location.hash.slice(1).toUpperCase(), pl = ls.get("qz.player");
   if (hash && pl && pl.code === hash && pl.name && Date.now() - (pl.at || 0) < 6 * 3600e3) playerJoin(pl.code, pl.name);
   else if (hash) go("join");
