@@ -118,6 +118,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="shared.js"></script>
+<script src="starter.js"></script>
 <script>
 "use strict";
 /* ============================================================
@@ -126,7 +127,7 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
    - Mitspieler: Raumcode/QR, antworten am eigenen Handy.
    - Beamer: zweites Fenster (index.html?beamer) zeigt die Präsentation ohne Lösungen.
    ============================================================ */
-const APP_VERSION = 4; // mit CACHE in sw.js gemeinsam erhöhen
+const APP_VERSION = 5; // mit CACHE in sw.js gemeinsam erhöhen
 const PEER_PREFIX = "bsmart-qz-";
 const LETTERS = "ABCDEF";
 const THIS_YEAR = new Date().getFullYear();
@@ -777,6 +778,8 @@ V.library = () => {
       <span class="muted small">${plural(s.qs.length, "Frage", "Fragen")}${types.length ? " · " + types.map(([t, n]) => `${TYPES[t].icon} ${n}`).join(" ") : ""}</span></div>
       <div class="acts"><button class="primary" data-a="play" data-id="${s.id}" ${s.qs.length ? "" : "disabled"}>Spielen</button><button data-a="edit" data-id="${s.id}">Bearbeiten</button></div></div>`;
   }).join("") : `<div class="panel muted">Noch keine Fragenrunde. Leg eine an, lass dir Fragen von der KI erstellen oder importiere eine Datei – auch der Katalog-Export aus dem alten BSmart Quiz (<i>bsmart_catalog.json</i>) funktioniert.</div>`}</div>
+  ${typeof STARTER !== "undefined" && STARTER.some(st => !setById(st.id)) ? `<section class="panel"><h3>📚 Fertige Fragenrunden</h3><div class="muted small">Sofort spielbar, ohne KI. Nach dem Hinzufügen kannst du sie beliebig bearbeiten.</div>
+    <div class="chips">${STARTER.filter(st => !setById(st.id)).map(st => `<button class="chip" data-a="addStarter" data-id="${st.id}">+ ${esc(st.title)} (${st.qs.length})</button>`).join("")}</div></section>` : ""}
   ${all.length ? `<section class="panel"><h3>🎲 Zufallsrunde</h3><div class="muted small">Zieht zufällig Fragen aus allen Runden (${plural(new Set(all.map(q => q.text)).size, "Frage", "Fragen")}).</div>
     <div class="grid5">${Object.entries(TYPES).map(([t, v]) => `<label class="f"><span>${v.icon} ${v.short} <small>(${byType(t)})</small></span><input type="number" min="0" max="50" data-rand="${t}" value="${S.rand[t] || 0}"></label>`).join("")}</div>
     <button data-a="randomSet">Zufallsrunde erstellen</button></section>` : ""}`;
@@ -1318,6 +1321,7 @@ const A = {
   },
   // KI
   toSettings: () => go("settings"),
+  async addStarter(b) { const st = STARTER.find(x => x.id === b.dataset.id); if (st && !setById(st.id)) { await addStarter(st); render(); } },
   toLocal() { S.opts.mode = "local"; ls.set("qz.opts", S.opts); go("library"); toast(S.sets.some(s => s.qs.length) ? "Fragenrunde wählen und „Spielen“ tippen" : "Leg zuerst eine Fragenrunde an"); },
   lnDel(b) { S.localNames.splice(+b.dataset.i, 1); ls.set("qz.localNames", S.localNames); render(); },
   locGo() { const s = setById(S.playId); if (s && s.qs.length && S.localNames.length) locStart(s, [...S.localNames]); },
@@ -1455,6 +1459,11 @@ document.addEventListener("keydown", e => {
   if (S.screen === "host" && H && (e.key === " " || e.key === "Enter")) { e.preventDefault(); hostNext(); }
   if (S.screen === "player" && P && P.state && P.state.q && P.state.q.type === "buz" && e.key === " ") { e.preventDefault(); A.buzz(); }
 });
+async function addStarter(st, quiet) {
+  const set = { id: st.id, title: st.title, qs: st.qs.map(normQ).filter(Boolean) };
+  S.sets.push(set); await saveSet(set);
+  if (!quiet) toast(`„${set.title}“ hinzugefügt`);
+}
 async function importFile(file) {
   if (!file) return;
   S.busy = "Importiere …"; render();
@@ -1480,6 +1489,11 @@ window.addEventListener("hashchange", () => { if (!H && !P && !IS_BEAMER && loca
   if (IS_BEAMER) { render(); beamerSend({ t: "beamer-hello" }); setInterval(() => { if (!B) beamerSend({ t: "beamer-hello" }); }, 2000); return; }
   try { S.sets = await DB.all(); } catch (e) { S.sets = []; }
   for (const s of S.sets) s.qs = (s.qs || []).map(normQ).filter(Boolean);
+  // Fertige Fragenrunden beim ersten Start einmalig übernehmen (gelöschte kommen nicht von selbst zurück)
+  if (typeof STARTER !== "undefined" && (ls.get("qz.starter", 0) || 0) < STARTER_VERSION) {
+    for (const st of STARTER) if (!setById(st.id)) await addStarter(st, true);
+    ls.set("qz.starter", STARTER_VERSION);
+  }
   const hash = location.hash.slice(1).toUpperCase(), pl = ls.get("qz.player");
   if (hash && pl && pl.code === hash && pl.name && Date.now() - (pl.at || 0) < 6 * 3600e3) playerJoin(pl.code, pl.name);
   else if (hash) go("join");
