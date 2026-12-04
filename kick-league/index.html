@@ -12,7 +12,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#060e06">
 <!-- iOS Home Screen Icons -->
-<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231a7530'/><text y='.9em' font-size='90'>⚽</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Kick League</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Rajdhani:wght@700&family=Oswald:wght@700&display=swap');
@@ -8248,6 +8250,11 @@ function loop(ts){
   animId=requestAnimationFrame(loop);
 }
 syncSl('goals');syncSl('spd');
+
+// Eigene installierbare App (Offline-Speicher nur für kick-league/)
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+}
 
 // Invite link (?join=CODE): open the join screen and connect right away
 (function(){
