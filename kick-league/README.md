@@ -2,7 +2,7 @@
 
 Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
 (eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
-Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v4`) erhöhen.
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v5`) erhöhen.
 
 ## Online gegen Freunde
 
@@ -12,11 +12,12 @@ Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v4`)
 
 Wie die Verbindung zustande kommt:
 
-- **Relay-Server** (`wss://bsmart.synology.me:3002`) und **Direktverbindung** (WebRTC über PeerJS)
-  werden gleichzeitig versucht, die schnellere gewinnt. Ist der Server aus, läuft das Spiel trotzdem.
+- **Direktverbindung** (WebRTC über PeerJS), ganz ohne eigenen Server. PeerJS vermittelt nur den
+  Kontakt und bringt STUN-/TURN-Server mit, damit es auch im Mobilfunknetz klappt.
+  Die PeerJS-Bibliothek liegt der App bei (`peerjs.min.js`), es wird nichts von einem CDN geladen.
 - Bricht die Verbindung ab, wird das Spiel pausiert und automatisch wieder verbunden
-  (über den Server oder direkt, bis zu 2 Minuten lang).
-- Oben rechts im Spiel steht, wie verbunden wird (⚡ direkt / 🛰 Server) und der Ping.
+  (bis zu 2 Minuten lang). Der Host versucht sich selbst immer wieder anzumelden, bis der Gast da ist.
+- Oben rechts im Spiel steht der Ping.
 
 ### Netcode
 
@@ -32,7 +33,7 @@ nur `+ − × ÷` und `Math.sqrt` und rechnet deshalb in jedem Browser bitgenau 
 - Der Host startet die Uhr erst, wenn der Gast im Spiel ist. Schüsse in letzter Sekunde zählen
   noch, auch bei langsamer Verbindung.
 
-### Eigener Relay-Server (optional)
+### Eigener Relay-Server (optional, standardmäßig aus)
 
 ```bash
 cd server
@@ -41,8 +42,9 @@ node relay.js                      # ws://…:3002
 CERT=fullchain.pem KEY=privkey.pem node relay.js   # wss:// (für https-Seiten nötig)
 ```
 
-Im Spiel einmal `index.html?server=wss://dein-server:3002` öffnen. Die Adresse wird auf
-dem Gerät gespeichert. Der Server hält Räume nach einem Verbindungsabbruch 2 Minuten offen.
+Nur nötig, falls die Direktverbindung in einem Netz nicht klappt. Im Spiel einmal
+`index.html?server=wss://dein-server:3002` öffnen (`?server=off` schaltet ihn wieder ab). Die Adresse
+wird auf dem Gerät gespeichert, dann wird Server und Direktverbindung gleichzeitig versucht. Der Server hält Räume nach einem Verbindungsabbruch 2 Minuten offen.
 
 ## Bot-KI
 

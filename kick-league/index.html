@@ -695,20 +695,22 @@ function getUnlockedColors(){
 // ════════════════════════════════════════════════════════
 //  WEBSOCKET RELAY — works through any NAT/CGNAT
 // ════════════════════════════════════════════════════════
-// Two transports, used side by side:
-//  • Relay server (WebSocket) — the existing server, works through any NAT/CGNAT
-//  • Direct connection (WebRTC via PeerJS) — needs no own server; used when the
-//    relay is unreachable and as automatic fallback to reconnect a running match.
-// Override the relay with ?server=wss://host:port (remembered on this device).
+// Transports:
+//  • Direct connection (WebRTC via PeerJS) — the default, needs no own server.
+//    PeerJS brings STUN + TURN servers, so it also works behind most mobile NATs.
+//  • Relay server (WebSocket) — optional, only if one is set up:
+//    ?server=wss://host:port (remembered on this device), ?server=off removes it.
 const WS_URL=(()=>{
   try{
     const q=new URLSearchParams(location.search).get('server');
-    if(q&&/^wss?:\/\//.test(q))localStorage.setItem('klServer',q);
-    return localStorage.getItem('klServer')||'wss://bsmart.synology.me:3002';
-  }catch(e){return 'wss://bsmart.synology.me:3002';}
+    if(q==='off')localStorage.removeItem('klServer');
+    else if(q&&/^wss?:\/\//.test(q))localStorage.setItem('klServer',q);
+    return localStorage.getItem('klServer')||null;
+  }catch(e){return null;}
 })();
 const PEER_PREFIX='kickleague-v3-';
-const PEERJS_SRC='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+// Shipped with the app (works offline-first, no CDN needed); CDN only as fallback
+const PEERJS_SRC=['peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
 let ws=null;
 // mode: transport used for game messages ('ws'|'p2p'); relay/p2p: lobby status
 const NET={mode:null,code:null,peer:null,conn:null,relay:'idle',p2p:'idle',lastRx:0,
@@ -724,6 +726,7 @@ function genRoomCode(){
 }
 
 function wsConnect(onOpen){
+  if(!WS_URL){NET.relay='off';return;}
   if(ws&&ws.readyState===WebSocket.OPEN){onOpen();return;}
   if(ws){try{ws.onclose=null;ws.close();}catch(e){}}
   NET.relay='wait';lobbyStatus();
@@ -771,11 +774,15 @@ function loadPeerJS(){
   if(window.Peer)return Promise.resolve();
   if(_peerLib)return _peerLib;
   _peerLib=new Promise((res,rej)=>{
-    const sc=document.createElement('script');
-    sc.src=PEERJS_SRC;sc.async=true;
-    sc.onload=()=>window.Peer?res():rej();
-    sc.onerror=()=>{_peerLib=null;rej();};
-    document.head.appendChild(sc);
+    const tryLoad=i=>{
+      if(i>=PEERJS_SRC.length){_peerLib=null;rej();return;}
+      const sc=document.createElement('script');
+      sc.src=PEERJS_SRC[i];sc.async=true;
+      sc.onload=()=>window.Peer?res():tryLoad(i+1);
+      sc.onerror=()=>{sc.remove();tryLoad(i+1);};
+      document.head.appendChild(sc);
+    };
+    tryLoad(0);
   });
   return _peerLib;
 }
@@ -844,8 +851,14 @@ function p2pHost(code){
       conn.on('error',()=>{});
     });
     peer.on('disconnected',()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1000);});
-    peer.on('error',e=>{if(e&&e.type==='unavailable-id'){NET.p2p='fail';lobbyStatus();}else if(NET.p2p!=='ok'){NET.p2p='fail';lobbyStatus();}});
-  }).catch(()=>{NET.p2p='fail';lobbyStatus();});
+    peer.on('error',e=>{
+      if(NET.p2p==='ok'&&!(e&&e.type==='unavailable-id'))return; // connection-level errors are handled per connection
+      NET.p2p='fail';lobbyStatus();
+      if(e&&e.type==='unavailable-id')setStatus('lc','⏳ Raum-Code noch belegt — versuche erneut…');
+      // No server needed: just keep trying to register while we wait for the guest
+      setTimeout(()=>{if(NET.code===code&&isHost&&!NET.joined&&NET.peer===peer)p2pHost(code);},4000);
+    });
+  }).catch(()=>{NET.p2p='fail';lobbyStatus();setTimeout(()=>{if(NET.code===code&&isHost&&!NET.joined)p2pHost(code);},4000);});
 }
 
 // Guest: open a direct connection to the host of this room
@@ -889,7 +902,7 @@ function netConnectionLost(){
     if(!NET.lost||!isOnline){clearInterval(NET.reconnTimer);return;}
     if(Date.now()>NET.reconnUntil){clearInterval(NET.reconnTimer);sysMsg('❌ Verbindung verloren');return;}
     // Way back 1: relay server (if our own socket dropped)
-    if(!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
+    if(WS_URL&&!(ws&&ws.readyState<=1))wsConnect(()=>wsSend({type:isHost?'create':'join',code:NET.code,rejoin:1}));
     // Way back 2: direct connection (the host keeps listening, the guest dials)
     if(!isHost)p2pDial(NET.code,conn=>{guestAttachConn(conn);netRecovered();},()=>{});
   };
@@ -905,11 +918,12 @@ function netRecovered(){
 }
 
 function lobbyStatus(){
-  const tag=(NET.relay==='ok'?'Server ✓':NET.relay==='fail'?'Server ✗':'Server …')+' · '+
+  const relayOff=!WS_URL||NET.relay==='off';
+  const tag=(relayOff?'':(NET.relay==='ok'?'Server ✓':NET.relay==='fail'?'Server ✗':'Server …')+' · ')+
             (NET.p2p==='ok'?'Direkt ✓':NET.p2p==='fail'?'Direkt ✗':'Direkt …');
   if(isHost&&NET.code&&!NET.joined){
     if(NET.relay==='ok'||NET.p2p==='ok'){setStatus('lc','Warte auf Gegner…  ('+tag+')');setDot('lc','yellow');}
-    else if(NET.relay==='fail'&&NET.p2p==='fail'){setStatus('lc','❌ Keine Verbindung — Internet prüfen');setDot('lc','');}
+    else if((relayOff||NET.relay==='fail')&&NET.p2p==='fail'){setStatus('lc','❌ Keine Verbindung — Internet prüfen');setDot('lc','');}
     else{setStatus('lc','Verbinde…  ('+tag+')');setDot('lc','yellow');}
   }
 }
@@ -1290,7 +1304,8 @@ function joinRoom(){
     setStatus('lj','❌ Raum nicht gefunden — Code korrekt? Ist der Host noch im Raum?');setDot('lj','');
   };
   handleRelayMsg._retries=0;
-  if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'join',code:raw});
+  if(!WS_URL)failed.ws=true;
+  else if(ws&&ws.readyState===WebSocket.OPEN)wsSend({type:'join',code:raw});
   else wsConnect(()=>{if(!over)wsSend({type:'join',code:raw});});
   setTimeout(()=>{if(!over&&NET.relay==='fail')window._joinRaceFail&&window._joinRaceFail('ws');},6500);
   let tries=0;
