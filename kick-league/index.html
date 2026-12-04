@@ -1781,6 +1781,64 @@ function startBot(diff){
 }
 
 // ── BOT AI ──
+let _botSpec=null; // {pred:Map(body→{x,y}), spec:bool, checked:bool} — predicted resting world
+// Run the physics forward until everything is exactly at rest (velocities snap to 0).
+// Returns Map(body→{x,y}) or null if a goal or a disc in a goal would interfere.
+function _predictRest(){
+  const refs=G.discs.filter(d=>!d.fouled).concat(G.ball);
+  const all=refs.map(d=>({x:d.x,y:d.y,vx:d.vx,vy:d.vy,r:d.r,team:d.isBall?null:d.team,
+    isCaptain:!!d.isCaptain,isBall:!!d.isBall,fouled:false,dragging:false}));
+  const ball=all[all.length-1];
+  const W={ball,obstacles:G.obstacles||[],kickoffBarrier:G.kickoffBarrier,fieldShape:G.fieldShape,
+    obstacleSeed:G.obstacleSeed,_elapsed:G._elapsed||0};
+  const H={contact(){}};
+  let s=0;
+  for(;s<1500;s++){
+    let moving=false;for(const b of all)if(b.vx!==0||b.vy!==0){moving=true;break;}
+    if(!moving)break;
+    physCore(W,all,FIXED_DT,H);
+    if((ball.y<0||ball.y>FH)&&ball.x>GOAL_X0&&ball.x<GOAL_X1)return null;
+  }
+  if(s>=1500)return null;
+  const out=new Map();
+  for(let i=0;i<all.length;i++){
+    const b=all[i];
+    if(!b.isBall&&(b.y<0||b.y>FH)&&b.x>GOAL_X0&&b.x<GOAL_X1)return null;
+    out.set(refs[i],{x:b.x,y:b.y});
+  }
+  return out;
+}
+function _predMatches(pred){
+  const refs=G.discs.filter(d=>!d.fouled).concat(G.ball);
+  if(refs.length!==pred.size)return false;
+  for(const d of refs){const q=pred.get(d);if(!q||Math.abs(q.x-d.x)>6||Math.abs(q.y-d.y)>6)return false;}
+  return true;
+}
+// Temporarily put the world into the predicted resting state (optionally as at the start of our turn)
+function _withPred(pred,asOurTurn,fn){
+  const saved=[];
+  pred.forEach((q,d)=>{saved.push([d,d.x,d.y,d.vx,d.vy,d.canShoot]);d.x=q.x;d.y=q.y;d.vx=0;d.vy=0;});
+  const kb=G.kickoffBarrier;
+  if(asOurTurn){G.kickoffBarrier=false;G.discs.forEach(d=>{if(d.team==='blue'&&!d.fouled)d.canShoot=true;});}
+  try{fn();}
+  finally{
+    G.kickoffBarrier=kb;
+    for(const v of saved){const d=v[0];d.x=v[1];d.y=v[2];d.vx=v[3];d.vy=v[4];d.canShoot=v[5];}
+  }
+}
+// While the opponent's shot is still rolling, already search the move for the resting position
+function _botSpeculate(){
+  if(G.activeTurn!=='red'||isOnline||!(botDifficulty==='hard'||botDifficulty==='medium'))return;
+  if(!_botSpec){
+    _botSearchState=null;_botPlanned=null;
+    if(CFG.movingObs||_drag||G.discs.some(d=>d.team==='blue'&&d.fouled)){_botSpec={fail:true};return;}
+    const pred=_predictRest();
+    _botSpec=pred?{pred,spec:true,checked:false}:{fail:true};
+    if(!pred)return;
+  }
+  if(!_botSpec.pred||_botPlanned)return;
+  _withPred(_botSpec.pred,true,_botSearch);
+}
 let botDifficulty=null;
 let _botTimer=0;
 let _botTrajPoints=[];
@@ -1799,8 +1857,22 @@ function showBotMenu(){showScr('s-settings');}
 
 function botThink(dt){
   if(!G||G.over){_botPlanned=null;if(!_adminMode)_botTrajPoints=[];_botSearchState=null;_botTimer=0;_botTurnElapsed=0;return;}
-  if(G.goalFreeze>0){_botPlanned=null;_botTrajPoints=[];_botSearchState=null;return;}
-  if(G.activeTurn!=='blue'){_botTurnElapsed=0;_botTurnTotalTime=0;return;}
+  if(G.goalFreeze>0){_botPlanned=null;_botTrajPoints=[];_botSearchState=null;_botSpec=null;return;}
+  if(G.activeTurn!=='blue'){
+    _botTurnElapsed=0;_botTurnTotalTime=0;
+    if(!G.shotFired&&!G.waitingSettle){_botSpec=null;return;} // opponent is still aiming
+    _botSpeculate(); // opponent's shot is rolling: think ahead on where everything will stop
+    return;
+  }
+  // First frame of our turn after thinking ahead: is the world where we predicted it?
+  if(_botSpec&&_botSpec.spec&&!_botSpec.checked&&!G.shotFired&&!G.waitingSettle){
+    _botSpec.checked=true;
+    if(!_botSpec.pred||!_predMatches(_botSpec.pred)){_botSpec=null;_botPlanned=null;_botSearchState=null;}
+    else if(_botPlanned){
+      // Already decided: just show the aim briefly
+      _botShowTimerMax=_botShowTimer=({medium:0.9,hard:1.1}[botDifficulty]||1)*(_adminMode?_adminCfg.timeScale:1);
+    }
+  }
 
   // Clear stale plan
   if(_botPlanned){
@@ -1814,6 +1886,9 @@ function botThink(dt){
     if(_botShowTimer<=0){
       const p=_botPlanned;
       _botPlanned=null;_botSearchState=null;
+      // Snap the last slow crawl to the resting spots the plan was computed for
+      if(_botSpec&&_botSpec.pred&&_predMatches(_botSpec.pred))
+        _botSpec.pred.forEach((q,ref)=>{ref.x=q.x;ref.y=q.y;ref.vx=0;ref.vy=0;});
       _botShoot(p.d,p.ang,p.spd,p.vx,p.vy);
     }
     return;
@@ -1847,6 +1922,15 @@ function botThink(dt){
     // Don't reset _botTimer here — leave it past delay so we don't re-trigger
   }
 
+  // Plan against the exact resting position (things may still crawl a little)
+  if(!_botSpec||!_botSpec.pred){
+    _botSpec={pred:CFG.movingObs?null:_predictRest(),checked:true};
+  }
+  if(_botSpec.pred)_withPred(_botSpec.pred,false,_botSearch);
+  else _botSearch();
+}
+
+function _botSearch(){
   // ── Bot: iterative search ──
   const isHard=botDifficulty==='hard';
   const isMed=botDifficulty==='medium';
@@ -2640,7 +2724,7 @@ function _pathClear(ax,ay,bx,by,r,obstacles,enemies){
   return true;
 }
 function _botShoot(d,ang,v,exVx,exVy){
-  _botPlanned=null;
+  _botPlanned=null;_botSpec=null;
   _shooter=d;G._lastShooterTeam=d.team;
   d.foulCalled=false;d.hitBall=false;
   savePreShotSnapshot(); // save for foul restoration

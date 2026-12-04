@@ -2,7 +2,7 @@
 
 Flick-Fußball fürs Handy. Eigene, installierbare App unter `…/kick-league/`
 (eigenes Manifest und eigener Service Worker, getrennt von Undercover und dem Quiz).
-Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v3`) erhöhen.
+Nach Änderungen an `index.html` die Versionsnummer in `sw.js` (`kickleague-v4`) erhöhen.
 
 ## Online gegen Freunde
 
@@ -58,6 +58,9 @@ Feldformen, die Anstoß-Sperre, Kapitäne und bewegliche Hindernisse.
 - **Weltklasse** probiert zusätzlich jeden Winkel durch, mit dem der Ball getroffen werden kann
   (mehrere Stärken), rechnet knappe Fehlschüsse noch einmal fein nach und schießt ohne Zielfehler
   mit exakt der berechneten Bahn.
+- **Profi/Weltklasse** denken schon, während dein Schuss noch rollt: Die Physik ist exakt, also
+  steht vorher fest, wo alles liegen bleibt. Wenn der Bot dran ist, schießt er nach etwa 1 Sekunde.
+  Kommt es anders (Tor, Foul), rechnet er normal neu.
 - Die Suche ist auf 8 ms pro Bild begrenzt (Weltklasse 12 ms), das Spiel läuft dabei flüssig weiter.
 
 ## Farben
