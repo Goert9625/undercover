@@ -136,6 +136,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pbtn{padding:14px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0}
 .pbtn .n{overflow-wrap:anywhere}
+.pbtn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.pbtn::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--accent)}
+.pbtn.hold::after{width:100%;transition:width 5s linear}
+.pbtn .n,.pbtn .tag{position:relative}
+.mv{padding:4px 8px;background:transparent;border:none;color:var(--muted);font-size:1rem}.mv:disabled{opacity:.25}
 .pbtn.dead{text-decoration:line-through;opacity:.55;cursor:default}
 .tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
 .t-civ{color:var(--civ)} .t-spy{color:var(--spy)} .t-white{color:var(--white)}
@@ -182,7 +187,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 20; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 21; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -263,6 +268,7 @@ function closeDialog(){
   if(S.screen==="setup"&&(S.grpEdit||S.bPending)){S.grpEdit=null;S.bPending=null;render();return true;}
   const r=S.round;if(!r)return false;
   for(const k of ["swapAsk","abortAsk"]) if(r[k]){r[k]=false;render();return true;}
+  if(peekI!==null){peekI=null;render();return true;}
   if(r.pending!==null){r.pending=null;render();return true;}
   return false;}
 try{history.pushState({uc:1},"");window.addEventListener("popstate",()=>{
@@ -583,7 +589,7 @@ function setup(){
   + sec("grp","Gruppe",esc(grp().name),groupPanel(),true,!!S.grpEdit)
   + sec("players","Spieler",`${n}`,`
     <div class="muted">Reihenfolge = Weitergabe</div>
-    <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
+    <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="mv" data-mv="${i},-1" ${i?"":"disabled"} aria-label="${esc(p)} nach oben">▲</button><button class="mv" data-mv="${i},1" ${i<S.players.length-1?"":"disabled"} aria-label="${esc(p)} nach unten">▼</button><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
     <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}`,true,!!S.addMsg)
   + sec("roles","Rollen",`${S.undercover} Undercover${S.white?" · Mr. White":""}`,`
     <div class="row spread"><label>Undercover-Agenten</label>
@@ -673,7 +679,7 @@ function makeRound(c,R){
 }
 const localCfg=pool=>({players:S.players.slice(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,chaos:S.chaos,pool});
 function newRound(base){
-  S.resume=null; S.pAbort=false;
+  S.resume=null; S.pAbort=false; peekI=null;
   S.round={gid:S.gid,...base,idx:0,shown:false,pending:null,msg:null,winner:null,guess:null};
 }
 
@@ -786,6 +792,8 @@ function reveal(){
     <button class="ghost" id="swap">Wörter unpassend? Austauschen</button>${swapBox()}`;
 }
 
+// 5 s auf den eigenen Namen drücken: Wort nochmal ansehen (wird nicht gespeichert)
+let peekI=null, holdT=null, holdDone=false;
 function play(){
   const r=S.round;
   const alive = r.roles.filter(x=>x.alive);
@@ -793,7 +801,9 @@ function play(){
   let modal="";
   const box = inner => `<div class="overlay" role="dialog" aria-modal="true"><div class="modal">${inner}</div></div>`;
   const roleLine = p => `<div class="eyebrow">${esc(p.name)} war</div><div class="rolebig ${ROLE[p.role][1]}">${ROLE[p.role][0]}</div>`;
-  if(r.spin){
+  if(peekI!==null&&r.roles[peekI]){
+    modal = box(`<div class="eyebrow">Nur für ${esc(r.roles[peekI].name)}</div>${cardHtml(r.roles[peekI],r)}<button class="primary" id="peekok">Verbergen</button>`);
+  } else if(r.spin){
     modal = box(`<div class="eyebrow">Glücksrad</div><div class="name">Wer fängt an?</div>
       <div class="wheel">${r.roles.filter(p=>p.alive).map((p,k)=>`<span data-wi="${k}">${esc(p.name)}</span>`).join("")}</div>
       <div id="spinres" class="spinres" aria-live="polite">&nbsp;</div>
@@ -821,6 +831,7 @@ function play(){
   return header("Beschreiben & Abstimmen") + top + `
     ${orderPanel(r)}
     <label>Wer fliegt raus? Antippen:</label>
+    <div class="muted" style="font-size:.85rem;margin-top:-4px">Eigenes Wort vergessen? Den eigenen Namen 5 Sekunden gedrückt halten.</div>
     <div class="grid">${r.roles.map((p,i)=>`<button class="pbtn ${p.alive?"":"dead"}" data-kick="${i}" ${p.alive?"":"disabled"}><span class="n">${esc(p.name)}</span>${p.alive?`<span class="tag muted">im Spiel</span>`:`<span class="tag ${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.sp&&p.sp.ghost?" · 👻 stimmt mit":""}</span>`}</button>`).join("")}</div>
     <div class="progress">${alive.length} von ${r.roles.length} noch im Spiel</div>
     ${r.abortAsk?`<div class="panel confirm"><strong>Runde wirklich abbrechen?</strong><div class="muted">Es werden keine Punkte vergeben.</div><div class="grid"><button id="abortno">Weiterspielen</button><button id="abortyes">Abbrechen</button></div></div>`:`<div class="grid"><button class="ghost" id="swap">Wörter austauschen</button><button class="ghost" id="abort">Runde abbrechen</button></div>`}${modal}${swapBox()}`;
@@ -950,6 +961,7 @@ function bind(){
     render();const n=$("#pname");if(n)try{n.focus()}catch(e){}};
   on("#addbtn","click",addP);
   on("#pname","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();addP();}});
+  on("[data-mv]","click",e=>{const [i,d]=e.currentTarget.dataset.mv.split(",").map(Number),P=S.players,j=i+d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];save();render();});
   on("[data-del]","click",e=>{S.players.splice(+e.currentTarget.dataset.del,1);S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
   on("[data-uc]","click",e=>{S.undercover=Math.min(maxImp(S.players.length),Math.max(1,S.undercover+ +e.currentTarget.dataset.uc));save();render();});
   on("#white","change",e=>{S.white=e.target.checked;save();render();});
@@ -959,7 +971,15 @@ function bind(){
   on("#reset","click",()=>{S.scores={};save();render();});
   on("#show","click",()=>{S.round.shown=true;render();});
   on("#hide","click",()=>{const r=S.round;r.shown=false;if(r.idx<r.roles.length-1)r.idx++;else{S.screen="play";r.spin=true;}render();});
-  on("[data-kick]","click",e=>{S.round.pending=+e.currentTarget.dataset.kick;S.round.msg=null;render();});
+  on("#peekok","click",()=>{peekI=null;render();});
+  if(S.screen==="play") document.querySelectorAll("[data-kick]").forEach(el=>{
+    const stop=()=>{clearTimeout(holdT);holdT=null;el.classList.remove("hold");};
+    el.addEventListener("pointerdown",()=>{stop();holdDone=false;el.classList.add("hold");
+      holdT=setTimeout(()=>{stop();holdDone=true;peekI=+el.dataset.kick;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}render();},5000);});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,stop));
+    el.addEventListener("contextmenu",e=>e.preventDefault());
+  });
+  on("[data-kick]","click",e=>{if(holdDone){holdDone=false;return;}S.round.pending=+e.currentTarget.dataset.kick;S.round.msg=null;render();});
   on("#no","click",()=>{S.round.pending=null;render();});
   on("#yes","click",()=>{
     const r=S.round,i=r.pending,p=r.roles[i];r.pending=null;r.queue=[];
