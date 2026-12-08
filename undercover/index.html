@@ -148,6 +148,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .modal .name{font-family:var(--f-display);font-weight:900;font-size:1.6rem;text-transform:uppercase;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){.modal{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.9);opacity:.4}to{transform:none;opacity:1}}}
 .result{border-left:6px solid var(--accent);padding-left:14px}
+.chaos{font-weight:800;font-size:1.3rem;text-align:center;letter-spacing:.05em;margin-bottom:8px;background:linear-gradient(90deg,#e0457b,#f5a524,#2bb673,#3b82f6,#a855f7);-webkit-background-clip:text;background-clip:text;color:transparent}.chaos span{font-size:.95rem;letter-spacing:0}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 th{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500}
@@ -181,7 +182,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 19; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 20; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -210,6 +211,7 @@ let S = {
   specials: store.get("specials",{}),
   spFreq: store.get("spFreq","always"),
   spMax: store.get("spMax",0), // 0 = alle
+  chaos: store.get("chaos",true), // 1 % Chance auf eine Chaos-Runde
   open: store.get("open",{}), // welche Bereiche der Einrichtung aufgeklappt sind
   // neue Standard-Kategorien automatisch an, Themenpakete bleiben aus, bis man sie anwählt
   cats: (()=>{const known=store.get("known",[]);const c=store.get("cats",CATS.filter(k=>!PACKS.includes(k)));CATS.forEach(k=>{if(!known.includes(k)&&!c.includes(k)&&!PACKS.includes(k))c.push(k)});store.set("known",CATS);return c.filter(k=>CATS.includes(k));})(),
@@ -242,7 +244,7 @@ const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe")
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
-function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
+function save(){ ["groups","gid","undercover","white","joker","specials","spFreq","spMax","chaos","cats","used","blocked"].forEach(k=>store.set(k,S[k])); store.set("custom",CUSTOM); }
 (()=>{const g=store.get("game",null);if(g&&g.round&&g.screen&&g.screen!=="setup"){S.round=g.round;S.round.shown=false;S.round.pending=null;
   if(g.paused){S.screen="setup";S.resume=g.screen;}else S.screen=g.screen;}})();
 window.addEventListener("hashchange",()=>{if(/#join=/.test(location.hash))openJoin(location.hash);});
@@ -455,6 +457,7 @@ const ACH=[
   ["unlucky","🍀","Pechvogel","3× als Erster rausgeflogen",s=>(s.firstOut||0)>=3],
   ["jester","🤡","Narrenkönig","Als Narr die 4 Extrapunkte geholt",s=>((s.sp||{}).narrWin||0)>=1],
   ["duelist","🤠","Revolverheld","3 Duelle gewonnen",s=>((s.sp||{}).duelWin||0)>=3],
+  ["chaos","🌀","Chaos-Bändiger","Eine Chaos-Runde gewonnen",s=>(s.chaosWin||0)>=1],
   ["points","💯","Punktesammler","100 Punkte gesammelt",s=>s.pts>=100],
 ];
 const achDef=id=>ACH.find(a=>a[0]===id);
@@ -506,7 +509,7 @@ function stats(){
       return `<li class="${who.length?"":"locked"}"><span class="aic">${ic}</span><span><strong>${esc(nm)}</strong><br><span class="muted">${esc(ds)}</span>${who.length?`<br><span class="who">${esc(who.join(", "))}</span>`:""}</span></li>`;}).join("")}</ul>
   </details>
   ${hist.length?`<details class="panel"><summary>📜 Letzte Runden (${hist.length})</summary>
-    <ul class="hist">${hist.map(h=>`<li><details><summary><span class="muted">${esc(fmtDate(h.at))}</span><br><strong>${esc(h.civ)} / ${esc(h.spy)}</strong> · ${esc(winText[h.winner]||"")}</summary>
+    <ul class="hist">${hist.map(h=>`<li><details><summary><span class="muted">${esc(fmtDate(h.at))}</span><br><strong>${h.chaos?esc(h.civ):`${esc(h.civ)} / ${esc(h.spy)}`}</strong> · ${h.chaos?"🌀 Chaos · ":""}${esc(winText[h.winner]||"")}</summary>
       <table><tbody>${h.players.map(x=>`<tr><td>${esc(x.n)}${x.a?"":" ✕"}</td><td class="${ROLE[x.r][1]}">${ROLE[x.r][0]}${(x.t||[]).map(t=>`<div class="tag muted">${esc(t)}</div>`).join("")}</td><td class="num">${x.p>0?"+":""}${x.p||0}</td></tr>`).join("")}</tbody></table>
     </details></li>`).join("")}</ul></details>`:""}
   ${S.statReset?`<div class="panel confirm"><strong>Statistik von „${esc(g.name)}“ löschen?</strong><div class="muted">Auch Erfolge und Rundenverlauf werden gelöscht.</div><div class="grid"><button id="srno">Behalten</button><button id="sryes">Löschen</button></div></div>`
@@ -515,7 +518,7 @@ function stats(){
 }
 
 // ---------- Datensicherung ----------
-const BKEYS=["groups","gid","undercover","white","joker","specials","spFreq","spMax","cats","known","used","blocked","custom","theme"];
+const BKEYS=["groups","gid","undercover","white","joker","specials","spFreq","spMax","chaos","cats","known","used","blocked","custom","theme"];
 const fmtDate=iso=>{try{return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return "?"}};
 async function exportData(){
   save();
@@ -586,7 +589,8 @@ function setup(){
     <div class="row spread"><label>Undercover-Agenten</label>
       <div class="stepper"><button data-uc="-1" aria-label="weniger">−</button><output>${S.undercover}</output><button data-uc="1" aria-label="mehr">+</button></div></div>
     <label class="toggle"><input type="checkbox" id="white" ${S.white?"checked":""}> Mr. White mitspielen (bekommt kein Wort)</label>
-    <div class="muted">${n-imp} Zivilisten · ${S.undercover} Undercover${S.white?" · 1 Mr. White":""}</div>`)
+    <div class="muted">${n-imp} Zivilisten · ${S.undercover} Undercover${S.white?" · 1 Mr. White":""}</div>
+    <label class="toggle"><input type="checkbox" id="chaos" ${S.chaos?"checked":""}> <span>🌀 Chaos-Runde möglich<br><span class="muted">In etwa 1 von 100 Runden sind heimlich alle Mr. White, nur wer anfängt kennt das Wort (ab 4 Spielern).</span></span></label>`)
   + sec("joker","Joker",S.joker.on?"an · "+(JFREQ[S.joker.freq]||JFREQ.normal)[1]:"aus",jokerPanel(),false)
   + sec("special","Spezialrollen",spCount?`${spCount} gewählt · ${(JFREQ[S.spFreq]||JFREQ.always)[1]}`:"aus",`
     <div class="muted">Kommen zusätzlich zur normalen Rolle dazu. Jede angehakte Rolle wird pro Runde einzeln ausgelost. Wer sie hat, sieht es geheim beim Aufdecken.</div>
@@ -646,12 +650,20 @@ function sec(key,title,info,body,def=true,force){
   return `<details class="panel sec" data-sec="${key}" ${open?"open":""}><summary><span>${title}</span>${info?`<span class="sinfo">${info}</span>`:""}</summary><div class="secb">${body}</div></details>`;
 }
 
+const CHAOS_P=.01;
 // Lost eine Runde aus. R ist der Zufallsgenerator (Math.random oder ein Seed).
 function makeRound(c,R){
   RNG=R;
   try{
     const p=c.pool[Math.floor(RNG()*c.pool.length)], flip=RNG()<.5;
     const civWord=flip?p.b:p.a, spyWord=flip?p.a:p.b, n=c.players.length;
+    // Chaos-Runde (1 %): alle sind Mr. White, nur der Startspieler kennt das Wort
+    if(c.chaos&&n>=4&&RNG()<CHAOS_P){
+      const k=Math.floor(RNG()*n);
+      const list=c.players.map((name,i)=>({name,role:i===k?"civ":"white",word:i===k?civWord:null,alive:true}));
+      dealSpecials(list,c);
+      return {roles:list,civWord,spyWord,cat:p.c,pk:pkey(p),starter:list[k].name,jlen:false,chaos:true};
+    }
     const roles=shuffle(Array(c.undercover).fill("spy").concat(c.white?["white"]:[]).concat(Array(n-c.undercover-(c.white?1:0)).fill("civ")));
     const list=c.players.map((name,i)=>({name,role:roles[i],word:roles[i]==="civ"?civWord:roles[i]==="spy"?spyWord:null,alive:true}));
     dealJoker(list,c.joker); dealSpecials(list,c);
@@ -659,7 +671,7 @@ function makeRound(c,R){
     return {roles:list,civWord,spyWord,cat:p.c,pk:pkey(p),starter:starters[Math.floor(RNG()*starters.length)].name,jlen:!!(c.joker&&c.joker.on&&c.joker.len)};
   } finally { RNG=Math.random; }
 }
-const localCfg=pool=>({players:S.players.slice(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,pool});
+const localCfg=pool=>({players:S.players.slice(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,chaos:S.chaos,pool});
 function newRound(base){
   S.resume=null; S.pAbort=false;
   S.round={gid:S.gid,...base,idx:0,shown:false,pending:null,msg:null,winner:null,guess:null};
@@ -677,7 +689,7 @@ function startRound(){
 
 // ---------- Online-Runde per Link (ohne Server) ----------
 // Alle Handys berechnen aus denselben Einstellungen + Seed dieselbe Verteilung.
-const DEAL_VERSION=1; // erhöhen, wenn sich die Auslosung ändert
+const DEAL_VERSION=2; // erhöhen, wenn sich die Auslosung ändert
 function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 const COMPAT=fnv(JSON.stringify(RAW)+"|"+DEAL_VERSION+"|"+Object.keys(JOKERS)+"|"+Object.keys(SPECIALS));
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -687,14 +699,14 @@ function onlinePool(o){
   return PAIRS.filter(p=>!p.own&&o.c.includes(p.c)).concat((o.x||[]).map(([a,b])=>({c:OWN,a,b,own:true}))).filter(p=>!(o.b||[]).includes(pkey(p)));
 }
 function roundFromCfg(o){
-  return makeRound({players:o.p,undercover:o.u,white:o.w,joker:o.j,specials:o.sp.specials,spFreq:o.sp.spFreq,spMax:o.sp.spMax,pool:onlinePool(o)},mulberry32(o.s));
+  return makeRound({players:o.p,undercover:o.u,white:o.w,joker:o.j,specials:o.sp.specials,spFreq:o.sp.spFreq,spMax:o.sp.spMax,chaos:!!o.ch,pool:onlinePool(o)},mulberry32(o.s));
 }
 const onlineLink=code=>location.origin+location.pathname+"#join="+code;
 function startOnline(){
   const cats=S.cats.filter(c=>c!==OWN), own=S.cats.includes(OWN)?CUSTOM.map(p=>[p.a,p.b]):[];
   const o={v:1,h:COMPAT,av:APP_VERSION,s:(crypto.getRandomValues(new Uint32Array(1))[0]),p:S.players.slice(),u:S.undercover,w:S.white,c:cats,x:own,
     b:S.blocked.filter(k=>PAIRS.some(p=>pkey(p)===k&&S.cats.includes(p.c))),
-    j:{on:S.joker.on,freq:S.joker.freq,len:S.joker.len,types:S.joker.types},sp:{specials:S.specials,spFreq:S.spFreq,spMax:S.spMax}};
+    j:{on:S.joker.on,freq:S.joker.freq,len:S.joker.len,types:S.joker.types},sp:{specials:S.specials,spFreq:S.spFreq,spMax:S.spMax},ch:S.chaos?1:0};
   if(!onlinePool(o).length){S.screen="setup";render();return;}
   newRound(roundFromCfg(o));
   S.round.online=b64e(JSON.stringify(o));
@@ -858,6 +870,7 @@ function duelResult(r){
 function check(){
   const r=S.round, a=r.roles.filter(x=>x.alive);
   const civ=a.filter(x=>x.role==="civ").length, imp=a.length-civ;
+  if(r.chaos){ if(!civ) return finish("imp"); if(a.length<=2) return finish("civ"); return render(); }
   if(imp===0) return finish("civ");
   if(civ<=1) return finish("imp");
   render();
@@ -872,20 +885,23 @@ function finish(w){
     if(w==="imp" && p.role==="white") pts=6;
     if(w==="white" && p.role==="white") pts=6;
     if(w==="spy" && p.role==="spy") pts=10;
+    const idx=r.roles.indexOf(p);
+    if(r.chaos) pts = w==="civ"&&p.role==="civ"?10 : w==="imp"&&p.role==="white"?3 : w==="white"&&r.guesser===idx?6 : 0;
     pts+=(p.narrWin?4:0)+(p.duelRes||0);
     if(pts) S.scores[p.name]=(S.scores[p.name]||0)+pts;
     // Statistik
     const g=grp(); g.stats=g.stats||{};
     const st=g.stats[p.name]=g.stats[p.name]||{games:0,wins:0,civ:0,spy:0,white:0,civWin:0,spyWin:0,whiteWin:0,out:0,pts:0};
-    const won = (w==="civ"&&p.role==="civ") || (w==="imp"&&p.role!=="civ") || (w==="white"&&p.role==="white") || (w==="spy"&&p.role==="spy");
+    const won = (w==="civ"&&p.role==="civ") || (w==="imp"&&p.role!=="civ") || (w==="white"&&p.role==="white"&&(!r.chaos||r.guesser===idx)) || (w==="spy"&&p.role==="spy");
     st.games++; st[p.role]++; st.pts+=pts;
     if(won){st.wins++; st[p.role+"Win"]++;}
     if(!p.alive) st.out++;
-    const idx=r.roles.indexOf(p), add=(k,o=st)=>o[k]=(o[k]||0)+1;
+    const add=(k,o=st)=>o[k]=(o[k]||0)+1;
     if(p.alive) add("survived");
     if(r.out&&r.out[0]===idx) add("firstOut");
     if(r.guesser===idx) add("guessWin");
     if(won&&p.role==="spy"&&p.alive) add("cleanSpyWin");
+    if(r.chaos){add("chaos");if(won)add("chaosWin");}
     st.streak=won?(st.streak||0)+1:0; st.bestStreak=Math.max(st.bestStreak||0,st.streak);
     st.sp=st.sp||{}; const sp=p.sp||{};
     if(sp.narr){add("narr",st.sp);if(p.narrWin)add("narrWin",st.sp);}
@@ -901,7 +917,7 @@ function finish(w){
   });
   // Rundenverlauf (die letzten 30)
   const g=grp(); g.history=g.history||[];
-  g.history.unshift({at:new Date().toISOString(),cat:r.cat,civ:r.civWord,spy:r.spyWord,winner:w,
+  g.history.unshift({at:new Date().toISOString(),cat:r.cat,civ:r.civWord,spy:r.spyWord,winner:w,chaos:!!r.chaos,
     players:r.roles.map(p=>({n:p.name,r:p.role,a:p.alive,p:p.pts||0,t:[...(p.joker?["🃏 "+JOKERS[p.joker].name]:[]),...spTags(p)]}))});
   g.history=g.history.slice(0,30);
   S.screen="end"; save(); render();
@@ -909,9 +925,11 @@ function finish(w){
 
 function end(){
   const r=S.round;
-  const title = {civ:"Die Zivilisten gewinnen", imp:"Die Agenten gewinnen", white:"Mr. White gewinnt", spy:"Undercover gewinnt durch Raten"}[r.winner];
-  return header("Auflösung") + `<div class="panel result"><h2>${title}</h2>
-    <div>Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong></div>${duelResult(r)}</div>
+  const kn=r.chaos&&r.roles.find(p=>p.role==="civ");
+  const title = r.chaos ? {civ:`${esc(kn.name)} gewinnt das Chaos`, imp:"Die Mr. Whites gewinnen", white:`${esc((r.roles[r.guesser]||{}).name||"")} errät das Wort`}[r.winner]
+    : {civ:"Die Zivilisten gewinnen", imp:"Die Agenten gewinnen", white:"Mr. White gewinnt", spy:"Undercover gewinnt durch Raten"}[r.winner];
+  return header("Auflösung") + `<div class="panel result">${r.chaos?`<div class="chaos">🌀 CHAOS-RUNDE 🌀<br><span>Alle außer ${esc(kn.name)} waren Mr. White!</span></div>`:""}<h2>${title}</h2>
+    <div>${r.chaos?`Das Wort war: <strong>${esc(r.civWord)}</strong>`:`Zivilisten: <strong>${esc(r.civWord)}</strong> · Undercover: <strong>${esc(r.spyWord)}</strong>`}</div>${duelResult(r)}</div>
     ${(r.newAch||[]).length?`<section class="panel newach"><div class="eyebrow">🏆 Neue Erfolge</div>${r.newAch.map(x=>{const a=achDef(x.id);return `<div class="row"><span class="aic">${a[1]}</span><span><strong>${esc(x.n)}</strong>: ${esc(a[2])}<br><span class="muted">${esc(a[3])}</span></span></div>`;}).join("")}</section>`:""}
     <section class="panel"><table><thead><tr><th>Spieler</th><th>Rolle</th><th>Wort</th></tr></thead><tbody>
     ${r.roles.map(p=>`<tr><td>${esc(p.name)}${p.alive?"":" ✕"}</td><td class="${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.joker?`<div class="tag muted">🃏 ${JOKERS[p.joker].name}${p.jokerUsed?" ✓":""}</div>`:""}${spTags(p).map(t=>`<div class="tag muted">${esc(t)}</div>`).join("")}${p.narrWin?`<div class="tag muted">+4 Narr</div>`:""}${p.duelRes?`<div class="tag muted">${p.duelRes>0?"+2":"−2"} Duell</div>`:""}</td><td>${p.word?esc(p.word):"–"}</td></tr>`).join("")}
@@ -935,6 +953,7 @@ function bind(){
   on("[data-del]","click",e=>{S.players.splice(+e.currentTarget.dataset.del,1);S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
   on("[data-uc]","click",e=>{S.undercover=Math.min(maxImp(S.players.length),Math.max(1,S.undercover+ +e.currentTarget.dataset.uc));save();render();});
   on("#white","change",e=>{S.white=e.target.checked;save();render();});
+  on("#chaos","change",e=>{S.chaos=e.target.checked;save();render();});
   on("[data-cat]","click",e=>{const c=e.currentTarget.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c);save();render();});
   on("#start","click",startRound);
   on("#reset","click",()=>{S.scores={};save();render();});
