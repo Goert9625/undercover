@@ -138,8 +138,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .pbtn .n{overflow-wrap:anywhere}
 .pbtn{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .pbtn::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--accent)}
-.pbtn.hold::after{width:100%;transition:width 5s linear}
+.pbtn.hold::after{width:100%;transition:width 3s linear}
 .pbtn .n,.pbtn .tag{position:relative}
+.players li[data-pi]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.players li.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25);background:var(--surface);outline:2px solid var(--accent)}
+.players li.shift{transition:transform .15s}
 .mv{padding:4px 8px;background:transparent;border:none;color:var(--muted);font-size:1rem}.mv:disabled{opacity:.25}
 .pbtn.dead{text-decoration:line-through;opacity:.55;cursor:default}
 .tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
@@ -187,7 +190,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 21; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 22; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -588,8 +591,8 @@ function setup(){
   return header("Spiel einrichten") + pausedBox
   + sec("grp","Gruppe",esc(grp().name),groupPanel(),true,!!S.grpEdit)
   + sec("players","Spieler",`${n}`,`
-    <div class="muted">Reihenfolge = Weitergabe</div>
-    <ul class="players">${S.players.map((p,i)=>`<li><span>${esc(p)}</span><button class="mv" data-mv="${i},-1" ${i?"":"disabled"} aria-label="${esc(p)} nach oben">▲</button><button class="mv" data-mv="${i},1" ${i<S.players.length-1?"":"disabled"} aria-label="${esc(p)} nach unten">▼</button><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
+    <div class="muted">Reihenfolge = Weitergabe · Namen kurz gedrückt halten und ziehen zum Verschieben</div>
+    <ul class="players">${S.players.map((p,i)=>`<li data-pi="${i}"><span>${esc(p)}</span><button class="mv" data-mv="${i},-1" ${i?"":"disabled"} aria-label="${esc(p)} nach oben">▲</button><button class="mv" data-mv="${i},1" ${i<S.players.length-1?"":"disabled"} aria-label="${esc(p)} nach unten">▼</button><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
     <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}`,true,!!S.addMsg)
   + sec("roles","Rollen",`${S.undercover} Undercover${S.white?" · Mr. White":""}`,`
     <div class="row spread"><label>Undercover-Agenten</label>
@@ -792,7 +795,35 @@ function reveal(){
     <button class="ghost" id="swap">Wörter unpassend? Austauschen</button>${swapBox()}`;
 }
 
-// 5 s auf den eigenen Namen drücken: Wort nochmal ansehen (wird nicht gespeichert)
+// Spielerliste: lange drücken und ziehen
+let drag=null;
+function dragEnd(commit){
+  if(!drag) return; clearTimeout(drag.t); const d=drag; drag=null;
+  if(!d.on) return;
+  if(commit&&d.to!==d.i){const P=S.players,[x]=P.splice(d.i,1);P.splice(d.to,0,x);save();}
+  render();
+}
+document.addEventListener("pointerdown",e=>{
+  const li=e.target.closest&&e.target.closest(".players li[data-pi]"); if(!li||e.target.closest("button")||S.screen!=="setup") return;
+  const items=[...document.querySelectorAll(".players li[data-pi]")];
+  drag={li,items,i:+li.dataset.pi,to:+li.dataset.pi,y0:e.clientY,x0:e.clientX,on:false,
+    t:setTimeout(()=>{if(!drag)return;drag.on=true;drag.rects=items.map(x=>x.getBoundingClientRect());
+      drag.step=items.length>1?drag.rects[1].top-drag.rects[0].top:0;li.classList.add("dragging");items.forEach(x=>x!==li&&x.classList.add("shift"));
+      try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}},400)};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag) return;
+  if(!drag.on){if(Math.abs(e.clientY-drag.y0)>8||Math.abs(e.clientX-drag.x0)>8){clearTimeout(drag.t);drag=null;}return;}
+  const d=drag,dy=e.clientY-d.y0,r=d.rects[d.i],mid=r.top+r.height/2+dy;
+  d.li.style.transform=`translateY(${dy}px)`;
+  let to=0; d.rects.forEach((q,j)=>{if(j!==d.i&&q.top+q.height/2<mid)to++;}); d.to=to;
+  d.items.forEach((x,j)=>{if(j===d.i)return;x.style.transform=(j>d.i&&j<=to)?`translateY(${-d.step}px)`:(j<d.i&&j>=to)?`translateY(${d.step}px)`:"";});
+});
+document.addEventListener("pointerup",()=>dragEnd(true));
+document.addEventListener("pointercancel",()=>dragEnd(false));
+document.addEventListener("touchmove",e=>{if(drag&&drag.on)e.preventDefault();},{passive:false});
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".players li[data-pi]"))e.preventDefault();});
+// 3 s auf den eigenen Namen drücken: Wort nochmal ansehen (wird nicht gespeichert)
 let peekI=null, holdT=null, holdDone=false;
 function play(){
   const r=S.round;
@@ -831,7 +862,7 @@ function play(){
   return header("Beschreiben & Abstimmen") + top + `
     ${orderPanel(r)}
     <label>Wer fliegt raus? Antippen:</label>
-    <div class="muted" style="font-size:.85rem;margin-top:-4px">Eigenes Wort vergessen? Den eigenen Namen 5 Sekunden gedrückt halten.</div>
+    <div class="muted" style="font-size:.85rem;margin-top:-4px">Eigenes Wort vergessen? Den eigenen Namen 3 Sekunden gedrückt halten.</div>
     <div class="grid">${r.roles.map((p,i)=>`<button class="pbtn ${p.alive?"":"dead"}" data-kick="${i}" ${p.alive?"":"disabled"}><span class="n">${esc(p.name)}</span>${p.alive?`<span class="tag muted">im Spiel</span>`:`<span class="tag ${ROLE[p.role][1]}">${ROLE[p.role][0]}${p.sp&&p.sp.ghost?" · 👻 stimmt mit":""}</span>`}</button>`).join("")}</div>
     <div class="progress">${alive.length} von ${r.roles.length} noch im Spiel</div>
     ${r.abortAsk?`<div class="panel confirm"><strong>Runde wirklich abbrechen?</strong><div class="muted">Es werden keine Punkte vergeben.</div><div class="grid"><button id="abortno">Weiterspielen</button><button id="abortyes">Abbrechen</button></div></div>`:`<div class="grid"><button class="ghost" id="swap">Wörter austauschen</button><button class="ghost" id="abort">Runde abbrechen</button></div>`}${modal}${swapBox()}`;
@@ -975,7 +1006,7 @@ function bind(){
   if(S.screen==="play") document.querySelectorAll("[data-kick]").forEach(el=>{
     const stop=()=>{clearTimeout(holdT);holdT=null;el.classList.remove("hold");};
     el.addEventListener("pointerdown",()=>{stop();holdDone=false;el.classList.add("hold");
-      holdT=setTimeout(()=>{stop();holdDone=true;peekI=+el.dataset.kick;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}render();},5000);});
+      holdT=setTimeout(()=>{stop();holdDone=true;peekI=+el.dataset.kick;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}render();},3000);});
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,stop));
     el.addEventListener("contextmenu",e=>e.preventDefault());
   });
