@@ -143,6 +143,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .players li[data-pi]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .players li.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.25);background:var(--surface);outline:2px solid var(--accent)}
 .players li.shift{transition:transform .15s}
+.act{width:28px;height:28px;padding:0;border-radius:6px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:800;flex:none}
+.players li.off .act{background:transparent}
+.players li.off span{color:var(--muted);text-decoration:line-through}
+.players li.off span small{text-decoration:none;display:inline-block}
 .mv{padding:4px 8px;background:transparent;border:none;color:var(--muted);font-size:1rem}.mv:disabled{opacity:.25}
 .pbtn.dead{text-decoration:line-through;opacity:.55;cursor:default}
 .tag{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;font-weight:500}
@@ -190,7 +194,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 22; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 23; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -249,6 +253,9 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let RNG=Math.random; // wird für Online-Runden durch einen Seed-Generator ersetzt
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
 const norm = s => s.toLowerCase().trim().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]/g,"");
+// Spieler, die gerade aussetzen, bleiben in der Gruppe, spielen aber nicht mit
+const isOff=name=>(grp().off||[]).includes(name);
+const actP=()=>S.players.filter(x=>!isOff(x));
 const maxImp = n => Math.max(1, Math.floor((n-1)/2));
 const ROLE = {civ:["Zivilist","t-civ"], spy:["Undercover","t-spy"], white:["Mr. White","t-white"]};
 
@@ -561,7 +568,7 @@ function restoreBackup(){
   // Daten säubern, damit eine kaputte Datei die App nicht lahmlegt
   d.groups=d.groups.map(g=>({id:String(g.id),name:String(g.name).slice(0,24),
     players:g.players.filter(x=>typeof x==="string").map(x=>x.slice(0,20)).slice(0,20),
-    scores:g.scores&&typeof g.scores==="object"?g.scores:{},stats:g.stats&&typeof g.stats==="object"?g.stats:{}}));
+    off:Array.isArray(g.off)?g.off.filter(x=>typeof x==="string"):[],scores:g.scores&&typeof g.scores==="object"?g.scores:{},stats:g.stats&&typeof g.stats==="object"?g.stats:{},ach:g.ach&&typeof g.ach==="object"?g.ach:{},history:Array.isArray(g.history)?g.history.slice(0,30):[]}));
   if(!d.groups.some(g=>g.id===d.gid)) d.gid=d.groups[0].id;
   if(d.custom!==undefined) d.custom=Array.isArray(d.custom)?d.custom.filter(p=>p&&typeof p.a==="string"&&typeof p.b==="string"):[];
   Object.keys(localStorage).filter(k=>k.startsWith("uc_")).forEach(k=>localStorage.removeItem(k));
@@ -577,7 +584,7 @@ function filterWords(){
 }
 
 function setup(){
-  const n=S.players.length, imp=S.undercover+(S.white?1:0);
+  const n=actP().length, all=S.players.length, imp=S.undercover+(S.white?1:0);
   const avail = PAIRS.filter((p,i)=>okPair(i)).length;
   const ok = n>=3 && n-imp>=2 && n-imp>imp && S.cats.length>0 && avail>0;
   const R=S.resume&&S.round?S.round:null;
@@ -590,9 +597,9 @@ function setup(){
   const scores=scoreRows();
   return header("Spiel einrichten") + pausedBox
   + sec("grp","Gruppe",esc(grp().name),groupPanel(),true,!!S.grpEdit)
-  + sec("players","Spieler",`${n}`,`
-    <div class="muted">Reihenfolge = Weitergabe · Namen kurz gedrückt halten und ziehen zum Verschieben</div>
-    <ul class="players">${S.players.map((p,i)=>`<li data-pi="${i}"><span>${esc(p)}</span><button class="mv" data-mv="${i},-1" ${i?"":"disabled"} aria-label="${esc(p)} nach oben">▲</button><button class="mv" data-mv="${i},1" ${i<S.players.length-1?"":"disabled"} aria-label="${esc(p)} nach unten">▼</button><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
+  + sec("players","Spieler",n<all?`${n} von ${all} spielen`:`${n}`,`
+    <div class="muted">Reihenfolge = Weitergabe · Namen kurz gedrückt halten und ziehen zum Verschieben · ✓ antippen, damit jemand eine Runde aussetzt</div>
+    <ul class="players">${S.players.map((p,i)=>`<li data-pi="${i}" class="${isOff(p)?"off":""}"><button class="act" data-off="${i}" aria-pressed="${!isOff(p)}" aria-label="${esc(p)} ${isOff(p)?"wieder mitspielen lassen":"aussetzen lassen"}">${isOff(p)?"":"✓"}</button><span>${esc(p)}${isOff(p)?` <small class="muted">setzt aus</small>`:""}</span><button class="mv" data-mv="${i},-1" ${i?"":"disabled"} aria-label="${esc(p)} nach oben">▲</button><button class="mv" data-mv="${i},1" ${i<S.players.length-1?"":"disabled"} aria-label="${esc(p)} nach unten">▼</button><button class="x" data-del="${i}" aria-label="${esc(p)} entfernen">×</button></li>`).join("")}</ul>
     <div class="row" id="addf"><input type="text" id="pname" placeholder="Name eingeben" maxlength="20" autocomplete="off" enterkeyhint="done"><button type="button" id="addbtn">Hinzufügen</button></div>${S.addMsg?`<div class="muted" role="status">${esc(S.addMsg)}</div>`:""}`,true,!!S.addMsg)
   + sec("roles","Rollen",`${S.undercover} Undercover${S.white?" · Mr. White":""}`,`
     <div class="row spread"><label>Undercover-Agenten</label>
@@ -680,7 +687,7 @@ function makeRound(c,R){
     return {roles:list,civWord,spyWord,cat:p.c,pk:pkey(p),starter:starters[Math.floor(RNG()*starters.length)].name,jlen:!!(c.joker&&c.joker.on&&c.joker.len)};
   } finally { RNG=Math.random; }
 }
-const localCfg=pool=>({players:S.players.slice(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,chaos:S.chaos,pool});
+const localCfg=pool=>({players:actP(),undercover:S.undercover,white:S.white,joker:S.joker,specials:S.specials,spFreq:S.spFreq,spMax:S.spMax,chaos:S.chaos,pool});
 function newRound(base){
   S.resume=null; S.pAbort=false; peekI=null;
   S.round={gid:S.gid,...base,idx:0,shown:false,pending:null,msg:null,winner:null,guess:null};
@@ -713,7 +720,7 @@ function roundFromCfg(o){
 const onlineLink=code=>location.origin+location.pathname+"#join="+code;
 function startOnline(){
   const cats=S.cats.filter(c=>c!==OWN), own=S.cats.includes(OWN)?CUSTOM.map(p=>[p.a,p.b]):[];
-  const o={v:1,h:COMPAT,av:APP_VERSION,s:(crypto.getRandomValues(new Uint32Array(1))[0]),p:S.players.slice(),u:S.undercover,w:S.white,c:cats,x:own,
+  const o={v:1,h:COMPAT,av:APP_VERSION,s:(crypto.getRandomValues(new Uint32Array(1))[0]),p:actP(),u:S.undercover,w:S.white,c:cats,x:own,
     b:S.blocked.filter(k=>PAIRS.some(p=>pkey(p)===k&&S.cats.includes(p.c))),
     j:{on:S.joker.on,freq:S.joker.freq,len:S.joker.len,types:S.joker.types},sp:{specials:S.specials,spFreq:S.spFreq,spMax:S.spMax},ch:S.chaos?1:0};
   if(!onlinePool(o).length){S.screen="setup";render();return;}
@@ -993,8 +1000,10 @@ function bind(){
   on("#addbtn","click",addP);
   on("#pname","keydown",e=>{if(e.key==="Enter"||e.keyCode===13){e.preventDefault();addP();}});
   on("[data-mv]","click",e=>{const [i,d]=e.currentTarget.dataset.mv.split(",").map(Number),P=S.players,j=i+d;if(j<0||j>=P.length)return;[P[i],P[j]]=[P[j],P[i]];save();render();});
-  on("[data-del]","click",e=>{S.players.splice(+e.currentTarget.dataset.del,1);S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
-  on("[data-uc]","click",e=>{S.undercover=Math.min(maxImp(S.players.length),Math.max(1,S.undercover+ +e.currentTarget.dataset.uc));save();render();});
+  on("[data-off]","click",e=>{const g=grp(),nm=S.players[+e.currentTarget.dataset.off];g.off=g.off||[];
+    g.off=g.off.includes(nm)?g.off.filter(x=>x!==nm):g.off.concat(nm);S.undercover=Math.min(S.undercover,maxImp(actP().length));save();render();});
+  on("[data-del]","click",e=>{const nm=S.players[+e.currentTarget.dataset.del];grp().off=(grp().off||[]).filter(x=>x!==nm);S.players.splice(+e.currentTarget.dataset.del,1);S.undercover=Math.min(S.undercover,maxImp(actP().length));save();render();});
+  on("[data-uc]","click",e=>{S.undercover=Math.min(maxImp(actP().length),Math.max(1,S.undercover+ +e.currentTarget.dataset.uc));save();render();});
   on("#white","change",e=>{S.white=e.target.checked;save();render();});
   on("#chaos","change",e=>{S.chaos=e.target.checked;save();render();});
   on("[data-cat]","click",e=>{const c=e.currentTarget.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c);save();render();});
@@ -1063,7 +1072,7 @@ function bind(){
   on("#allgames","click",()=>{location.href="../";});
   on("#theme","click",()=>{theme=isDark()?"light":"dark";store.set("theme",theme);applyTheme();render();});
   // Gruppen
-  on("[data-grp]","click",e=>{S.gid=e.currentTarget.dataset.grp;S.grpEdit=null;S.grpMsg="";S.addMsg="";S.undercover=Math.min(S.undercover,maxImp(S.players.length));save();render();});
+  on("[data-grp]","click",e=>{S.gid=e.currentTarget.dataset.grp;S.grpEdit=null;S.grpMsg="";S.addMsg="";S.undercover=Math.min(S.undercover,maxImp(actP().length));save();render();});
   on("#gnew","click",()=>{S.grpEdit="new";S.grpMsg="";render();const i=$("#gname");if(i)i.focus();});
   on("#gren","click",()=>{S.grpEdit="ren";S.grpMsg="";render();const i=$("#gname");if(i){i.focus();i.select();}});
   on("#gdel","click",()=>{S.grpEdit="del";render();});
