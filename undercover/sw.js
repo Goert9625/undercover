@@ -1,6 +1,6 @@
 // Service Worker: speichert die App für den Offline-Betrieb.
 // Bei Änderungen an der App die Versionsnummer erhöhen, damit Handys das Update laden.
-const CACHE = "uc-undercover-v24";
+const CACHE = "uc-undercover-v25";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
