@@ -104,49 +104,31 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 
 # Glücksritter (`gluecksritter/`)
 
-Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+Arena-Wellenspiel für zwischendurch (ein Leben dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
 
 ## Schicksalswurf
-- Name, Aussehen und Klasse (Krieger, Waldläufer, Magier) wählen, dann wird das Schicksal gewürfelt:
-  **Herkunft** (vom Bettlerkind bis zum Königskind, mit Startgold und Boni), **Attribute** und 2–3 **Eigenschaften** – gute wie Glückskind, Drachenblut oder das sehr seltene Sternenkind, schlechte wie Pechvogel oder Kränklich.
-- Wie im Leben: nicht alle starten gleich. Man darf dreimal neu würfeln, danach ist das Schicksal besiegelt.
+- Jedes Leben beginnt mit einem Wurf: **Herkunft** (vom Bettlerkind ohne Startgold bis zum Königskind mit Gold und Startgegenstand) und 2–3 **Eigenschaften** –
+  gute wie Glückskind, Silberzunge oder das sehr seltene Sternenkind, schlechte wie Pechvogel, Kränklich oder Kurzsichtig. Dreimal darf man neu würfeln.
+- Klassen: Krieger (Schwert), Waldläufer (Bogen), Magier (Zauberstab); mit Ruhm freischaltbar: Schurke, Kampfmönch und der Glücksritter (Zufallswaffe, viel Glück).
 
 ## Spielablauf
-- **Taverne:** Aufträge (Leicht/Normal/Schwer/Elite) gegen Monster. Kämpfe laufen animiert (1×/2×/4×) – und man greift selbst ein:
-  - **Schlagtakt:** Vor jedem eigenen Schlag läuft ein Zeiger über eine Leiste; Tippen im goldenen Feld = „Perfekt!“ (+30 % Schaden, mehr Mut), Treffer in Folge bauen eine Combo auf (bis +30 %).
-  - **Parieren:** Jeden 4. Zug setzt der Gegner seinen Spezialzug ein. Wer genau bei „JETZT!“ tippt, blockt und kontert; zu früh geht schief.
-  - **Mut & Spezialangriff:** Treffer füllen den Mut, voll gibt es den Klassen-Spezialangriff (Vernichtungsschlag, Pfeilhagel, Meteor).
-  - **Heiltrank:** einmal pro Kampf +30 % Leben.
-  - **Automatisch:** kämpft den Rest allein zu Ende (Spezialangriff und Trank automatisch, aber ohne Paraden).
-  Eine Einschätzung (sicher/machbar/riskant/gefährlich) vergleicht die Kampfkraft. Gelegentlich Zufallsereignisse – gute wie schlechte.
-- **Arena:** von Rang 100 auf Rang 1 klettern. **Turm:** jede Etage ein Boss mit garantierter Beute, alle 10 Etagen Unikat-Chance.
-- **Markt:** Händler Gisbert (neue Ware alle 5 Kämpfe, Angebot des Tages mit −35 %), Wundertüten in drei Stufen und Schmiedin (Verbesserung bis +10, ab +3 mit Risiko – bei Fehlschlag ist nur das Gold weg).
-- **Glücksrad:** einmal täglich gratis, danach gegen Gold. Die Feldgrößen entsprechen den echten Chancen; Glück vergrößert das Jackpot-Feld.
+- **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Die ganze Arena ist immer auf einem Bildschirm.
+- **Kampf:** Bis zu 6 Waffen kreisen um den Helden und greifen automatisch den nächsten Gegner an – Schwert (Bogenhieb), Speer (Stich in Linie),
+  Hammer (Fläche + Rückstoß), Dolch, Bogen (durchbohrt), Wurfmesser, Bumerang (kommt zurück), Schleuder (prallt ab), Zauberstab (zielsuchend),
+  Feuerstab (Explosion), Blitzrute (springt über), Frostkristall (verlangsamt). Man selbst weicht aus und sammelt Gold.
+- **Gegner** mit eigenem Verhalten: Ratten, Fledermäuse im Zickzack, schießende Goblins und Hexen, anstürmende Wildschweine (rote Warnlinie),
+  explodierende Kürbisköpfe (Warnkreis), Spinnen, die sich teilen, heilende Irrlichter, Trolle, Wölfe, Geister. Ab Welle 3 eine goldene **Elite** mit Truhe.
+- **6 Wellen:** 20–35 Sekunden, Welle 6 ist ein **Boss** (Ork-Häuptling, Spinnenkönigin, Vampirgraf oder Uralter Drache) mit angekündigten Angriffen.
+- **Zwischen den Wellen:** Ernte-Gold, je Stufe eine von 4 Verbesserungen (Seltenheit hängt vom Glück ab), Truhen öffnen und der **Laden**:
+  4 Angebote (Waffen und Gegenstände), neu würfeln mit steigenden Kosten, 🔒 sperren für später, zwei gleiche Waffen verschmelzen zur nächsten Stufe (I–IV), verkaufen.
+- 15 Werte (Leben, Regeneration, Lebensraub, Schaden, Nahkampf, Fernkampf, Magie, Angriffstempo, Krit, Reichweite, Rüstung, Ausweichen, Tempo, Glück, Ernte),
+  50 Gegenstände mit Vor- und Nachteilen, darunter 10 **Einzigartige** mit Spezialeffekt (Phönixasche, Ring der Zwillinge, Auge des Sturms, Neun Leben …).
 
 ## Fortschritt
-- Stufen bringen 3 Attributpunkte und einen Fähigkeitspunkt; Attribute lassen sich zusätzlich mit Gold kaufen (steigende Preise).
-- 6 Fähigkeiten pro Klasse (je bis Stufe 5), freigeschaltet ab Stufe 1/3/6/10/15/20.
-- Über 50 Grundformen (vom Kriegshammer bis zu den Glückssocken) mit Materialien je nach Stufe (Eisen → Stahl → … → Sternen, Leinen → … → Äther).
-- **Seelenschmiede:** Verkaufte Gegenstände geben ✨ Splitter; damit lässt sich ein Lieblingsteil auf die eigene Stufe bringen – Name, Erinnerungen und Schmiedestufe bleiben.
-- 8 Ausrüstungsplätze, 6 Seltenheiten: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär (mit Spezialeffekt) und **Einzigartig** –
-  30 Unikate mit eigenen Effekten (z. B. Phönixmantel, Ring der Zwillinge, Herz der Mutter, Neun Leben), jedes nur einmal. Glück und Fundglück erhöhen die Chancen.
-- Die **Sammlung** der gefundenen Unikate bleibt auch bei „Neues Leben beginnen“ erhalten.
-## Herz & Seele
-- **Truhen statt Listen:** Beute kommt in Truhen, die man antippt. Das Leuchten klettert durch die Seltenheitsfarben, bevor sie aufspringt.
-  Epische und bessere Funde bekommen eine eigene Feier (Strahlen, Funken, Fanfare). Ein Stufenaufstieg wird ebenfalls gefeiert.
-- **Die Heldin / der Held spricht:** Sprüche zu Kampfbeginn, bei wenig Leben, nach Sieg oder Niederlage und beim Fund guter Gegenstände,
-  passend zu Klasse, Herkunft und Eigenschaften. Gegner sticheln zurück, in Sprechblasen im Kampf.
-- **Spannung im Kampf:** Herzschlag und rote Vignette bei wenig Leben, Bildschirmwackeln bei Krits, Zeitlupe vor dem letzten Treffer.
-- **Auftraggeber mit Geschichten:** Jeder Auftrag hat eine Person mit einem Anliegen, die sich nach dem Sieg bedankt.
-  **Wirtin Berta** in der Taverne kommentiert Siege, Niederlagen, Serien und Pechsträhnen.
-- **Siegesserien:** jeder weitere Sieg in Folge bringt +5 % Gold (bis +50 %).
-- **Gegenstände mit Geschichte:** Legendäre Gegenstände tragen eigene Namen und eine Legende. Jeder Gegenstand merkt sich Fundort und Datum
-  und zählt die gemeinsamen Siege; mit der Zeit steigt er auf (Erprobt → Bewährt → Veteran → Legende, je +3 % Werte).
-- **Dein Buch:** eine Chronik der großen Momente (Geburt, legendäre Funde, Ränge, Turm-Etagen, Meilensteine) und die Unikat-Sammlung.
-
-- **Balance:** Turmbosse werden pro Etage um 2,5 % stärker, Arena-Gegner und späte Monster wachsen mit – der Turm bleibt eine Herausforderung.
-- Gespeichert wird im Browser (localStorage `gr-save-v1`, Sammlung `gr-codex-v1`).
+- **Ruhm** für jede geschaffte Welle (mal Gefahrenstufe) schaltet Klassen frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
+- **Heldengrab** mit Grabinschrift jedes Lebens, **Sammlung** aller entdeckten Gegenstände, Wirtin Berta und Sprechblasen des Helden.
+- Gespeichert wird im Browser (`gr2-meta`; ein laufendes Leben zwischen den Wellen in `gr2-run`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v4`) erhöhen.
-In der Browser-Konsole steht `window.__gr` für Tests bereit (Werte, Kampfsimulation, Gegenstände erzeugen).
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v5`) erhöhen.
+In der Browser-Konsole steht `window.__g` für Tests bereit.

@@ -1,7 +1,7 @@
 {
   "name": "Glücksritter",
   "short_name": "Glücksritter",
-  "description": "Würfle dein Schicksal, kämpfe automatisch und verbessere ständig deine Ausrüstung – mit seltenen Unikaten, Fähigkeiten, Arena und Turm. Komplett offline.",
+  "description": "Würfle dein Schicksal und überlebe 6 schnelle Wellen in der Arena: Waffen greifen von selbst an, du weichst aus und kaufst zwischen den Wellen ein. Komplett offline.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
