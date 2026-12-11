@@ -104,26 +104,26 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 
 # Glücksritter (`gluecksritter/`)
 
-Weltraum-Wellenspiel für zwischendurch (ein Flug dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+Weltraum-Erkundungsspiel mit endloser offener Welt, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
 Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgrenze, die Kamera folgt dem Schiff) gegen Aliens, Piraten- und Alien-Schiffe, Satelliten, Meteoren und Kometen.
 
 ## Schicksal und Konto
 - Das **Schicksal** wird einmal zugeteilt und begleitet den Piloten auf jedem Flug: Name, **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben),
   **Sternbild** und 2–3 **Eigenschaften** (überwiegend gute, manchmal zweischneidige, selten schlechte).
-- Nach jedem Flug wandern 30 % aller gesammelten Credits aufs **💠 Konto**. Neu würfeln kostet 400 Credits, jedes weitere Mal 200 mehr.
+- Bei jedem Andocken an einer Station wandern 30 % der neu verdienten Credits aufs **💠 Konto**. Neu würfeln kostet 400 Credits, jedes weitere Mal 200 mehr.
 - Vor jedem Flug wählt man eine von drei **Gaben** und eine **Startwaffe** (3 sofort, weitere mit Ruhm freischaltbar).
 
 ## Hangar
 - Schiffe aus dem Baukasten: 10 Rümpfe, 9 Flügelformen, 5 Cockpits, 5 Triebwerke, 6 Muster und Farben für Rumpf, Akzente, Flamme und Cockpitglas – rund 56,7 Millionen Kombinationen.
 - Erreichbar über den **Hangar** im Hauptmenü (mit Schiffsvorschau), über „Schiff anpassen“ oder durch Tippen auf das Schiff im Schicksal-Bildschirm. Das Schiff wird gespeichert.
-- **Lackiererei:** Auch während eines Flugs (im Laden oder in der Pause) lassen sich Farben und Muster ändern; die Änderung wird ins gespeicherte Schiff übernommen.
+- **Lackiererei:** Auch während eines Flugs (an Stationen oder in der Pause) lassen sich Farben und Muster ändern; die Änderung wird ins gespeicherte Schiff übernommen.
 - Auch feindliche Alien-Jäger, Kopfgeldjäger und das Piraten-Flaggschiff werden aus dem Baukasten gebaut.
 - Im Hangar gewählte Teile sind Grundausstattung ohne Werte. Im Flug findet man im Laden und in Lootboxen **Bauteile** (Rumpf, Flügel, Cockpit, Triebwerk) in vier Stufen
   mit Werten, z. B. Flügel für mehr Antrieb oder Ausweichen. Eingebaut verändern sie das Aussehen des Schiffs; Lootbox-Bauteile kann man auch verschrotten.
 
 ## Klasse
 - Feste Klassen gibt es nicht. Aus Waffen und Werten ergibt sich im Flug eine Klasse (z. B. „Gepanzerter Rammjäger“, „Flinker Scharfschütze“, „Plasmaritter“, „Artillerist“);
-  ändert sie sich, wird das zu Wellenbeginn angezeigt.
+  ändert sie sich, wird das beim Abflug angezeigt.
 
 ## Spielablauf
 - **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Der Zielkegel zeigt Richtung und Reichweite, das anvisierte Ziel ist rot markiert.
@@ -131,22 +131,35 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Kampf:** Bis zu 6 Waffen feuern automatisch, aber nur auf Gegner in ihrem **Zielkegel** (etwa ±40°, Nahbereich ±60°). Waffen sind nicht am Schiff zu sehen, sondern an Farbe und Form ihrer Schüsse;
   höhere Stufen schießen größer und mit farbigem Ring. 17 Grundwaffen: Plasmaschneider, Energieklinge, Lanzenstrahl, Schockramme, Railgun, Pulslaser,
   Kreiseldrohne, Prallkugel, Ionensucher, Plasmawerfer, Teslaspule, Kryostrahler, **Heckbomben** (werfen Bomben nach hinten ab), Streukanone, Raketenwerfer, Gatling-Laser und Novapuls (Welle rund ums Schiff).
-- **Halterungen:** Jede Waffe sitzt in einer Halterung – Bug, Steuerbord, Heck oder Backbord – und schießt nur in diese Richtung. Umstellen durch Antippen der Waffe im Laden oder in der Pause.
+- **Halterungen:** Jede Waffe sitzt in einer Halterung – Bug, Steuerbord, Heck oder Backbord – und schießt nur in diese Richtung. Umstellen durch Antippen der Waffe an einer Station oder in der Pause.
 - **Waffen-Mods:** Waffen aus Laden und Lootboxen haben oft einen Mod (Zwillingslauf, Streufeuer, Schwerkaliber, Schnellfeuer, Sprengkopf, Kryokern, Durchschlag, Abpraller, Langlauf, Vampirkern).
   Zusammen mit 4 Stufen und 4 Halterungen ergeben sich über 2.000 Waffenvarianten. Beim Verschmelzen bleibt der Mod erhalten.
 - **Gegner:** Späherdrohnen, Alien-Jäger, Tentakelaliens, Meteore, Kometen, Kampfsatelliten, Rammer, Kristallasteroiden, Raumminen, Kopfgeldjäger, Psi-Kreuzer,
-  Panzerkreuzer, Reparatursatelliten und Phantomschiffe. Ab Welle 3 ein goldenes Elite-Schiff mit Lootbox.
-- **Fundstücke:** Im All treiben Lootboxen (werden nach der Welle geöffnet) und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen.
-- **Zwei Gegnertypen pro Welle:** Welle 1 nur Späherdrohnen und Alien-Jäger, danach wechseln die zwei Typen jede Welle, bevorzugt neue (werden zu Wellenbeginn angezeigt); höhere Gefahrenstufen ziehen neue Typen vor.
-- **6 Wellen:** Welle 6 ist ein **Boss** (Alien-Mutterschiff, Piraten-Flaggschiff, Kristallkoloss oder Weltraumkrake).
-- **Zwischen den Wellen:** Bergungs-Credits, Stufenaufstiege, Lootboxen und der **Laden** beim Schrotthändler (4 Angebote, neu würfeln, sperren, verschmelzen, verkaufen).
+  Panzerkreuzer, Reparatursatelliten, Phantomschiffe und Gefangenentransporter. Ab Level 3 gelegentlich goldene Elite-Schiffe mit Lootbox.
+- **Fundstücke:** Im All treiben Lootboxen und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen. Stufenaufstiege und Lootboxen öffnet man jederzeit über den violetten Knopf oben links.
+
+## Offene Welt
+- **Keine Wellen mehr:** Das All ist in Sektoren aufgeteilt und endlos. Das **Level** eines Sektors steigt mit der Entfernung zur Heimatstation (Level 1 = Heimatsektor, ohne Obergrenze);
+  höhere Level bringen stärkere Gegner, neue Gegnerarten und mehr Beute. Pro Sektor treten genau **zwei Gegnertypen** auf (beim Einflug angezeigt). Jedes neue Rekord-Level gibt Ruhm.
+- **Welt per Zufallssaat:** Jeder Flug hat sein eigenes, festes Universum – Stationen und Planeten liegen bei jedem Besuch an derselben Stelle.
+- **Minikarte** oben rechts (Stationen als Quadrate, Planeten als Kreise, Gegner, Fundstücke; entfernte Stationen am Rand). Antippen öffnet die **Sternenkarte** mit Namen, Leveln und Legende.
+- **Rohstoffe:** Erz, Kristall, Plasma und Alien-Tech – aus Erzasteroiden und Kristalladern, von Gegnern (je nach Typ), Elite-Schiffen und Bossen, von Planeten und aus geplünderten Lagern.
+- **Gesperrte Stationen (Nebenmission):** Gefangenentransporter kreisen um die Station. Abschießen, die grünen **Rettungskapseln** einsammeln – so werden befreundete Aliens befreit.
+  Sind genug befreit, ist die Station frei und kann mit Aliens **besiedelt** werden (4 Aliens, jede weitere Station 2 mehr).
+- **Besiedelte Stationen** sind **Handelsposten und Speicherpunkt:** Laden (eigenes Angebot je Station), **Werft** (Schiffs-Ausbau und Waffen-Aufrüstung mit Rohstoffen), **Rohstoffbörse**,
+  Lackiererei, volle Reparatur. Ihr Abwehrsystem schützt eine Zone rundherum, in der keine Gegner auftauchen.
+- **Piratenlager** kann man nur plündern: entweder **befreien** (alle Verteidiger zerstören, ab Level 4 manchmal mit Boss) oder **hacken** (Timing-Minispiel: 3 Treffer, bei 2 Fehlern geht der Alarm los).
+- **Planeten:** Anfliegen und **landen** – ein kleiner Landeanflug mit Schub und Steuerung, Aufsetzen nur langsam auf der Plattform. Auf der Oberfläche Rohstoffe abbauen (wird bei jeder Landung weniger);
+  Planeten mit grünem **Notsignal** haben gestrandete Aliens zum Retten.
+- **Bosse** (Alien-Mutterschiff, Piraten-Flaggschiff, Kristallkoloss, Weltraumkrake) bewachen manche Piratenlager.
+- **Abschuss:** Die Rettungskapsel bringt den Piloten zur zuletzt besuchten Station; dabei gehen 30 % der Rohstoffe und Credits verloren.
 - 15 Werte und 50 Gegenstände mit Weltraum-Namen, darunter 10 **Einzigartige** (Phönixkern, Zwillingskanonen, Schiffskatze, Quantenwürfel …).
 
 ## Fortschritt
-- **Ruhm** schaltet Startwaffen frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
+- **Ruhm** (neue Level, befreite, besiedelte und geplünderte Stationen, Bosse) schaltet Startwaffen frei.
 - **Gedenkwand** mit jedem Flug, **Sammlung** aller entdeckten Gegenstände, Berta aus der Stationskantine und Funksprüche des Piloten.
-- Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; ein laufender Flug zwischen den Wellen in `gr2-run`).
+- Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v11`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v12`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
