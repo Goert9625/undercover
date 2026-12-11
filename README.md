@@ -105,36 +105,40 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 # Glücksritter (`gluecksritter/`)
 
 Weltraum-Wellenspiel für zwischendurch (ein Flug dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
-Man steuert ein kleines, gezeichnetes Raumschiff gegen Alien-Schiffe, Satelliten, Meteoren und Kometen.
+Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgrenze, die Kamera folgt dem Schiff) gegen Aliens, Piraten- und Alien-Schiffe, Satelliten, Meteoren und Kometen.
 
-## Schicksalswurf
-- Jeder Flug beginnt mit einem Wurf: **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben, alle mit eigenen Boni),
-  **Sternbild** (häufige und seltene) und 2–3 **Eigenschaften** – überwiegend gute (z. B. Mutig, Sammlernase, Schatzsucher),
-  manchmal zweischneidige und nur selten schlechte. Mindestens eine Eigenschaft ist immer gut.
-- Danach wählt man eine von drei **Gaben** (Credit-Chip, Flugschule, Rettungskapsel, Sternenkarte, Übertaktung …). Dreimal darf man neu würfeln.
-- Rumpf- und Akzentfarbe werden mitgewürfelt; jede Schiffsklasse hat eine eigene Form.
-- Schiffe: Rammjäger, Späher, Ionenschiff; mit Ruhm freischaltbar: Abfangjäger, Bollwerk und der Glücksritter (Zufallswaffe, viel Glück).
+## Schicksal und Konto
+- Das **Schicksal** wird einmal zugeteilt und begleitet den Piloten auf jedem Flug: Name, **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben),
+  **Sternbild** und 2–3 **Eigenschaften** (überwiegend gute, manchmal zweischneidige, selten schlechte).
+- Nach jedem Flug wandern 30 % aller gesammelten Credits aufs **💠 Konto**. Neu würfeln kostet 400 Credits, jedes weitere Mal 200 mehr.
+- Vor jedem Flug wählt man eine von drei **Gaben** und eine **Startwaffe** (3 sofort, weitere mit Ruhm freischaltbar).
+
+## Hangar
+- Schiffe aus dem Baukasten: 10 Rümpfe, 9 Flügelformen, 5 Cockpits, 5 Triebwerke, 6 Muster und Farben für Rumpf, Akzente, Flamme und Cockpitglas – rund 56,7 Millionen Kombinationen.
+- Erreichbar über „Schiff anpassen“ oder durch Tippen auf das Schiff im Schicksal-Bildschirm. Das Schiff wird gespeichert.
+- Auch feindliche Alien-Jäger, Kopfgeldjäger und das Piraten-Flaggschiff werden aus dem Baukasten gebaut.
+
+## Klasse
+- Feste Klassen gibt es nicht. Aus Waffen und Werten ergibt sich im Flug eine Klasse (z. B. „Gepanzerter Rammjäger“, „Flinker Scharfschütze“, „Plasmaritter“, „Artillerist“);
+  ändert sie sich, wird das zu Wellenbeginn angezeigt.
 
 ## Spielablauf
-- **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Das ganze Spielfeld ist immer auf einem Bildschirm.
-  Gestrichelte Kreise zeigen die Reichweite (gold: Nahbereich, violett: Ballistik/Energie), das anvisierte Ziel ist rot markiert.
-- **Kampf:** Bis zu 6 Geschütztürme kreisen um das Schiff und feuern automatisch auf den nächsten Gegner – Plasmaschneider, Energieklinge,
-  Lanzenstrahl, Schockramme, Railgun (durchschlägt), Pulslaser, Kreiseldrohne (kommt zurück), Prallkugel, Ionensucher (zielsuchend),
-  Plasmawerfer (Explosion), Teslaspule (springt über), Kryostrahler (verlangsamt). Man selbst weicht aus und sammelt Credits.
-- **Gegner** mit eigenem Verhalten: Späherdrohnen, Stachelwespen, Meteore, durchrasende Kometen, schießende Kampfsatelliten und Psi-Kreuzer,
-  Rammer (rote Warnlinie), Raumminen (Warnkreis), Kristallasteroiden, die zerbrechen, Reparatursatelliten, Panzerkreuzer, Phantomschiffe.
-  Ab Welle 3 ein goldenes **Elite-Schiff** mit Frachtcontainer. Gegner erscheinen aus angekündigten Warp-Wirbeln.
-- **6 Wellen:** 20–35 Sekunden, Welle 6 ist ein **Boss** (Alien-Mutterschiff, Schwarmkönigin, Kristallkoloss oder Weltraumkrake) mit angekündigten Angriffen.
-- **Zwischen den Wellen:** Bergungs-Credits, je Stufe eine von 4 Verbesserungen (Seltenheit hängt vom Glück ab), Container öffnen und der **Laden** beim Schrotthändler:
-  4 Angebote (Waffen und Bauteile), neu würfeln mit steigenden Kosten, 🔒 sperren für später, zwei gleiche Waffen verschmelzen zur nächsten Stufe (I–IV), verkaufen.
-- 15 Werte (Hülle, Reparatur, Energieraub, Schaden, Nahbereich, Ballistik, Energie, Feuerrate, Krit, Reichweite, Panzerung, Ausweichen, Antrieb, Glück, Bergung),
-  50 Gegenstände mit Vor- und Nachteilen, darunter 10 **Einzigartige** mit Spezialeffekt (Phönixkern, Zwillingskanonen, Schiffskatze …).
+- **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Gestrichelte Kreise zeigen die Reichweite, das anvisierte Ziel ist rot markiert.
+- **Kampf:** Bis zu 6 Waffen feuern automatisch aus dem Schiff. Waffen sind nicht am Schiff zu sehen, sondern an Farbe und Form ihrer Schüsse;
+  höhere Stufen schießen größer und mit farbigem Ring: Plasmaschneider, Energieklinge (Sichelwelle), Lanzenstrahl, Schockramme (Schockwelle), Railgun, Pulslaser,
+  Kreiseldrohne, Prallkugel, Ionensucher, Plasmawerfer, Teslaspule, Kryostrahler.
+- **Gegner:** Späherdrohnen, Alien-Jäger, Tentakelaliens, Meteore, Kometen, Kampfsatelliten, Rammer, Kristallasteroiden, Raumminen, Kopfgeldjäger, Psi-Kreuzer,
+  Panzerkreuzer, Reparatursatelliten und Phantomschiffe. Ab Welle 3 ein goldenes Elite-Schiff mit Lootbox.
+- **Fundstücke:** Im All treiben Lootboxen (werden nach der Welle geöffnet) und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen.
+- **6 Wellen:** Welle 6 ist ein **Boss** (Alien-Mutterschiff, Piraten-Flaggschiff, Kristallkoloss oder Weltraumkrake).
+- **Zwischen den Wellen:** Bergungs-Credits, Stufenaufstiege, Lootboxen und der **Laden** beim Schrotthändler (4 Angebote, neu würfeln, sperren, verschmelzen, verkaufen).
+- 15 Werte und 50 Gegenstände mit Weltraum-Namen, darunter 10 **Einzigartige** (Phönixkern, Zwillingskanonen, Schiffskatze, Quantenwürfel …).
 
 ## Fortschritt
-- **Ruhm** für jede geschaffte Welle (mal Gefahrenstufe) schaltet Schiffe frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
+- **Ruhm** schaltet Startwaffen frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
 - **Gedenkwand** mit jedem Flug, **Sammlung** aller entdeckten Gegenstände, Berta aus der Stationskantine und Funksprüche des Piloten.
-- Gespeichert wird im Browser (`gr2-meta`; ein laufender Flug zwischen den Wellen in `gr2-run`).
+- Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; ein laufender Flug zwischen den Wellen in `gr2-run`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v6`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v8`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
