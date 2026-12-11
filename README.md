@@ -104,35 +104,37 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 
 # Glücksritter (`gluecksritter/`)
 
-Arena-Wellenspiel für zwischendurch (ein Leben dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+Weltraum-Wellenspiel für zwischendurch (ein Flug dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+Man steuert ein kleines, gezeichnetes Raumschiff gegen Alien-Schiffe, Satelliten, Meteoren und Kometen.
 
 ## Schicksalswurf
-- Jedes Leben beginnt mit einem Wurf: **Herkunft** (16 verschiedene, vom Bettlerkind über Gaukler-, Seefahrer- und Ritterkind bis zum Königskind, alle mit eigenen Boni),
-  **Sternzeichen** (Fuchs, Bär, Eule … oder selten Drache und Sternschnuppe) und 2–3 **Eigenschaften** – überwiegend gute (z. B. Mutig, Goldnase, Schatzsucher, Wissbegierig),
-  manchmal zweischneidige (Hitzkopf, Riese, Winzling) und nur selten schlechte. Mindestens eine Eigenschaft ist immer gut.
-- Danach wählt man eine von drei **Gaben des Schicksals** (Erbstück, Zweitwaffe, Schutzengel, Meisterschliff, Schatzkarte …). Dreimal darf man neu würfeln.
-- Aussehen (Hautton, Haare, Bart) wird mitgewürfelt; der Held ist gezeichnet, mit eigener Kleidung je Klasse.
-- Klassen: Krieger (Schwert), Waldläufer (Bogen), Magier (Zauberstab); mit Ruhm freischaltbar: Schurke, Kampfmönch und der Glücksritter (Zufallswaffe, viel Glück).
+- Jeder Flug beginnt mit einem Wurf: **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben, alle mit eigenen Boni),
+  **Sternbild** (häufige und seltene) und 2–3 **Eigenschaften** – überwiegend gute (z. B. Mutig, Sammlernase, Schatzsucher),
+  manchmal zweischneidige und nur selten schlechte. Mindestens eine Eigenschaft ist immer gut.
+- Danach wählt man eine von drei **Gaben** (Credit-Chip, Flugschule, Rettungskapsel, Sternenkarte, Übertaktung …). Dreimal darf man neu würfeln.
+- Rumpf- und Akzentfarbe werden mitgewürfelt; jede Schiffsklasse hat eine eigene Form.
+- Schiffe: Rammjäger, Späher, Ionenschiff; mit Ruhm freischaltbar: Abfangjäger, Bollwerk und der Glücksritter (Zufallswaffe, viel Glück).
 
 ## Spielablauf
-- **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Die ganze Arena ist immer auf einem Bildschirm.
-  Gestrichelte Kreise zeigen die Reichweite (gold: Nahkampf, violett: Fernkampf/Magie), das anvisierte Ziel ist rot markiert.
-- **Kampf:** Bis zu 6 Waffen kreisen um den Helden und greifen automatisch den nächsten Gegner an – Schwert (Bogenhieb), Speer (Stich in Linie),
-  Hammer (Fläche + Rückstoß), Dolch, Bogen (durchbohrt), Wurfmesser, Bumerang (kommt zurück), Schleuder (prallt ab), Zauberstab (zielsuchend),
-  Feuerstab (Explosion), Blitzrute (springt über), Frostkristall (verlangsamt). Man selbst weicht aus und sammelt Gold.
-- **Gegner** mit eigenem Verhalten: Ratten, Fledermäuse im Zickzack, schießende Goblins und Hexen, anstürmende Wildschweine (rote Warnlinie),
-  explodierende Kürbisköpfe (Warnkreis), Spinnen, die sich teilen, heilende Irrlichter, Trolle, Wölfe, Geister. Ab Welle 3 eine goldene **Elite** mit Truhe.
-- **6 Wellen:** 20–35 Sekunden, Welle 6 ist ein **Boss** (Ork-Häuptling, Spinnenkönigin, Vampirgraf oder Uralter Drache) mit angekündigten Angriffen.
-- **Zwischen den Wellen:** Ernte-Gold, je Stufe eine von 4 Verbesserungen (Seltenheit hängt vom Glück ab), Truhen öffnen und der **Laden**:
-  4 Angebote (Waffen und Gegenstände), neu würfeln mit steigenden Kosten, 🔒 sperren für später, zwei gleiche Waffen verschmelzen zur nächsten Stufe (I–IV), verkaufen.
-- 15 Werte (Leben, Regeneration, Lebensraub, Schaden, Nahkampf, Fernkampf, Magie, Angriffstempo, Krit, Reichweite, Rüstung, Ausweichen, Tempo, Glück, Ernte),
-  50 Gegenstände mit Vor- und Nachteilen, darunter 10 **Einzigartige** mit Spezialeffekt (Phönixasche, Ring der Zwillinge, Auge des Sturms, Neun Leben …).
+- **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Das ganze Spielfeld ist immer auf einem Bildschirm.
+  Gestrichelte Kreise zeigen die Reichweite (gold: Nahbereich, violett: Ballistik/Energie), das anvisierte Ziel ist rot markiert.
+- **Kampf:** Bis zu 6 Geschütztürme kreisen um das Schiff und feuern automatisch auf den nächsten Gegner – Plasmaschneider, Energieklinge,
+  Lanzenstrahl, Schockramme, Railgun (durchschlägt), Pulslaser, Kreiseldrohne (kommt zurück), Prallkugel, Ionensucher (zielsuchend),
+  Plasmawerfer (Explosion), Teslaspule (springt über), Kryostrahler (verlangsamt). Man selbst weicht aus und sammelt Credits.
+- **Gegner** mit eigenem Verhalten: Späherdrohnen, Stachelwespen, Meteore, durchrasende Kometen, schießende Kampfsatelliten und Psi-Kreuzer,
+  Rammer (rote Warnlinie), Raumminen (Warnkreis), Kristallasteroiden, die zerbrechen, Reparatursatelliten, Panzerkreuzer, Phantomschiffe.
+  Ab Welle 3 ein goldenes **Elite-Schiff** mit Frachtcontainer. Gegner erscheinen aus angekündigten Warp-Wirbeln.
+- **6 Wellen:** 20–35 Sekunden, Welle 6 ist ein **Boss** (Alien-Mutterschiff, Schwarmkönigin, Kristallkoloss oder Weltraumkrake) mit angekündigten Angriffen.
+- **Zwischen den Wellen:** Bergungs-Credits, je Stufe eine von 4 Verbesserungen (Seltenheit hängt vom Glück ab), Container öffnen und der **Laden** beim Schrotthändler:
+  4 Angebote (Waffen und Bauteile), neu würfeln mit steigenden Kosten, 🔒 sperren für später, zwei gleiche Waffen verschmelzen zur nächsten Stufe (I–IV), verkaufen.
+- 15 Werte (Hülle, Reparatur, Energieraub, Schaden, Nahbereich, Ballistik, Energie, Feuerrate, Krit, Reichweite, Panzerung, Ausweichen, Antrieb, Glück, Bergung),
+  50 Gegenstände mit Vor- und Nachteilen, darunter 10 **Einzigartige** mit Spezialeffekt (Phönixkern, Zwillingskanonen, Schiffskatze …).
 
 ## Fortschritt
-- **Ruhm** für jede geschaffte Welle (mal Gefahrenstufe) schaltet Klassen frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
-- **Heldengrab** mit Grabinschrift jedes Lebens, **Sammlung** aller entdeckten Gegenstände, Wirtin Berta und Sprechblasen des Helden.
-- Gespeichert wird im Browser (`gr2-meta`; ein laufendes Leben zwischen den Wellen in `gr2-run`).
+- **Ruhm** für jede geschaffte Welle (mal Gefahrenstufe) schaltet Schiffe frei; ein Sieg schaltet die nächste von 6 **Gefahrenstufen** frei.
+- **Gedenkwand** mit jedem Flug, **Sammlung** aller entdeckten Gegenstände, Berta aus der Stationskantine und Funksprüche des Piloten.
+- Gespeichert wird im Browser (`gr2-meta`; ein laufender Flug zwischen den Wellen in `gr2-run`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v5`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v6`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

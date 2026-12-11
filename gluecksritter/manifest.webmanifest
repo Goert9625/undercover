@@ -1,7 +1,7 @@
 {
   "name": "Glücksritter",
   "short_name": "Glücksritter",
-  "description": "Würfle dein Schicksal und überlebe 6 schnelle Wellen in der Arena: Waffen greifen von selbst an, du weichst aus und kaufst zwischen den Wellen ein. Komplett offline.",
+  "description": "Würfle dein Schicksal und überlebe mit deinem kleinen Raumschiff 6 schnelle Wellen gegen Alien-Schiffe, Satelliten und Meteoren. Komplett offline.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
