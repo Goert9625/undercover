@@ -107,12 +107,16 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 Arena-Wellenspiel für zwischendurch (ein Leben dauert etwa 3 Minuten), komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
 
 ## Schicksalswurf
-- Jedes Leben beginnt mit einem Wurf: **Herkunft** (vom Bettlerkind ohne Startgold bis zum Königskind mit Gold und Startgegenstand) und 2–3 **Eigenschaften** –
-  gute wie Glückskind, Silberzunge oder das sehr seltene Sternenkind, schlechte wie Pechvogel, Kränklich oder Kurzsichtig. Dreimal darf man neu würfeln.
+- Jedes Leben beginnt mit einem Wurf: **Herkunft** (16 verschiedene, vom Bettlerkind über Gaukler-, Seefahrer- und Ritterkind bis zum Königskind, alle mit eigenen Boni),
+  **Sternzeichen** (Fuchs, Bär, Eule … oder selten Drache und Sternschnuppe) und 2–3 **Eigenschaften** – überwiegend gute (z. B. Mutig, Goldnase, Schatzsucher, Wissbegierig),
+  manchmal zweischneidige (Hitzkopf, Riese, Winzling) und nur selten schlechte. Mindestens eine Eigenschaft ist immer gut.
+- Danach wählt man eine von drei **Gaben des Schicksals** (Erbstück, Zweitwaffe, Schutzengel, Meisterschliff, Schatzkarte …). Dreimal darf man neu würfeln.
+- Aussehen (Hautton, Haare, Bart) wird mitgewürfelt; der Held ist gezeichnet, mit eigener Kleidung je Klasse.
 - Klassen: Krieger (Schwert), Waldläufer (Bogen), Magier (Zauberstab); mit Ruhm freischaltbar: Schurke, Kampfmönch und der Glücksritter (Zufallswaffe, viel Glück).
 
 ## Spielablauf
 - **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Die ganze Arena ist immer auf einem Bildschirm.
+  Gestrichelte Kreise zeigen die Reichweite (gold: Nahkampf, violett: Fernkampf/Magie), das anvisierte Ziel ist rot markiert.
 - **Kampf:** Bis zu 6 Waffen kreisen um den Helden und greifen automatisch den nächsten Gegner an – Schwert (Bogenhieb), Speer (Stich in Linie),
   Hammer (Fläche + Rückstoß), Dolch, Bogen (durchbohrt), Wurfmesser, Bumerang (kommt zurück), Schleuder (prallt ab), Zauberstab (zielsuchend),
   Feuerstab (Explosion), Blitzrute (springt über), Frostkristall (verlangsamt). Man selbst weicht aus und sammelt Gold.
