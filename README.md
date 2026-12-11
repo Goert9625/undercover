@@ -116,6 +116,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 ## Hangar
 - Schiffe aus dem Baukasten: 10 Rümpfe, 9 Flügelformen, 5 Cockpits, 5 Triebwerke, 6 Muster und Farben für Rumpf, Akzente, Flamme und Cockpitglas – rund 56,7 Millionen Kombinationen.
 - Erreichbar über den **Hangar** im Hauptmenü (mit Schiffsvorschau), über „Schiff anpassen“ oder durch Tippen auf das Schiff im Schicksal-Bildschirm. Das Schiff wird gespeichert.
+- **Lackiererei:** Auch während eines Flugs (im Laden oder in der Pause) lassen sich Farben und Muster ändern; die Änderung wird ins gespeicherte Schiff übernommen.
 - Auch feindliche Alien-Jäger, Kopfgeldjäger und das Piraten-Flaggschiff werden aus dem Baukasten gebaut.
 - Im Hangar gewählte Teile sind Grundausstattung ohne Werte. Im Flug findet man im Laden und in Lootboxen **Bauteile** (Rumpf, Flügel, Cockpit, Triebwerk) in vier Stufen
   mit Werten, z. B. Flügel für mehr Antrieb oder Ausweichen. Eingebaut verändern sie das Aussehen des Schiffs; Lootbox-Bauteile kann man auch verschrotten.
@@ -127,13 +128,16 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 ## Spielablauf
 - **Steuerung:** Finger irgendwo aufsetzen und ziehen (schwebender Stick), am PC WASD/Pfeiltasten. Der Zielkegel zeigt Richtung und Reichweite, das anvisierte Ziel ist rot markiert.
 - **Symbole:** Waffen, Gegenstände, Werte, Credits und Eigenschaften sind als Vektor-Symbole gezeichnet (keine Emojis).
-- **Kampf:** Bis zu 6 Waffen feuern automatisch aus dem Schiff, aber nur auf Gegner im **Zielkegel** vor dem Schiff (etwa ±40°, Nahbereich ±60°) – man muss auf Gegner zufliegen. Waffen sind nicht am Schiff zu sehen, sondern an Farbe und Form ihrer Schüsse;
-  höhere Stufen schießen größer und mit farbigem Ring: Plasmaschneider, Energieklinge (Sichelwelle), Lanzenstrahl, Schockramme (Schockwelle), Railgun, Pulslaser,
-  Kreiseldrohne, Prallkugel, Ionensucher, Plasmawerfer, Teslaspule, Kryostrahler.
+- **Kampf:** Bis zu 6 Waffen feuern automatisch, aber nur auf Gegner in ihrem **Zielkegel** (etwa ±40°, Nahbereich ±60°). Waffen sind nicht am Schiff zu sehen, sondern an Farbe und Form ihrer Schüsse;
+  höhere Stufen schießen größer und mit farbigem Ring. 17 Grundwaffen: Plasmaschneider, Energieklinge, Lanzenstrahl, Schockramme, Railgun, Pulslaser,
+  Kreiseldrohne, Prallkugel, Ionensucher, Plasmawerfer, Teslaspule, Kryostrahler, **Heckbomben** (werfen Bomben nach hinten ab), Streukanone, Raketenwerfer, Gatling-Laser und Novapuls (Welle rund ums Schiff).
+- **Halterungen:** Jede Waffe sitzt in einer Halterung – Bug, Steuerbord, Heck oder Backbord – und schießt nur in diese Richtung. Umstellen durch Antippen der Waffe im Laden oder in der Pause.
+- **Waffen-Mods:** Waffen aus Laden und Lootboxen haben oft einen Mod (Zwillingslauf, Streufeuer, Schwerkaliber, Schnellfeuer, Sprengkopf, Kryokern, Durchschlag, Abpraller, Langlauf, Vampirkern).
+  Zusammen mit 4 Stufen und 4 Halterungen ergeben sich über 2.000 Waffenvarianten. Beim Verschmelzen bleibt der Mod erhalten.
 - **Gegner:** Späherdrohnen, Alien-Jäger, Tentakelaliens, Meteore, Kometen, Kampfsatelliten, Rammer, Kristallasteroiden, Raumminen, Kopfgeldjäger, Psi-Kreuzer,
   Panzerkreuzer, Reparatursatelliten und Phantomschiffe. Ab Welle 3 ein goldenes Elite-Schiff mit Lootbox.
 - **Fundstücke:** Im All treiben Lootboxen (werden nach der Welle geöffnet) und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen.
-- **Gegner kommen nach und nach:** Welle 1 nur Späherdrohnen und Alien-Jäger, jede Welle bringt 1–4 neue Typen (werden zu Wellenbeginn angezeigt); höhere Gefahrenstufen ziehen neue Typen vor.
+- **Zwei Gegnertypen pro Welle:** Welle 1 nur Späherdrohnen und Alien-Jäger, danach wechseln die zwei Typen jede Welle, bevorzugt neue (werden zu Wellenbeginn angezeigt); höhere Gefahrenstufen ziehen neue Typen vor.
 - **6 Wellen:** Welle 6 ist ein **Boss** (Alien-Mutterschiff, Piraten-Flaggschiff, Kristallkoloss oder Weltraumkrake).
 - **Zwischen den Wellen:** Bergungs-Credits, Stufenaufstiege, Lootboxen und der **Laden** beim Schrotthändler (4 Angebote, neu würfeln, sperren, verschmelzen, verkaufen).
 - 15 Werte und 50 Gegenstände mit Weltraum-Namen, darunter 10 **Einzigartige** (Phönixkern, Zwillingskanonen, Schiffskatze, Quantenwürfel …).
@@ -144,5 +148,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; ein laufender Flug zwischen den Wellen in `gr2-run`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v10`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v11`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
