@@ -1,6 +1,6 @@
 // Service Worker für Glücksritter: eigene App, komplett offline spielbar.
 // Bei Änderungen an index.html die Versionsnummer erhöhen.
-const CACHE = "gluecksritter-v2";
+const CACHE = "gluecksritter-v3";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

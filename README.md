@@ -106,17 +106,23 @@ Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine e
 - Wie im Leben: nicht alle starten gleich. Man darf dreimal neu würfeln, danach ist das Schicksal besiegelt.
 
 ## Spielablauf
-- **Taverne:** Aufträge (Leicht/Normal/Schwer/Elite) gegen Monster. Kämpfe laufen automatisch und animiert (1×/2×/4×, überspringbar).
+- **Taverne:** Aufträge (Leicht/Normal/Schwer/Elite) gegen Monster. Kämpfe laufen animiert (1×/2×/4×) – und man greift selbst ein:
+  - **Parieren:** Jeden 4. Zug holt der Gegner zu einem schweren Schlag aus (180 %). Wer genau bei „JETZT!“ tippt, blockt und kontert; zu früh geht schief.
+  - **Mut & Spezialangriff:** Treffer füllen den Mut, voll gibt es den Klassen-Spezialangriff (Vernichtungsschlag, Pfeilhagel, Meteor).
+  - **Heiltrank:** einmal pro Kampf +30 % Leben.
+  - **Automatisch:** kämpft den Rest allein zu Ende (Spezialangriff und Trank automatisch, aber ohne Paraden).
   Eine Einschätzung (sicher/machbar/riskant/gefährlich) vergleicht die Kampfkraft. Gelegentlich Zufallsereignisse – gute wie schlechte.
 - **Arena:** von Rang 100 auf Rang 1 klettern. **Turm:** jede Etage ein Boss mit garantierter Beute, alle 10 Etagen Unikat-Chance.
-- **Markt:** Händler (neue Ware alle 5 Kämpfe) und Schmiedin (Verbesserung bis +10, ab +3 mit Risiko – bei Fehlschlag ist nur das Gold weg).
-- **Glücksrad:** einmal täglich gratis, danach gegen Gold.
+- **Markt:** Händler Gisbert (neue Ware alle 5 Kämpfe, Angebot des Tages mit −35 %), Wundertüten in drei Stufen und Schmiedin (Verbesserung bis +10, ab +3 mit Risiko – bei Fehlschlag ist nur das Gold weg).
+- **Glücksrad:** einmal täglich gratis, danach gegen Gold. Die Feldgrößen entsprechen den echten Chancen; Glück vergrößert das Jackpot-Feld.
 
 ## Fortschritt
 - Stufen bringen 3 Attributpunkte und einen Fähigkeitspunkt; Attribute lassen sich zusätzlich mit Gold kaufen (steigende Preise).
 - 6 Fähigkeiten pro Klasse (je bis Stufe 5), freigeschaltet ab Stufe 1/3/6/10/15/20.
+- Über 50 Grundformen (vom Kriegshammer bis zu den Glückssocken) mit Materialien je nach Stufe (Eisen → Stahl → … → Sternen, Leinen → … → Äther).
+- **Seelenschmiede:** Verkaufte Gegenstände geben ✨ Splitter; damit lässt sich ein Lieblingsteil auf die eigene Stufe bringen – Name, Erinnerungen und Schmiedestufe bleiben.
 - 8 Ausrüstungsplätze, 6 Seltenheiten: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär (mit Spezialeffekt) und **Einzigartig** –
-  18 Unikate mit eigenen Effekten (z. B. Phönixmantel, Ring der Zwillinge, Fortunas Würfel), jedes nur einmal. Glück und Fundglück erhöhen die Chancen.
+  30 Unikate mit eigenen Effekten (z. B. Phönixmantel, Ring der Zwillinge, Herz der Mutter, Neun Leben), jedes nur einmal. Glück und Fundglück erhöhen die Chancen.
 - Die **Sammlung** der gefundenen Unikate bleibt auch bei „Neues Leben beginnen“ erhalten.
 ## Herz & Seele
 - **Truhen statt Listen:** Beute kommt in Truhen, die man antippt. Das Leuchten klettert durch die Seltenheitsfarben, bevor sie aufspringt.
@@ -131,8 +137,9 @@ Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine e
   und zählt die gemeinsamen Siege; mit der Zeit steigt er auf (Erprobt → Bewährt → Veteran → Legende, je +3 % Werte).
 - **Dein Buch:** eine Chronik der großen Momente (Geburt, legendäre Funde, Ränge, Turm-Etagen, Meilensteine) und die Unikat-Sammlung.
 
+- **Balance:** Turmbosse werden pro Etage um 2,5 % stärker, Arena-Gegner und späte Monster wachsen mit – der Turm bleibt eine Herausforderung.
 - Gespeichert wird im Browser (localStorage `gr-save-v1`, Sammlung `gr-codex-v1`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v2`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v3`) erhöhen.
 In der Browser-Konsole steht `window.__gr` für Tests bereit (Werte, Kampfsimulation, Gegenstände erzeugen).
