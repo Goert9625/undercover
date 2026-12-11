@@ -118,6 +118,19 @@ h2{font-size:1.45rem}
 .diff{font-size:.66rem;font-weight:900;padding:2px 7px;border-radius:6px;text-transform:uppercase;letter-spacing:.04em;display:inline-block;margin-bottom:3px}
 .card.me{border-color:var(--gold);background:linear-gradient(180deg,#3A2C1A,#251C14)}
 .card.dim{opacity:.55}
+.merchant{background:radial-gradient(120% 90% at 0% 0%,#4A3320,#1E1829 70%)}
+.mport{font-size:56px;line-height:1;filter:drop-shadow(0 8px 10px #000a)}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff1c}.dots i.on{background:var(--gold2)}
+.scard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px;border-radius:16px;background:#0002;border:1px solid #ffffff10;margin-bottom:7px}
+.scard .tile{width:58px;flex-shrink:0}.scard .si{flex:1;min-width:0}.scard .si b{display:block;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard .si span{display:block;font-size:.72rem;color:var(--muted)}.scard .sl{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:3px}.scard .sl i{font-style:normal;font-size:.72rem;color:#D8D0E6}
+.scard .sp2{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:.8rem;white-space:nowrap}.scard .sp2 b{color:var(--gold2)}.scard .sp2 s{font-size:.7rem}
+.deal{position:relative;margin-bottom:12px;padding:26px 8px 2px;border-radius:20px;background:linear-gradient(135deg,#5A3A12,#2A1B33);border:1px solid #E8B85C88;box-shadow:0 0 30px -10px #E8B85C}
+.deal .ribbon{position:absolute;top:6px;left:12px;font-size:.74rem;font-weight:800;color:#2A1700;background:linear-gradient(90deg,#FFE08A,#E8B85C);padding:3px 10px;border-radius:999px}
+.bagc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 6px;border-radius:16px;background:#0003;border:1px solid #ffffff14}
+.bagc .be{font-size:36px;line-height:1.1}.bagc b{font-size:.8rem;line-height:1.15}.bagc span{font-size:.68rem;color:var(--muted);line-height:1.2}.bagc em{font-style:normal;font-weight:800;font-size:.8rem;color:var(--gold2);margin-top:auto}
+.bagc.b1{border-color:#60A5FA55;background:radial-gradient(circle at 50% 20%,#60A5FA22,#0003 70%)}.bagc.b2{border-color:#E8B85C77;background:radial-gradient(circle at 50% 20%,#E8B85C33,#0003 70%)}
+.smg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.smc{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem;font-weight:700}.smc .tile{width:100%}.smc em{font-style:normal;color:var(--gold2);font-size:.7rem}
 .hero-banner{text-align:center;padding:16px 10px 6px}
 .hero-banner .big{font-size:64px;line-height:1;filter:drop-shadow(0 10px 16px #000a)}
 
@@ -204,9 +217,17 @@ h2{font-size:1.45rem}
 
 /* Glücksrad */
 .wheelbox{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:6px auto 14px}
-.wheel{width:100%;height:100%;border-radius:50%;border:6px solid #E8B85C;box-shadow:0 0 40px -6px #E8B85C88,inset 0 0 20px #0008;transition:transform 4.2s cubic-bezier(.12,.75,.12,1);position:relative;overflow:hidden}
-.wheel .seg{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:24px}
-.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:30px;z-index:2;filter:drop-shadow(0 3px 4px #000)}
+.wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 0 22px #E8B85C55);will-change:transform}
+.wheel text{pointer-events:none}
+.wheel .wg.hit path{animation:wglow .45s ease-in-out infinite alternate}
+@keyframes wglow{from{filter:brightness(1)}to{filter:brightness(1.9) saturate(1.3)}}
+.wheel .bulb{fill:#FFF3C4;opacity:.35}.wheel.spin .bulb{animation:bulb .25s steps(1) infinite}.wheel.spin .bulb.b2{animation-delay:.125s}
+@keyframes bulb{0%{opacity:1}50%{opacity:.2}}
+.pointer.wig{animation:wig .14s ease-out}
+@keyframes wig{0%{transform:translateX(-50%) rotate(0)}40%{transform:translateX(-50%) rotate(-22deg)}100%{transform:translateX(-50%) rotate(0)}}
+.wh-res{text-align:center;font-weight:800;font-size:1.05rem;min-height:1.6em;margin:-4px 0 10px;color:var(--muted);transition:transform .2s}
+.wh-res.on{color:var(--gold2);transform:scale(1.25)}.wh-res.jp{color:#FFD86B;text-shadow:0 0 16px #FFD86B}.wh-res.bad{color:#9AA8C0}
+.pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #FF4D6D;filter:drop-shadow(0 3px 4px #000);transform-origin:50% 0}
 .hubc{position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle,#FFE8B0,#C8902F);border:3px solid #2A1700;z-index:2;display:grid;place-items:center;font-size:22px}
 .skill{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff10;margin-bottom:8px}
 .skill .e{font-size:26px;text-align:center}
@@ -365,25 +386,31 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const ATTR={str:["Stärke","💪","Schaden für Krieger"],dex:["Geschick","🎯","Schaden für Waldläufer, Ausweichen, Krit"],int:["Intelligenz","🧠","Schaden für Magier"],con:["Ausdauer","❤️","Mehr Leben"],luk:["Glück","🍀","Krit-Chance und Fundglück"]};
 const AK=Object.keys(ATTR);
 const CLASSES={
-  war:{n:"Krieger",e:"⚔️",main:"str",hp:1.6,arm:1.3,dmg:1.3,ls:5,d:"Viel Leben, schwere Rüstung, harte Schläge.",w:[["Schwert","🗡️"],["Streitaxt","🪓"],["Kriegshammer","🔨"]]},
-  rng:{n:"Waldläufer",e:"🏹",main:"dex",hp:1.0,arm:1,d:"Flink, weicht aus, trifft kritisch.",w:[["Kurzbogen","🏹"],["Langbogen","🏹"],["Jagdbogen","🏹"]]},
-  mag:{n:"Magier",e:"🔮",main:"int",hp:.9,arm:.9,d:"Zauber ignorieren Rüstung. Wenig Leben.",w:[["Zauberstab","🪄"],["Kristallkugel","🔮"],["Zauberbuch","📕"]]},
+  war:{n:"Krieger",e:"⚔️",main:"str",hp:1.6,arm:1.3,dmg:1.3,ls:5,d:"Viel Leben, schwere Rüstung, harte Schläge.",w:[["Schwert","🗡️","m"],["Langschwert","⚔️","m"],["Streitaxt","🪓","m"],["Kriegshammer","🔨","m"],["Kriegspicke","⛏️","m"],["Dreizack","🔱","m"],["Keule","🏏","w"]]},
+  rng:{n:"Waldläufer",e:"🏹",main:"dex",hp:1.0,arm:1,d:"Flink, weicht aus, trifft kritisch.",w:[["Kurzbogen","🏹","w"],["Langbogen","🏹","w"],["Jagdbogen","🏹","w"],["Armbrust","🏹","w"],["Bumerang","🪃","w"],["Wurfmesser","🔪","m"],["Dolch","🗡️","m"]]},
+  mag:{n:"Magier",e:"🔮",main:"int",hp:.9,arm:.9,d:"Zauber ignorieren Rüstung. Wenig Leben.",w:[["Zauberstab","🪄","w"],["Kristallkugel","🔮"],["Zauberbuch","📕"],["Grimoire","📗"],["Schriftrolle","📜"],["Ritualkerze","🕯️"],["Zepter","💠","j"],["Runenstein","🪨"]]},
 };
 const SLOTS={
-  weapon:{n:"Waffe",e:"🗡️"},helm:{n:"Kopf",e:"🪖",a:1,b:.8,bases:[["Helm","🪖"],["Hut","🎩"],["Kappe","🧢"]]},
-  armor:{n:"Brust",e:"🦺",a:2,b:1.5,bases:[["Brustpanzer","🦺"],["Robe","👘"],["Wams","🥋"]]},
-  gloves:{n:"Hände",e:"🧤",a:.6,b:.5,bases:[["Handschuhe","🧤"]]},
-  boots:{n:"Füße",e:"👢",a:.6,b:.6,bases:[["Stiefel","👢"],["Schuhe","🥾"]]},
-  amulet:{n:"Hals",e:"📿",bases:[["Amulett","📿"],["Kette","📿"]]},
-  ring:{n:"Ring",e:"💍",bases:[["Ring","💍"]]},
-  talisman:{n:"Talisman",e:"🧿",bases:[["Talisman","🧿"],["Juwel","💎"],["Glücksbringer","🧿"]]},
+  weapon:{n:"Waffe",e:"🗡️"},helm:{n:"Kopf",e:"🪖",a:1,b:.8,bases:[["Helm","🪖","m"],["Kampfhelm","⛑️","m"],["Zylinder","🎩","c"],["Kappe","🧢","l"],["Hut","👒","c"],["Gelehrtenhut","🎓"],["Maske","🎭"],["Sturmbrille","🥽"]]},
+  armor:{n:"Brust",e:"🦺",a:2,b:1.5,bases:[["Brustpanzer","🦺","m"],["Plattenrüstung","🛡️","m"],["Robe","👘","c"],["Wams","🥋","c"],["Mantel","🧥","l"],["Hemd","👕","c"],["Gewand","🥼","c"],["Tunika","👚","c"]]},
+  gloves:{n:"Hände",e:"🧤",a:.6,b:.5,bases:[["Handschuhe","🧤","l"],["Panzerhandschuhe","🧤","m"],["Kampfhandschuhe","🥊","l"],["Armschiene","🦾","m"]]},
+  boots:{n:"Füße",e:"👢",a:.6,b:.6,bases:[["Stiefel","👢","l"],["Wanderschuhe","🥾","l"],["Sandalen","🩴","l"],["Schnürschuhe","👞","l"],["Tanzschuhe","🩰","c"],["Socken","🧦","c"]]},
+  amulet:{n:"Hals",e:"📿",bases:[["Amulett","📿","j"],["Kette","📿","j"],["Medaillon","🏅","j"],["Schutzanhänger","🪬"],["Lilienkette","⚜️","j"],["Zahnkette","🦷"],["Muschelkette","🐚"],["Schlüssel","🗝️","j"]]},
+  ring:{n:"Ring",e:"💍",bases:[["Ring","💍","j"],["Siegelring","💍","j"],["Reif","💍","j"],["Juwelenring","💎"],["Knotenring","🪢"]]},
+  talisman:{n:"Talisman",e:"🧿",bases:[["Talisman","🧿"],["Juwel","💎"],["Schicksalskarte","🃏"],["Glückspuppe","🪆"],["Knochenfetisch","🦴"],["Feder","🪶"],["Glückskäfer","🐞"],["Glocke","🔔","j"],["Kristall","💠"]]},
 };
+// Materialien je nach Stufe (0–9, 10–19, …)
+const MAT={m:["Eisen","Stahl","Schwarzstahl","Mithril","Adamant","Drachen","Sternen"],l:["Leder","Wildleder","Wolfsleder","Schlangenleder","Wyvernleder","Drachenleder","Schattenleder"],
+  c:["Leinen","Woll","Seiden","Samt","Mondseiden","Sternen","Äther"],w:["Eschen","Eiben","Eisenholz","Elfen","Mondholz","Weltenbaum","Sternen"],j:["Kupfer","Silber","Gold","Platin","Mondstein","Sternen","Götter"]};
+function baseName(b,L){const m=MAT[b[2]];if(!m)return b[0];return m[clamp(Math.floor((L+ri(-3,3))/10),0,6)]+b[0][0].toLowerCase()+b[0].slice(1)}
 const SK=Object.keys(SLOTS), LEFT=["helm","armor","gloves","boots"], RIGHT=["weapon","amulet","ring","talisman"];
 const RAR=[
   {n:"Gewöhnlich",m:1,aff:1,w:520},{n:"Ungewöhnlich",m:1.1,aff:2,w:280},{n:"Selten",m:1.22,aff:2,w:140},
   {n:"Episch",m:1.36,aff:3,w:42},{n:"Legendär",m:1.52,aff:3,w:10},{n:"Einzigartig",m:1.65,aff:3,w:1.6}];
-const SUFFIX=[[],["des Knappen","der Wache","des Wanderers","des Jägers"],["des Bären","der Falken","des Sturms","der Klingen","des Wolfes"],
-  ["der Ahnen","des Drachen","der Sterne","des Nordens","der Schatten"],["der Götter","des Weltenbaums","der Ewigkeit","des Schicksals","der Titanen"]];
+const SUFFIX=[[],["des Knappen","der Wache","des Wanderers","des Jägers","des Söldners","des Fuchses","der Füchsin","des Pilgers","des Fischers","des Tagelöhners"],
+  ["des Bären","der Falken","des Sturms","der Klingen","des Wolfes","des Ebers","der Eule","des Hirsches","der Flamme","des Frosts","der Wellen","des Donners"],
+  ["der Ahnen","des Drachen","der Sterne","des Nordens","der Schatten","des Phönix","der Leviathane","des Mondes","der Erzmagier","des Greifen","der Königin"],
+  ["der Götter","des Weltenbaums","der Ewigkeit","des Schicksals","der Titanen","des letzten Morgens","der tausend Siege","des Urlichts","der Sternenkrone"]];
 // Eigenschaften auf Gegenständen
 const FX={
   str:["Stärke","f"],dex:["Geschick","f"],int:["Intelligenz","f"],con:["Ausdauer","f"],luk:["Glück","f"],
@@ -415,6 +442,18 @@ const UNIQ=[
   {k:"shadow",n:"Schattenschritt",s:"boots",e:"🌑",fx:{dodge:15,spd:10},d:"Du warst nie hier."},
   {k:"hourglass",n:"Sanduhr der Ewigkeit",s:"talisman",e:"⏳",fx:{haste:2,spd:15},d:"Die Zeit wartet auf dich."},
   {k:"star",n:"Sternensplitter",s:"weapon",e:"✨",fx:{crit:15,critd:60},d:"Vom Himmel gefallen, mitten ins Ziel."},
+  {k:"granny",n:"Großmutters Hackebeil",s:"weapon",e:"🪓",fx:{dmg:25,ls:10},d:"Hat schon Schlimmeres gesehen als dich."},
+  {k:"dawn",n:"Bogen des ersten Morgens",s:"weapon",e:"🏹",fx:{first:1,spd:20,crit:8},d:"Der erste Pfeil trifft immer."},
+  {k:"owl",n:"Eulenhaube",s:"helm",e:"🦉",fx:{xp:60,int:"x2"},d:"Wer wach bleibt, lernt."},
+  {k:"fool",n:"Narrenkappe",s:"helm",e:"🃏",fx:{fortune:25,luk:"x2"},d:"Nur ein Narr setzt alles auf eine Karte. Und gewinnt."},
+  {k:"hedgehog",n:"Igelpanzer",s:"armor",e:"🦔",fx:{thorns:25,hp:15,con:"x2"},d:"Klein, rund, unberührbar."},
+  {k:"mist",n:"Nebelgewand",s:"armor",e:"🌫️",fx:{dodge:12,regen:2},d:"Man sieht dich – und dann nicht mehr."},
+  {k:"blood",n:"Blutige Fäuste",s:"gloves",e:"🩸",fx:{ls:25,rage:2},d:"Jeder Schlag nährt den nächsten."},
+  {k:"puddle",n:"Pfützenspringer",s:"boots",e:"🥾",fx:{spd:20,gold:40},d:"Immer da, wo was zu holen ist."},
+  {k:"mother",n:"Herz der Mutter",s:"amulet",e:"💗",fx:{survive:1,regen:3},d:"Jemand wartet zu Hause auf dich."},
+  {k:"ember",n:"Glutring",s:"ring",e:"🔥",fx:{storm:45,dmg:10},d:"Er brennt nicht dich. Nur die anderen."},
+  {k:"hour",n:"Ring der verlorenen Stunde",s:"ring",e:"⌛",fx:{haste:1,twin:15},d:"Die Stunde, die dir fehlt, holt er zurück."},
+  {k:"cat",n:"Neun Leben",s:"talisman",e:"🐈‍⬛",fx:{revive:25,luk:"x2"},d:"Eine schwarze Katze. Glück oder Pech?"},
 ];
 const TRAITS={
   lucky:{n:"Glückskind",e:"🍀",r:2,g:1,st:{luk:6,find:15},d:"+6 Glück, +15 % Fundglück"},
@@ -616,11 +655,11 @@ function genItem(L,rar,slot,cls){
     if(pool.length)return genUnique(pick(pool),L);rar=4}
   slot=slot||pick(SK);const R=RAR[rar];
   const it={id:Date.now()+Math.random(),slot,rar,lvl:L,up:0,st:{},base:slotBase(slot,L,R.m)};
-  const b=slot==="weapon"?pick(CLASSES[cls].w):pick(SLOTS[slot].bases);
-  it.e=b[1];it.n=b[0]+(rar>0?" "+pick(SUFFIX[Math.min(rar,4)]):"");
+  const b=slot==="weapon"?pick(CLASSES[cls].w):pick(SLOTS[slot].bases),bn=baseName(b,L);
+  it.e=b[1];it.n=bn+(rar>0?" "+pick(SUFFIX[Math.min(rar,4)]):"");
   const jew=!SLOTS[slot].a&&slot!=="weapon";
   addAff(it.st,rar===0?ri(0,1)+(jew?1:0):R.aff+(jew?1:0),L,R.m,cls);
-  if(rar===4){const l=pick(LEG);it.st[l[0]]=(it.st[l[0]]||0)+l[1];it.bn=b[0]+" "+pick(SUFFIX[4]);it.n="»"+pick(LEGNAMES)+"«"}
+  if(rar===4){const l=pick(LEG);it.st[l[0]]=(it.st[l[0]]||0)+l[1];it.bn=bn+" "+pick(SUFFIX[4]);it.n="»"+pick(LEGNAMES)+"«"}
   if(rar>=4||(rar===3&&Math.random()<.6))it.lore=pick(LORE);
   it.f={d:dstr(),w:SRC};
   return it;
@@ -890,7 +929,7 @@ function newQuests(){
     return {d,L,m:mi,t:MONS[mi][0],place,g,story:pick(HOOKS)(A[0],A[1],MONS[mi][0],place)};
   });
 }
-function questEnemy(q){const D=DIFF[q.d];return enemyDef(q.L,D.m,{name:MONS[q.m][0],e:MONS[q.m][1],cls:["war","rng","mag"][q.m%3]})}
+function questEnemy(q){const D=DIFF[q.d];return enemyDef(q.L,D.m*(1+Math.max(0,q.L-20)*.008),{name:MONS[q.m][0],e:MONS[q.m][1],cls:["war","rng","mag"][q.m%3]})}
 function doQuest(i){
   const q=S.quests[i],D=DIFF[q.d],en=questEnemy(q);SRC=`${MONS[q.m][0]}, ${q.place}`;
   const G=GIVERS[q.g||0];
@@ -925,7 +964,7 @@ function arenaOpp(rank){
   const L=Math.max(1,Math.round(1+(100-rank)*.7));const cls=pk(["war","rng","mag"]);
   const ep=pk(EPI);const nm=pk(FIRST)+" "+ep;
   const st={};const nAff=Math.floor(rng()*3);const keys=["crit","dodge","spd","ls","hp","dmg"];for(let i=0;i<nAff;i++)st[keys[Math.floor(rng()*keys.length)]]=Math.round(3+rng()*8);
-  return enemyDef(L,.96+rng()*.1,{name:nm,e:pk(AVATARS),cls,st});
+  return enemyDef(L,(.96+rng()*.1)*Math.pow(1.021,L),{name:nm,e:pk(AVATARS),cls,st});
 }
 function doArena(rank){
   const en=arenaOpp(rank);SRC=`Arena, Rang ${rank}`;
@@ -941,7 +980,7 @@ function doArena(rank){
 
 /* =================== TURM =================== */
 function towerBoss(f){const b=TOWER[(f-1)%10],cyc=Math.floor((f-1)/10);const L=1+f;
-  return enemyDef(L,1.15,{name:b[0]+(cyc?" "+"★".repeat(Math.min(cyc,5)):""),e:b[1],cls:["war","rng","mag"][f%3]})}
+  return enemyDef(L,1.15*Math.pow(1.025,f),{name:b[0]+(cyc?" "+"★".repeat(Math.min(cyc,5)):""),e:b[1],cls:["war","rng","mag"][f%3]})}
 function doTower(){
   const f=S.tower,en=towerBoss(f);SRC=`Turm, Etage ${f}`;
   playBattle(playerDef(),en,`Etage ${f} · Stufe ${en.lvl} · Boss`,(win)=>{
@@ -956,7 +995,15 @@ function doTower(){
 }
 
 /* =================== MARKT & SCHMIED =================== */
-function newShop(){SRC="Händler Gisbert";S.shop=Array.from({length:6},()=>genItem(S.lvl+ri(0,1),rollRar(0,{noUniq:1})));S.shopN=0}
+function newShop(){SRC="Händler Gisbert";S.shop=Array.from({length:6},()=>genItem(S.lvl+ri(0,1),rollRar(0,{noUniq:1})));S.deal=genItem(S.lvl+1,rollRar(2,{noUniq:1}));S.shopN=0;S._gl=null}
+const dealPrice=it=>Math.round(buyPrice(it)*.65);
+const BAGS=[{k:0,n:"Kleine Wundertüte",e:"🛍️",min:0,c:3,d:"Irgendwas ist immer drin."},{k:1,n:"Prall gefüllter Beutel",e:"💼",min:2,c:8,d:"Mindestens selten."},{k:2,n:"Königstruhe",e:"👑",min:3,c:26,d:"Mindestens episch – manchmal ein Unikat."}];
+const bagCost=b=>Math.round(goldBase(S.lvl)*b.c*(1-disc()/100));
+const GIS=["Frische Ware, kaum benutzt!","Für dich mache ich einen Sonderpreis. Fast.","Schau dir das Angebot des Tages an – so billig bekommst du das nie wieder!","Ein Held ohne gute Stiefel ist bald ein Held ohne Füße.","Die Wundertüten? Reines Glück. Wie das Leben.","Ich hab gehört, du hast neulich ganz schön ausgeteilt!","Alles ehrlich erworben. Fast alles."];
+function gisLine(){if(S.gold<goldBase(S.lvl)*2)return "Komm wieder, wenn deine Taschen klimpern.";if(!S._gl)S._gl=pick(GIS);return S._gl}
+function buyBag(b){const c=bagCost(b);if(S.gold<c)return toast("Nicht genug Gold");if(S.bag.length>=30)return toast("🎒 Tasche voll");
+  S.gold-=c;SRC="Wundertüte";const it=genItem(S.lvl,rollRar(b.min,{um:b.k===2?3:1}));save();sfx("coin");
+  reward({win:true,title:b.e+" "+b.n,loot:[it]})}
 function shopTick(){S.shopN=(S.shopN||0)+1;if(S.shopN>=5){newShop();toast("🛒 Der Händler hat neue Ware!")}save()}
 const disc=()=>(traitSt().disc||0);
 const buyPrice=it=>Math.round(sellVal(it)*4*(1-disc()/100));
@@ -971,28 +1018,43 @@ function doSmith(it,cb){
 }
 
 /* =================== GLÜCKSRAD =================== */
-const WHEEL=[["🪙","Gold",20],["🌧️","Pech!",11],["📘","Erfahrung",18],["🎁","Gegenstand",17],["💰","Goldregen",10],["✨","+2 Punkte",10],["🔮","Episch",10],["🌟","JACKPOT",4]];
+const WHEEL=[["🪙","Gold",20,"#7A5A2A"],["🌧️","Pech!",11,"#3A4458"],["📘","Erfahrung",18,"#2C4C7A"],["🎁","Gegenstand",17,"#4A2F66"],["💰","Goldregen",10,"#8A6420"],["✨","+2 Punkte",10,"#246050"],["🔮","Episch",10,"#6A2E8A"],["🌟","JACKPOT",4,"#C8902F"]];
+function wheelW(){const p=playerDef(),lk=1+p.a.luk/(p.a.luk+S.lvl*4+30);return WHEEL.map((x,i)=>x[2]*(i===7?lk*lk:i===1?1/lk:1))}
 function wheelModal(){
   const free=S.wheel!==today(),cost=Math.round(40+S.lvl*S.lvl*1.5);
-  const n=WHEEL.length;
-  const segs=WHEEL.map((w,i)=>{const a=(i+.5)/n*360;return `<div class="seg" style="transform:rotate(${a}deg) translate(0,-${'38%'}) rotate(${-0}deg)"><span style="display:inline-block;transform:translate(-50%,-50%) rotate(0deg)">${w[0]}</span></div>`}).join("");
-  const grad=WHEEL.map((w,i)=>`${i%2?"#3B2A55":"#5A3E2A"} ${i/n*360}deg ${(i+1)/n*360}deg`).join(",");
-  openModal(`<h2>🎡 Glücksrad</h2><p class="c">${free?"Dein tägliches Gratis-Drehen wartet!":"Heute schon gedreht. Für Gold geht immer noch eine Runde."}</p>
-    <div class="wheelbox"><div class="pointer">🔻</div><div class="wheel" id="wh" style="background:conic-gradient(${grad})">${segs}</div><div class="hubc">🍀</div></div>
-    <div class="chips" style="justify-content:center;margin-bottom:14px">${WHEEL.map(w=>`<span class="chip" style="--cc:#E8B85C">${w[0]} ${w[1]}</span>`).join("")}</div>
+  const w=wheelW(),tot=w.reduce((a,b)=>a+b,0),n=WHEEL.length;let acc=0;
+  const segA=w.map(v=>{const s0=acc/tot*360;acc+=v;return [s0,acc/tot*360]});
+  const P=(r,deg)=>{const a=(deg-90)*Math.PI/180;return [(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]};
+  const wedges=WHEEL.map((x,i)=>{const [a0,a1]=segA[i],[x0,y0]=P(96,a0),[x1,y1]=P(96,a1),mid=(a0+a1)/2,[tx,ty]=P(66,mid),big=a1-a0>180?1:0,fs=a1-a0<20?13:19;
+    return `<g class="wg" data-w="${i}"><path d="M0 0 L${x0} ${y0} A96 96 0 ${big} 1 ${x1} ${y1} Z" fill="${x[3]}" stroke="#1A1024" stroke-width="1.5"/>
+      <text x="${tx}" y="${ty}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" transform="rotate(${mid} ${tx} ${ty})">${x[0]}</text></g>`}).join("");
+  const bulbs=Array.from({length:24},(_,i)=>{const [x,y]=P(99,i*15);return `<circle class="bulb ${i%2?"b2":""}" cx="${x}" cy="${y}" r="2.6"/>`}).join("");
+  openModal(`<h2>🎡 Glücksrad</h2><p class="c">${free?"Dein tägliches Gratis-Drehen wartet!":"Heute schon gedreht – für Gold geht immer noch eine Runde."}</p>
+    <div class="wheelbox"><div class="pointer" id="wh-p"></div>
+      <svg viewBox="-104 -104 208 208" class="wheel" id="wh"><circle r="103" fill="#2A1700"/><circle r="101" fill="#E8B85C"/>${wedges}${bulbs}</svg>
+      <div class="hubc">🍀</div></div>
+    <div class="wh-res" id="wh-res">&nbsp;</div>
+    <div class="chips" style="justify-content:center;margin-bottom:14px">${WHEEL.map((x,i)=>`<span class="chip" style="--cc:#E8B85C">${x[0]} ${x[1]} <span class="muted" style="font-weight:600">${(w[i]/tot*100).toFixed(w[i]/tot<.1?1:0).replace(".",",")} %</span></span>`).join("")}</div>
+    <p class="muted" style="font-size:.76rem;text-align:center;margin:-6px 0 12px">🍀 Dein Glück vergrößert das Jackpot-Feld und verkleinert das Pech-Feld.</p>
     <button class="btn" id="wh-go" ${!free&&S.gold<cost?"disabled":""}>${free?"🎡 Gratis drehen":`🎡 Drehen für ${fmtN(cost)} 🪙`}</button>
     <button class="btn alt" id="wh-x" style="margin-top:8px">Schließen</button>`);
-  document.querySelectorAll(".seg").forEach((el,i)=>{const a=(i+.5)/n*2*Math.PI;el.style.transform=`translate(${Math.sin(a)*95}%,${-Math.cos(a)*95}%)`;el.style.left="calc(50% - 14px)";el.style.top="calc(50% - 16px)";el.style.transformOrigin="center"});
-  // Segment-Positionen relativ zur Radgröße
-  const wh=$("#wh");const place=()=>{const R=wh.clientWidth/2*.68;document.querySelectorAll(".seg").forEach((el,i)=>{const a=(i+.5)/n*2*Math.PI;el.style.transform=`translate(${Math.sin(a)*R}px,${-Math.cos(a)*R}px)`})};place();
+  const wh=$("#wh");let ang=0;
   $("#wh-x").onclick=closeModal;
   $("#wh-go").onclick=()=>{
     const fr=S.wheel!==today();if(!fr){if(S.gold<cost)return;S.gold-=cost}S.wheel=today();save();
-    $("#wh-go").disabled=true;$("#wh-x").disabled=true;
-    const p=playerDef(),lk=1+p.a.luk/(p.a.luk+S.lvl*4+30);
-    const w=WHEEL.map((x,i)=>x[2]*(i===7?lk*lk:i===1?1/lk:1));let r=Math.random()*w.reduce((a,b)=>a+b,0),idx=0;for(;idx<n;idx++){if((r-=w[idx])<0)break}idx=Math.min(idx,n-1);
-    const rot=360*6+(360-(idx+.5)/n*360)+rnd(-12,12);wh.style.transform=`rotate(${rot}deg)`;sfx("spin");
-    setTimeout(()=>{closeModal();wheelWin(idx)},4400);
+    $("#wh-go").disabled=true;$("#wh-x").disabled=true;modalLock=true;wh.classList.add("spin");
+    let r=Math.random()*tot,idx=0;for(;idx<n-1;idx++){if((r-=w[idx])<0)break}
+    const [a0,a1]=segA[idx],m=(a1-a0)*.18,tgt=a0+m+Math.random()*(a1-a0-2*m);
+    const start=ang,end=360*7-tgt,dur=5200,t0=performance.now();let lastSeg=-1;
+    const segAt=deg=>{const d=((360-deg%360)%360);return segA.findIndex(s=>d>=s[0]&&d<s[1])};
+    const fr2=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,4);ang=start+(end-start)*e;wh.style.transform=`rotate(${ang}deg)`;
+      const sg=segAt(ang);if(sg!==lastSeg){lastSeg=sg;sfx("tick");const pp=$("#wh-p");if(pp){pp.classList.remove("wig");void pp.offsetWidth;pp.classList.add("wig")}$("#wh-res").textContent=WHEEL[sg]?WHEEL[sg][0]+" "+WHEEL[sg][1]:""}
+      if(k<1)requestAnimationFrame(fr2);else landed()};
+    requestAnimationFrame(fr2);
+    const landed=()=>{wh.classList.remove("spin");const g=wh.querySelector(`[data-w="${idx}"]`);if(g)g.classList.add("hit");
+      const res=$("#wh-res");res.textContent=WHEEL[idx][0]+" "+WHEEL[idx][1]+(idx===1?" …":"!");res.className="wh-res on"+(idx===7?" jp":idx===1?" bad":"");
+      sfx(idx===1?"fail":idx===7?"fanfare":"pop");vib(idx===7?[60,40,60,40,160]:40);
+      setTimeout(()=>{modalLock=false;closeModal();wheelWin(idx)},idx===7?2200:1500)};
   };
 }
 function wheelWin(i){
@@ -1088,7 +1150,8 @@ function itemModal(it,where){
   const R=RAR[it.rar],U=it.uk?UNIQ.find(u=>u.k===it.uk):null;
   const cur=S.eq[it.slot];const pw0=power(playerDef());
   let cmp="";
-  if(where==="bag"||where==="shop"){const pw1=power(playerDef({...S.eq,[it.slot]:it}));const d=pw1-pw0;
+  const pr=where==="deal"?dealPrice(it):buyPrice(it);
+  if(where==="bag"||where==="shop"||where==="deal"){const pw1=power(playerDef({...S.eq,[it.slot]:it}));const d=pw1-pw0;
     const util=["gold","find","xp","luk"].filter(k=>it.st[k]>0).map(k=>FX[k][0].replace(/^% /,"")),util0=cur?["gold","find","xp","luk"].filter(k=>cur.st[k]>0):[];
     cmp=`<div class="cmp">Angelegt statt ${cur?`<span class="rt${cur.rar}">${esc(cur.n)}</span>`:"nichts"}: Kampfkraft <b class="${d>=0?"up-g":"dn-r"}">${d>=0?"+":""}${fmtN(d)}</b>${util.length?`<div class="muted" style="font-size:.8rem;margin-top:4px">🍀 Bringt außerdem mehr ${util.join(", ")} – das zählt nicht zur Kampfkraft.</div>`:""}</div>`}
   const sc=smithCost(it),ch=smithChance(it);
@@ -1097,13 +1160,13 @@ function itemModal(it,where){
     <div class="lines">${itemLines(it)}${U||it.lore?`<div class="muted" style="font-style:italic;font-size:.82rem">„${esc(U?U.d:it.lore)}“</div>`:""}</div>
     ${it.f||it.k?`<div class="memo">${it.f?`📜 Gefunden am ${it.f.d} · ${esc(it.f.w)}<br>`:""}${it.k?`⚔️ ${it.k} Siege gemeinsam${vetTier(it)?` · <b style="color:var(--gold2)">${VET[vetTier(it)-1][1]} ${"✦".repeat(vetTier(it))}</b>`:""}${vetTier(it)<4?` · nächster Rang bei ${VET[vetTier(it)][0]}`:""}`:""}</div>`:""}${cmp}
     <div class="g2">
-      ${where==="shop"?`<button class="btn" id="it-buy" ${S.gold<buyPrice(it)||S.bag.length>=30?"disabled":""}>Kaufen · ${fmtN(buyPrice(it))} 🪙</button><button class="btn alt" id="it-x">Zurück</button>`:
+      ${where==="shop"||where==="deal"?`<button class="btn" id="it-buy" ${S.gold<pr||S.bag.length>=30?"disabled":""}>Kaufen · ${fmtN(pr)} 🪙</button><button class="btn alt" id="it-x">Zurück</button>`:
         `${where==="bag"?`<button class="btn" id="it-eq">Anlegen</button>`:`<button class="btn alt" id="it-un" ${S.bag.length>=30?"disabled":""}>Ablegen</button>`}
         <button class="btn alt" id="it-sell">Verkaufen · ${fmtN(sellVal(it))} 🪙</button>`}
     </div>
-    ${where!=="shop"?`<div class="panel" style="margin:12px 0 0;padding:12px"><div class="row" style="justify-content:space-between"><div><b class="serif">⚒️ Schmied</b><div class="muted" style="font-size:.78rem">${it.up>=10?"Maximal verbessert":`+${it.up} → +${it.up+1} · Erfolgschance ${Math.round(ch)} %`}</div></div>
+    ${where==="bag"||where==="eq"?`<div class="panel" style="margin:12px 0 0;padding:12px"><div class="row" style="justify-content:space-between"><div><b class="serif">⚒️ Schmied</b><div class="muted" style="font-size:.78rem">${it.up>=10?"Maximal verbessert":`+${it.up} → +${it.up+1} · Erfolgschance ${Math.round(ch)} %`}</div></div>
       ${it.up<10?`<button class="btn sm" id="it-smith" ${S.gold<sc?"disabled":""}>${fmtN(sc)} 🪙</button>`:""}</div></div>`:""}`);
-  const b=$("#it-buy");if(b)b.onclick=()=>{const p=buyPrice(it);if(S.gold<p||S.bag.length>=30)return;S.gold-=p;S.shop=S.shop.filter(x=>x!==it);bagAdd(it);save();sfx("coin");closeModal();toast(`${it.e} gekauft!`);render()};
+  const b=$("#it-buy");if(b)b.onclick=()=>{const p=pr;if(S.gold<p||S.bag.length>=30)return;S.gold-=p;if(where==="deal")S.deal=null;else S.shop=S.shop.filter(x=>x!==it);bagAdd(it);save();sfx("coin");closeModal();toast(`${it.e} gekauft!`);render()};
   const x=$("#it-x");if(x)x.onclick=closeModal;
   const e=$("#it-eq");if(e)e.onclick=()=>{equipItem(it);closeModal();render()};
   const un=$("#it-un");if(un)un.onclick=()=>{if(S.bag.length>=30)return;S.eq[it.slot]=null;S.bag.push(it);save();closeModal();render()};
@@ -1166,22 +1229,37 @@ function rTower(){
   $("#tw-go").onclick=doTower;
 }
 function rShop(){
-  if(!S.shop)newShop();
-  const pw=power(playerDef());
+  if(!S.shop)newShop();if(S.deal===undefined){SRC="Händler Gisbert";S.deal=genItem(S.lvl+1,rollRar(2,{noUniq:1}))}
+  const pd=playerDef(),pw=power(pd),left=5-(S.shopN||0);
+  const delta=it=>power(playerDef({...S.eq,[it.slot]:it}))-pw;
+  const keyLines=it=>{const o=[];if(it.slot==="weapon")o.push(`⚔️ ${Math.round(it.base*.75*bMul(it))}–${Math.round(it.base*1.25*bMul(it))}`);else if(SLOTS[it.slot].a)o.push(`🛡️ ${Math.round(it.base*bMul(it))}`);
+    for(const k in it.st){if(o.length>=3)break;o.push(fmtSt(k,ATTR[k]?Math.round(it.st[k]*aMul(it)):it.st[k]).replace(/:.*$/,""))}return o};
+  const dTag=it=>{const d=delta(it);return d>0?`<span class="up-g">▲ +${fmtN(d)}</span>`:`<span class="muted">${d<0?"▼ "+fmtN(d):"±0"}</span>`};
+  const card=(it,i,deal)=>{const pr=deal?dealPrice(it):buyPrice(it),ok=S.gold>=pr;
+    return `<button class="scard rc${it.rar}" ${deal?'data-deal="1"':`data-sh="${i}"`}>${tileHTML(it)}<div class="si"><b class="rt${it.rar}">${esc(it.n)}</b>
+      <span>${SLOTS[it.slot].n} · Stufe ${it.lvl}</span><div class="sl">${keyLines(it).map(l=>`<i>${esc(l)}</i>`).join("")}</div></div>
+      <div class="sp2">${dTag(it)}<b class="${ok?"":"dn-r"}">${deal?`<s class="muted">${fmtN(buyPrice(it))}</s> `:""}${fmtN(pr)} 🪙</b></div></button>`};
   $("#shop").innerHTML=`
-  <div class="panel"><div class="ptitle"><h3>🧔 Händler Gisbert</h3><span class="muted" style="font-size:.76rem">neue Ware in ${5-(S.shopN||0)} Kämpfen</span></div>
-    ${disc()?`<p class="muted" style="font-size:.8rem;margin:-4px 0 10px">🗣️ Silberzunge: ${disc()} % Rabatt</p>`:""}
-    <div class="g3">${S.shop.map((it,i)=>{const better=power(playerDef({...S.eq,[it.slot]:it}))>pw;return `<button data-sh="${i}" style="text-align:center">${tileHTML(it)}<div style="font-size:.72rem;margin-top:4px;font-weight:700" class="rt${it.rar}">${esc(it.n.split(" ")[0])}</div>
-      <div style="font-size:.76rem;color:var(--gold2);font-weight:800">${fmtN(buyPrice(it))} 🪙 ${better?'<span class="up-g">▲</span>':""}</div></button>`}).join("")||`<p class="muted">Ausverkauft!</p>`}</div>
-    <button class="btn alt" id="sh-new" style="margin-top:12px">🔄 Neue Ware · ${fmtN(rerollCost())} 🪙</button></div>
+  <div class="panel merchant"><div class="row" style="gap:12px;align-items:flex-end"><div class="mport">🧔</div>
+    <div style="flex:1"><b class="serif" style="color:var(--gold2)">Händler Gisbert</b><div class="say" style="margin-top:6px">${esc(gisLine())}</div></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:.78rem">Neue Ware in ${left} ${left===1?"Kampf":"Kämpfen"}</span>
+      <span class="dots">${Array.from({length:5},(_,i)=>`<i class="${i<(S.shopN||0)?"on":""}"></i>`).join("")}</span></div>
+    ${disc()?`<p class="muted" style="font-size:.78rem;margin:6px 0 0">🗣️ Silberzunge: ${disc()} % Rabatt auf alles</p>`:""}</div>
+  ${S.deal?`<div class="deal"><div class="ribbon">⭐ Angebot des Tages · −35 %</div>${card(S.deal,0,true)}</div>`:""}
+  <div class="panel"><div class="ptitle"><h3>🛒 Ware</h3><button class="btn sm alt" id="sh-new">🔄 Neue Ware · ${fmtN(rerollCost())} 🪙</button></div>
+    ${S.shop.map((it,i)=>card(it,i)).join("")||`<p class="muted c">Ausverkauft! Neue Ware kommt bald.</p>`}</div>
+  <div class="panel"><div class="ptitle"><h3>🎲 Wundertüten</h3></div>
+    <p class="muted" style="font-size:.8rem;margin:-4px 0 10px">Die Katze im Sack – Gegenstand auf deiner Stufe, Glück entscheidet den Rest.</p>
+    <div class="g3">${BAGS.map(b=>{const c=bagCost(b);return `<button class="bagc b${b.k}" data-bag="${b.k}"><div class="be">${b.e}</div><b>${b.n}</b><span>${b.d}</span><em class="${S.gold>=c?"":"dn-r"}">${fmtN(c)} 🪙</em></button>`}).join("")}</div></div>
   <div class="panel"><div class="ptitle"><h3>⚒️ Schmiedin Hedwig</h3></div>
-    <p class="muted" style="font-size:.84rem;margin:0 0 10px">Tippe auf ein angelegtes Teil, um es zu verbessern (bis +10). Je höher, desto riskanter – bei Fehlschlag ist nur das Gold weg.</p>
-    <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px">${SK.map(sl=>S.eq[sl]?tileHTML(S.eq[sl],`data-sm="${sl}"`):`<div class="tile empty">${SLOTS[sl].e}</div>`).join("")}</div></div>
-  <div class="panel"><div class="ptitle"><h3>Seltenheiten</h3></div><div class="chips">${RAR.map((r,i)=>`<span class="chip" style="--cc:var(--r${i})">${r.n}</span>`).join("")}</div>
-    <p class="muted" style="font-size:.8rem;margin:10px 0 0">Glück und Fundglück erhöhen die Chance auf seltene Funde. Einzigartige Gegenstände gibt es nur einmal – im Turm, am Glücksrad oder mit viel Glück unterwegs.</p></div>`;
+    <p class="muted" style="font-size:.82rem;margin:0 0 10px">Tippe ein angelegtes Teil an. Bis +10 – je höher, desto riskanter. Bei Fehlschlag ist nur das Gold weg.</p>
+    <div class="smg">${SK.map(sl=>{const it=S.eq[sl];if(!it)return `<div class="smc"><div class="tile empty">${SLOTS[sl].e}</div><span class="muted">–</span></div>`;
+      return `<button class="smc" data-sm="${sl}">${tileHTML(it)}<span>${it.up>=10?"max":Math.round(smithChance(it))+" %"}</span><em class="${S.gold>=smithCost(it)?"":"dn-r"}">${it.up>=10?"":fmtN(smithCost(it))+"🪙"}</em></button>`}).join("")}</div></div>`;
   document.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>itemModal(S.shop[+b.dataset.sh],"shop"));
+  document.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>itemModal(S.deal,"deal"));
+  document.querySelectorAll("[data-bag]").forEach(b=>b.onclick=()=>buyBag(BAGS[+b.dataset.bag]));
   document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>itemModal(S.eq[b.dataset.sm],"eq"));
-  $("#sh-new").onclick=()=>{const c=rerollCost();if(S.gold<c)return toast("Nicht genug Gold");S.gold-=c;newShop();save();render()};
+  $("#sh-new").onclick=()=>{const c=rerollCost();if(S.gold<c)return toast("Nicht genug Gold");S.gold-=c;newShop();save();sfx("coin");render()};
 }
 function codexModal(tab){
   tab=tab||"chron";const n=UNIQ.filter(u=>codex[u.k]).length,ch=S.chron||[];
