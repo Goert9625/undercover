@@ -67,8 +67,8 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 .wv b{display:block;font-size:1.7rem;line-height:1;color:#fff}.wv span{font-size:.76rem;color:#ddd}
 #bossbar{display:none;margin:0 auto;width:min(420px,86%)}
 #bossbar .hbar i{background:linear-gradient(90deg,#7A1FA2,#D946EF)}
-#banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-family:Georgia,serif;font-weight:900;font-size:clamp(1.8rem,8vw,2.6rem);color:var(--gold2);text-shadow:0 0 24px #000,0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .3s}
-#banner.on{opacity:1}#banner small{display:block;font-size:.95rem;color:#fff;font-family:system-ui;font-weight:700;margin-top:4px}
+#banner{position:absolute;left:0;right:0;top:30%;text-align:center;font-family:system-ui,sans-serif;font-weight:900;font-size:clamp(2rem,9vw,2.8rem);letter-spacing:.02em;color:#FFE7A0;text-shadow:0 0 18px rgba(255,190,60,.85),0 3px 0 #000,0 0 36px #000;pointer-events:none;opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s}
+#banner.on{opacity:1;transform:scale(1)}#banner small{display:block;font-size:.95rem;color:#fff;font-family:system-ui;font-weight:700;margin-top:4px}
 #ov{position:fixed;inset:0;z-index:50;display:none;background:#08060Cd9;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);align-items:stretch;justify-content:center}
 #ov.on{display:flex}
 #sheet{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto}
@@ -100,7 +100,8 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 .codex{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .codex div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:22px;background:#0004;border:2px solid var(--rc)}
 .codex div.no{filter:grayscale(1) brightness(.3)}
-.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 24px 6px var(--bg);background:var(--bg);padding:8px 0 calc(6px + env(safe-area-inset-bottom))}
+.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 24px 6px var(--bg)}
+.g2.stick{background:var(--bg);padding:8px 0 calc(6px + env(safe-area-inset-bottom))}
 #sheet .stick{box-shadow:0 -6px 20px 4px #08060C}
 @media (max-height:700px){.fate .fo{font-size:44px}.cls{padding:6px 4px}.cls .ce{font-size:24px}.cls span{display:none}.cls.lock span{display:block}.statl div{padding:1px 0}}
 .fhead{display:flex;align-items:center;gap:12px}
@@ -113,6 +114,11 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 .hgc{padding:5px 0}.hgc>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid #0009;cursor:pointer;padding:0}.sw.on{outline:3px solid var(--gold2);outline-offset:1px}
 .fnote{font-size:.76rem;text-align:center;color:var(--muted);margin:-2px 0 2px}
+.gi{width:1em;height:1em;display:inline-block;vertical-align:-.16em;overflow:visible}
+.ws .gi,.oe .gi,.re .gi,.ce .gi,.fo .gi,.le .gi,.te .gi,.it .gi{filter:drop-shadow(0 0 5px #0008)}
+.pslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ps{border-radius:12px;background:#0004;border:2px solid var(--rc,#ffffff18);padding:4px 2px 5px;text-align:center;font-size:.62rem;line-height:1.15;color:var(--muted)}
+.ps svg{width:100%;height:42px;display:block}.ps b{display:block;color:var(--rc);font-size:.64rem}
 .wdot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:4px;box-shadow:0 0 6px currentColor}
 .fo{font-size:44px;line-height:1.1}.fo.roll{animation:roll .12s linear infinite}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -159,6 +165,34 @@ const dstr=()=>new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-dig
 
 /* =================== DATEN =================== */
 const RN=["Gewöhnlich","Selten","Episch","Legendär","Einzigartig"],RC=["#A8B0BD","#60A5FA","#C084FC","#FB923C","#FF4D6D"],TN=["I","II","III","IV"];
+const GL={hp:'<path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10.5-4.6-1.9-8-5.5-8-10.5v-6z"/><path d="M12 8v7M8.5 11.5h7"/>',
+  regen:'<path d="M15 4.5a4.5 4.5 0 0 0-5.6 5.8L3.5 16.2l4.3 4.3 5.9-5.9A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3.2-.8-.8-3.2z"/>',
+  ls:'<rect x="3" y="7" width="15" height="10" rx="2"/><path d="M21 10.5v3"/><path d="M11.5 8.5l-3 4h3l-1.5 3"/>',
+  dmg:'<path d="M12 2l1.8 6 5.7-3-3 5.6 5.5 1.9-5.9 1.6 2.7 5.8-5.6-3.1L12 22l-1.6-5.4-5.6 3 2.8-5.6-5.6-1.8 5.9-1.7-2.9-5.6 5.6 2.9z"/>',
+  melee:'<path d="M4 20c6-2 12-8 15-16-1 8-6 14-12 17"/><path d="M3 18l4 4"/>',ranged:'<path d="M3 12h11"/><path d="M14 8.5l6 3.5-6 3.5z"/><path d="M3 8h5M3 16h5"/>',
+  magic:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  aspd:'<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',crit:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/>',
+  range:'<path d="M4 20A16 16 0 0 1 20 4"/><path d="M4 20A10 10 0 0 1 14 10"/><circle cx="5" cy="19" r="1.6"/>',
+  armor:'<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M12 7l4.5 2.5v5L12 17l-4.5-2.5v-5z"/>',
+  dodge:'<path d="M3 7h9M6 12h13M3 17h8"/><path d="M15 4l5 3-5 3"/>',speed:'<path d="M8 3h8l-1.5 8h-5z"/><path d="M9.5 13.5L12 21l2.5-7.5"/>',
+  luck:'<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>',harvest:'<path d="M5 3h4v9a3 3 0 0 0 6 0V3h4v9a7 7 0 0 1-14 0z"/><path d="M5 7h4M15 7h4"/>',
+  credit:'<path d="M12 2l8.5 10L12 22 3.5 12z"/><path d="M3.5 12h17M12 2l-3 10 3 10 3-10z"/>',box:'<rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M3.5 11h17M12 6v13"/>'};
+const WGL={dagger:'<path d="M4 20L15 5"/><path d="M9 21L20 7"/><path d="M15 5l2-2M20 7l1.5-1.5"/>',sword:'<path d="M5 21A15 15 0 0 0 21 4"/><path d="M9 21A12 12 0 0 0 21 9"/>',
+  spear:'<path d="M3 21L16 8"/><path d="M13 4.5h6.5V11z"/>',hammer:'<circle cx="12" cy="12" r="2.5"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/>',
+  bow:'<path d="M3 9h15M3 15h15"/><path d="M18 7v10"/><circle cx="21" cy="12" r="1.5"/>',knife:'<path d="M3 20l4-4M10 13l4-4M17 6l3-3"/>',
+  boom:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5V2.5M14.2 13.3l6.1 3.5M9.8 13.3l-6.1 3.5"/>',sling:'<circle cx="16.5" cy="7.5" r="4"/><path d="M3 20l5-8 4 5 2-3"/>',
+  wand:'<circle cx="12" cy="12" r="3.5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>',fire:'<circle cx="15" cy="9" r="5"/><path d="M11 13l-7 7M13.5 15L9.5 21M9 10.5L3 14"/>',
+  bolt:'<path d="M13 2L5 13h6l-2 9 9-12h-6z"/>',frost:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>'};
+const SCOL={hp:"#F87171",regen:"#4ADE80",ls:"#F472B6",dmg:"#FB923C",melee:"#FBBF24",ranged:"#60A5FA",magic:"#C084FC",aspd:"#FDE68A",crit:"#F87171",range:"#38BDF8",armor:"#CBD5E1",dodge:"#A5F3FC",speed:"#22D3EE",luck:"#4ADE80",harvest:"#FFD86B",credit:"#67E8F9",box:"#FFD86B"};
+const SVG=(inner,c,sw)=>`<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const stIcon=(k,c)=>SVG(GL[k]||GL.luck,c||SCOL[k]||"#fff");
+const CRI=SVG(GL.credit,"#67E8F9",1.8);
+const badge=(inner,frame,c,sw)=>`<svg class="gi" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 .8l10 5.6v11.2L12 23.2 2 17.6V6.4z" fill="#141826" stroke="${frame}" stroke-width="1.4"/><g transform="translate(5.5 5.5) scale(.54)" stroke="${c}" stroke-width="${sw||2.6}">${inner}</g></svg>`;
+const wIcon=k=>{const c=WCOL[k];return `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px ${c})"><circle cx="12" cy="12" r="11.3" fill="#0B0E1A" stroke="${c}" stroke-opacity=".45" stroke-width="1.2"/><g transform="translate(4.5 4.5) scale(.625)" stroke="${c}" stroke-width="2.8">${WGL[k]}</g></svg>`};
+const FXK={revive:"hp",mother:"regen",twin:"aspd",storm:"magic",thorns:"armor",greed:"harvest",dice:"crit",cat:"dodge",chestup:"box",purse:"credit",freeroll:"credit",friends:"credit",magnet:"harvest",xp:"magic",angel:"hp"};
+function mainStat(st,fx){let b=null,bv=0;for(const k in st||{}){const v=st[k]/(k==="range"?8:1);if(v>bv){bv=v;b=k}}return b||FXK[fx]||"luck"}
+const constIcon=(n,rare)=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const pts=[];for(let i=0;i<5;i++){h=(h*1103515245+12345)>>>0;const x=3+(h%1800)/100;h=(h*1103515245+12345)>>>0;pts.push([x,3+(h%1800)/100])}
+  const c=rare?"#FFD86B":"#A5B4FC";return `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2" stroke-opacity=".7"><path d="M${pts.map(q=>q.join(" ")).join("L")}"/>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i%2?1.4:2}" fill="${c}" stroke="none"/>`).join("")}</svg>`};
 const STAT={hp:["Hülle","❤️",""],regen:["Reparatur","🔧",""],ls:["Energieraub","🔋","%"],dmg:["Schaden","💥","%"],melee:["Nahbereich","✴️",""],ranged:["Ballistik","☄️",""],
   magic:["Energie","🔆",""],aspd:["Feuerrate","⚡","%"],crit:["Krit-Chance","🎯","%"],range:["Reichweite","📡",""],armor:["Panzerung","🛡️",""],dodge:["Ausweichen","💨","%"],
   speed:["Antrieb","🚀","%"],luck:["Glück","🍀",""],harvest:["Bergung","🧲",""]};
@@ -276,6 +310,20 @@ const HULLC=["#D5DCE6","#9AA4B5","#EDE6D6","#5B6478","#B9C6A8","#D9B8A0","#343B4
 const ACCC=["#E05A5A","#4ADE80","#60A5FA","#FBBF24","#C084FC","#F472B6","#2DD4BF","#FB923C","#F8FAFC","#1F2937"];
 const FLC=["#38BDF8","#4ADE80","#C084FC","#F472B6","#FB923C","#FDE68A","#F87171"];
 const GLC=[["#CFFAFE","#0E7490"],["#FEF3C7","#B45309"],["#FECACA","#B91C1C"],["#D1FAE5","#047857"],["#EDE9FE","#6D28D9"],["#E5E7EB","#111827"]];
+const PST={h:[{dmg:3,speed:2},{range:20,crit:2},{armor:1,melee:1},{hp:4,regen:1},{hp:6,armor:1,speed:-2},{dodge:3,luck:3},{melee:2,dmg:2},{ranged:2,aspd:3},{magic:2,crit:2},{hp:4,dmg:3,speed:-2}],
+  w:[{},{speed:4,dodge:2},{speed:6},{hp:3,armor:1},{dodge:4,crit:2},{aspd:4},{dodge:3,ls:1},{range:25,ranged:1},{crit:3,aspd:2}],
+  c:[{luck:5},{crit:3},{range:20},{aspd:3,harvest:2},{crit:2,dmg:2}],e:[{speed:5},{speed:4,dodge:2},{speed:6,aspd:1},{speed:3,armor:1},{speed:9,dodge:-1}]};
+const PSLOT={h:"Rumpf",w:"Flügel",c:"Cockpit",e:"Triebwerk"},PMUL=[0,1,1.8,2.8,4],PTN=["Standard","Gewöhnlich","Selten","Episch","Legendär"],PTC=["#6B7280","#A8B0BD","#60A5FA","#C084FC","#FB923C"];
+const partArr=sl=>({h:HULLS,w:WINGS,c:COCKS,e:ENGS})[sl];
+function partStats(sl,pt){const b=PST[sl][pt.s]||{},o={};for(const k in b){const v=b[k]*PMUL[pt.t];o[k]=v>0?Math.max(1,Math.round(v)):Math.min(-1,Math.round(v*.6))}return pt.t?o:{}}
+function partSVG(sl,sh,L){const hull=HULLC[L.hc]||HULLC[0],acc=ACCC[L.ac]||ACCC[0],fc=FLC[L.fc]||FLC[0],K='stroke="#07060C" stroke-width="1.6" stroke-linejoin="round"',pt=a=>a.map(q=>q.join(",")).join(" ");
+  if(sl==="w"){const W=WINGS[sh];let o=W.p.map(a=>`<polygon points="${pt(a)}" fill="${acc}" ${K}/><polygon points="${pt(a.map(q=>[-q[0],q[1]]))}" fill="${acc}" ${K}/>`).join("");if(W.pod)o+=`<ellipse cx="${W.pod[0]}" cy="${W.pod[1]}" rx="${W.pod[2]}" ry="${W.pod[3]}" fill="${hull}" ${K}/><ellipse cx="${-W.pod[0]}" cy="${W.pod[1]}" rx="${W.pod[2]}" ry="${W.pod[3]}" fill="${hull}" ${K}/>`;
+    return `<svg viewBox="-30 -26 60 52"><rect x="-6" y="-20" width="12" height="36" rx="5" fill="#ffffff14"/>${o||'<text x="0" y="5" fill="#888" font-size="10" text-anchor="middle">–</text>'}</svg>`}
+  if(sl==="h"){const H=HULLS[sh];let o=H.p?`<polygon points="${pt(H.p)}" fill="${hull}" ${K}/>`:H.el?`<ellipse cx="${H.el[0]}" cy="${H.el[1]}" rx="${H.el[2]}" ry="${H.el[3]}" fill="${hull}" ${K}/>`:H.rr?`<rect x="${H.rr[0]}" y="${H.rr[1]}" width="${H.rr[2]}" height="${H.rr[3]}" rx="${H.rr[4]}" fill="${hull}" ${K}/>`:`<circle cx="${H.ci[0]}" cy="${H.ci[1]}" r="${H.ci[2]}" fill="${hull}" ${K}/>`;
+    if(H.nose)o+=`<polygon points="${pt(H.nose)}" fill="${hull}" ${K}/>`;return `<svg viewBox="-24 -34 48 56">${o}</svg>`}
+  if(sl==="c"){const gl=GLC[L.gc]||GLC[0],f=`fill="${gl[1]}" ${K}`,o=[`<ellipse cx="0" cy="0" rx="4.5" ry="7" ${f}/>`,`<ellipse cx="0" cy="0" rx="3" ry="8" ${f}/>`,`<ellipse cx="0" cy="0" rx="7" ry="5" ${f}/>`,`<circle cx="-3.8" cy="0" r="3.3" ${f}/><circle cx="3.8" cy="0" r="3.3" ${f}/>`,`<rect x="-7" y="-3" width="14" height="6" rx="3" ${f}/>`][sh];
+    return `<svg viewBox="-12 -11 24 22"><ellipse cx="0" cy="0" rx="10" ry="10" fill="#ffffff10"/>${o}<ellipse cx="-1.5" cy="-2" rx="1.4" ry="2" fill="#fff9"/></svg>`}
+  const E=ENGS[sh];return `<svg viewBox="-16 4 32 30">${E.e.map(x=>`<path d="M${x[0]-x[2]} ${x[1]} Q${x[0]} ${x[1]+16} ${x[0]+x[2]} ${x[1]}z" fill="${fc}" opacity=".85"/><rect x="${x[0]-x[2]-1}" y="${x[1]-5}" width="${x[2]*2+2}" height="6" rx="2" fill="#3A4256" ${K}/>`).join("")}</svg>`}
 const SPARTS=[["h","Rumpf",HULLS],["w","Flügel",WINGS],["c","Cockpit",COCKS],["e","Triebwerk",ENGS],["d","Muster",DECS]];
 const SCOLS=[["hc","Rumpffarbe",HULLC],["ac","Akzentfarbe",ACCC],["fc","Flamme",FLC],["gc","Cockpitglas",GLC]];
 const SHIP_N=[...SPARTS,...SCOLS].reduce((n,x)=>n*x[2].length,1);
@@ -327,10 +375,19 @@ const BERTA={first:["Na, Neuling? Draußen im All wartet das Abenteuer – und m
 
 /* =================== SPEICHER =================== */
 const MK="gr2-meta",RK="gr2-run";
+(function initIcons(){
+  for(const k in WP){WP[k].em=WP[k].e;WP[k].e=wIcon(k)}
+  ITEMS.forEach(i=>{i.em=i.e;const k=mainStat(i.st,i.fx);i.e=badge(GL[k],RC[i.r],SCOL[k])});
+  const TC2=["#F87171","#4ADE80","#FBBF24"];for(const k in TRAITS){const t=TRAITS[k];t.e=stIcon(mainStat(t.st,t.fx),TC2[t.g])}
+  for(const k in SIGNS)SIGNS[k].e=constIcon(SIGNS[k].n,SIGNS[k].rare);
+  for(const k in GIFTS){const g=GIFTS[k],m=mainStat(g.st,g.fx||k);g.e=stIcon(m,"#FFD86B")}
+  ORIGINS.forEach(o=>{const m=mainStat(o.st);o.e=badge(GL[m],"#FFD86B",SCOL[m])});
+  for(const k in STAT)STAT[k][1]=stIcon(k);
+})();
 let META=(()=>{try{return JSON.parse(localStorage.getItem(MK))}catch(e){return null}})()||{fame:0,dmax:0,dsel:0,runs:[],seen:{},wins:0,best:0,last:null,snd:1,vib:1};
 const saveMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
 const saveRun=()=>{try{if(R&&R.alive)localStorage.setItem(RK,JSON.stringify(R));else localStorage.removeItem(RK)}catch(e){}};
-const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.wave>=0)return r}catch(e){}localStorage.removeItem(RK);return null};
+const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&!r.parts&&r.look){const L=normLook(r.look);r.look=L;r.parts={h:{s:L.h,t:0},w:{s:L.w,t:0},c:{s:L.c,t:0},e:{s:L.e,t:0}}}if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.wave>=0)return r}catch(e){}localStorage.removeItem(RK);return null};
 
 /* =================== TÖNE =================== */
 let ac=null,lastCoin=0;
@@ -350,7 +407,7 @@ function show(id){document.querySelectorAll(".screen,#game").forEach(s=>s.classL
 function openOv(h){$("#sheet").innerHTML=h;$("#ov").classList.add("on");$("#sheet").scrollTop=0}
 function closeOv(){$("#ov").classList.remove("on")}
 function ask(msg,yes,no,ok){openOv(`<h2>${msg}</h2><button class="btn red" id="ask-y">${ok||"Ja"}</button><button class="btn alt" id="ask-n">Abbrechen</button>`);$("#ask-y").onclick=()=>{closeOv();yes()};$("#ask-n").onclick=()=>{closeOv();if(no)no()}}
-function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t){const d=document.createElement("div");d.className="toast";d.innerHTML=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
 function sparks(n,cols){const c=document.createElement("div");c.className="cel";document.body.appendChild(c);
   for(let i=0;i<n;i++){const s=document.createElement("i");s.className="spark";s.style.left=rnd(30,70)+"%";s.style.top=rnd(30,55)+"%";s.style.background=pick(cols);
     s.style.setProperty("--dx",rnd(-200,200)+"px");s.style.setProperty("--dy",rnd(-260,240)+"px");s.style.animationDelay=rnd(0,.25)+"s";c.appendChild(s)}setTimeout(()=>c.remove(),1900)}
@@ -371,7 +428,7 @@ function rMenu(){
     <div class="panel"><div class="row" style="justify-content:space-around;text-align:center">
       <div><b style="font-size:1.3rem;color:var(--gold2)">${fmt(META.fame)}</b><div class="muted" style="font-size:.72rem">⭐ Ruhm</div></div>
       <div><b style="font-size:1.3rem">${META.wins}</b><div class="muted" style="font-size:.72rem">🏆 Siege</div></div>
-      <div><b style="font-size:1.3rem">${META.runs.length}</b><div class="muted" style="font-size:.72rem">🚀 Flüge</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">${fmt(META.bank||0)}</b><div class="muted" style="font-size:.72rem">💠 Konto</div></div></div>
+      <div><b style="font-size:1.3rem">${META.runs.length}</b><div class="muted" style="font-size:.72rem">🚀 Flüge</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">${fmt(META.bank||0)}</b><div class="muted" style="font-size:.72rem">${CRI} Konto</div></div></div>
       ${nextW?`<p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Nächste Startwaffe: ${WP[nextW[0]].e} ${WP[nextW[0]].n} bei ${nextW[1]} Ruhm</p>`:""}</div>
     <div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>`;
@@ -405,14 +462,15 @@ function settings(){
 }
 function help(){
   openOv(`<h2>So geht's</h2><div class="panel" style="font-size:.88rem;line-height:1.5;color:var(--muted);display:flex;flex-direction:column;gap:8px">
-    <div>🎲 <b style="color:var(--ink)">Schicksal:</b> Es wird dir einmal zugeteilt – Herkunft (16 verschiedene), Sternbild und Eigenschaften, meist gute, manchmal zweischneidige, selten schlechte – und begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom 💠 Konto. Vor jedem Flug wählst du eine von drei Gaben.</div>
-    <div>💠 <b style="color:var(--ink)">Konto:</b> Nach jedem Flug wandern 30 % aller gesammelten Credits auf dein Konto. Jedes Neuwürfeln wird teurer.</div>
+    <div>🎲 <b style="color:var(--ink)">Schicksal:</b> Es wird dir einmal zugeteilt – Herkunft (16 verschiedene), Sternbild und Eigenschaften, meist gute, manchmal zweischneidige, selten schlechte – und begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom ${CRI} Konto. Vor jedem Flug wählst du eine von drei Gaben.</div>
+    <div>${CRI} <b style="color:var(--ink)">Konto:</b> Nach jedem Flug wandern 30 % aller gesammelten Credits auf dein Konto. Jedes Neuwürfeln wird teurer.</div>
+    <div>🔧 <b style="color:var(--ink)">Bauteile:</b> Im Laden und in Lootboxen findest du Rümpfe, Flügel, Cockpits und Triebwerke mit Werten – z. B. Flügel für mehr Tempo. Eingebaut verändern sie dein Schiff.</div>
     <div>🛠️ <b style="color:var(--ink)">Hangar:</b> Tippe auf dein Schiff und baue es dir zusammen – Rumpf, Flügel, Cockpit, Triebwerk, Muster und Farben. Über 50 Millionen Kombinationen.</div>
     <div>👆 <b style="color:var(--ink)">Fliegen:</b> Finger irgendwo aufsetzen und ziehen – dein Schiff fliegt in diese Richtung, durchs offene All ohne Grenzen. Am PC: WASD oder Pfeiltasten.</div>
     <div>📦 <b style="color:var(--ink)">Fundstücke:</b> Im All treiben Lootboxen (öffnest du nach der Welle) und Reparatur-Kits 🔧. Pfeile am Rand zeigen, wo sie liegen.</div>
-    <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 6) feuern von selbst aus deinem Schiff auf den nächsten Gegner – jede Waffe erkennst du an Farbe und Form ihrer Schüsse, höhere Stufen schießen größer und mit farbigem Ring. Du weichst Alien-Schiffen, Satelliten-Schüssen, Meteoren und Kometen aus. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
+    <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 6) feuern von selbst – aber nur auf Gegner im Zielkegel vor deinem Schiff. Flieg auf Gegner zu, um zu treffen – jede Waffe erkennst du an Farbe und Form ihrer Schüsse, höhere Stufen schießen größer und mit farbigem Ring. Du weichst Alien-Schiffen, Satelliten-Schüssen, Meteoren und Kometen aus. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
     <div>⭕ <b style="color:var(--ink)">Reichweite:</b> Die gestrichelten Kreise zeigen, wie weit deine Waffen reichen (gold: Nahbereich, violett: Ballistik und Energie). Das anvisierte Ziel ist rot markiert.</div>
-    <div>💠 <b style="color:var(--ink)">Credits:</b> Zerstörte Gegner hinterlassen Credits. Einsammeln bringt auch Erfahrung – jede Stufe lässt dich nach der Welle einen Wert verbessern.</div>
+    <div>${CRI} <b style="color:var(--ink)">Credits:</b> Zerstörte Gegner hinterlassen Credits. Einsammeln bringt auch Erfahrung – jede Stufe lässt dich nach der Welle einen Wert verbessern.</div>
     <div>🛒 <b style="color:var(--ink)">Laden:</b> Nach jeder Welle: 4 Angebote, neu würfeln, mit 🔒 für später sperren. Zwei gleiche Waffen gleicher Stufe verschmelzen zu einer stärkeren.</div>
     <div>👾 <b style="color:var(--ink)">Welle 6:</b> Der Boss. Besiege ihn und du wirst zur Legende.</div>
     <div>⭐ <b style="color:var(--ink)">Ruhm:</b> Jeder Flug bringt Ruhm – damit schaltest du neue Startwaffen frei.</div>
@@ -452,7 +510,7 @@ function drawPortrait(){const c=$("#f-por");if(!c||!F||!F.look)return;const d=Ma
 function drawHangarCv(){const c=$("#hg-cv");if(!c||!F)return;const d=Math.min(2,devicePixelRatio||1),S=150;if(c.width!==S*d){c.width=c.height=S*d}
   const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2-4);g.scale(1.85,1.85);drawHero(g,0,0,{look:F.look,ang:-Math.PI/2+Math.sin(t*1.3)*.12,t,move:1});g.restore()}
 function hangar(keep){const L=F.look,sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N/1e6).toLocaleString("de-DE",{maximumFractionDigits:1});
-  openOv(`<h2>🛠️ Hangar</h2><canvas id="hg-cv"></canvas><p class="fnote">Eines von ${mio} Mio. möglichen Schiffen – dein Schiff begleitet dich auf jedem Flug.</p>
+  openOv(`<h2>🛠️ Hangar</h2><canvas id="hg-cv"></canvas><p class="fnote">Eines von ${mio} Mio. möglichen Schiffen. Hier wählst du Grundform und Farben – Bauteile mit Werten (schnellere Flügel, stärkere Triebwerke …) findest du im Flug.</p>
     <div class="panel">${SPARTS.map(([k,lab,arr])=>`<div class="hgr"><span>${lab}</span><button class="hgb" data-hp="${k}" data-d="-1">‹</button><b>${arr[L[k]].n}</b><button class="hgb" data-hp="${k}" data-d="1">›</button></div>`).join("")}</div>
     <div class="panel">${SCOLS.map(([k,lab,arr])=>`<div class="hgc"><span>${lab}</span><div>${arr.map((c,i)=>`<button class="sw ${L[k]===i?"on":""}" data-hc="${k}" data-i="${i}" style="background:${Array.isArray(c)?`linear-gradient(${c[0]},${c[1]})`:c}" aria-label="${lab} ${i+1}"></button>`).join("")}</div></div>`).join("")}</div>
     <div class="g2"><button class="btn alt" id="hg-rnd">🎲 Zufall</button><button class="btn" id="hg-ok">✔ Fertig</button></div>`);
@@ -466,24 +524,24 @@ function hangar(keep){const L=F.look,sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N
 function rFate(anim){
   const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
   $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left">${esc(F.name)}</h2><div class="stars">${"★".repeat(F.stars+1)}${"☆".repeat(4-F.stars)}</div><div class="muted" style="font-size:.8rem">${FATE_TXT[F.stars]}</div><button class="btn alt sm" id="f-ship" style="margin-top:6px;padding:6px 12px">🛠️ Schiff anpassen</button></div></div>
-    ${F.fresh?`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">✨ Dein Schicksal wurde bestimmt!</b><div class="muted" style="font-size:.78rem;margin-top:3px">Es begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom Konto.</div></div>`:`<p class="fnote">🔒 Dein Schicksal begleitet dich auf jedem Flug · Konto: ${fmt(META.bank||0)} 💠</p>`}
+    ${F.fresh?`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">✨ Dein Schicksal wurde bestimmt!</b><div class="muted" style="font-size:.78rem;margin-top:3px">Es begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom Konto.</div></div>`:`<p class="fnote">🔒 Dein Schicksal begleitet dich auf jedem Flug · Konto: ${fmt(META.bank||0)} ${CRI}</p>`}
     <div class="panel"><div class="ptitle">Startwaffe</div><div class="clsg">${START_W.filter(([k,f])=>META.fame>=f||f===(START_W.find(x=>x[1]>META.fame)||[0,-1])[1]).map(([k,f])=>{const lk=META.fame<f,D=WP[k];return `<button class="cls ${F.sw===k?"on":""} ${lk?"lock":""}" data-sw="${k}"><span class="ce">${lk?"🔒":D.e}</span><b>${lk?"???":D.n}</b><span>${lk?`${f} Ruhm`:`<i class="wdot" style="background:${WCOL[k]};color:${WCOL[k]}"></i>${WTN[D.t]}`}</span></button>`}).join("")}</div>
       <p class="fnote" style="margin-top:8px">🧬 Eine feste Klasse gibt es nicht – sie entwickelt sich im Flug aus deinen Waffen und Werten.</p></div>
     <div class="panel"><div class="ptitle">Herkunft</div><div class="row" style="gap:12px"><div class="fo ${anim?"roll":""}" id="f-o">${F.O.e}</div><div><b class="serif" style="font-size:1.12rem">${F.O.n}</b><div class="muted" style="font-size:.78rem">„${esc(F.O.d)}“</div><div class="tsub" style="margin-top:2px">${stTxt(F.O.st)}</div></div></div>
-      <div class="chips">${F.O.gold?`<span class="chip good">💠 ${F.O.gold} Start-Credits</span>`:`<span class="chip bad">💠 keine Start-Credits</span>`}${F.O.item?`<span class="chip good">🎁 ${RN[F.O.item]}er Gegenstand</span>`:""}</div>
+      <div class="chips">${F.O.gold?`<span class="chip good">${CRI} ${F.O.gold} Start-Credits</span>`:`<span class="chip bad">${CRI} keine Start-Credits</span>`}${F.O.item?`<span class="chip good">🎁 ${RN[F.O.item]}er Gegenstand</span>`:""}</div>
       <div class="trow ${S.rare?"mix":"good"}" style="margin-top:8px"><span class="te">${S.e}</span><div><b>Sternbild: ${S.n}${S.rare?" ✨ selten":""}</b><span>${[stTxt(S.st),S.d].filter(Boolean).join(" · ")}</span></div></div></div>
     <div class="panel"><div class="ptitle">Eigenschaften</div>${F.tr.map(k=>{const t=TRAITS[k];return `<div class="trow ${tcls(t.g)}"><span class="te">${t.e}</span><div><b>${t.n}</b><span>${[stTxt(t.st),t.d].filter(Boolean).join(" · ")}</span></div></div>`}).join("")}</div>
     <div class="panel"><div class="ptitle">Wähle eine Gabe für diesen Flug</div><div class="gifts">${F.gifts.map(k=>{const g=GIFTS[k];return `<button class="gift ${F.gift===k?"on":""}" data-gift="${k}"><span>${g.e}</span><b>${g.n}</b><small>${g.d}</small></button>`}).join("")}</div></div>
     <div class="panel"><div class="ptitle">Startwerte</div><div class="statl">${SKEYS.filter(k=>st[k]).map(k=>`<div><span>${STAT[k][1]} ${STAT[k][0]}</span><b class="${st[k]>0?"p":"n"}">${st[k]>0?"+":""}${st[k]}</b></div>`).join("")}</div>
       <p class="muted" style="font-size:.76rem;margin-top:6px">Startwaffe: ${WP[sw].e} ${WP[sw].n}</p></div>
-    <div class="g2 stick" style="margin-top:auto"><button class="btn alt" id="f-re">${(META.bank||0)>=rrCost()?"🎲":"🔒"} Schicksal neu<small>${fmt(rrCost())} 💠 · Konto ${fmt(META.bank||0)}</small></button><button class="btn" id="f-go" ${F.gift?"":"disabled"}>${F.gift?"🚀 Abflug!":"Erst eine Gabe wählen"}</button></div>
+    <div class="g2 stick" style="margin-top:auto"><button class="btn alt" id="f-re">${(META.bank||0)>=rrCost()?"🎲":"🔒"} Schicksal neu<small>${fmt(rrCost())} ${CRI} · Konto ${fmt(META.bank||0)}</small></button><button class="btn" id="f-go" ${F.gift?"":"disabled"}>${F.gift?"🚀 Abflug!":"Erst eine Gabe wählen"}</button></div>
     <button class="btn alt sm" id="f-back" style="align-self:center">‹ Zurück</button>`;
   drawPortrait();
   if(anim)setTimeout(()=>{const o=$("#f-o");if(o)o.classList.remove("roll")},500);
   document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw,f=START_W.find(x=>x[0]===k)[1];if(META.fame<f)return toast(`🔒 Braucht ${f} Ruhm`);F.sw=k;rFate(false);sfx("tick")});
   document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{F.gift=b.dataset.gift;rFate(false);sfx("buy")});
-  $("#f-re").onclick=()=>{const c=rrCost(),b=META.bank||0;if(b<c)return toast(`🔒 Dir fehlen noch ${fmt(c-b)} 💠 auf dem Konto`);
-    ask(`Schicksal für ${fmt(c)} 💠 neu würfeln?`,()=>{META.bank=b-c;META.rr=(META.rr||0)+1;rollFateData();F.name=pick(FIRST);F.fresh=false;saveFate();rFate(true);sfx("legend")},null,"🎲 Neu würfeln")};
+  $("#f-re").onclick=()=>{const c=rrCost(),b=META.bank||0;if(b<c)return toast(`🔒 Dir fehlen noch ${fmt(c-b)} ${CRI} auf dem Konto`);
+    ask(`Schicksal für ${fmt(c)} ${CRI} neu würfeln?`,()=>{META.bank=b-c;META.rr=(META.rr||0)+1;rollFateData();F.name=pick(FIRST);F.fresh=false;saveFate();rFate(true);sfx("legend")},null,"🎲 Neu würfeln")};
   $("#f-ship").onclick=()=>hangar();$("#f-por").onclick=()=>hangar();
   $("#f-go").onclick=()=>{if(F.gift)newRun()};$("#f-back").onclick=()=>{show("s-menu");rMenu()};
 }
@@ -493,7 +551,7 @@ let R=null;
 function calcStats(){
   const st={};SKEYS.forEach(k=>st[k]=0);st.hp=25;
   const add=s=>{for(const k in s||{})st[k]+=s[k]};
-  add((CLASSES[R.cls]||CLASSES.pilot).st);add(R.origin.st);R.traits.forEach(k=>TRAITS[k]&&add(TRAITS[k].st));
+  add((CLASSES[R.cls]||CLASSES.pilot).st);if(R.parts)for(const sl in R.parts)add(partStats(sl,R.parts[sl]));add(R.origin.st);R.traits.forEach(k=>TRAITS[k]&&add(TRAITS[k].st));
   if(R.sign&&SIGNS[R.sign])add(SIGNS[R.sign].st);if(R.gift&&GIFTS[R.gift])add(GIFTS[R.gift].st);
   for(const id in R.items)for(let i=0;i<R.items[id];i++)add(IT[id].st);add(R.lv);
   st.hp=Math.max(1,st.hp);return st;
@@ -509,7 +567,7 @@ function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0
   return (ad[0][1]>=1?ad[0][0]+" ":"")+base}
 function newRun(){
   const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;saveMeta();
-  R={alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:F.look,cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
+  R={alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
     stars:F.stars,danger:META.dsel,wave:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
   R.weapons.push({k:F.sw||"knife",t:0});
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
@@ -755,11 +813,13 @@ const wCd=w=>WP[w.k].cd*TC[w.t]/Math.max(.3,1+R.st.aspd/100);
 const wRng=w=>Math.max(40,WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1));
 const critRoll=w=>Math.random()*100<R.st.crit+(WP[w.k].crit||0);
 const critM=()=>hasFx("dice")?3:2;
+const AIMT={melee:1.05,ranged:.72,magic:.72};
+function nearestCone(x,y,maxD,a,tol){let b=null,bd=maxD*maxD;for(const e of E){if(e.dead)continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d>=bd)continue;let da=Math.atan2(dy,dx)-a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;if(Math.abs(da)<=tol+Math.asin(Math.min(1,e.r/Math.sqrt(d||1)))){bd=d;b=e}}return b}
 function nearest(x,y,maxD,ex){let b=null,bd=maxD*maxD;for(const e of E){if(e.dead||(ex&&ex.has(e)))continue;const d=(e.x-x)**2+(e.y-y)**2;if(d<bd){bd=d;b=e}}return b}
 const HPTS=[[0,26],[-15,8],[15,8],[-22,0],[22,0],[0,-6]];
 function wPos(i){const q=HPTS[i%6],c=Math.cos(Hr.ang),s=Math.sin(Hr.ang),k=1.3;return [Hr.x+(c*q[1]-s*q[0])*k,Hr.y+(s*q[1]+c*q[0])*k]}
 function attack(w,i){
-  const D=WP[w.k],[wx,wy]=wPos(i),rg=wRng(w),tg=nearest(wx,wy,rg+20);if(!tg)return false;
+  const D=WP[w.k],[wx,wy]=wPos(i),rg=wRng(w),tg=nearestCone(Hr.x,Hr.y,rg+20,Hr.ang,AIMT[D.t]);if(!tg)return false;
   const dm=wDmg(w),ang=Math.atan2(tg.y-wy,tg.x-wx);w.ang=ang;
   const hit=e=>{const c=critRoll(w);dmgEnemy(e,dm*(c?critM():1),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60))};
   const wc=WCOL[w.k],tz=1+w.t*.2;
@@ -849,8 +909,8 @@ function steer(o,tx,ty,maxA){const a=Math.atan2(ty-o.y,tx-o.x),s=Math.hypot(o.vx
 function explode(e){e.dead=1;FX.push({ring:1,x:e.x,y:e.y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<14;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),c:"#FB923C",t:0,life:.4,r:rnd(3,6)});sfx("boom");shake=Math.max(shake,.15);
   if(Math.hypot(Hr.x-e.x,Hr.y-e.y)<90+Hr.r*.5)hurtHero(e.dmg,e.d.n);C.push({x:e.x,y:e.y,vx:0,vy:0,v:1,t:0})}
 function gainXp(v){R.xp+=v;let need=8+R.lvl*5;while(R.xp>=need){R.xp-=need;R.lvl++;R.pend++;addTxt(Hr.x,Hr.y-50,"⬆️ Stufe "+R.lvl,"#B9B0FF",18);sfx("lvl");need=8+R.lvl*5}}
-function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").textContent=`❤️ ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
-  $("#h-gold").textContent="💠 "+fmt(R.gold);$("#h-xp").style.width=Math.min(100,R.xp/(8+R.lvl*5)*100)+"%";
+function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
+  $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);$("#h-xp").style.width=Math.min(100,R.xp/(8+R.lvl*5)*100)+"%";
   $("#h-time").textContent=R.wave===NW?"👾":Math.max(0,Math.ceil(waveT));$("#h-wave").textContent=`Welle ${R.wave}/${NW} · Stufe ${R.lvl}`}
 function waveClear(){
   if(state!=="play"&&state!=="bossdead")return;state="clear";clearT=.9;
@@ -886,16 +946,14 @@ function render(){
   {const L0=CAM.x-W/2+22,R0=CAM.x+W/2-22,T0=CAM.y-(H-TOP)/2+22,B0=CAM.y+(H-TOP)/2-22;
     for(const c of C){if(!c.field)continue;const px=clamp(c.x,L0,R0),py=clamp(c.y,T0,B0);if(px===c.x&&py===c.y)continue;const a=Math.atan2(c.y-py,c.x-px),col=c.box?"#FFD86B":"#4ADE80";
       cx.save();cx.translate(px,py);cx.globalAlpha=.85;cx.fillStyle="#0B0E1Acc";cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();
-      cx.rotate(a);cx.fillStyle=col;poly(cx,[[22,0],[15,-6],[15,6]]);cx.fill();cx.restore();drawE(c.box?"📦":"🔧",px,py,16)}}
+      cx.rotate(a);cx.fillStyle=col;poly(cx,[[22,0],[15,-6],[15,6]]);cx.fill();cx.restore();cx.save();cx.translate(px-7,py-7);cx.scale(14/24,14/24);cx.strokeStyle=col;cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.stroke(new Path2D(c.box?"M3.5 8h17v11h-17zM3.5 12h17M12 8v11":"M15 4.5a4.5 4.5 0 0 0-5.6 5.8L3.5 16.2l4.3 4.3 5.9-5.9A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3.2-.8-.8-3.2z"));cx.restore()}}
   for(const p of P)drawProj(cx,p);
   for(const q of Q){const gr=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*2.2);gr.addColorStop(0,"#fff");gr.addColorStop(.35,q.c||"#F472B6");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(q.x,q.y,q.r*2.2,0,7);cx.fill()}
   const tnow=performance.now()/1000;
   if(state==="play"){let mr=0,mm=0;for(const w of R.weapons){const r=wRng(w);if(WP[w.k].t==="melee")mm=Math.max(mm,r);else mr=Math.max(mr,r)}
-    cx.save();cx.setLineDash([10,12]);cx.lineDashOffset=-tnow*20;cx.lineWidth=2.5;
-    if(mr){cx.strokeStyle="rgba(185,176,255,.22)";cx.beginPath();cx.arc(Hr.x,Hr.y,mr+20,0,7);cx.stroke()}
-    if(mm){cx.strokeStyle="rgba(255,216,107,.24)";cx.beginPath();cx.arc(Hr.x,Hr.y,mm+35,0,7);cx.stroke()}
-    cx.restore();
-    const tg=nearest(Hr.x,Hr.y,Math.max(mr+20,mm+35));if(tg){cx.save();cx.strokeStyle="#FF5D6Ccc";cx.lineWidth=2.5;const s=tg.r+8,q=7;cx.translate(tg.x,tg.y);cx.rotate(tnow*2);
+    const cone=(r,tol,c,fa)=>{cx.fillStyle=`rgba(${c},${fa})`;cx.beginPath();cx.moveTo(Hr.x,Hr.y);cx.arc(Hr.x,Hr.y,r,Hr.ang-tol,Hr.ang+tol);cx.closePath();cx.fill();cx.strokeStyle=`rgba(${c},.35)`;cx.setLineDash([10,10]);cx.lineDashOffset=-tnow*20;cx.lineWidth=2;cx.beginPath();cx.arc(Hr.x,Hr.y,r,Hr.ang-tol,Hr.ang+tol);cx.stroke();cx.setLineDash([])};
+    cx.save();if(mr)cone(mr+20,AIMT.ranged,"185,176,255",.05);if(mm)cone(mm+20,AIMT.melee,"255,216,107",.06);cx.restore();
+    const tg=mr&&nearestCone(Hr.x,Hr.y,mr+20,Hr.ang,AIMT.ranged)||mm&&nearestCone(Hr.x,Hr.y,mm+20,Hr.ang,AIMT.melee);if(tg){cx.save();cx.strokeStyle="#FF5D6Ccc";cx.lineWidth=2.5;const s=tg.r+8,q=7;cx.translate(tg.x,tg.y);cx.rotate(tnow*2);
       for(let i=0;i<4;i++){cx.rotate(Math.PI/2);cx.beginPath();cx.moveTo(s-q,-s);cx.lineTo(s,-s);cx.lineTo(s,-s+q);cx.stroke()}cx.restore()}}
   if(state!=="dead"||Math.random()<.5){
     const low=R.hp<R.st.hp*.3;
@@ -927,7 +985,7 @@ function render(){
 /* =================== ZWISCHEN DEN WELLEN =================== */
 function openBetween(resume){
   if(R.wave>=NW){endRun(true);return}
-  if(!resume){const h=Math.max(0,R.st.harvest);if(h){R.gold+=h;R.earned=(R.earned||0)+h;toast(`🧲 Bergung: +${h} Credits`)}}
+  if(!resume){const h=Math.max(0,R.st.harvest);if(h){R.gold+=h;R.earned=(R.earned||0)+h;toast(`${stIcon("harvest")} Bergung: +${h} ${CRI}`)}}
   saveRun();nextStep();
 }
 function nextStep(){if(R.pend>0)return levelUp();if(R.chests>0)return openChest();openShop()}
@@ -944,16 +1002,25 @@ function levelUp(){
 function shopRar(){const w=R.wave,lf=Math.max(.4,1+R.st.luck/100),star=hasFx("star")?3:1;
   return wpick([0,1,2,3,4],i=>[100,(w-1)*11*lf,Math.max(0,(w-2)*5)*lf,Math.max(0,(w-3)*2.2)*lf,w>=2?.9*lf*star:0][i])}
 function openChest(){
+  if(Math.random()<.35){R.chests--;const o=rollPart(Math.min(3,shopRar()+(hasFx("chestup")?1:0))),cur=R.parts[o.p],scrap=Math.round(partPrice(o)*.4),L={...normLook(R.look),[o.p]:o.s};
+    openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div style="height:110px">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[o.t]}">${PSLOT[o.p]}: ${partArr(o.p)[o.s].n}</h2><p style="color:${PTC[o.t]};font-weight:800;font-size:.8rem">BAUTEIL · ${PTN[o.t].toUpperCase()}</p>
+      <div class="ol" style="text-align:center;margin-top:6px">${stLines(partStats(o.p,o))}<div class="muted" style="margin-top:4px">Eingebaut: ${partArr(o.p)[cur.s].n} (${PTN[cur.t]})${cur.t?" – "+stLines(partStats(o.p,cur)):""}</div></div></div>
+      <button class="btn" id="c-ok">🔧 Einbauen</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
+    sfx(o.t>=3?"legend":"buy");$("#c-ok").onclick=()=>{equipPart(o);saveRun();nextStep()};$("#c-scrap").onclick=()=>{R.gold+=scrap;sfx("coin");saveRun();nextStep()};return}
   R.chests--;const it=rollItem(Math.min(4,Math.max(1,shopRar())+(hasFx("chestup")?1:0)))||rollItem(3)||rollItem(2)||rollItem(1);addItem(it.id);
-  openOv(`<div class="reveal"><p class="muted">📦 Du öffnest eine Lootbox …</p><div class="re">${it.e}</div><h2 style="color:${RC[it.r]}">${esc(it.n)}</h2><p style="color:${RC[it.r]};font-weight:800;font-size:.8rem">${RN[it.r].toUpperCase()}</p>
+  openOv(`<div class="reveal"><p class="muted">${stIcon("box")} Du öffnest eine Lootbox …</p><div class="re">${it.e}</div><h2 style="color:${RC[it.r]}">${esc(it.n)}</h2><p style="color:${RC[it.r]};font-weight:800;font-size:.8rem">${RN[it.r].toUpperCase()}</p>
     <div class="ol" style="text-align:center;margin-top:6px;font-size:.9rem">${stLines(it.st)}${it.d?`<div>${esc(it.d)}</div>`:""}</div></div><button class="btn" id="c-ok">Nehmen</button>`);
   sfx(it.r>=3?"legend":"buy");if(it.r>=3){sparks(60,[RC[it.r],"#FFD86B","#fff"]);vib([40,30,80])}
   $("#c-ok").onclick=()=>{saveRun();nextStep()};
 }
 const priceMul=()=>(1+.17*(R.wave-1))*(hasFx("disc")?.85:1)*(hasFx("spend")?1.1:1)*(hasFx("friends")?.9:1);
 const itemPrice=it=>Math.round([14,30,55,90,140][it.r]*priceMul());
+const partPrice=o=>Math.round([0,22,40,70,110][o.t]*priceMul());
+const offerPrice=o=>o.w?wPrice(o.w,o.t):o.p?partPrice(o):itemPrice(IT[o.i]);
+function rollPart(r){const sl=pick(["h","w","c","e"]),n=partArr(sl).length;let sh=Math.floor(Math.random()*n);if(sl==="w"&&sh===0)sh=1+Math.floor(Math.random()*(n-1));return {p:sl,s:sh,t:clamp(r+1,1,4)}}
 const wPrice=(k,t)=>Math.round(WP[k].price*TP[t]*priceMul());
 function genOffer(){const r=shopRar();
+  if(Math.random()<.28)return rollPart(Math.min(3,r));
   if(Math.random()<.35||(r===4&&!rollItem(4))){const t=Math.min(3,r),k=Math.random()<.4&&R.weapons.length?pick(R.weapons).k:pick(WK);return {w:k,t}}
   const it=rollItem(r)||rollItem(Math.max(0,r-1));return {i:it.id}}
 function openShop(){
@@ -966,28 +1033,35 @@ function offerHTML(o,i){
   if(o.w){const D=WP[o.w],p=wPrice(o.w,o.t),ok=R.gold>=p&&canBuyW(o.w,o.t),own=R.weapons.some(w=>w.k===o.w&&w.t===o.t)&&o.t<3;
     return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[o.t]}" data-of="${i}"><span class="ot">Waffe ${TN[o.t]} · ${WTN[D.t]}</span><span class="oe">${D.e}</span><b><i class="wdot" style="background:${WCOL[o.w]};color:${WCOL[o.w]}"></i>${D.n} ${TN[o.t]}</b>
       <div class="ol">⚔️ ${Math.round(D.dmg*TM[o.t])} Schaden · alle ${(D.cd*TC[o.t]).toFixed(2).replace(".",",")} s${own?`<br><span class="p">♻️ verschmilzt zu ${TN[o.t+1]}</span>`:""}</div>
-      <div class="opr"><span class="muted" style="font-size:.66rem">${canBuyW(o.w,o.t)?"":"Plätze voll"}</span><span class="b ${ok?"":"no"}">${p} 💠</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`}
+      <div class="opr"><span class="muted" style="font-size:.66rem">${canBuyW(o.w,o.t)?"":"Plätze voll"}</span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`}
+  if(o.p){const p=partPrice(o),ok=R.gold>=p,cur=R.parts[o.p],ps=partStats(o.p,o),L={...R.look,[o.p]:o.s};
+    return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${PTC[o.t]}" data-of="${i}"><span class="ot">Bauteil · ${PSLOT[o.p]} · ${PTN[o.t]}</span><span class="oe" style="height:42px;display:block">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:42px;width:100%" ')}</span><b>${partArr(o.p)[o.s].n} ${TN[o.t-1]}</b>
+      <div class="ol">${stLines(ps)}<div class="muted">statt ${partArr(o.p)[cur.s].n} (${PTN[cur.t]})</div></div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`}
   const it=IT[o.i],p=itemPrice(it),ok=R.gold>=p;
   return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[it.r]}" data-of="${i}"><span class="ot">${RN[it.r]}${R.items[it.id]?` · hast ${R.items[it.id]}×`:""}</span><span class="oe">${it.e}</span><b>${esc(it.n)}</b>
-    <div class="ol">${stLines(it.st)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} 💠</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`;
+    <div class="ol">${stLines(it.st)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`;
 }
 function invHTML(){
   const ids=Object.keys(R.items);
-  return `<div class="panel" style="padding:10px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:.82rem">Waffen ${R.weapons.length}/6</b><span class="muted" style="font-size:.7rem">Antippen: verschmelzen / verkaufen</span></div>
+  const L=normLook(R.look);
+  return `<div class="panel" style="padding:10px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:.82rem">Bauteile</b><span class="muted" style="font-size:.7rem">Antippen: Werte</span></div>
+    <div class="pslots">${["h","w","c","e"].map(sl=>{const pt=R.parts[sl];return `<button class="ps" style="--rc:${PTC[pt.t]}" data-ps="${sl}">${partSVG(sl,pt.s,L)}<b>${PSLOT[sl]}</b>${PTN[pt.t]}</button>`}).join("")}</div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:.82rem">Waffen ${R.weapons.length}/6</b><span class="muted" style="font-size:.7rem">Antippen: verschmelzen / verkaufen</span></div>
     <div class="wslots">${Array.from({length:6},(_,i)=>{const w=R.weapons[i];return w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
     ${ids.length?`<div class="itemsrow" style="margin-top:8px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
 }
 function rShop(){
   const rc=rerollCost();
-  openOv(`<div class="shead"><h2>🛒 Laden · nach Welle ${R.wave}</h2><b style="color:var(--gold2);font-size:1.15rem" id="sh-gold">💠 ${R.gold}</b></div>
+  openOv(`<div class="shead"><h2>🛒 Laden · nach Welle ${R.wave}</h2><b style="color:var(--gold2);font-size:1.15rem" id="sh-gold">${CRI} ${R.gold}</b></div>
     <div class="berta" style="gap:8px"><div class="bav" style="font-size:34px">🤖</div><span class="say" style="font-size:.8rem;padding:6px 10px">${esc(pick(["Frische Ware, kaum geborgen!","Für dich: Sonderpreis. Fast.","Sperr dir, was du später willst – 🔒!","Zwei gleiche Waffen? Ich schweiße sie zusammen.","Alles ehrlich geborgen. Fast alles."]))}</span></div>
     <div class="offers">${R.shop.offers.map(offerHTML).join("")}</div>
-    <div class="g2"><button class="btn alt" id="sh-re" ${R.gold<rc?"disabled":""}>🎲 Neu würfeln · ${rc} 💠</button><button class="btn alt" id="sh-st">📊 Werte</button></div>
+    <div class="g2"><button class="btn alt" id="sh-re" ${R.gold<rc?"disabled":""}>🎲 Neu würfeln · ${rc} ${CRI}</button><button class="btn alt" id="sh-st">📊 Werte</button></div>
     ${invHTML()}
     <button class="btn stick" id="sh-go">⚔️ Welle ${R.wave+1}${R.wave+1===NW?" – der Boss!":""}</button>`);
   document.querySelectorAll("[data-lk]").forEach(b=>b.onclick=e=>{e.stopPropagation();const o=R.shop.offers[+b.dataset.lk];o.lock=!o.lock;sfx("tick");saveRun();rShop()});
   document.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>buy(+b.dataset.of));
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws));
+  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>partMenu(b.dataset.ps));
   $("#sh-re").onclick=reroll;
   $("#sh-st").onclick=()=>{openOv(`<h2>📊 Deine Werte</h2><div class="panel">${statMini()}</div>${invHTML()}<button class="btn" id="st-x">Zurück zum Laden</button>`);$("#st-x").onclick=rShop;document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws))};
   $("#sh-go").onclick=goNext;
@@ -1002,15 +1076,19 @@ function buy(i){
     else if(R.weapons.length>=6){toast("Alle 6 Waffenplätze belegt");return false}
     else R.weapons.push({k:o.w,t:o.t});
     R.gold-=p}
+  else if(o.p){const p=partPrice(o);if(R.gold<p){toast("Nicht genug Credits");return false}R.gold-=p;equipPart(o)}
   else{const it=IT[o.i],p=itemPrice(it);if(R.gold<p){toast("Nicht genug Credits");return false}R.gold-=p;addItem(it.id);if(it.r>=3){sparks(50,[RC[it.r],"#fff"]);sfx("legend");vib([30,30,60]);toast(pick(LINES.great))}}
   o.sold=1;o.lock=false;sfx("buy");saveRun();rShop();return true;
 }
+function equipPart(o){R.parts[o.p]={s:o.s,t:o.t};R.look={...normLook(R.look),[o.p]:o.s};R.st=calcStats();sfx("legend");sparks(30,[PTC[o.t],"#fff"]);toast(`${stIcon("regen","#FFD86B")} ${PSLOT[o.p]} eingebaut: ${partArr(o.p)[o.s].n}`)}
+function partMenu(sl){const pt=R.parts[sl];openOv(`<div class="reveal"><div style="height:110px">${partSVG(sl,pt.s,normLook(R.look)).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[pt.t]}">${PSLOT[sl]}: ${partArr(sl)[pt.s].n}</h2><p style="color:${PTC[pt.t]};font-weight:800;font-size:.8rem">${PTN[pt.t].toUpperCase()}</p>
+    <div class="ol" style="text-align:center;margin-top:6px">${pt.t?stLines(partStats(sl,pt)):'<span class="muted">Grundausstattung ohne Werte. Bessere Bauteile gibt es im Laden und in Lootboxen.</span>'}</div></div><button class="btn alt" id="pm-x">Zurück</button>`);$("#pm-x").onclick=()=>{state==="between"&&R.shop?rShop():closeOv()}}
 function weaponMenu(i){
   const w=R.weapons[i],D=WP[w.k],dup=R.weapons.findIndex((x,j)=>j!==i&&x.k===w.k&&x.t===w.t),sell=Math.round(wPrice(w.k,w.t)*.35);
   openOv(`<div class="reveal"><div class="re" style="font-size:60px">${D.e}</div><h2 style="color:${RC[w.t]}">${D.n} ${TN[w.t]}</h2>
     <p class="muted" style="font-size:.84rem">${WTN[D.t]} · ${Math.round(wDmg(w))} Schaden · alle ${wCd(w).toFixed(2).replace(".",",")} s · Reichweite ${Math.round(wRng(w))}</p></div>
     ${dup>=0&&w.t<3?`<button class="btn" id="w-m">♻️ Verschmelzen zu ${D.n} ${TN[w.t+1]}</button>`:`<p class="muted" style="text-align:center;font-size:.8rem">${w.t<3?`Eine zweite ${D.n} ${TN[w.t]} lässt sich mit dieser verschmelzen.`:"Höchste Stufe erreicht."}</p>`}
-    <button class="btn alt" id="w-s" ${R.weapons.length<=1?"disabled":""}>Verkaufen · +${sell} 💠</button><button class="btn alt" id="w-x">Zurück</button>`);
+    <button class="btn alt" id="w-s" ${R.weapons.length<=1?"disabled":""}>Verkaufen · +${sell} ${CRI}</button><button class="btn alt" id="w-x">Zurück</button>`);
   const m=$("#w-m");if(m)m.onclick=()=>{R.weapons.splice(dup,1);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();rShop()};
   $("#w-s").onclick=()=>{if(R.weapons.length<=1)return;R.weapons.splice(i,1);R.gold+=sell;sfx("buy");saveRun();rShop()};$("#w-x").onclick=rShop;
 }
@@ -1030,8 +1108,8 @@ function endRun(won){
     <p class="muted" style="font-size:.86rem;margin-top:4px">${esc(ep)}</p><p style="margin-top:4px">🧬 <b>${esc(clsTitle())}</b></p></div>
     <div class="panel"><div class="row" style="justify-content:space-around;text-align:center">
       <div><b style="font-size:1.3rem">${cleared}/${NW}</b><div class="muted" style="font-size:.72rem">Wellen</div></div><div><b style="font-size:1.3rem">${R.kills}</b><div class="muted" style="font-size:.72rem">Gegner</div></div>
-      <div><b style="font-size:1.3rem;color:var(--gold2)">+${fame}</b><div class="muted" style="font-size:.72rem">⭐ Ruhm</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">+${bank}</b><div class="muted" style="font-size:.72rem">💠 Konto</div></div></div>
-      <p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Konto: ${fmt(META.bank)} 💠 · Schicksal neu würfeln ab ${fmt(rrCost())} 💠</p></div>
+      <div><b style="font-size:1.3rem;color:var(--gold2)">+${fame}</b><div class="muted" style="font-size:.72rem">⭐ Ruhm</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">+${bank}</b><div class="muted" style="font-size:.72rem">${CRI} Konto</div></div></div>
+      <p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Konto: ${fmt(META.bank)} ${CRI} · Schicksal neu würfeln ab ${fmt(rrCost())} ${CRI}</p></div>
     ${unl.map(c=>`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">🔓 Neue Startwaffe: ${c.e} ${c.n}</b></div>`).join("")}
     ${newD?`<div class="panel" style="text-align:center;border-color:#FF5D6C"><b style="color:#FF9AA6">☠️ Gefahr ${d+1} freigeschaltet: ${DANGER[d+1]}</b></div>`:""}
     ${invHTML()}
@@ -1044,7 +1122,7 @@ function endRun(won){
 /* =================== START =================== */
 window.__g={get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls,danger)=>{META.dsel=danger||0;F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun()},
-  buy,reroll,goNext,spawnEnemy,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW};
+  buy,reroll,goNext,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();
