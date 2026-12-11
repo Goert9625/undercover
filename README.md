@@ -85,6 +85,12 @@ Karten-Dungeon für zwischendurch, komplett offline (eigene PWA, keine externen 
 - Nach 12 Schritten erscheint der **Ausgang** 🚪. Jede Etage ist härter, dafür wählt man einen von drei **Segen** (Roguelike-Teil). Alle 5 Etagen versperrt ein **Boss** den Ausgang.
 - Truhen, Brunnen, Schreine, Fallen und Mimics sorgen für Abwechslung.
 
+## Monster
+- 44 Monster (von der Ratte bis zum Weltenfresser), jedes mit eigenen Eigenschaften (z. B. gepanzert, ausweichend, regeneriert, Mehrfachangriff)
+  und einem eigenen Spezialzug: harter Schlag, Gift, Selbstheilung, Lebensraub, Wut oder Betäubung.
+- Schwere Aufträge bringen oft Varianten: Riesig, Flink, Gepanzert, Tollwütig, Vampirisch, Giftig, Dornig.
+- Auch Turmbosse und Arena-Gegner haben eigene Spezialzüge. Der Kampfbildschirm passt immer auf eine Seite, Kämpfe dauern etwa 10–15 Sekunden.
+
 ## Fortschritt (der „Grind“)
 - Gold bleibt nach dem Tod und kauft im **Lager** dauerhafte Verbesserungen (Leben, Startwaffe, Rüstung, Heilung, Gold, Glück, Würfelglück, Phönixfeder).
 - **Helden** mit eigenen Stärken (Ritter, Diebin, Heilerin, Berserker, Magier).
@@ -107,7 +113,8 @@ Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine e
 
 ## Spielablauf
 - **Taverne:** Aufträge (Leicht/Normal/Schwer/Elite) gegen Monster. Kämpfe laufen animiert (1×/2×/4×) – und man greift selbst ein:
-  - **Parieren:** Jeden 4. Zug holt der Gegner zu einem schweren Schlag aus (180 %). Wer genau bei „JETZT!“ tippt, blockt und kontert; zu früh geht schief.
+  - **Schlagtakt:** Vor jedem eigenen Schlag läuft ein Zeiger über eine Leiste; Tippen im goldenen Feld = „Perfekt!“ (+30 % Schaden, mehr Mut), Treffer in Folge bauen eine Combo auf (bis +30 %).
+  - **Parieren:** Jeden 4. Zug setzt der Gegner seinen Spezialzug ein. Wer genau bei „JETZT!“ tippt, blockt und kontert; zu früh geht schief.
   - **Mut & Spezialangriff:** Treffer füllen den Mut, voll gibt es den Klassen-Spezialangriff (Vernichtungsschlag, Pfeilhagel, Meteor).
   - **Heiltrank:** einmal pro Kampf +30 % Leben.
   - **Automatisch:** kämpft den Rest allein zu Ende (Spezialangriff und Trank automatisch, aber ohne Paraden).
@@ -141,5 +148,5 @@ Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine e
 - Gespeichert wird im Browser (localStorage `gr-save-v1`, Sammlung `gr-codex-v1`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v3`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v4`) erhöhen.
 In der Browser-Konsole steht `window.__gr` für Tests bereit (Werte, Kampfsimulation, Gegenstände erzeugen).
