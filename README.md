@@ -93,3 +93,33 @@ Karten-Dungeon für zwischendurch, komplett offline (eigene PWA, keine externen 
 
 ## Updates
 Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js` (`tiefenlaeufer-v1`) erhöhen.
+
+---
+
+# Glücksritter (`gluecksritter/`)
+
+Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+
+## Schicksalswurf
+- Name, Aussehen und Klasse (Krieger, Waldläufer, Magier) wählen, dann wird das Schicksal gewürfelt:
+  **Herkunft** (vom Bettlerkind bis zum Königskind, mit Startgold und Boni), **Attribute** und 2–3 **Eigenschaften** – gute wie Glückskind, Drachenblut oder das sehr seltene Sternenkind, schlechte wie Pechvogel oder Kränklich.
+- Wie im Leben: nicht alle starten gleich. Man darf dreimal neu würfeln, danach ist das Schicksal besiegelt.
+
+## Spielablauf
+- **Taverne:** Aufträge (Leicht/Normal/Schwer/Elite) gegen Monster. Kämpfe laufen automatisch und animiert (1×/2×/4×, überspringbar).
+  Eine Einschätzung (sicher/machbar/riskant/gefährlich) vergleicht die Kampfkraft. Gelegentlich Zufallsereignisse – gute wie schlechte.
+- **Arena:** von Rang 100 auf Rang 1 klettern. **Turm:** jede Etage ein Boss mit garantierter Beute, alle 10 Etagen Unikat-Chance.
+- **Markt:** Händler (neue Ware alle 5 Kämpfe) und Schmiedin (Verbesserung bis +10, ab +3 mit Risiko – bei Fehlschlag ist nur das Gold weg).
+- **Glücksrad:** einmal täglich gratis, danach gegen Gold.
+
+## Fortschritt
+- Stufen bringen 3 Attributpunkte und einen Fähigkeitspunkt; Attribute lassen sich zusätzlich mit Gold kaufen (steigende Preise).
+- 6 Fähigkeiten pro Klasse (je bis Stufe 5), freigeschaltet ab Stufe 1/3/6/10/15/20.
+- 8 Ausrüstungsplätze, 6 Seltenheiten: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär (mit Spezialeffekt) und **Einzigartig** –
+  18 Unikate mit eigenen Effekten (z. B. Phönixmantel, Ring der Zwillinge, Fortunas Würfel), jedes nur einmal. Glück und Fundglück erhöhen die Chancen.
+- Die **Sammlung** der gefundenen Unikate bleibt auch bei „Neues Leben beginnen“ erhalten.
+- Gespeichert wird im Browser (localStorage `gr-save-v1`, Sammlung `gr-codex-v1`).
+
+## Updates
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (`gluecksritter-v1`) erhöhen.
+In der Browser-Konsole steht `window.__gr` für Tests bereit (Werte, Kampfsimulation, Gegenstände erzeugen).

@@ -1,0 +1,31 @@
+{
+  "name": "Glücksritter",
+  "short_name": "Glücksritter",
+  "description": "Würfle dein Schicksal, kämpfe automatisch und verbessere ständig deine Ausrüstung – mit seltenen Unikaten, Fähigkeiten, Arena und Turm. Komplett offline.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120E1A",
+  "theme_color": "#120E1A",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
