@@ -69,6 +69,7 @@ h2{font-size:1.45rem}
 .tile.empty{--rc:#3A2F4C;opacity:.55;font-size:clamp(18px,5.5vw,24px);filter:grayscale(1)}
 .tile .up{position:absolute;top:2px;left:4px;font-size:.62rem;font-weight:900;color:var(--gold2);text-shadow:0 1px 2px #000}
 .tile .lv{position:absolute;bottom:2px;right:4px;font-size:.58rem;font-weight:800;color:#fffa;text-shadow:0 1px 2px #000}
+.tile .vet{position:absolute;bottom:2px;left:4px;font-size:.5rem;color:var(--gold2);text-shadow:0 1px 2px #000;letter-spacing:-1px}
 .tile .better{position:absolute;top:2px;right:4px;font-size:.7rem;font-weight:900;color:var(--ok);text-shadow:0 1px 2px #000}
 .tile.r4,.tile.r5{animation:pulse 2.4s ease-in-out infinite}
 .tile.r5::after,.tile.r4::after{content:"";position:absolute;inset:-50%;background:linear-gradient(110deg,transparent 40%,#ffffff40 50%,transparent 60%);animation:shine 3s linear infinite}
@@ -215,6 +216,80 @@ h2{font-size:1.45rem}
 .skill .pips{display:flex;gap:3px;margin-top:5px}
 .skill .pips i{width:14px;height:5px;border-radius:3px;background:#ffffff1c}
 .skill .pips i.on{background:var(--gold)}
+
+/* ===== Seele: Truhen, Feiern, Sprechblasen ===== */
+.chests{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin:10px 0 4px}
+.cwrap{width:130px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;cursor:pointer}
+.ctap{font-size:.78rem;font-weight:800;color:var(--gold2);margin-top:8px;animation:blink 1.2s ease-in-out infinite;min-height:1.1em}
+@keyframes blink{50%{opacity:.35}}
+.chest{position:relative;width:96px;height:80px;--gc:#ffffff00;filter:drop-shadow(0 0 0 var(--gc));transition:filter .25s}
+.chest.lit{filter:drop-shadow(0 0 16px var(--gc)) drop-shadow(0 0 30px var(--gc))}
+.chest .body{position:absolute;bottom:0;left:0;right:0;height:48px;background:linear-gradient(180deg,#8B5A2B,#5A3618);border:3px solid #E8B85C;border-radius:6px 6px 12px 12px;box-shadow:inset 0 -8px 0 #0003}
+.chest .body::before{content:"";position:absolute;left:18%;top:0;bottom:0;width:10px;background:#E8B85C99}
+.chest .body::after{content:"";position:absolute;right:18%;top:0;bottom:0;width:10px;background:#E8B85C99}
+.chest .lid{position:absolute;top:2px;left:-3px;right:-3px;height:34px;background:linear-gradient(180deg,#A86F33,#70451F);border:3px solid #E8B85C;border-radius:44px 44px 6px 6px;transform-origin:10% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1);z-index:2}
+.chest .lock{position:absolute;top:24px;left:50%;width:18px;height:20px;margin-left:-9px;background:linear-gradient(#FFE8B0,#C8902F);border-radius:4px;border:2px solid #6B420F;z-index:3}
+.chest .glow{position:absolute;left:10%;right:10%;top:30px;height:8px;border-radius:50%;background:var(--gc);filter:blur(6px);opacity:0;z-index:1;transition:opacity .2s}
+.chest.lit .glow{opacity:1}
+.chest.sh1{animation:csh .22s infinite}.chest.sh2{animation:csh .14s infinite}.chest.sh3{animation:csh2 .09s infinite}
+@keyframes csh{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes csh2{25%{transform:rotate(-7deg) translateY(-3px)}75%{transform:rotate(7deg) translateY(-1px)}}
+.chest.open .lid{transform:rotate(-38deg) translate(-8px,-18px)}
+.chest.open .lock{opacity:0}
+.reveal{display:flex;flex-direction:column;align-items:center;position:relative;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2) translateY(30px);opacity:0}}
+.reveal .tile{width:86px;font-size:44px;position:relative;z-index:2}
+.reveal .rays{position:absolute;top:-34px;left:50%;width:170px;height:170px;margin-left:-85px;border-radius:50%;z-index:0;
+  background:repeating-conic-gradient(from 0deg,var(--rc) 0deg 10deg,transparent 10deg 30deg);opacity:.35;animation:spin 6s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reveal .rname{font-family:Georgia,serif;font-weight:700;margin-top:8px;text-align:center;font-size:.95rem;position:relative;z-index:2}
+.reveal .rrar{font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;position:relative;z-index:2}
+.lcard{margin:12px 0 4px;padding:12px;border-radius:16px;background:#0003;border:1px solid color-mix(in srgb,var(--rc) 55%,transparent);text-align:left;animation:fade .4s}
+.lcard .lines{margin-bottom:8px;font-size:.86rem}
+.lcard .lore{font-style:italic;color:var(--muted);font-size:.8rem;margin-bottom:8px}
+.say{display:inline-block;margin:2px auto 10px;padding:8px 14px;border-radius:16px 16px 16px 4px;background:#F3EDE2;color:#2A1F33;font-weight:600;font-size:.9rem;max-width:92%;text-align:left;box-shadow:0 6px 16px -8px #000}
+.saywrap{text-align:center}
+.story{font-style:italic}
+.streak{text-align:center;font-weight:800;color:#FFB86B;margin:-2px 0 10px;font-size:.9rem}
+.bubble{position:absolute;left:50%;top:-8px;transform:translate(-50%,-100%) scale(.8);background:#F3EDE2;color:#2A1F33;padding:7px 12px;border-radius:14px;font-size:.86rem;font-weight:700;
+  max-width:86%;width:max-content;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:4;box-shadow:0 8px 20px -8px #000}
+.bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
+#bf-B .bubble{top:auto;bottom:-8px;transform:translate(-50%,100%) scale(.8)}
+#bf-B .bubble.on{transform:translate(-50%,100%) scale(1)}
+#battle.low::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 20px #C81E3A99;animation:beat 1s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:.35}15%{opacity:1}30%{opacity:.5}45%{opacity:.9}}
+#battle.shake{animation:bshake .3s}
+@keyframes bshake{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,0)}}
+.float.final{font-size:2.6rem;color:#FFD23F}
+.wbadge{position:absolute;right:-8px;bottom:-8px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#1A1424;border:2px solid var(--rc,#555)}
+.aura{box-shadow:0 0 0 2px var(--ac),0 0 26px -2px var(--ac),inset 0 0 30px #0008!important}
+/* Feier-Overlay */
+#cel{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#1a0f2ef2,#05030af8);backdrop-filter:blur(6px);overflow:hidden}
+#cel.on{display:flex;animation:fade .25s}
+#cel .crays{position:absolute;width:160vmax;height:160vmax;left:50%;top:50%;margin:-80vmax 0 0 -80vmax;
+  background:repeating-conic-gradient(from 0deg,var(--cc) 0deg 6deg,transparent 6deg 18deg);opacity:.22;animation:spin 14s linear infinite;
+  -webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%)}
+#cel .cin{position:relative;text-align:center;padding:24px;max-width:420px;width:100%;animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+#cel .ctag{font-family:Georgia,serif;font-size:clamp(2rem,10vw,3.2rem);font-weight:900;letter-spacing:.04em;color:var(--cc);text-shadow:0 0 30px var(--cc),0 4px 0 #0008;margin-bottom:14px}
+#cel .cbig{width:140px;margin:0 auto 14px;font-size:76px}
+#cel .cbig.e{aspect-ratio:auto;border:0;background:none;box-shadow:none;font-size:96px;animation:none}
+#cel h2{font-size:1.5rem;margin-bottom:6px}
+#cel .cdesc{color:#E9E2F2;font-size:.95rem;line-height:1.45;margin-bottom:14px}
+.spark{position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:2px;pointer-events:none;animation:sparkfly 1.6s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes sparkfly{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.berta{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.berta .bav{font-size:44px;line-height:1;flex-shrink:0;filter:drop-shadow(0 6px 8px #0008)}
+.berta .say{margin:4px 0 0}
+.qstory{font-style:italic;font-size:.82rem;color:#D9CFE6;margin:4px 0 2px}
+.qgiver{font-size:.72rem;color:var(--gold2);font-weight:700}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.tabs2 button{padding:10px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;font-weight:800}
+.tabs2 button.on{background:#E8B85C22;border-color:var(--gold);color:var(--gold2)}
+.chron{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:start;padding:8px 0;border-bottom:1px solid #ffffff0c}
+.chron .ce{font-size:24px;text-align:center}
+.chron small{color:var(--muted);font-size:.7rem;display:block}
+.memo{font-size:.8rem;color:var(--muted);margin-bottom:10px;line-height:1.5}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.05s!important}}
 </style></head><body>
 <div class="toasts" id="toasts"></div>
@@ -266,12 +341,13 @@ h2{font-size:1.45rem}
 </div>
 
 <div id="battle">
-  <div class="fighter" id="bf-B"><div class="fav" id="bB-e"></div><div class="fi"><div class="fn" id="bB-n"></div><div class="fs" id="bB-s"></div><div class="hpb"><s id="bB-sh"></s><i id="bB-hp"></i><span id="bB-t"></span></div></div></div>
+  <div class="fighter" id="bf-B"><div class="bubble" id="bB-say"></div><div class="fav" id="bB-e" style="position:relative"></div><div class="fi"><div class="fn" id="bB-n"></div><div class="fs" id="bB-s"></div><div class="hpb"><s id="bB-sh"></s><i id="bB-hp"></i><span id="bB-t"></span></div></div></div>
   <div class="arena" id="barena"><div class="blabel" id="blabel"></div><div class="vs" id="bvs">VS</div><div class="blog" id="blog"></div></div>
-  <div class="fighter" id="bf-A"><div class="fav" id="bA-e"></div><div class="fi"><div class="fn" id="bA-n"></div><div class="fs" id="bA-s"></div><div class="hpb"><s id="bA-sh"></s><i id="bA-hp"></i><span id="bA-t"></span></div></div></div>
+  <div class="fighter" id="bf-A"><div class="bubble" id="bA-say"></div><div class="fav" id="bA-e" style="position:relative"></div><div class="fi"><div class="fn" id="bA-n"></div><div class="fs" id="bA-s"></div><div class="hpb"><s id="bA-sh"></s><i id="bA-hp"></i><span id="bA-t"></span></div></div></div>
   <div class="bctrl"><button class="btn alt" id="b-speed">⏩ 1×</button><button class="btn alt" id="b-skip">⏭ Überspringen</button></div>
 </div>
 
+<div id="cel"><div class="crays"></div><div class="cin" id="celin"></div></div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -390,6 +466,63 @@ const TOWER=[["Torwächter","🗿"],["Spinnenkönigin","🕷️"],["Ork-Häuptli
 const FIRST=["Kunibert","Elsa","Bruno","Greta","Ansgar","Hilde","Volker","Frieda","Gunther","Ida","Ludwig","Mathilde","Otto","Brunhild","Rufus","Wanda","Siegfried","Lotte","Eberhard","Klara","Hagen","Runa","Bertram","Svea"];
 const EPI=["der Kühne","die Flinke","der Schreckliche","die Weise","der Graue","die Unbesiegte","der Bärtige","die Listige","der Starke","die Stille","der Prahler","die Wilde","von Eichenfels","aus dem Moor","der Glückliche","die Rote"];
 
+/* =================== SEELE: Stimmen, Geschichten, Erinnerungen =================== */
+const MG="fnmmfmmnmmmmmmfmmmmmmn"; // Geschlecht der Monster für Artikel
+const ART={m:["Ein","einen"],f:["Eine","eine"],n:["Ein","ein"]};
+const GIVERS=[["👨‍🌾","Bauer Hinnerk"],["👧","Die kleine Ella"],["🧓","Der alte Jost"],["🧕","Kräuterfrau Wilma"],["🧔","Holzfäller Grimm"],["🧑‍⚖️","Bürgermeister Pankraz"],["👩‍🦳","Witwe Adelheid"],["🧑‍🍳","Koch Bodo"]];
+const HOOKS=[
+  (A,a,N,P)=>`${A} ${N} hat ${pick(["meine Schafe gerissen","die ganze Ernte verwüstet","den Dorfbrunnen besetzt","Reisende überfallen","meinen Hund verjagt"])}. Bitte hilf uns!`,
+  (A,a,N,P)=>`Seit Tagen treibt sich ${A.toLowerCase()} ${N} ${P} herum. Niemand traut sich mehr hinaus.`,
+  (A,a,N,P)=>`Mein Bruder ist ${P} verschwunden. Man hat dort ${a} ${N} gesehen …`,
+  (A,a,N,P)=>`Ich zahle gut, wenn du ${a} ${N} ${P} vertreibst. Ehrenwort!`,
+  (A,a,N,P)=>`${A} ${N} hat meinen Ehering gestohlen. Er liegt jetzt irgendwo ${P}.`,
+  (A,a,N,P)=>`Die Kinder spielen nicht mehr ${P}. Schuld ist ${A.toLowerCase()} ${N}.`,
+];
+const THANKS=["Du bist ein wahrer Held!","Das vergesse ich dir nie!","Endlich kann ich wieder ruhig schlafen.","Nimm das, es ist alles, was ich habe.","Die Leute werden Lieder über dich singen!","Möge das Glück immer mit dir sein!"];
+const LINES={
+  start:["Für Ruhm und Gold!","Na komm schon!","Heute ist ein guter Tag zum Siegen.","Ich hab schon Schlimmeres gesehen.","Ruhig atmen … und los!"],
+  low:["Das … war knapp.","Nicht jetzt … nicht so!","Ich geb nicht auf!","Autsch. Das gibt eine Narbe."],
+  win:["Ha! Wer ist der Nächste?","Das war's wert.","Puh. Geschafft.","Erzählt das in der Taverne!","Gut gekämpft, Biest."],
+  lose:["Ich komme wieder. Stärker.","Das … war nicht mein Tag.","Mein Stolz tut mehr weh als die Wunden.","Nächstes Mal. Ganz sicher."],
+  great:["Bei allen Göttern … ist das echt?","Das gehört jetzt mir!","Ich glaube, ich weine gleich.","Seht ihr das? SEHT IHR DAS?","Mein Herz rast!"],
+  good:["Nicht schlecht!","Das kann ich gebrauchen.","Oh, hübsch."],
+  meh:["Naja. Besser als nichts.","Wer hat das bitte verloren?","Das verkauf ich wohl."],
+  level:["Ich spüre, wie ich stärker werde!","Das Training zahlt sich aus.","Neue Stufe, neues Glück!"],
+  cls:{war:["Mein Stahl ist hungrig!","Schild hoch, Kopf runter!"],rng:["Ein Pfeil, ein Treffer.","Du siehst mich nicht kommen."],mag:["Spür die Macht der Sterne!","Ich hoffe, du magst es warm."]},
+  trait:{unlucky:{start:["Wenn's schiefgehen kann, dann bei mir …","Bitte, nur dieses eine Mal Glück!"],win:["Moment … ich hab gewonnen? Wirklich?"],lose:["Natürlich. Typisch ich."]},
+    lucky:{start:["Das Glück ist auf meiner Seite!"],great:["Ich sag doch: Glückskind!"]},sick:{start:["*hust* … mir geht's gut, ehrlich."],low:["*hust hust* … nicht jetzt …"]},
+    clumsy:{start:["Diesmal stolpere ich nicht. Versprochen."],lose:["Bin über meine eigenen Füße gefallen …"]},star:{start:["Die Sterne leuchten für mich."],great:["Die Sterne haben es mir geschenkt."]},
+    will:{low:["Ich falle nicht. Niemals."]},dragon:{start:["Mein Blut kocht!"]},spender:{great:["Das verkaufe ich NICHT. … Vielleicht."]},slow:{start:["Moment … ich komme ja schon."]},
+    dull:{win:["Hab ich gewonnen? Ich glaub schon."]},quick:{start:["Zu langsam!"]},tough:{low:["Schlag nur zu. Ich halte das aus."]},trader:{start:["Was springt für mich dabei raus?"]},
+    curse:{start:["Der Fluch meiner Ahnen wird mich nicht aufhalten."]},frail:{start:["Bitte nicht ins Gesicht!"]},eagle:{start:["Ich sehe deine Schwachstelle."]},
+    silver:{start:["Können wir das nicht friedlich regeln? … Nein? Gut."]},clever:{start:["Ich hab deine Taktik längst durchschaut."]}},
+  origin:{royal:["Weißt du, wen du vor dir hast?"],beggar:["Ich hab nichts zu verlieren."],noble:["Mein Vater wird davon hören!"],farmer:["Ich hab schon wütendere Bullen gesehen."]},
+};
+const TAUNT={mon:["*knurrt*","*faucht*","Grrraaah!","*kreischt*","Sssss …"],boss:["Du wagst es, meinen Turm zu betreten?","Noch einer für meine Sammlung.","Kehr um, solange du kannst."],
+  pvp:["Rang ist Rang. Du kriegst meinen nicht.","Ich hab von dir gehört. Nichts Gutes.","Los, zeig, was du kannst!","Hoffentlich bist du besser als der Letzte."]};
+const BERTA={hi:["Na, Held? Die Leute brauchen dich.","Setz dich. Das erste Bier geht aufs Haus – das zweite nicht.","Man sagt, im Turm liegen Schätze, die keiner je gesehen hat …","Hast du schon am Glücksrad gedreht? Das Glück wartet nicht."],
+  lose:["Kopf hoch. Jeder fällt mal hin.","Du siehst übel aus. Iss was, dann versuch's nochmal.","Vielleicht erst mal was Leichteres, hm?"],
+  legend:["Bei meiner Schürze! Was trägst du da für ein Prachtstück?","Die ganze Taverne redet über deinen Fund!","So etwas Schönes hab ich in vierzig Jahren nicht gesehen."],
+  level:["Du wirst ja immer stärker!","Bald brauchen wir eine größere Tür für dich."],
+  streak:["Du bist ja nicht zu bremsen!","Die Barden schreiben schon an einem Lied über dich."],
+  unlucky:["Du schon wieder? Pass auf, dass dir nicht wieder ein Ziegel auf den Kopf fällt."]};
+const LEGNAMES=["Morgenröte","Grimmzahn","Sturmbrecher","Witwenmacher","Sternenfall","Frostbiss","Dämmerglanz","Herzglut","Eisenwille","Nachtschwinge","Seelenhüter","Donnerruf","Aschenherz","Silberschwur","Wolfsruf","Glutatem","Rabenflug","Tränenfänger"];
+const LORE=["Einst im Besitz eines vergessenen Königs.","Summt leise, wenn Gefahr naht.","Geschmiedet in einer Nacht ohne Mond.","Der letzte Besitzer kam nie zurück.","Fühlt sich warm an, als hätte es eben noch jemand gehalten.",
+  "Trägt Kratzer von hundert Schlachten.","Riecht ein wenig nach Drachenrauch.","Ein Barde hat darüber einst ein Lied geschrieben.","Niemand weiß, wer es gemacht hat.","Gefunden im Bauch eines Riesenfischs. Angeblich."];
+const VET=[[10,"Erprobt"],[50,"Bewährt"],[150,"Veteran"],[400,"Legende"]];
+const RC=["#A8B0BD","#4ADE80","#60A5FA","#C084FC","#FB923C","#FF4D6D"];
+const RTAG=["Gewöhnlich","Ungewöhnlich","Selten","Episch!","LEGENDÄR!","EINZIGARTIG!"];
+let SRC="Unterwegs";
+const dstr=()=>new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"});
+function vetTier(it){let t=0;VET.forEach((v,i)=>{if((it.k||0)>=v[0])t=i+1});return t}
+function heroLine(kind){
+  const tr=(S.traits||[]).map(k=>LINES.trait[k]&&LINES.trait[k][kind]).filter(Boolean).flat();
+  if(tr.length&&Math.random()<.45)return pick(tr);
+  if(kind==="start"){if(LINES.origin[S.origin]&&Math.random()<.2)return pick(LINES.origin[S.origin]);if(Math.random()<.35)return pick(LINES.cls[S.cls])}
+  return pick(LINES[kind]);
+}
+function chron(e,t){S.chron=S.chron||[];S.chron.unshift({d:dstr(),e,t});if(S.chron.length>200)S.chron.length=200}
+
 /* =================== SPEICHER =================== */
 let S=null, codex={};
 try{S=JSON.parse(localStorage.getItem(SAVE))}catch(e){}
@@ -409,12 +542,13 @@ const SMITH=[100,100,95,85,75,65,55,45,35,25];
 
 /* Spielerwerte zusammentragen */
 function traitSt(){const st={};(S.traits||[]).forEach(k=>{const t=TRAITS[k];if(t)for(const x in t.st)st[x]=(st[x]||0)+t.st[x]});return st}
+const bMul=it=>(1+.1*it.up)*(1+.03*vetTier(it)), aMul=it=>(1+.05*it.up)*(1+.03*vetTier(it));
 function playerDef(eq){
   eq=eq||S.eq;const a={...S.attr},st={};let wmin=1,wmax=2,armor=0;
   const ts=traitSt();for(const k in ts){if(ATTR[k])a[k]+=ts[k];else st[k]=(st[k]||0)+ts[k]}
-  for(const sl of SK){const it=eq[sl];if(!it)continue;const up=1+.1*it.up;
+  for(const sl of SK){const it=eq[sl];if(!it)continue;const up=bMul(it);
     if(sl==="weapon"){wmin=it.base*.75*up;wmax=it.base*1.25*up}else if(SLOTS[sl].a)armor+=it.base*up;
-    for(const k in it.st){if(ATTR[k])a[k]+=Math.round(it.st[k]*(1+.05*it.up));else st[k]=(st[k]||0)+it.st[k]}}
+    for(const k in it.st){if(ATTR[k])a[k]+=Math.round(it.st[k]*aMul(it));else st[k]=(st[k]||0)+it.st[k]}}
   return {name:S.name,e:S.avatar,cls:S.cls,lvl:S.lvl,a,st,wmin,wmax,armor,sk:S.skills};
 }
 function enemyDef(L,mult,o){
@@ -486,13 +620,16 @@ function genItem(L,rar,slot,cls){
   it.e=b[1];it.n=b[0]+(rar>0?" "+pick(SUFFIX[Math.min(rar,4)]):"");
   const jew=!SLOTS[slot].a&&slot!=="weapon";
   addAff(it.st,rar===0?ri(0,1)+(jew?1:0):R.aff+(jew?1:0),L,R.m,cls);
-  if(rar===4){const l=pick(LEG);it.st[l[0]]=(it.st[l[0]]||0)+l[1]}
+  if(rar===4){const l=pick(LEG);it.st[l[0]]=(it.st[l[0]]||0)+l[1];it.bn=b[0]+" "+pick(SUFFIX[4]);it.n="»"+pick(LEGNAMES)+"«"}
+  if(rar>=4||(rar===3&&Math.random()<.6))it.lore=pick(LORE);
+  it.f={d:dstr(),w:SRC};
   return it;
 }
 function genUnique(u,L){
   const it={id:Date.now()+Math.random(),slot:u.s,rar:5,lvl:L,up:0,st:{},base:slotBase(u.s,L,RAR[5].m),e:u.e,n:u.n,uk:u.k};
   addAff(it.st,2,L,RAR[5].m,S.cls);
   for(const k in u.fx){const v=u.fx[k];if(typeof v==="string")it.st[k]=affVal(k,L,RAR[5].m)*+v.slice(1);else it.st[k]=(it.st[k]||0)+v}
+  it.f={d:dstr(),w:SRC};
   return it;
 }
 function ownsUnique(k){return S&&(S.bag.some(i=>i.uk===k)||SK.some(s=>S.eq[s]&&S.eq[s].uk===k))}
@@ -504,16 +641,17 @@ function fmtSt(k,v){
   return `${v>0?"+":""}${v}${f[0].replace(/^%/," %")}`;
 }
 function itemLines(it){
-  const out=[];const up=1+.1*it.up;
+  const out=[];const up=bMul(it);
   if(it.slot==="weapon")out.push(`<div>⚔️ Schaden <b>${Math.round(it.base*.75*up)}–${Math.round(it.base*1.25*up)}</b></div>`);
   else if(SLOTS[it.slot].a)out.push(`<div>🛡️ Rüstung <b>${Math.round(it.base*up)}</b></div>`);
-  for(const k in it.st){const v=ATTR[k]?Math.round(it.st[k]*(1+.05*it.up)):it.st[k];
+  for(const k in it.st){const v=ATTR[k]?Math.round(it.st[k]*aMul(it)):it.st[k];
     out.push(`<div class="${FX[k]&&FX[k][1]==="s"?(it.rar===5?"uq":"sp"):""}">${fmtSt(k,v)}</div>`)}
   return out.join("");
 }
 function tileHTML(it,extra){
   if(!it)return "";
-  return `<div class="tile rc${it.rar} r${it.rar}" ${extra||""}>${it.e}${it.up?`<span class="up">+${it.up}</span>`:""}<span class="lv">${it.lvl}</span></div>`;
+  const vt=vetTier(it);
+  return `<div class="tile rc${it.rar} r${it.rar}" ${extra||""}>${it.e}${it.up?`<span class="up">+${it.up}</span>`:""}${vt?`<span class="vet">${"✦".repeat(vt)}</span>`:""}<span class="lv">${it.lvl}</span></div>`;
 }
 function bagAdd(it,quiet){
   if(it.uk){codex[it.uk]=1}
@@ -580,15 +718,21 @@ function simulate(fA,fB){
 
 /* Abspielen */
 let bt=null;
-function playBattle(fA,fB,sub,done){
-  const r=simulate(fA,fB);bt={r,i:0,done,timer:null};
+function bestRar(){return SK.reduce((m,sl)=>S.eq[sl]?Math.max(m,S.eq[sl].rar):m,0)}
+function say(sd,txt,ms){const b=$(`#b${sd}-say`);if(!b||!txt)return;b.textContent=txt;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),ms||1800)}
+function playBattle(fA,fB,sub,done,kind){
+  const r=simulate(fA,fB);bt={r,i:0,done,timer:null,low:false};
+  $("#battle").classList.remove("low");
   const set=(sd,u,f)=>{$(`#b${sd}-e`).textContent=u.e;$(`#b${sd}-n`).textContent=u.name;$(`#b${sd}-s`).textContent=f};
   set("A",r.A,`Stufe ${r.A.lvl} · ${CLASSES[r.A.cls]?CLASSES[r.A.cls].n:""}`);set("B",r.B,sub);
   hpSet("A",r.A.maxHp,r.A.maxHp,r.A.shield0);hpSet("B",r.B.maxHp,r.B.maxHp,r.B.shield0);
   $("#blabel").textContent="";$("#blog").textContent="";$("#bvs").style.opacity=1;
   $("#b-speed").textContent="⏩ "+SET.spd+"×";
+  const w=S.eq.weapon,av=$("#bA-e");av.style.setProperty("--ac",RC[bestRar()]);av.classList.toggle("aura",bestRar()>=2);
+  if(w)av.insertAdjacentHTML("beforeend",`<span class="wbadge" style="--rc:${RC[w.rar]}">${w.e}</span>`);
   $("#battle").classList.add("on");
-  bt.timer=setTimeout(step,700);
+  say("A",heroLine("start"),1700);setTimeout(()=>{if(bt)say("B",pick(TAUNT[kind||"mon"]),1500)},700);
+  bt.timer=setTimeout(step,1700/Math.sqrt(SET.spd));
 }
 function hpSet(sd,hp,max,sh){
   $(`#b${sd}-hp`).style.width=Math.max(0,hp/max*100)+"%";$(`#b${sd}-sh`).style.width=Math.min(100,(hp+sh)/max*100)+"%";
@@ -597,13 +741,18 @@ function hpSet(sd,hp,max,sh){
 function step(){
   if(!bt)return;const {r}=bt;
   if(bt.i>=r.ev.length){finishBattle();return}
+  const last=bt.i===r.ev.length-1;
+  if(last&&!bt.slow){bt.slow=1;$("#blabel").textContent="…";bt.timer=setTimeout(step,750);return}
   const e=r.ev[bt.i++];const tgt=e.s==="A"?"B":"A";
+  if(!bt.low&&e.hA>0&&e.hA<r.A.maxHp*.3){bt.low=true;$("#battle").classList.add("low");say("A",heroLine("low"),1800);sfx("heart")}
+  if(bt.low&&e.hA>=r.A.maxHp*.45){bt.low=false;$("#battle").classList.remove("low")}
   $("#bvs").style.opacity=.25;
   hpSet("A",e.hA,r.A.maxHp,e.sA);hpSet("B",e.hB,r.B.maxHp,e.sB);
   if(e.lab){$("#blabel").textContent=e.lab}else if(e.t==="hit"){$("#blabel").textContent=""}
   const fa=$("#bf-"+e.s),ft=$("#bf-"+tgt);
   if(e.t==="hit"||e.t==="miss"){fa.classList.add(e.s==="A"?"lunge-u":"lunge-d");setTimeout(()=>fa.classList.remove("lunge-u","lunge-d"),140/SET.spd+60)}
-  if(e.t==="hit"){ft.classList.remove("hurt");void ft.offsetWidth;ft.classList.add("hurt");floatAt(tgt,(e.crit?"💥 ":"")+fmtN(e.v),e.crit||e.lucky?"crit":"",e.blk?"#9ad7ff":"#fff");sfx(e.crit?"crit":"hit");
+  if(e.t==="hit"){ft.classList.remove("hurt");void ft.offsetWidth;ft.classList.add("hurt");floatAt(tgt,(e.crit?"💥 ":"")+fmtN(e.v),last?"final":e.crit||e.lucky?"crit":"",e.blk?"#9ad7ff":"#fff");sfx(e.crit?"crit":"hit");
+    if(e.crit||last){const b=$("#battle");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake")}
     if(e.crit&&tgt==="A")vib(30);$("#blog").textContent=e.crit?"Kritischer Treffer!":e.blk?"Geblockt!":""}
   else if(e.t==="miss"){floatAt(tgt,"Ausgewichen","","#C9C3D6");sfx("miss")}
   else if(e.t==="heal"){floatAt(e.s,"+"+fmtN(e.v),"","#7CF29A")}
@@ -621,31 +770,107 @@ function finishBattle(){
   if(!bt)return;clearTimeout(bt.timer);const {r,done}=bt;bt=null;
   hpSet("A",Math.max(0,r.A.hp),r.A.maxHp,0);hpSet("B",Math.max(0,r.B.hp),r.B.maxHp,0);
   $("#blabel").textContent=r.win==="A"?"🏆 Sieg!":"💀 Niederlage";sfx(r.win==="A"?"win":"lose");
-  setTimeout(()=>{$("#battle").classList.remove("on");done(r.win==="A",r)},650);
+  $("#battle").classList.remove("low");document.querySelectorAll(".wbadge").forEach(x=>x.remove());
+  setTimeout(()=>{$("#battle").classList.remove("on");done(r.win==="A",r)},900);
 }
 $("#b-skip").onclick=()=>{if(!bt)return;const r=bt.r;bt.i=r.ev.length;clearTimeout(bt.timer);finishBattle()};
 $("#b-speed").onclick=()=>{SET.spd=SET.spd>=4?1:SET.spd*2;saveSet();$("#b-speed").textContent="⏩ "+SET.spd+"×"};
 
 /* =================== BELOHNUNGEN =================== */
 function reward(o){
-  // o: {gold,xp,loot:[items], title, win, extra}
+  // o: {gold,xp,loot:[items],title,win,fight,story,extra,after}
   const p=playerDef();
-  const g=Math.round((o.gold||0)*(1+(p.st.gold||0)/100)),x=Math.round((o.xp||0)*(1+(p.st.xp||0)/100));
+  if(o.fight){if(o.win){S.streak=(S.streak||0)+1;if(S.streak===10)chron("🔥","Zehn Siege in Folge!")}else S.streak=0}
+  const sb=o.fight&&o.win?Math.min(50,Math.max(0,(S.streak-1)*5)):0;
+  const g=Math.round((o.gold||0)*(1+((p.st.gold||0)+sb)/100)),x=Math.round((o.xp||0)*(1+(p.st.xp||0)/100));
   S.gold+=g;S.stats.goldTotal=(S.stats.goldTotal||0)+g;
+  // Gegenstände wachsen mit ihren Siegen
+  const vet=[];
+  if(o.fight&&o.win)SK.forEach(sl=>{const it=S.eq[sl];if(!it)return;const t0=vetTier(it);it.k=(it.k||0)+1;const t1=vetTier(it);
+    if(t1>t0){vet.push(it);if(t1>=2)chron(it.e,`»${it.n.replace(/[»«]/g,"")}« ist jetzt ${VET[t1-1][1]}.`)}});
   const lvBefore=S.lvl;addXp(x);
-  (o.loot||[]).forEach(it=>bagAdd(it));
+  for(let L=lvBefore+1;L<=S.lvl;L++)if(L%5===0)chron("⬆️",`Erreicht Stufe ${L}.`);
+  const kept=(o.loot||[]).map(it=>{const ok=bagAdd(it,true);
+    if(it.rar>=4)chron(it.e,`Findet ${RAR[it.rar].n.toLowerCase()}: ${it.n} (${it.f?it.f.w:""}).`);
+    else if(it.rar===3&&!S.flagEpic){S.flagEpic=1;chron(it.e,`Der erste epische Fund: ${it.n}.`)}
+    return {it,ok}});
+  if(o.fight)S.mood=kept.some(k=>k.it.rar>=4)?"legend":S.lvl>lvBefore?"level":!o.win?"lose":S.streak>=5?"streak":"hi";
   save();
-  const loot=(o.loot||[]).map((it,i)=>`<div style="animation-delay:${i*.12}s" data-li="${i}">${tileHTML(it)}</div>`).join("");
+  const say=o.fight?heroLine(o.win?"win":"lose"):"";
   openModal(`<div class="big-e">${o.win?"🏆":"💀"}</div><h2>${o.title}</h2>
-    <div class="rewards">${g?`<span class="pill gold">+${fmtN(g)} 🪙</span>`:""}${x?`<span class="pill" style="color:#B9B0FF">+${fmtN(x)} EP</span>`:""}</div>
+    ${o.story?`<p class="c story">${o.story}</p>`:""}
+    ${say?`<div class="saywrap"><span class="say">${S.avatar} „${esc(say)}“</span></div>`:""}
+    <div class="rewards">${g?`<span class="pill gold">+<span data-cu="${g}">0</span> 🪙</span>`:""}${x?`<span class="pill" style="color:#B9B0FF">+<span data-cu="${x}">0</span> EP</span>`:""}</div>
+    ${sb?`<div class="streak">🔥 ${S.streak} Siege in Folge · +${sb} % Gold</div>`:""}
     ${o.extra||""}
-    ${loot?`<div class="loot">${loot}</div><p class="c" style="font-size:.8rem">${(o.loot||[]).map(it=>`<span class="rt${it.rar}">${esc(it.n)}</span>`).join(" · ")}</p>`:""}
-    ${S.lvl>lvBefore?`<div class="panel" style="text-align:center;margin-top:6px"><b class="serif" style="font-size:1.2rem;color:var(--gold2)">⬆️ Stufe ${S.lvl}!</b><div class="muted" style="font-size:.85rem;margin-top:4px">+${3*(S.lvl-lvBefore)} Attributpunkte · +${S.lvl-lvBefore} Fähigkeitspunkt</div></div>`:""}
-    <button class="btn" id="rw-ok">Weiter</button>`,true);
-  document.querySelectorAll("[data-li]").forEach(el=>el.onclick=()=>{const it=o.loot[+el.dataset.li];if(S.bag.includes(it))itemModal(it,"bag",()=>{})});
-  $("#rw-ok").onclick=()=>{closeModal();if(o.after)o.after();render()};
-  if(S.lvl>lvBefore){sfx("lvl");vib([30,40,30])}
-  if((o.loot||[]).some(it=>it.rar>=4)){setTimeout(()=>sfx("legend"),300)}
+    ${vet.map(it=>`<p class="c" style="color:var(--gold2);font-weight:700">${it.e} ${esc(it.n)} ist jetzt <b>${VET[vetTier(it)-1][1]}</b> ✦ (+3 % Werte)</p>`).join("")}
+    ${kept.length?`<div class="chests">${kept.map((k,i)=>`<div class="cwrap" data-ch="${i}"><div class="chest"><div class="glow"></div><div class="lid"></div><div class="body"></div><div class="lock"></div></div><div class="ctap">Antippen zum Öffnen!</div></div>`).join("")}</div><div id="lootcards"></div>`:""}
+    <button class="btn" id="rw-ok" ${kept.length?'style="display:none"':""}>Weiter</button>`,true);
+  document.querySelectorAll("[data-cu]").forEach(el=>countUp(el,+el.dataset.cu));
+  let open=0;
+  document.querySelectorAll("[data-ch]").forEach(w=>w.onclick=()=>reveal(w,kept[+w.dataset.ch],()=>{if(++open>=kept.length)$("#rw-ok").style.display=""}));
+  $("#rw-ok").onclick=()=>{closeModal();
+    const fin=()=>{if(o.after)o.after();render()};
+    if(S.lvl>lvBefore)celebrate({cc:"#FFD98A",tag:`Stufe ${S.lvl}!`,big:S.avatar,title:"Du bist stärker geworden",
+      desc:`+${3*(S.lvl-lvBefore)} Attributpunkte · +${S.lvl-lvBefore} Fähigkeitspunkt${S.lvl-lvBefore>1?"e":""}`,say:heroLine("level"),btn:"Weiter"},fin);
+    else fin()};
+  if(o.win)setTimeout(()=>sfx("coin"),250);
+}
+function countUp(el,to){const t0=performance.now(),d=Math.min(1200,300+to*2);const f=t=>{const k=Math.min(1,(t-t0)/d);el.textContent=fmtN(Math.round(to*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+/* Truhe öffnen: das Leuchten klettert Stufe für Stufe bis zur echten Seltenheit */
+function reveal(w,k,done){
+  if(w.dataset.busy)return;w.dataset.busy=1;
+  const it=k.it,ch=w.querySelector(".chest");w.querySelector(".ctap").textContent="";
+  let i=0;
+  const climb=()=>{
+    ch.style.setProperty("--gc",RC[i]);ch.classList.add("lit");ch.classList.remove("sh1","sh2","sh3");ch.classList.add(i<2?"sh1":i<4?"sh2":"sh3");
+    sfx("rise"+i);vib(8+i*10);
+    if(i<it.rar){i++;setTimeout(climb,i>=4?650:i>=3?520:380)}else setTimeout(openIt,i>=3?700:420);
+  };
+  const openIt=()=>{ch.classList.remove("sh1","sh2","sh3");ch.classList.add("open");sfx(it.rar>=3?"legend":"pop");if(it.rar>=3)vib([40,30,80]);
+    setTimeout(()=>{
+      w.innerHTML=`<div class="reveal rc${it.rar}"><div class="rays"></div>${tileHTML(it)}<div class="rname rt${it.rar}">${esc(it.n)}</div><div class="rrar rt${it.rar}">${RTAG[it.rar]}</div></div>`;
+      w.style.cursor="default";
+      const next=()=>{lootCard(k);done()};
+      if(it.rar>=4)setTimeout(()=>celebrateItem(it,next),550);else next();
+    },260)};
+  climb();
+}
+function lootCard(k){
+  const it=k.it,box=$("#lootcards");if(!box)return;
+  const pw0=power(playerDef()),d=power(playerDef({...S.eq,[it.slot]:it}))-pw0;
+  const say=heroLine(it.rar>=3?"great":it.rar>=1?"good":"meh");
+  const el=document.createElement("div");el.className=`lcard rc${it.rar}`;el.style.setProperty("--rc",RC[it.rar]);
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><b class="serif rt${it.rar}">${esc(it.n)}</b><span class="muted" style="font-size:.74rem">${SLOTS[it.slot].n} · St. ${it.lvl}</span></div>
+    ${it.bn?`<div class="muted" style="font-size:.78rem;margin:-4px 0 6px">${esc(it.bn)}</div>`:""}
+    <div class="lines">${itemLines(it)}</div>${it.lore?`<div class="lore">„${esc(it.lore)}“</div>`:""}
+    <div class="row" style="justify-content:space-between;gap:10px">
+      <span style="font-size:.84rem">Kampfkraft <b class="${d>=0?"up-g":"dn-r"}">${d>=0?"+":""}${fmtN(d)}</b></span>
+      ${k.ok?`<button class="btn sm ${d>0?"":"alt"}" data-eqn>${d>0?"⚔️ Sofort anlegen":"Anlegen"}</button>`:`<span class="muted" style="font-size:.8rem">Tasche voll – verkauft</span>`}
+    </div><div class="saywrap" style="margin-top:8px"><span class="say">${S.avatar} „${esc(say)}“</span></div>`;
+  box.appendChild(el);
+  const b=el.querySelector("[data-eqn]");if(b)b.onclick=()=>{equipItem(it);b.outerHTML=`<span class="up-g" style="font-size:.85rem">✓ Angelegt</span>`};
+}
+function equipItem(it){if(!S.bag.includes(it))return;S.bag=S.bag.filter(i=>i!==it);if(S.eq[it.slot])S.bag.push(S.eq[it.slot]);S.eq[it.slot]=it;save();sfx("equip")}
+function celebrateItem(it,cb){
+  const U=it.uk?UNIQ.find(u=>u.k===it.uk):null;
+  const special=Object.keys(it.st).filter(k=>FX[k]&&FX[k][1]==="s").map(k=>fmtSt(k,it.st[k])).join("<br>");
+  celebrate({cc:RC[it.rar],tag:RTAG[it.rar],tile:it,title:it.n,
+    desc:`${it.bn?`<span class="muted">${esc(it.bn)}</span><br>`:""}${special?`<b style="color:${RC[it.rar]}">${special}</b><br>`:""}<i>„${esc(U?U.d:it.lore||"")}“</i>`,
+    say:heroLine("great"),btn:it.rar===5?"Das gehört mir!":"Wunderbar!"},cb);
+}
+function celebrate(o,cb){
+  const c=$("#cel");c.style.setProperty("--cc",o.cc);
+  $("#celin").innerHTML=`<div class="ctag">${o.tag}</div>${o.tile?`<div class="cbig">${tileHTML(o.tile)}</div>`:`<div class="cbig e">${o.big||"✨"}</div>`}
+    <h2 class="${o.tile?"rt"+o.tile.rar:""}">${esc(o.title)}</h2><div class="cdesc">${o.desc||""}</div>
+    ${o.say?`<div class="saywrap"><span class="say">${S.avatar} „${esc(o.say)}“</span></div>`:""}
+    <button class="btn" id="cel-ok" style="margin-top:8px">${o.btn||"Weiter"}</button>`;
+  const t=$("#celin .cbig .tile");if(t){t.style.width="140px";t.style.fontSize="76px"}
+  c.classList.add("on");sfx("fanfare");vib([60,40,60,40,160]);
+  for(let i=0;i<60;i++){const sp=document.createElement("i");sp.className="spark";const a=Math.random()*Math.PI*2,r=rnd(120,Math.max(innerWidth,innerHeight)*.6);
+    sp.style.setProperty("--dx",Math.cos(a)*r+"px");sp.style.setProperty("--dy",Math.sin(a)*r+"px");sp.style.setProperty("--r",ri(-400,400)+"deg");
+    sp.style.background=Math.random()<.5?o.cc:"#FFE8B0";sp.style.animationDelay=(Math.random()*.25)+"s";c.appendChild(sp);setTimeout(()=>sp.remove(),2000)}
+  $("#cel-ok").onclick=()=>{c.classList.remove("on");cb&&cb()};
 }
 function addXp(x){S.xp+=x;while(S.xp>=xpNeed(S.lvl)){S.xp-=xpNeed(S.lvl);S.lvl++;S.free+=3;S.skillPts++}}
 function lootRoll(chance,L,minR,opt){
@@ -660,20 +885,22 @@ function newQuests(){
   S.quests=[0,1,2].map(i=>{
     let d=i===0?ri(0,1):i===1?1:ri(1,2);if(Math.random()<.12)d=3;
     const L=Math.max(1,S.lvl+DIFF[d].dl);const mi=clamp(Math.floor(L/3)+ri(-2,1),0,MONS.length-1);
-    const pl=["Jage","Vertreibe","Besiege","Stelle"][ri(0,3)];
-    return {d,L,m:mi,t:MONS[mi][0],place:pick(["im Finsterwald","in der Kanalisation","am Mühlbach","in der alten Mine","auf dem Friedhof","im Sumpf","an der Grenzfeste","in den Ruinen"])};
+    const place=pick(["im Finsterwald","in der Kanalisation","am Mühlbach","in der alten Mine","auf dem Friedhof","im Sumpf","an der Grenzfeste","in den Ruinen"]);
+    const g=ri(0,GIVERS.length-1),A=ART[MG[mi]]||ART.m;
+    return {d,L,m:mi,t:MONS[mi][0],place,g,story:pick(HOOKS)(A[0],A[1],MONS[mi][0],place)};
   });
 }
 function questEnemy(q){const D=DIFF[q.d];return enemyDef(q.L,D.m,{name:MONS[q.m][0],e:MONS[q.m][1],cls:["war","rng","mag"][q.m%3]})}
 function doQuest(i){
-  const q=S.quests[i],D=DIFF[q.d],en=questEnemy(q);
+  const q=S.quests[i],D=DIFF[q.d],en=questEnemy(q);SRC=`${MONS[q.m][0]}, ${q.place}`;
+  const G=GIVERS[q.g||0];
   playBattle(playerDef(),en,`Stufe ${q.L} · ${D.n}`,(win)=>{
     S.stats.fights++;
     if(win){S.stats.wins++;S.stats.quests=(S.stats.quests||0)+1;newQuests();
       const loot=lootRoll(D.loot,q.L,D.minR||0);
-      reward({win:true,title:"Auftrag erfüllt!",gold:goldBase(q.L)*D.g*rnd(.9,1.15),xp:xpBase(q.L)*D.x,loot,after:()=>{shopTick();maybeEvent()}});
-    }else{newQuests();reward({win:false,title:"Besiegt …",gold:0,xp:Math.round(xpBase(q.L)*.15),extra:`<p class="c">${esc(q.t)} war zu stark. Verbessere deine Ausrüstung oder Attribute!</p>`})}
-  });
+      reward({win:true,fight:true,title:"Auftrag erfüllt!",story:`${G[0]} ${G[1]}: „${pick(THANKS)}“`,gold:goldBase(q.L)*D.g*rnd(.9,1.15),xp:xpBase(q.L)*D.x,loot,after:()=>{shopTick();maybeEvent()}});
+    }else{newQuests();reward({win:false,fight:true,title:"Besiegt …",gold:0,xp:Math.round(xpBase(q.L)*.15),extra:`<p class="c">${esc(q.t)} war zu stark. Wirtin Berta flickt dich wieder zusammen. Verbessere Ausrüstung oder Attribute!</p>`})}
+  },"mon");
 }
 function maybeEvent(){
   if(Math.random()>.11)return;
@@ -683,7 +910,7 @@ function maybeEvent(){
   if(good){const r=ri(0,2);
     if(r===0){const g=Math.round(goldBase(S.lvl)*rnd(1.5,3));S.gold+=g;e="👛";h=`Du findest einen verlorenen Geldbeutel: <b class="rt4">+${g} 🪙</b>`}
     else if(r===1){const x=Math.round(xpBase(S.lvl)*1.5);addXp(x);e="🧓";h=`Ein alter Veteran erzählt dir von seinen Kämpfen: <b style="color:#B9B0FF">+${x} EP</b>`}
-    else{const it=genItem(S.lvl,rollRar(2));bagAdd(it);e="🎁";h=`Ein Fremder drückt dir etwas in die Hand: <b class="rt${it.rar}">${esc(it.n)}</b>`}}
+    else{SRC="Geschenk eines Fremden";const it=genItem(S.lvl,rollRar(2));bagAdd(it);e="🎁";h=`Ein Fremder drückt dir etwas in die Hand: <b class="rt${it.rar}">${esc(it.n)}</b>`}}
   else{const r=ri(0,1);
     if(r===0){const g=Math.round(S.gold*.08);S.gold-=g;e="🥷";h=`Taschendiebe! Dir fehlen <b class="dn-r">${g} 🪙</b>`}
     else{e="🌧️";h="Ein Wolkenbruch. Du kommst nass und schlecht gelaunt in der Taverne an. Sonst passiert nichts."}}
@@ -701,33 +928,35 @@ function arenaOpp(rank){
   return enemyDef(L,.96+rng()*.1,{name:nm,e:pk(AVATARS),cls,st});
 }
 function doArena(rank){
-  const en=arenaOpp(rank);
+  const en=arenaOpp(rank);SRC=`Arena, Rang ${rank}`;
   playBattle(playerDef(),en,`Rang ${rank} · Stufe ${en.lvl} · ${CLASSES[en.cls].n}`,(win)=>{
     S.stats.fights++;
     if(win){S.stats.wins++;const old=S.arena;S.arena=Math.min(S.arena,rank);S.stats.bestRank=Math.min(S.stats.bestRank||100,S.arena);
-      reward({win:true,title:`Rang ${S.arena}!`,gold:goldBase(en.lvl)*1.6,xp:xpBase(en.lvl)*1.2,loot:lootRoll(.25,en.lvl,1),
+      [50,25,10,3,1].forEach(t=>{if(old>t&&S.arena<=t)chron("🏟️",t===1?`Wird Champion der Arena! ${en.name} ist besiegt.`:`Erkämpft Rang ${S.arena} in der Arena.`)});
+      reward({win:true,fight:true,title:`Rang ${S.arena}!`,gold:goldBase(en.lvl)*1.6,xp:xpBase(en.lvl)*1.2,loot:lootRoll(.25,en.lvl,1),
         extra:old!==S.arena?`<p class="c">Du steigst von Rang ${old} auf Rang ${S.arena}.</p>`:"",after:shopTick})}
-    else reward({win:false,title:"Niederlage in der Arena",xp:Math.round(xpBase(en.lvl)*.2),extra:`<p class="c">${esc(en.name)} bleibt auf Rang ${rank}.</p>`});
-  });
+    else reward({win:false,fight:true,title:"Niederlage in der Arena",xp:Math.round(xpBase(en.lvl)*.2),extra:`<p class="c">${esc(en.name)} bleibt auf Rang ${rank}.</p>`});
+  },"pvp");
 }
 
 /* =================== TURM =================== */
 function towerBoss(f){const b=TOWER[(f-1)%10],cyc=Math.floor((f-1)/10);const L=1+f;
   return enemyDef(L,1.15,{name:b[0]+(cyc?" "+"★".repeat(Math.min(cyc,5)):""),e:b[1],cls:["war","rng","mag"][f%3]})}
 function doTower(){
-  const f=S.tower,en=towerBoss(f);
+  const f=S.tower,en=towerBoss(f);SRC=`Turm, Etage ${f}`;
   playBattle(playerDef(),en,`Etage ${f} · Stufe ${en.lvl} · Boss`,(win)=>{
     S.stats.fights++;
     if(win){S.stats.wins++;S.tower++;
       const minR=f%5===0?3:2;const um=f%10===0?40:1;
       const loot=[genItem(en.lvl,rollRar(minR,{um}))];
-      reward({win:true,title:`Etage ${f} bezwungen!`,gold:goldBase(en.lvl)*3,xp:xpBase(en.lvl)*2,loot,after:shopTick});
-    }else reward({win:false,title:`${en.name} siegt`,xp:Math.round(xpBase(en.lvl)*.2),extra:`<p class="c">Komm stärker zurück!</p>`});
-  });
+      if(f%5===0)chron(en.e,`Bezwingt ${en.name} auf Etage ${f} des Turms.`);
+      reward({win:true,fight:true,title:`Etage ${f} bezwungen!`,gold:goldBase(en.lvl)*3,xp:xpBase(en.lvl)*2,loot,after:shopTick});
+    }else reward({win:false,fight:true,title:`${en.name} siegt`,xp:Math.round(xpBase(en.lvl)*.2),extra:`<p class="c">Komm stärker zurück!</p>`});
+  },"boss");
 }
 
 /* =================== MARKT & SCHMIED =================== */
-function newShop(){S.shop=Array.from({length:6},()=>genItem(S.lvl+ri(0,1),rollRar(0,{noUniq:1})));S.shopN=0}
+function newShop(){SRC="Händler Gisbert";S.shop=Array.from({length:6},()=>genItem(S.lvl+ri(0,1),rollRar(0,{noUniq:1})));S.shopN=0}
 function shopTick(){S.shopN=(S.shopN||0)+1;if(S.shopN>=5){newShop();toast("🛒 Der Händler hat neue Ware!")}save()}
 const disc=()=>(traitSt().disc||0);
 const buyPrice=it=>Math.round(sellVal(it)*4*(1-disc()/100));
@@ -737,7 +966,7 @@ const smithCost=it=>Math.round(sellVal(it)*.6*(it.up+1));
 function doSmith(it,cb){
   const c=smithCost(it),ch=smithChance(it);if(S.gold<c||it.up>=10)return;
   S.gold-=c;const ok=Math.random()*100<ch;
-  if(ok){it.up++;sfx("smith");toast(`⚒️ Erfolg! ${it.n} ist jetzt +${it.up}`)}else{sfx("fail");vib(60);toast("💥 Fehlschlag! Das Gold ist weg, der Gegenstand bleibt.")}
+  if(ok){it.up++;sfx("smith");toast(`⚒️ Erfolg! ${it.n} ist jetzt +${it.up}`);if(it.up>=7)chron("⚒️",`Schmiedin Hedwig bringt ${it.n} auf +${it.up}.`)}else{sfx("fail");vib(60);toast("💥 Fehlschlag! Das Gold ist weg, der Gegenstand bleibt.")}
   save();cb&&cb(ok);
 }
 
@@ -767,7 +996,7 @@ function wheelModal(){
   };
 }
 function wheelWin(i){
-  const L=S.lvl;
+  const L=S.lvl;SRC="Glücksrad";
   if(i===0)reward({win:true,title:"Gold!",gold:goldBase(L)*2});
   else if(i===1){openModal(`<div class="big-e">🌧️</div><h2>Pech gehabt!</h2><p class="c">So ist das Leben. Morgen dreht sich das Rad wieder.</p><button class="btn" id="x">Schade</button>`);$("#x").onclick=()=>{closeModal();render()}}
   else if(i===2)reward({win:true,title:"Weisheit!",xp:xpBase(L)*3});
@@ -799,8 +1028,8 @@ function rHero(){
   <div class="panel">
     <div class="sheet-g">
       <div class="slots">${LEFT.map(slot).join("")}</div>
-      <div class="portrait"><span class="lvl">Stufe ${S.lvl}</span><div class="av">${S.avatar}</div><div class="nm">${esc(S.name)}</div><div class="cl">${C.e} ${C.n} · ${O.e} ${O.n}</div>
-        <div class="pw">⚡ Kampfkraft ${fmtN(pw)}</div>
+      <div class="portrait ${bestRar()>=2?"aura":""}" style="--ac:${RC[bestRar()]}"><span class="lvl">Stufe ${S.lvl}</span><div class="av" style="position:relative">${S.avatar}${S.eq.weapon?`<span class="wbadge" style="--rc:${RC[S.eq.weapon.rar]};width:34px;height:34px;font-size:19px">${S.eq.weapon.e}</span>`:""}</div><div class="nm">${esc(S.name)}</div><div class="cl">${C.e} ${C.n} · ${O.e} ${O.n}</div>
+        <div class="pw">⚡ Kampfkraft ${fmtN(pw)}</div>${(S.streak||0)>=3?`<div style="font-size:.74rem;color:#FFB86B;font-weight:800">🔥 ${S.streak} Siege in Folge</div>`:""}
         <div class="bar" style="margin-top:8px"><i style="width:${S.xp/xpNeed(S.lvl)*100}%"></i></div>
         <div class="muted" style="font-size:.68rem;margin-top:3px">${fmtN(S.xp)} / ${fmtN(xpNeed(S.lvl))} EP</div></div>
       <div class="slots">${RIGHT.map(slot).join("")}</div>
@@ -864,7 +1093,9 @@ function itemModal(it,where){
     cmp=`<div class="cmp">Angelegt statt ${cur?`<span class="rt${cur.rar}">${esc(cur.n)}</span>`:"nichts"}: Kampfkraft <b class="${d>=0?"up-g":"dn-r"}">${d>=0?"+":""}${fmtN(d)}</b>${util.length?`<div class="muted" style="font-size:.8rem;margin-top:4px">🍀 Bringt außerdem mehr ${util.join(", ")} – das zählt nicht zur Kampfkraft.</div>`:""}</div>`}
   const sc=smithCost(it),ch=smithChance(it);
   openModal(`<div class="ihead">${tileHTML(it)}<div><h2 class="rt${it.rar}">${esc(it.n)}</h2><div class="rn rt${it.rar}">${R.n} · ${SLOTS[it.slot].n} · Stufe ${it.lvl}${it.up?` · +${it.up}`:""}</div></div></div>
-    <div class="lines">${itemLines(it)}${U?`<div class="muted" style="font-style:italic;font-size:.82rem">„${U.d}“</div>`:""}</div>${cmp}
+    ${it.bn?`<div class="muted" style="font-size:.82rem;margin:-6px 0 10px">${esc(it.bn)}</div>`:""}
+    <div class="lines">${itemLines(it)}${U||it.lore?`<div class="muted" style="font-style:italic;font-size:.82rem">„${esc(U?U.d:it.lore)}“</div>`:""}</div>
+    ${it.f||it.k?`<div class="memo">${it.f?`📜 Gefunden am ${it.f.d} · ${esc(it.f.w)}<br>`:""}${it.k?`⚔️ ${it.k} Siege gemeinsam${vetTier(it)?` · <b style="color:var(--gold2)">${VET[vetTier(it)-1][1]} ${"✦".repeat(vetTier(it))}</b>`:""}${vetTier(it)<4?` · nächster Rang bei ${VET[vetTier(it)][0]}`:""}`:""}</div>`:""}${cmp}
     <div class="g2">
       ${where==="shop"?`<button class="btn" id="it-buy" ${S.gold<buyPrice(it)||S.bag.length>=30?"disabled":""}>Kaufen · ${fmtN(buyPrice(it))} 🪙</button><button class="btn alt" id="it-x">Zurück</button>`:
         `${where==="bag"?`<button class="btn" id="it-eq">Anlegen</button>`:`<button class="btn alt" id="it-un" ${S.bag.length>=30?"disabled":""}>Ablegen</button>`}
@@ -874,7 +1105,7 @@ function itemModal(it,where){
       ${it.up<10?`<button class="btn sm" id="it-smith" ${S.gold<sc?"disabled":""}>${fmtN(sc)} 🪙</button>`:""}</div></div>`:""}`);
   const b=$("#it-buy");if(b)b.onclick=()=>{const p=buyPrice(it);if(S.gold<p||S.bag.length>=30)return;S.gold-=p;S.shop=S.shop.filter(x=>x!==it);bagAdd(it);save();sfx("coin");closeModal();toast(`${it.e} gekauft!`);render()};
   const x=$("#it-x");if(x)x.onclick=closeModal;
-  const e=$("#it-eq");if(e)e.onclick=()=>{S.bag=S.bag.filter(i=>i!==it);if(S.eq[it.slot])S.bag.push(S.eq[it.slot]);S.eq[it.slot]=it;save();sfx("equip");closeModal();render()};
+  const e=$("#it-eq");if(e)e.onclick=()=>{equipItem(it);closeModal();render()};
   const un=$("#it-un");if(un)un.onclick=()=>{if(S.bag.length>=30)return;S.eq[it.slot]=null;S.bag.push(it);save();closeModal();render()};
   const se=$("#it-sell");if(se)se.onclick=()=>{
     const doSell=()=>{S.gold+=sellVal(it);if(where==="eq")S.eq[it.slot]=null;else S.bag=S.bag.filter(i=>i!==it);save();sfx("coin");closeModal();render()};
@@ -882,16 +1113,22 @@ function itemModal(it,where){
     else doSell()};
   const sm=$("#it-smith");if(sm)sm.onclick=()=>doSmith(it,()=>{itemModal(it,where);render()});
 }
+function bertaLine(){
+  if(!S._bl||S._blm!==S.mood){S._blm=S.mood;const m=S.mood||"hi";let pool=BERTA[m]||BERTA.hi;
+    if(m==="hi"&&S.traits.includes("unlucky")&&Math.random()<.3)pool=BERTA.unlucky;S._bl=pick(pool)}
+  return S._bl;
+}
 function rTav(){
-  if(!S.quests)newQuests();
+  if(!S.quests||!S.quests[0].story)newQuests();
   const pw=power(playerDef());
   $("#tav").innerHTML=`
   ${S.wheel!==today()?`<button class="card" id="t-wheel" style="border-color:#E8B85C"><div class="ic">🎡</div><div class="tx"><b>Glücksrad</b><span>Dein Gratis-Drehen für heute wartet!</span></div><b style="color:var(--gold2)">›</b></button>`:""}
-  <p class="muted" style="font-size:.85rem;margin:2px 2px 10px">Der Wirt hat Aufträge für dich. Stärkere Gegner bringen mehr Gold, Erfahrung und Beute.</p>
+  <div class="berta"><div class="bav">👩‍🍳</div><div><div class="qgiver">Wirtin Berta</div><span class="say">${esc(bertaLine())}</span></div></div>
+  ${(S.streak||0)>=2?`<div class="streak">🔥 ${S.streak} Siege in Folge – Gold-Bonus +${Math.min(50,(S.streak)*5)} % beim nächsten Sieg</div>`:""}
   ${S.quests.map((q,i)=>{const D=DIFF[q.d],en=questEnemy(q),ep=power(en),r=ep/pw;
     const risk=r<.75?["sicher","#4ADE80"]:r<1?["machbar","#60A5FA"]:r<1.25?["riskant","#FB923C"]:["gefährlich","#FF4D6D"];
     return `<button class="card" data-q="${i}"><div class="ic">${MONS[q.m][1]}</div><div class="tx">
-      <span class="diff" style="background:${D.c}22;color:${D.c}">${D.n}</span><b>${esc(q.t)}</b><span>${q.place} · Stufe ${q.L} · Kampfkraft ${fmtN(ep)} <b style="display:inline;color:${risk[1]}">(${risk[0]})</b></span>
+      <span class="diff" style="background:${D.c}22;color:${D.c}">${D.n}</span>${q.story?`<div class="qgiver">${GIVERS[q.g][0]} ${GIVERS[q.g][1]}</div><div class="qstory">„${esc(q.story)}“</div>`:""}<b>${esc(q.t)}</b><span>${q.place} · Stufe ${q.L} · Kampfkraft ${fmtN(ep)} <b style="display:inline;color:${risk[1]}">(${risk[0]})</b></span>
       <div class="rw"><span style="color:var(--gold2)">🪙 ~${fmtN(goldBase(q.L)*D.g)}</span><span style="color:#B9B0FF">✦ ${fmtN(xpBase(q.L)*D.x)} EP</span><span style="color:${D.minR?"var(--r2)":"#ccc"}">🎁 ${Math.round(D.loot*100)} %</span></div></div></button>`}).join("")}
   <button class="btn alt" id="t-new">🔄 Andere Aufträge · ${fmtN(Math.round(5+S.lvl*3))} 🪙</button>
   <div class="panel" style="margin-top:12px"><div class="ptitle"><h3>Deine Bilanz</h3></div>
@@ -946,13 +1183,18 @@ function rShop(){
   document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>itemModal(S.eq[b.dataset.sm],"eq"));
   $("#sh-new").onclick=()=>{const c=rerollCost();if(S.gold<c)return toast("Nicht genug Gold");S.gold-=c;newShop();save();render()};
 }
-function codexModal(){
-  const n=UNIQ.filter(u=>codex[u.k]).length;
-  openModal(`<h2>📖 Sammlung der Unikate</h2><p class="c">${n} von ${UNIQ.length} gefunden. Die Sammlung bleibt auch in einem neuen Leben erhalten.</p>
+function codexModal(tab){
+  tab=tab||"chron";const n=UNIQ.filter(u=>codex[u.k]).length,ch=S.chron||[];
+  openModal(`<h2>📖 Dein Buch</h2>
+    <div class="tabs2"><button class="${tab==="chron"?"on":""}" data-tb="chron">📜 Chronik</button><button class="${tab==="uniq"?"on":""}" data-tb="uniq">💎 Unikate ${n}/${UNIQ.length}</button></div>
+    ${tab==="chron"?`<p class="c" style="font-size:.85rem">Die Geschichte von ${esc(S.name)} – jeder große Moment wird hier festgehalten.</p>
+      ${ch.length?ch.map(c=>`<div class="chron"><div class="ce">${c.e}</div><div>${esc(c.t)}<small>${c.d}</small></div></div>`).join(""):`<p class="c">Noch leer. Zieh los und schreib Geschichte!</p>`}`
+    :`<p class="c">Die Sammlung bleibt auch in einem neuen Leben erhalten.</p>
     <div class="bag" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${UNIQ.map(u=>codex[u.k]?`<button data-cx="${u.k}" style="text-align:center"><div class="tile rc5 r5">${u.e}</div><div class="rt5" style="font-size:.66rem;margin-top:3px;font-weight:700">${u.n}</div></button>`
-      :`<div style="text-align:center"><div class="tile empty">❔</div><div class="muted" style="font-size:.66rem;margin-top:3px">${SLOTS[u.s].n}</div></div>`).join("")}</div>
-    <button class="btn alt" id="cx-x">Schließen</button>`);
+      :`<div style="text-align:center"><div class="tile empty">❔</div><div class="muted" style="font-size:.66rem;margin-top:3px">${SLOTS[u.s].n}</div></div>`).join("")}</div>`}
+    <button class="btn alt" id="cx-x" style="margin-top:12px">Schließen</button>`);
   $("#cx-x").onclick=closeModal;
+  document.querySelectorAll("[data-tb]").forEach(b=>b.onclick=()=>codexModal(b.dataset.tb));
   document.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{const u=UNIQ.find(x=>x.k===b.dataset.cx);toast(`${u.e} ${u.n}: „${u.d}“`)});
 }
 function settings(){
@@ -1037,8 +1279,12 @@ function finishCreate(){
     eq:{},bag:[],quests:null,shop:null,shopN:0,arena:100,arenaSeed:(Math.random()*1e9)|0,tower:1,wheel:"",stats:{fights:0,wins:0,goldTotal:0}};
   SK.forEach(s=>S.eq[s]=null);
   // Startausrüstung: ein gewöhnliches Teil pro Platz; Adlige bekommen seltene
+  SRC=F.O.t>=3?"Erbstück der Familie":"Elternhaus";
   SK.forEach(sl=>S.eq[sl]=genItem(1,F.O.t>=3?2:0,sl));
+  chron(F.O.e,`${S.name} wird als ${F.O.n} geboren. ${FATE_TXT[F.stars]}.`);
+  S.traits.forEach(k=>chron(TRAITS[k].e,`${TRAITS[k].g?"Gesegnet":"Gestraft"} mit: ${TRAITS[k].n}.`));
   if(F.O.k==="royal")S.eq.ring=genItem(1,3,"ring");
+  SRC="Unterwegs";
   newQuests();S.quests[0].d=0;S.quests[0].L=1;newShop();save();show("hero");sfx("lvl");
   setTimeout(help,350);
 }
@@ -1053,22 +1299,26 @@ let ac=null;
 function tone(f1,f2,dur,type,vol,dl){const t=ac.currentTime+(dl||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";
   o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}
 function sfx(k){if(!SET.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+  if(k.startsWith("rise")){const i=+k.slice(4),f=330*Math.pow(1.26,i);tone(f,f*1.5,.16+i*.05,"triangle",.05+i*.012);if(i>=3)tone(f*2,f*3,.25,"sine",.03,.05);return}
   ({hit:()=>tone(160,70,.12,"square",.05),crit:()=>{tone(220,60,.2,"sawtooth",.08);tone(900,300,.1,"square",.03)},miss:()=>tone(600,900,.08,"sine",.04),
     coin:()=>{tone(988,988,.05,"square",.035);tone(1319,1319,.1,"square",.035,.05)},tick:()=>tone(700,700,.03,"square",.02),equip:()=>tone(500,250,.1,"triangle",.07),
     lvl:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.14,"triangle",.07,i*.08)),win:()=>[392,523,659,784].forEach((f,i)=>tone(f,f,.18,"triangle",.08,i*.1)),
     lose:()=>tone(300,80,.7,"sawtooth",.06),legend:()=>[784,988,1175,1568,1976].forEach((f,i)=>tone(f,f,.22,"sine",.07,i*.09)),
     smith:()=>{tone(1200,800,.08,"square",.05);tone(1500,1500,.2,"triangle",.06,.1)},fail:()=>tone(200,60,.4,"sawtooth",.07),
+    pop:()=>{tone(400,900,.12,"sine",.08);tone(1200,1600,.08,"triangle",.03,.06)},
+    fanfare:()=>{[523,659,784,1047,1319,1568].forEach((f,i)=>{tone(f,f,.3,"triangle",.06,i*.09);tone(f/2,f/2,.3,"sine",.04,i*.09)});tone(2093,2093,.9,"sine",.04,.6)},
+    heart:()=>{tone(70,50,.12,"sine",.2);tone(70,50,.12,"sine",.16,.18)},
     spin:()=>{for(let i=0;i<22;i++)tone(800,800,.02,"square",.02,i*i*.009)}}[k]||(()=>{}))()}catch(e){}}
 function vib(p){if(SET.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{show(t.dataset.s);sfx("tick")});
-$("#b-wheel").onclick=wheelModal;$("#b-codex").onclick=codexModal;$("#b-set").onclick=settings;
+$("#b-wheel").onclick=wheelModal;$("#b-codex").onclick=()=>codexModal();$("#b-set").onclick=settings;
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
 
 /* Start */
 if(S&&S.done){show("hero")}else startCreate();
 if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.__gr={get S(){return S},set S(v){S=v},playerDef,enemyDef,power,simulate,genItem,rollRar,unit,questEnemy,towerBoss,arenaOpp,save,render,show,goldBase,xpBase,xpNeed,attrCost,DIFF,addXp};
+window.__gr={get S(){return S},set S(v){S=v},playerDef,enemyDef,power,simulate,genItem,rollRar,unit,questEnemy,towerBoss,arenaOpp,save,render,show,goldBase,xpBase,xpNeed,attrCost,DIFF,addXp,reward,celebrate};
 }
 </script>
 </body></html>

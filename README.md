@@ -118,8 +118,21 @@ Auto-Kampf-Rollenspiel für zwischendurch, komplett offline (eigene PWA, keine e
 - 8 Ausrüstungsplätze, 6 Seltenheiten: Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär (mit Spezialeffekt) und **Einzigartig** –
   18 Unikate mit eigenen Effekten (z. B. Phönixmantel, Ring der Zwillinge, Fortunas Würfel), jedes nur einmal. Glück und Fundglück erhöhen die Chancen.
 - Die **Sammlung** der gefundenen Unikate bleibt auch bei „Neues Leben beginnen“ erhalten.
+## Herz & Seele
+- **Truhen statt Listen:** Beute kommt in Truhen, die man antippt. Das Leuchten klettert durch die Seltenheitsfarben, bevor sie aufspringt.
+  Epische und bessere Funde bekommen eine eigene Feier (Strahlen, Funken, Fanfare). Ein Stufenaufstieg wird ebenfalls gefeiert.
+- **Die Heldin / der Held spricht:** Sprüche zu Kampfbeginn, bei wenig Leben, nach Sieg oder Niederlage und beim Fund guter Gegenstände,
+  passend zu Klasse, Herkunft und Eigenschaften. Gegner sticheln zurück, in Sprechblasen im Kampf.
+- **Spannung im Kampf:** Herzschlag und rote Vignette bei wenig Leben, Bildschirmwackeln bei Krits, Zeitlupe vor dem letzten Treffer.
+- **Auftraggeber mit Geschichten:** Jeder Auftrag hat eine Person mit einem Anliegen, die sich nach dem Sieg bedankt.
+  **Wirtin Berta** in der Taverne kommentiert Siege, Niederlagen, Serien und Pechsträhnen.
+- **Siegesserien:** jeder weitere Sieg in Folge bringt +5 % Gold (bis +50 %).
+- **Gegenstände mit Geschichte:** Legendäre Gegenstände tragen eigene Namen und eine Legende. Jeder Gegenstand merkt sich Fundort und Datum
+  und zählt die gemeinsamen Siege; mit der Zeit steigt er auf (Erprobt → Bewährt → Veteran → Legende, je +3 % Werte).
+- **Dein Buch:** eine Chronik der großen Momente (Geburt, legendäre Funde, Ränge, Turm-Etagen, Meilensteine) und die Unikat-Sammlung.
+
 - Gespeichert wird im Browser (localStorage `gr-save-v1`, Sammlung `gr-codex-v1`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (`gluecksritter-v1`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v2`) erhöhen.
 In der Browser-Konsole steht `window.__gr` für Tests bereit (Werte, Kampfsimulation, Gegenstände erzeugen).
