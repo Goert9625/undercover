@@ -115,7 +115,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 
 ## Hangar
 - Schiffe aus dem Baukasten: 10 Rümpfe, 9 Flügelformen, 5 Cockpits, 5 Triebwerke, 6 Muster und Farben für Rumpf, Akzente, Flamme und Cockpitglas – rund 56,7 Millionen Kombinationen.
-- Erreichbar über „Schiff anpassen“ oder durch Tippen auf das Schiff im Schicksal-Bildschirm. Das Schiff wird gespeichert.
+- Erreichbar über den **Hangar** im Hauptmenü (mit Schiffsvorschau), über „Schiff anpassen“ oder durch Tippen auf das Schiff im Schicksal-Bildschirm. Das Schiff wird gespeichert.
 - Auch feindliche Alien-Jäger, Kopfgeldjäger und das Piraten-Flaggschiff werden aus dem Baukasten gebaut.
 - Im Hangar gewählte Teile sind Grundausstattung ohne Werte. Im Flug findet man im Laden und in Lootboxen **Bauteile** (Rumpf, Flügel, Cockpit, Triebwerk) in vier Stufen
   mit Werten, z. B. Flügel für mehr Antrieb oder Ausweichen. Eingebaut verändern sie das Aussehen des Schiffs; Lootbox-Bauteile kann man auch verschrotten.
@@ -133,6 +133,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Gegner:** Späherdrohnen, Alien-Jäger, Tentakelaliens, Meteore, Kometen, Kampfsatelliten, Rammer, Kristallasteroiden, Raumminen, Kopfgeldjäger, Psi-Kreuzer,
   Panzerkreuzer, Reparatursatelliten und Phantomschiffe. Ab Welle 3 ein goldenes Elite-Schiff mit Lootbox.
 - **Fundstücke:** Im All treiben Lootboxen (werden nach der Welle geöffnet) und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen.
+- **Gegner kommen nach und nach:** Welle 1 nur Späherdrohnen und Alien-Jäger, jede Welle bringt 1–4 neue Typen (werden zu Wellenbeginn angezeigt); höhere Gefahrenstufen ziehen neue Typen vor.
 - **6 Wellen:** Welle 6 ist ein **Boss** (Alien-Mutterschiff, Piraten-Flaggschiff, Kristallkoloss oder Weltraumkrake).
 - **Zwischen den Wellen:** Bergungs-Credits, Stufenaufstiege, Lootboxen und der **Laden** beim Schrotthändler (4 Angebote, neu würfeln, sperren, verschmelzen, verkaufen).
 - 15 Werte und 50 Gegenstände mit Weltraum-Namen, darunter 10 **Einzigartige** (Phönixkern, Zwillingskanonen, Schiffskatze, Quantenwürfel …).
@@ -143,5 +144,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; ein laufender Flug zwischen den Wellen in `gr2-run`).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v9`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v10`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

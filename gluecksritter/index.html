@@ -341,15 +341,15 @@ const EN={
   bat:{n:"Alien-Jäger",e:"👽",hp:3,spd:135,dmg:1,r:15,ai:"zig",w0:1,wt:7,ship:"alien"},
   alien:{n:"Tentakelalien",e:"👾",hp:7,spd:88,dmg:2,r:19,ai:"chase",w0:2,wt:5},
   snail:{n:"Meteor",e:"☄️",hp:11,spd:48,dmg:2,r:21,ai:"chase",w0:2,wt:5,gold:2},
-  comet:{n:"Komet",e:"☄️",hp:6,spd:100,dmg:3,r:15,ai:"comet",w0:2,wt:3,gold:1},
-  gob:{n:"Kampfsatellit",e:"🛰️",hp:6,spd:80,dmg:2,r:18,ai:"shoot",w0:2,wt:5,proj:{c:"#F87171",spd:240,cd:2.6}},
-  boar:{n:"Rammer",e:"🔺",hp:13,spd:70,dmg:3,r:22,ai:"charge",w0:3,wt:5,gold:2},
-  spider:{n:"Kristallasteroid",e:"💎",hp:10,spd:85,dmg:2,r:20,ai:"chase",w0:3,wt:4,split:"mini"},
+  comet:{n:"Komet",e:"☄️",hp:6,spd:100,dmg:3,r:15,ai:"comet",w0:3,wt:3,gold:1},
+  gob:{n:"Kampfsatellit",e:"🛰️",hp:6,spd:80,dmg:2,r:18,ai:"shoot",w0:3,wt:5,proj:{c:"#F87171",spd:240,cd:2.6}},
+  boar:{n:"Rammer",e:"🔺",hp:13,spd:70,dmg:3,r:22,ai:"charge",w0:4,wt:5,gold:2},
+  spider:{n:"Kristallasteroid",e:"💎",hp:10,spd:85,dmg:2,r:20,ai:"chase",w0:4,wt:4,split:"mini"},
   mini:{n:"Kristallsplitter",e:"🔹",hp:2,spd:150,dmg:1,r:11,ai:"chase",gold:0},
-  pump:{n:"Raummine",e:"💣",hp:7,spd:110,dmg:5,r:19,ai:"bomb",w0:4,wt:4},
-  wolf:{n:"Kopfgeldjäger",e:"🚀",hp:9,spd:165,dmg:2,r:19,ai:"chase",w0:4,wt:5,ship:"pirate"},
+  pump:{n:"Raummine",e:"💣",hp:7,spd:110,dmg:5,r:19,ai:"bomb",w0:5,wt:4},
+  wolf:{n:"Kopfgeldjäger",e:"🚀",hp:9,spd:165,dmg:2,r:19,ai:"chase",w0:5,wt:5,ship:"pirate"},
   witch:{n:"Psi-Kreuzer",e:"👁️",hp:14,spd:70,dmg:3,r:20,ai:"shoot",w0:5,wt:3,proj:{c:"#C084FC",spd:180,cd:2.3,home:1},gold:2},
-  troll:{n:"Panzerkreuzer",e:"🚢",hp:45,spd:52,dmg:4,r:32,ai:"chase",w0:5,wt:2,gold:5},
+  troll:{n:"Panzerkreuzer",e:"🚢",hp:45,spd:52,dmg:4,r:32,ai:"chase",w0:6,wt:2,gold:5},
   wisp:{n:"Reparatursatellit",e:"🛰️",hp:8,spd:85,dmg:1,r:16,ai:"heal",w0:5,wt:2,gold:2},
   ghost:{n:"Phantomschiff",e:"👻",hp:9,spd:95,dmg:2,r:19,ai:"zig",w0:6,wt:3},
 };
@@ -430,12 +430,13 @@ function rMenu(){
       <div><b style="font-size:1.3rem">${META.wins}</b><div class="muted" style="font-size:.72rem">🏆 Siege</div></div>
       <div><b style="font-size:1.3rem">${META.runs.length}</b><div class="muted" style="font-size:.72rem">🚀 Flüge</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">${fmt(META.bank||0)}</b><div class="muted" style="font-size:.72rem">${CRI} Konto</div></div></div>
       ${nextW?`<p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Nächste Startwaffe: ${WP[nextW[0]].e} ${WP[nextW[0]].n} bei ${nextW[1]} Ruhm</p>`:""}</div>
+    <button class="panel" id="m-hangar" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><canvas id="m-ship" style="width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2A3554,#0B0E1A)"></canvas><div><b style="font-size:1.02rem">🛠️ Hangar</b><div class="muted" style="font-size:.78rem;margin-top:2px">Baue und lackiere dein Schiff – Rumpf, Flügel, Cockpit, Triebwerk, Muster und Farben.</div></div></button>
     <div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>`;
   const c=$("#m-cont");if(c)c.onclick=()=>{R=saved;R.st=calcStats();enterGame();openBetween(true)};
   $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask("Dein laufender Flug geht dabei verloren. Neu starten?",go,null,"🚀 Neu starten");else go()};
   document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{META.dsel=+b.dataset.d;saveMeta();rMenu();sfx("tick")});
-  $("#m-grave").onclick=graveModal;$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
+  $("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
   if(META.last===null&&!META.helped){META.helped=1;saveMeta();help()}
 }
 function graveModal(){
@@ -507,19 +508,20 @@ const tcls=g=>g===1?"good":g===2?"mix":"bad";
 function drawPortrait(){const c=$("#f-por");if(!c||!F||!F.look)return;const d=Math.min(2,devicePixelRatio||1),S=84;if(c.width!==S*d){c.width=c.height=S*d}
   const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);
   g.save();g.translate(S/2,S/2+4);g.scale(1.3,1.3);drawHero(g,0,0,{look:F.look,ang:-Math.PI/2,t,move:1});g.restore();drawHangarCv()}
-function drawHangarCv(){const c=$("#hg-cv");if(!c||!F)return;const d=Math.min(2,devicePixelRatio||1),S=150;if(c.width!==S*d){c.width=c.height=S*d}
-  const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2-4);g.scale(1.85,1.85);drawHero(g,0,0,{look:F.look,ang:-Math.PI/2+Math.sin(t*1.3)*.12,t,move:1});g.restore()}
-function hangar(keep){const L=F.look,sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N/1e6).toLocaleString("de-DE",{maximumFractionDigits:1});
+const myShip=()=>{if(!META.ship||typeof META.ship.h!=="number"){META.ship=randLook();saveMeta()}if(F)F.look=META.ship;return META.ship};
+function drawHangarCv(id,S0){const c=$(id||"#hg-cv");if(!c)return;const d=Math.min(2,devicePixelRatio||1),S=c.id==="m-ship"?84:150;if(c.width!==S*d){c.width=c.height=S*d}
+  const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2-S*.025);g.scale(S/81,S/81);drawHero(g,0,0,{look:myShip(),ang:-Math.PI/2+Math.sin(t*1.3)*.12,t,move:1});g.restore()}
+function hangar(keep){const L=myShip(),sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N/1e6).toLocaleString("de-DE",{maximumFractionDigits:1});
   openOv(`<h2>🛠️ Hangar</h2><canvas id="hg-cv"></canvas><p class="fnote">Eines von ${mio} Mio. möglichen Schiffen. Hier wählst du Grundform und Farben – Bauteile mit Werten (schnellere Flügel, stärkere Triebwerke …) findest du im Flug.</p>
     <div class="panel">${SPARTS.map(([k,lab,arr])=>`<div class="hgr"><span>${lab}</span><button class="hgb" data-hp="${k}" data-d="-1">‹</button><b>${arr[L[k]].n}</b><button class="hgb" data-hp="${k}" data-d="1">›</button></div>`).join("")}</div>
     <div class="panel">${SCOLS.map(([k,lab,arr])=>`<div class="hgc"><span>${lab}</span><div>${arr.map((c,i)=>`<button class="sw ${L[k]===i?"on":""}" data-hc="${k}" data-i="${i}" style="background:${Array.isArray(c)?`linear-gradient(${c[0]},${c[1]})`:c}" aria-label="${lab} ${i+1}"></button>`).join("")}</div></div>`).join("")}</div>
     <div class="g2"><button class="btn alt" id="hg-rnd">🎲 Zufall</button><button class="btn" id="hg-ok">✔ Fertig</button></div>`);
   $("#sheet").scrollTop=sc;
-  const upd=()=>{META.ship=F.look;saveMeta();hangar(1);sfx("tick")};
+  const upd=()=>{saveMeta();hangar(1);sfx("tick")};
   document.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{const k=b.dataset.hp,n=SPARTS.find(x=>x[0]===k)[2].length;L[k]=(L[k]+ +b.dataset.d+n)%n;upd()});
   document.querySelectorAll("[data-hc]").forEach(b=>b.onclick=()=>{L[b.dataset.hc]=+b.dataset.i;upd()});
-  $("#hg-rnd").onclick=()=>{F.look=randLook();META.ship=F.look;saveMeta();hangar(1);sfx("tick")};
-  $("#hg-ok").onclick=()=>{closeOv();rFate(false)};drawHangarCv();
+  $("#hg-rnd").onclick=()=>{META.ship=randLook();myShip();saveMeta();hangar(1);sfx("tick")};
+  $("#hg-ok").onclick=()=>{closeOv();if($("#s-fate").classList.contains("on")&&F)rFate(false);else rMenu()};drawHangarCv();
 }
 function rFate(anim){
   const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
@@ -735,7 +737,7 @@ function startWave(n){
   R.st=calcStats();R.hp=R.st.hp;thornsOn=hasFx("thorns");{const ti=clsTitle();if(n>1&&ti!==R.title)setTimeout(()=>{if(state==="play")banner(`🧬 ${ti}<small>Deine Klasse hat sich entwickelt</small>`,1900)},1600);R.title=ti}waveT=WAVES[n-1]||0;spT=.6;stormT=1.5;state="play";R.weapons.forEach(w=>{w.cd=rnd(0,.4);w.an=0;w.ang=0});
   $("#bossbar").style.display="none";
   if(n===NW){const b=BOSSES[(R.danger+R.name.length)%BOSSES.length];banner(`${b.e} ${b.n}<small>Besiege den Boss!</small>`,2200);sfx("boss");R.bossT=1.6;setTimeout(()=>say("boss"),400)}
-  else{banner(`Welle ${n}<small>${n===1?"Überlebe "+waveT+" Sekunden!":DANGER[R.danger]}</small>`,1400);sfx("wave");if(n===1)setTimeout(()=>say("start"),500)}
+  else{const nw=Object.values(EN).filter(d=>d.w0&&d.w0-Math.floor(R.danger/3)===n||(n===1&&d.w0&&d.w0<=1+Math.floor(R.danger/3))).map(d=>d.n);banner(`Welle ${n}<small>${n===1?"Überlebe "+waveT+" Sekunden!":DANGER[R.danger]}${nw.length?`<br><span style="color:#FCA5A5">${n===1?"Gegner":"Neu"}: ${nw.join(", ")}</span>`:""}</small>`,n===1?1800:2000);sfx("wave");if(n===1)setTimeout(()=>say("start"),500)}
   updHud();
 }
 function pauseGame(){if(state!=="play")return;state="pause";
@@ -754,10 +756,10 @@ function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd
 function spawnBoss(b){const hp=b.hp*(1+R.danger*.4);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:Hr.x,y:Hr.y-300,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(1+R.danger*.25)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if(b.k==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120)}
 function spawnGroup(){
-  const w=R.wave,dg=R.danger,pool=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=w+Math.floor(dg/2));
-  const n=Math.max(1,1+ri(1,1+Math.floor(w*.7)+Math.floor(dg*.6))-(w===NW?2:0));
+  const w=R.wave,dg=R.danger,pool=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=w+Math.floor(dg/3));
+  const n=w===1&&dg===0?ri(1,2):Math.max(1,1+ri(1,1+Math.floor(w*.7)+Math.floor(dg*.6))-(w===NW?2:0));
   const a0=rnd(0,6.283),d0=rnd(270,470),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
-  for(let i=0;i<n&&E.length+TG.length<140;i++){const k=wpick(pool,x=>EN[x].wt*(EN[x].w0>=w-1?1.4:1));TG.push({x:ax+rnd(-60,60),y:ay+rnd(-60,60),k,elite:0,t:.9})}
+  for(let i=0;i<n&&E.length+TG.length<140;i++){const k=wpick(pool,x=>EN[x].wt*(EN[x].w0===w?1.8:EN[x].w0>=w-1?1.3:1));TG.push({x:ax+rnd(-60,60),y:ay+rnd(-60,60),k,elite:0,t:.9})}
   if(w>=3&&w<NW&&!R.eliteDone&&waveT<WAVES[w-1]*.65){R.eliteDone=1;const k=pick(pool.filter(x=>x!=="pump"));TG.push({x:ax,y:ay,k,elite:1,t:1.2})}
 }
 function shootAt(e,tx,ty,spdM,off,pr){const p=pr||e.d.proj||{c:"#F472B6",spd:220};const a=Math.atan2(ty-e.y,tx-e.x)+(off||0),s=p.spd*(spdM||1);
@@ -838,7 +840,7 @@ function attack(w,i){
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   for(let i=0;i<T.fast;i++){if(state==="play"||state==="bossdead"||state==="clear"||state==="dead")update(dt*slowmo)}
-  if($("#game").classList.contains("on")){try{render()}catch(e){console.error(e)}}else if(F&&$("#s-fate").classList.contains("on"))drawPortrait();requestAnimationFrame(frame)}
+  if($("#game").classList.contains("on")){try{render()}catch(e){console.error(e)}}else{if(F&&$("#s-fate").classList.contains("on"))drawPortrait();else{drawHangarCv();drawHangarCv("#m-ship")}}requestAnimationFrame(frame)}
 function update(dt){
   readInput();const st=R.st,live=state==="play";
   if(state==="dead"){for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.t<f.life);return}
@@ -979,7 +981,7 @@ function render(){
   if(joy){cx.globalAlpha=.35;cx.strokeStyle="#fff";cx.lineWidth=3;cx.beginPath();cx.arc(joy.sx,joy.sy,50,0,7);cx.stroke();const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy),m=Math.min(l,50)/(l||1);
     cx.fillStyle="#fff";cx.beginPath();cx.arc(joy.sx+dx*m,joy.sy+dy*m,22,0,7);cx.fill();cx.globalAlpha=1}
   if(state==="play"&&R.hp<R.st.hp*.3){const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.7);g.addColorStop(0,"#0000");g.addColorStop(1,`rgba(200,30,58,${.35+.15*Math.sin(performance.now()/160)})`);cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
-  else if(state==="play"&&R.wave===1&&waveT>WAVES[0]-4&&!joy&&!T.inp){cx.globalAlpha=.5+.3*Math.sin(performance.now()/250);cx.fillStyle="#fff";cx.font="700 15px system-ui,sans-serif";cx.textAlign="center";cx.fillText("👆 Finger aufsetzen und ziehen, um zu laufen",CW/2,CH-40);cx.globalAlpha=1}
+  else if(state==="play"&&R.wave===1&&waveT>WAVES[0]-4&&!joy&&!T.inp){cx.globalAlpha=.5+.3*Math.sin(performance.now()/250);cx.fillStyle="#fff";cx.font="700 15px system-ui,sans-serif";cx.textAlign="center";cx.fillText("👆 Finger aufsetzen und ziehen, um zu fliegen",CW/2,CH-40);cx.globalAlpha=1}
 }
 
 /* =================== ZWISCHEN DEN WELLEN =================== */
