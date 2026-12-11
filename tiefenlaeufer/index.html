@@ -1,6 +1,7 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Tiefenläufer</title>
+<meta name="claude:search" content="Tiefenläufer ist ein Karten-Dungeon-Roguelike für das Handy: Man bewegt eine Heldenkarte auf einem 3×3-Feld, kämpft gegen Monster, sammelt Gold und wählt nach jeder Etage einen Segen. Dauerhafte Upgrades, Helden, Erfolge und ein Tageslauf sorgen für langfristigen Fortschritt. Dunkles, modernes Design mit Emoji-Karten, ähnlich wie Dungeon-Card-Spiele.">
 <meta name="description" content="Tiefenläufer – ein Karten-Dungeon für zwischendurch. Ein Schritt, eine Karte. Wie tief kommst du? Läuft komplett offline.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0A0D1A">
@@ -712,10 +713,10 @@ function show(s){
     if(!run)newRun(false);
     $("#board").innerHTML="";els.clear();
     requestAnimationFrame(()=>{layout();render();if(run.choice)offerPerks()});
-    if(history.state!=="game")history.pushState("game","");
+    try{if(history.state!=="game")history.pushState("game","")}catch(e){}
     if(!meta.tut)tutorial(0);
   }
-  else{if(history.state==="game")history.replaceState(null,"");refresh()}
+  else{try{if(history.state==="game")history.replaceState(null,"")}catch(e){}refresh()}
 }
 function refresh(){
   const g="🪙 "+meta.gold;["#h-gold","#u-gold","#he-gold"].forEach(s=>$(s).textContent=g);
@@ -832,7 +833,7 @@ $("#b-giveup").onclick=()=>{openModal(`<div class="big-e">🏳️</div><h2>Lauf 
   <div class="row2"><button class="btn alt" id="gu-no">Weiterspielen</button><button class="btn" id="gu-yes">Aufgeben</button></div>`);
   $("#gu-no").onclick=closeModal;$("#gu-yes").onclick=()=>{closeModal();show("game");run.hp=0;render();die()}};
 $("#b-set").onclick=settings;$("#g-help").onclick=help;
-$("#g-home").onclick=()=>{if(busy)return;history.state==="game"?history.back():show("home")};
+$("#g-home").onclick=()=>{if(busy)return;let st=null;try{st=history.state}catch(e){}st==="game"?history.back():show("home")};
 window.addEventListener("popstate",()=>{if(cur==="game"&&!busy){if($("#modal").classList.contains("on")&&!modalLocked)closeModal();show("home")}});
 window.addEventListener("keydown",e=>{if(cur!=="game")return;
   const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
