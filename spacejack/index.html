@@ -459,7 +459,7 @@ function bertaLine(){const l=META.last;return l===null?pick(BERTA.first):Math.ra
 function rMenu(){
   const saved=loadRun(),nextW=START_W.find(x=>x[1]>META.fame);
   $("#menu").innerHTML=`
-    <div style="text-align:center;margin-top:6px"><div style="font-size:54px;line-height:1">🚀</div><h1>Space Jack</h1>
+    <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 6px;box-shadow:0 6px 22px #0009"><h1>Space Jack</h1>
       <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
     ${saved?`<button class="btn" id="m-cont">▶ Weiterspielen: ${esc(saved.name)}<small>${esc(saved.save&&saved.save.n||"Heimatstation")} · Rekord Level ${saved.maxL||1} · ${esc(saved.title||"Rekrut")}</small></button>`:""}
