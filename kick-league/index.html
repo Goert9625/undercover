@@ -131,6 +131,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
   animation:gPop .55s cubic-bezier(.2,1.6,.35,1) both}
 @keyframes gPop{0%{transform:scale(.1) rotate(-12deg);opacity:0}60%{transform:scale(1.14) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 </style>
+<script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head>
 <body>
 
@@ -165,7 +169,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
       <button class="btn" onclick="showTraining()" style="background:rgba(80,200,255,.08);border:1px solid rgba(80,200,255,.35);color:#7fd8ff;font-size:1em;padding:14px;letter-spacing:2px">
         🎯 TRAINING
       </button>
-      <button class="btn" onclick="location.href='../'" style="background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:.85em;padding:9px;letter-spacing:2px;order:99">
+      <button class="btn" onclick="location.href=window.SPIELE_HOME||'../'" style="background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.6);font-size:.85em;padding:9px;letter-spacing:2px;order:99">
         🎮 ALLE SPIELE
       </button>
 

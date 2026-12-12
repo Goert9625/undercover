@@ -155,6 +155,10 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 .spark{position:absolute;width:8px;height:8px;border-radius:2px;animation:spark 1.4s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
 </style>
+<script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head>
 <body>
 
@@ -476,7 +480,7 @@ function rMenu(){
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>`;
   const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
   $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask("Dein laufender Flug geht dabei verloren. Neu starten?",go,null,"🚀 Neu starten");else go()};
-  $("#m-all").onclick=()=>{location.href="../"};$("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
+  $("#m-all").onclick=()=>{location.href=window.SPIELE_HOME||"../"};$("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
   if(META.last===null&&!META.helped){META.helped=1;saveMeta();help()}
 }
 function graveModal(){
@@ -782,7 +786,7 @@ function banner(h,ms){const b=$("#banner");b.innerHTML=h;b.classList.add("on");c
 function say(kind){const o=LINES.o[R.origin.k]&&LINES.o[R.origin.k][kind]||[],t=R.traits.map(k=>LINES.t[k]&&LINES.t[k][kind]).filter(Boolean).flat();
   const pool=[...(LINES[kind]||[]),...o,...o,...t,...t];if(!pool.length)return;Hr.say=pick(pool);Hr.sayT=2.2}
 function pauseGame(){if(state!=="play")return;state="pause";rPause()}
-function quitGame(all){closeOv();netClose(1);state="menu";R=null;E=[];P=[];Q=[];C=[];TG=[];if(all){location.href="../";return}show("s-menu");rMenu()}
+function quitGame(all){closeOv();netClose(1);state="menu";R=null;E=[];P=[];Q=[];C=[];TG=[];if(all){location.href=window.SPIELE_HOME||"../";return}show("s-menu");rMenu()}
 function rPause(){
   openOv(`<h2>⏸ Pause</h2>${resPanel()}<div class="panel">${statMini()}</div>${invHTML()}<div class="g2"><button class="btn alt" id="p-map">🗺️ Sternenkarte</button><button class="btn alt" id="p-paint">🎨 Lackieren</button></div><button class="btn alt" id="p-mp">👥 Mehrspieler${NET.on?` · ${netN()} Piloten`:""}</button><button class="btn" id="p-go">▶ Weiter</button><div class="g2"><button class="btn red" id="p-quit">🏠 Hauptmenü</button><button class="btn red" id="p-all">🎮 Spiel beenden</button></div>`);
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws,1));

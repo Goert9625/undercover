@@ -17,6 +17,10 @@
 #exitHint{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#16202B;color:#fff;padding:10px 16px;border-radius:999px;font:600 14px system-ui,sans-serif;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 #exitHint.on{opacity:.95}
 [hidden]{display:none!important}</style>
+<script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -198,7 +202,7 @@ const RAW = {
 "Urlaub & Sommer":"Sonnencreme|Sonnenbrille;Liegestuhl|Strandtuch;Wohnmobil|Wohnwagen;Reisepass|Personalausweis;Strandbar|Beachclub;Luftmatratze|Schwimmring;Sonnenbrand|Mückenstich;Postkarte|Urlaubsfoto;All-inclusive|Halbpension;Animateur|Reiseleiter;Stau|Baustelle;Campingplatz|Ferienwohnung;Schnorcheln|Stand-up-Paddling;Wassermelone|Honigmelone;Sonnenschirm|Strandmuschel;Souvenir|Mitbringsel;Sangria|Aperol Spritz;Inselhopping|Rundreise;Freibad|Badesee;Eiskaffee|Eisschokolade"
 };
 const PACKS=["Kinder","Weihnachten & Winter","Party & Feiern","Fußball","Urlaub & Sommer"];
-const APP_VERSION = 25; // mit der Nummer in sw.js gemeinsam erhöhen
+const APP_VERSION = 27; // mit der Nummer in sw.js gemeinsam erhöhen
 const OWN = "Eigene Wörter";
 const CATS = Object.keys(RAW).concat(OWN);
 let PAIRS = [];
@@ -1145,7 +1149,7 @@ function bind(){
   on("#bno","click",()=>{S.bPending=null;S.bMsg="";render();});
   on("#byes","click",restoreBackup);
   // Design
-  on("#allgames","click",()=>{location.href="../";});
+  on("#allgames","click",()=>{location.href=window.SPIELE_HOME||"../";});
   on("#theme","click",()=>{theme=isDark()?"light":"dark";store.set("theme",theme);applyTheme();render();});
   // Gruppen
   on("[data-grp]","click",e=>{S.gid=e.currentTarget.dataset.grp;S.grpEdit=null;S.grpMsg="";S.addMsg="";S.undercover=Math.min(S.undercover,maxImp(actP().length));save();render();});

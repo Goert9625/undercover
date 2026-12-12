@@ -28,6 +28,10 @@
 .th .acts{display:flex;justify-content:space-between;gap:4px}
 .th .acts button{min-height:30px;padding:2px 8px;font-size:.85rem}
 </style>
+<script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>

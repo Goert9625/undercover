@@ -109,6 +109,10 @@ input[type=range]{width:100%;accent-color:var(--accent);height:34px}
 .aires label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px;font-weight:600}
 .aires input{width:20px;height:20px;accent-color:var(--accent)}
 </style>
+<script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head><body>
 <div id="app"></div>
 <div class="toast" id="toast"></div>

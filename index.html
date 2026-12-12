@@ -33,7 +33,11 @@ a.app b{display:block;font-size:1.08em}
 a.app span{opacity:.65;font-size:.85em}
 .hint{width:min(420px,100%);font-size:.82em;opacity:.7;margin-top:10px}
 .hint b{opacity:1}
-</style></head><body>
+</style><script>/* Vollbild auf dem Handy und Weg zurück zur Spiele-Übersicht */(function(){var h=location.hostname;window.SPIELE_HOME=/(^|\.)github\.io$|^localhost$|^127\./.test(h)?"../":"https://goert9625.github.io/undercover/";
+document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href="../"]');if(a&&window.SPIELE_HOME!=="../"){e.preventDefault();location.href=window.SPIELE_HOME}},true);
+var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
+var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
+</head><body>
 <h1>Spiele</h1>
 <p class="sub">Jedes Spiel ist eine eigene App.<br>Antippen, dann zum Home-Bildschirm hinzufügen.</p>
 <a class="app" href="undercover/"><img src="undercover/icons/icon-192.png" alt=""><div><b>Undercover</b><span>Partyspiel zum Weitergeben</span></div></a>
