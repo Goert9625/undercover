@@ -82,9 +82,18 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - In der Pause oder an einer Station: **👥 Mehrspieler**. Einer eröffnet einen Raum und bekommt einen **6-stelligen Code** (teilbar per „📤 Code teilen“), bis zu 3 weitere Piloten treten mit dem Code bei.
 - Gäste fliegen im Universum des Hosts: Alle sehen sich gegenseitig (mit Name und Hüllenbalken, auch auf Mini- und Sternenkarte), kämpfen gegen dieselben Gegner, und **jeder bekommt die Beute** eines Abschusses.
 - Stationen, Missionen, Piratenlager und Planeten werden geteilt: Gemeinsam befreite oder geplünderte Stationen gelten für alle; Lager-Beute bekommt jeder, der beim Angriff in der Nähe ist.
-- **Sternenkarte:** lässt sich mit dem Finger verschieben, mit zwei Fingern, Mausrad oder ＋/− zoomen; ⌖ springt zurück zum eigenen Schiff.
 - **Schenken:** Im Mehrspieler-Fenster kann man Mitspielern je Klick 5 Rohstoffe oder 50 Credits schicken.
 - Der Host berechnet Gegner und Welt (Peer-to-Peer über PeerJS, wie Kick League); dockt er an, läuft das Spiel für die Gäste weiter. Gäste behalten Schiff, Rohstoffe und Beute; gespeichert wird immer der eigene Spielstand. Nach dem Trennen geht es zurück ins eigene Universum.
+
+## Welt-Fortschritt
+- **Sternenkarte:** lässt sich mit dem Finger verschieben, mit zwei Fingern, Mausrad oder ＋/− zoomen; ⌖ springt zurück zum eigenen Schiff.
+- **Gesäuberte Sektoren:** Jeder Abschuss in einem Sektor zählt (Bedarf: 16 + 3 × Level). Der Fortschritt steht oben neben dem Level („40 % gesäubert“). Ist ein Sektor gesäubert, wird das dauerhaft gespeichert: Dort tauchen nur noch selten Gegner auf, auf der Karte ist er grün mit ✓ markiert. Asteroiden zum Abbauen gibt es weiterhin.
+- **Lootboxen sind selten:** Elite-Gegner lassen nur in 30 % der Fälle eine fallen, Bosse eine, geplünderte Lager höchstens eine; im All treibt nur noch alle 40–65 Sekunden etwas (meist Kartenfragmente).
+- **Langsameres Leveln:** Erfahrung für Stufe n+1: 12 + 10·n + 0,8·n²; Credits geben 20 % weniger Erfahrung.
+- **Rohstoffe haben feste Aufgaben** (in der Werft unter „Wofür brauche ich was?“ erklärt):
+  Erz → Hülle, Panzerung, Nanoreparatur, Passagierdeck, Reparatur · Kristall → Waffenschaden, Zielcomputer, Sensoren, Waffen-Aufrüstung ·
+  Plasma → Triebwerk, Kühlsystem, Traktorstrahl · Alien-Tech → Waffen-Aufrüstung und jede Werft-Stufe ab 2 · Aliens → Stationen besetzen · Credits → Handel und Börse.
+- **Stationen mit Aliens an Bord besetzen:** Gesperrte Stationen kann man statt per Rettungsmission auch direkt mit Aliens aus dem Schiff übernehmen (Besiedlungskosten + 2). Auch geplünderte Piratenlager lassen sich mit Aliens besetzen und werden so zu Handelsposten und Speicherpunkten.
 
 ## Schicksal und Konto
 - Das **Schicksal** wird einmal zugeteilt und begleitet den Piloten auf jedem Flug: Name, **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben),
@@ -144,5 +153,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v8`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v9`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

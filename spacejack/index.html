@@ -801,9 +801,11 @@ function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
 function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*(.45+L*.13);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(.6+L*.1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if(b.k==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
+const clrNeed=(sx,sy)=>16+secLv(sx,sy)*3;
+const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
-function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"];
-  const nb=o=>Math.abs(o.x-Hr.x)<1500&&Math.abs(o.y-Hr.y)<1500;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=8+L*2)return;
+function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.12:Math.random()<cf*.7)return;
+  const nb=o=>Math.abs(o.x-Hr.x)<1500&&Math.abs(o.y-Hr.y)<1500;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((8+L*2)*(1-cf*.6)))return;
   const n=L===1?ri(1,2):ri(1,2+Math.floor(L*.35)),vr=viewR();
   for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(vr+60,vr+200),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
@@ -846,8 +848,10 @@ function dmgEnemy(e,d,crit,kx,ky){
   if(NET.cli){netHit(e,d,crit,kx,ky);return}
   if(e.hp<=0)killEnemy(e);
 }
+function secKill(e){const [a,b]=secOf(e.x,e.y);if(!a&&!b)return;const key=a+","+b,c=R.clr||(R.clr={}),need=clrNeed(a,b),was=c[key]||0;if(was>=need)return;c[key]=was+1;
+  if(c[key]>=need){const [ha,hb]=secOf(Hr.x,Hr.y);if(ha===a&&hb===b){banner(`✓ Sektor gesäubert<small>Hier tauchen jetzt kaum noch Gegner auf</small>`,2200);sfx("win");addFame(2)}else toast("✓ Ein Sektor wurde gesäubert")}}
 function killEnemy(e){
-  e.dead=1;R.kills++;sfx("kill");if(NET.host&&e.id)NET.ev.push(["k",e.id]);
+  e.dead=1;R.kills++;sfx("kill");if(NET.host&&e.id)NET.ev.push(["k",e.id]);if(!NET.cli&&e.d.ai!=="rock")secKill(e);
   const col=e.boss?"#D946EF":e.elite?"#FFD86B":pick(["#FDBA74","#FDE68A","#ffffffcc"]);FX.push({ring:1,x:e.x,y:e.y,rr:e.r*1.8,c:"#FDBA74",t:0,life:.3});for(let i=0;i<(e.boss?50:7);i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-180,180),vy:rnd(-180,180),c:col,t:0,life:.45,r:rnd(2,5)});
   let v=e.d.gold===undefined?1:e.d.gold;if(e.elite)v*=6;if(hasFx("greed"))v*=1.5;v=Math.floor(v)+(Math.random()<v%1?1:0);
   const n=Math.min(v,8);for(let i=0;i<n;i++){const vv=Math.floor(v/n)+(i<v%n?1:0);if(vv>0)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:vv,t:0})}
@@ -856,9 +860,9 @@ function killEnemy(e){
     if(e.elite||e.boss)C.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:e.boss?3+Math.floor(L/2):1,res:"tec",t:0});
     if(e.d.ai!=="rock"&&Math.random()<(e.boss?1:e.elite?.6:.03))C.push({x:e.x,y:e.y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,frag:1,field:1,t:0});
     if(e.k==="jail"&&e.mis)C.push({x:e.x,y:e.y,vx:0,vy:0,v:0,pod:e.mis,u:e.id,field:1,t:0})}
-  if(e.elite){R.chests++;addTxt(e.x,e.y-30,"📦 Lootbox!","#FFD86B",18);sfx("legend")}
+  if(e.elite&&Math.random()<.3){R.chests++;addTxt(e.x,e.y-30,"📦 Lootbox!","#FFD86B",18);sfx("legend")}
   if(e.d.split&&!NET.cli)for(let i=0;i<3;i++)spawnEnemy(e.d.split,e.x+rnd(-15,15),e.y+rnd(-15,15));
-  if(e.boss){boss=null;$("#bossbar").style.display="none";shake=.6;vib([80,40,160]);R.chests+=2;addFame(5);banner(`${e.d.e} besiegt!<small>+2 Lootboxen</small>`,1600);sfx("win")}
+  if(e.boss){boss=null;$("#bossbar").style.display="none";shake=.6;vib([80,40,160]);R.chests+=1;addFame(5);banner(`${e.d.e} besiegt!<small>+1 Lootbox</small>`,1600);sfx("win")}
 }
 const RDROP={bat:"pla",wolf:"pla",jail:"pla",gob:"pla",witch:"pla",wisp:"pla",ghost:"pla",alien:"pla",snail:"ore",comet:"ore",boar:"ore",troll:"ore",spider:"cry",mini:"cry",rat:"ore",pump:"ore"};
 function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,t:0,life:.8})}
@@ -968,11 +972,12 @@ function steer(o,tx,ty,maxA){const a=Math.atan2(ty-o.y,tx-o.x),s=Math.hypot(o.vx
 function pBlast(p,c){for(const o of E)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+o.r){dmgEnemy(o,p.dmg*(c?critM():1),c);if(p.slow)o.slow=1.6}FX.push({ring:1,x:p.x,y:p.y,rr:p.aoe,c:WCOL[p.k]||"#FB923C",t:0,life:.3});if(p.bomb)for(let i=0;i<10;i++)FX.push({p:1,x:p.x,y:p.y,vx:rnd(-220,220),vy:rnd(-220,220),c:pick([WCOL[p.k],"#FDE68A","#fff"]),t:0,life:.35,r:rnd(2,5)});sfx("boom")}
 function explode(e){e.dead=1;if(NET.host&&NET.conns.length)NET.ev.push(["x",nr(e.x),nr(e.y),e.dmg,e.d.n]);FX.push({ring:1,x:e.x,y:e.y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<14;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),c:"#FB923C",t:0,life:.4,r:rnd(3,6)});sfx("boom");shake=Math.max(shake,.15);
   if(Math.hypot(Hr.x-e.x,Hr.y-e.y)<90+Hr.r*.5)hurtHero(e.dmg,e.d.n);C.push({x:e.x,y:e.y,vx:0,vy:0,v:1,t:0})}
-function gainXp(v){R.xp+=v;let need=8+R.lvl*5;while(R.xp>=need){R.xp-=need;R.lvl++;R.pend++;addTxt(Hr.x,Hr.y-50,"⬆️ Stufe "+R.lvl,"#B9B0FF",18);sfx("lvl");need=8+R.lvl*5}}
+const xpNeed=()=>Math.round(12+R.lvl*10+R.lvl*R.lvl*.8);
+function gainXp(v){R.xp+=v*.8;let need=xpNeed();while(R.xp>=need){R.xp-=need;R.lvl++;R.pend++;addTxt(Hr.x,Hr.y-50,"⬆️ Stufe "+R.lvl,"#B9B0FF",18);sfx("lvl");need=xpNeed()}}
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
-  $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);$("#h-xp").style.width=Math.min(100,R.xp/(8+R.lvl*5)*100)+"%";
-  $("#h-time").textContent="Level "+(R.L||1);$("#h-wave").textContent=(NET.on?"👥 "+netN()+" · ":"")+`Stufe ${R.lvl}${R.safe?" · Schutzzone":R.wt?" · "+R.wt.map(k=>EN[k].n).join(" & "):""}`;
+  $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);$("#h-xp").style.width=Math.min(100,R.xp/xpNeed()*100)+"%";
+  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;$("#h-time").textContent="Level "+(R.L||1)+(f>=1?" · ✓ gesäubert":f>0?` · ${Math.floor(f*100)} % gesäubert`:"")}$("#h-wave").textContent=(NET.on?"👥 "+netN()+" · ":"")+`Stufe ${R.lvl}${R.safe?" · Schutzzone":R.wt?" · "+R.wt.map(k=>EN[k].n).join(" & "):""}`;
   const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;
   updAct()}
@@ -1170,6 +1175,7 @@ function die(){if(state==="dead"||state==="end")return;state="dead";slowmo=.3;sf
 /* =================== WELT =================== */
 const SEC=2400,SAFE=520;
 const RES={ore:["Erz","#D6A06B"],cry:["Kristall","#67E8F9"],pla:["Plasma","#F472B6"],tec:["Alien-Tech","#A3E635"]},RK4=Object.keys(RES);
+const RUSE={ore:"Hülle · Panzer · Reparatur",cry:"Waffen · Zielsysteme",pla:"Antrieb · Kühlung · Traktor",tec:"Aufrüstung · hohe Stufen"};
 const RGL={ore:'<path d="M4 15l3-8 7-3 6 6-2 9-9 1z"/><path d="M7 7l4 5 7-2M11 12l-2 8"/>',cry:'<path d="M12 2l5 7-5 13-5-13z"/><path d="M7 9h10M12 2v20"/>',
   pla:'<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/><path d="M12 11v6M9 14h6"/>',tec:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
   ali:'<path d="M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7z"/><path d="M7.5 10.5l3.5 2M16.5 10.5l-3.5 2"/>'};
@@ -1217,7 +1223,7 @@ function worldTick(dt){
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true}
   R.safe=safe;
-  R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(22,34);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.4;C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
+  R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.75;C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
   if(!NET.cli)authTick(dt);
 }
 function withPos(pp,fn){if(pp===Hr)return fn();const ox=Hr.x,oy=Hr.y,oL=R.L,ow=R.wt,ov=VRo,[a,b]=secOf(pp.x,pp.y);Hr.x=pp.x;Hr.y=pp.y;R.L=secLv(a,b);R.wt=secTypes(a,b);VRo=pp.vr||0;try{return fn()}finally{Hr.x=ox;Hr.y=oy;R.L=oL;R.wt=ow;VRo=ov}}
@@ -1254,7 +1260,7 @@ function drawPOIs(t){const m=SAFE+300,list=poisNear(1).filter(p=>Math.abs(p.x-CA
     cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle=POICOL[st];cx.strokeText(p.n,p.x,y0);cx.fillText(p.n,p.x,y0);
     const lab=poiLabel(p,st);cx.font=`700 ${fs*.85}px system-ui,sans-serif`;cx.fillStyle="#E5E7EB";cx.strokeText(lab,p.x,y0+fs*1.25);cx.fillText(lab,p.x,y0+fs*1.25)}}
 function poiLabel(p,st){const s=PSr(p.id);return st==="home"||st==="set"?"Handelsposten · Speicherpunkt":st==="locked"?`Gesperrt · Aliens befreien ${s.p||0}/${needPods(p)}`:st==="open"?`Frei · besiedeln mit ${settleCost()} Aliens`:
-  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`}
+  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert · mit Aliens besetzbar":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`}
 function drawPlanet(g,p,t){const T=PL_T.find(q=>q.k===p.T)||PL_T[0],r=p.r;g.save();g.translate(p.x,p.y);
   const at=g.createRadialGradient(0,0,r*.9,0,0,r*1.25);at.addColorStop(0,T.c[0]+"55");at.addColorStop(1,T.c[0]+"00");g.fillStyle=at;g.beginPath();g.arc(0,0,r*1.25,0,7);g.fill();
   if(p.ring){g.strokeStyle=T.c[0]+"77";g.lineWidth=r*.07;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,-.35,Math.PI,2*Math.PI);g.stroke()}
@@ -1278,10 +1284,10 @@ function drawStation(g,p,t){const st=pState(p),r=p.r,col=POICOL[st],dead=st==="l
   g.fillStyle=col;g.globalAlpha=.6+.4*Math.sin(t*3);g.beginPath();g.arc(0,0,r*.12,0,7);g.fill();g.globalAlpha=1;
   if(st==="sealed"||st==="locked"){g.strokeStyle=st==="sealed"?`rgba(248,113,113,${.35+.25*Math.sin(t*4)})`:"rgba(252,165,165,.3)";g.lineWidth=3;g.setLineDash(st==="locked"?[8,10]:[]);g.beginPath();g.arc(0,0,r*1.28,0,7);g.stroke();g.setLineDash([])}
   g.restore()}
-function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:MX,MY=ctr?ctr.y:MY;const k=S/2/range,cm=S/2;g.fillStyle="#05070F";g.fillRect(0,0,S,S);
+function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;const k=S/2/range,cm=S/2;g.fillStyle="#05070F";g.fillRect(0,0,S,S);
   const [sx,sy]=secOf(MX,MY),n=Math.ceil(range/SEC)+1;g.strokeStyle="#ffffff12";g.lineWidth=1;
   for(let i=-n;i<=n;i++){const x=cm+((sx+i-.5)*SEC-MX)*k,y=cm+((sy+i-.5)*SEC-MY)*k;g.beginPath();g.moveTo(x,0);g.lineTo(x,S);g.moveTo(0,y);g.lineTo(S,y);g.stroke()}
-  if(full){g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="left";g.fillStyle="#ffffff38";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)g.fillText("Lv "+secLv(sx+i,sy+j),cm+((sx+i-.5)*SEC-MX)*k+5,cm+((sy+j-.5)*SEC-MY)*k+S/36)}
+  if(full){g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="left";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const cl=(sx+i||sy+j)&&clrF(sx+i,sy+j)>=1;if(cl){g.fillStyle="#4ADE8010";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}g.fillStyle=cl?"#86EFAC88":"#ffffff38";g.fillText("Lv "+secLv(sx+i,sy+j)+(cl?" ✓":""),cm+((sx+i-.5)*SEC-MX)*k+5,cm+((sy+j-.5)*SEC-MY)*k+S/36)}}
   const rad=full?Math.min(7,n):Math.min(4,n+2),list=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)list.push(...sector(sx+i,sy+j).P);const mg=S*.06;
   for(const p of list){const kn=isKnown(p),hi=!kn&&R.hint&&R.hint[p.id];if(!kn&&!hi)continue;let x=cm+(p.x-MX)*k,y=cm+(p.y-MY)*k;const out=x<mg||y<mg||x>S-mg||y>S-mg;if(out&&(full||p.k==="pl"||Math.hypot(p.x-MX,p.y-MY)>range*2.2))continue;
     if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
@@ -1302,7 +1308,7 @@ function openMap(){if(state!=="play")return;state="pause";MAPV=null;const S=Math
   openOv(`<h2>🗺️ Sternenkarte</h2><div style="position:relative;align-self:center;width:${S}px;height:${S}px"><canvas id="bm" style="width:${S}px;height:${S}px;border-radius:16px;border:1px solid #ffffff22;touch-action:none;cursor:grab;display:block"></canvas>
     <div style="position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px">${[["bm-in","＋"],["bm-out","−"],["bm-me","⌖"]].map(([id,t])=>`<button id="${id}" style="width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1Acc;color:#fff;font:800 1.25rem system-ui;cursor:pointer">${t}</button>`).join("")}</div></div>
     <p class="fnote" style="margin-top:-4px">Ziehen zum Verschieben · Zwei Finger oder Mausrad zum Zoomen · ⌖ zurück zum Schiff</p>
-    <div class="panel" style="font-size:.76rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${[["set","Handelsposten · Speicherpunkt"],["open","Befreit · besiedeln"],["locked","Gesperrt · Aliens befreien"],["sealed","Piratenlager · plündern"],["looted","Geplündert"],["planet","Planet · landen"],["hint","? Unbekanntes Signal"]].concat(NET.on?[["mp","Mitspieler"]]:[]).map(([k,t])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:${k==="planet"||k==="mp"?"50%":"2px"};background:${k==="mp"?"#38BDF8":POICOL[k]};margin-right:6px"></i>${t}</span>`).join("")}</div>
+    <div class="panel" style="font-size:.76rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${[["set","Handelsposten · Speicherpunkt"],["open","Befreit · besiedeln"],["locked","Gesperrt · Aliens befreien"],["sealed","Piratenlager · plündern"],["looted","Geplündert"],["planet","Planet · landen"],["hint","? Unbekanntes Signal"]].concat([["clr","✓ Gesäubert · kaum Gegner"]]).concat(NET.on?[["mp","Mitspieler"]]:[]).map(([k,t])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:${k==="planet"||k==="mp"?"50%":"2px"};background:${k==="mp"?"#38BDF8":k==="clr"?"#4ADE80":POICOL[k]};margin-right:6px"></i>${t}</span>`).join("")}</div>
     <p class="fnote">Das Level steigt mit der Entfernung zur Heimatstation · Zuletzt gespeichert: ${esc(R.save&&R.save.n||"–")}</p><button class="btn" id="bm-x">Weiter fliegen</button>`);
   const c=$("#bm"),d=Math.min(2,devicePixelRatio||1);c.width=c.height=S*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);
   const v=MAPV||(MAPV={x:Hr.x,y:Hr.y,r:5000});let pend=0;const draw=()=>{if(pend)return;pend=1;requestAnimationFrame(()=>{pend=0;drawMap(g,S,v.r,true,v)})};draw();
@@ -1320,28 +1326,36 @@ $("#mm").onclick=()=>openMap();
 function nearPOI(){let best=null,bd=1e9;for(const p of poisNear(1)){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y),lim=p.k==="st"?p.r+150:p.r+20,sc=d-(p.k==="st"?400:0);if(d<lim&&sc<bd){bd=sc;best=p}}return best}
 function updAct(){const b=$("#act"),pd=state==="play"?nearPod():null;if(pd){const lab="👽 Rettungskapsel an Bord nehmen";if(b.textContent!==lab)b.textContent=lab;actP={pod:pd};b.style.display="block";return}
   const p=state==="play"?nearPOI():null,st=p&&pState(p),s=p?PSr(p.id):{};
-  if(!p||st==="looted"||(st==="sealed"&&s.fight)){actP=null;b.style.display="none";return}
-  const lab=st==="home"||st==="set"?"🛰️ Andocken":st==="locked"?"📡 Mission ansehen":st==="open"?"🛰️ Andocken · besiedeln":st==="sealed"?"🔓 Station plündern":`🪐 Landen auf ${p.n}`;
+  if(!p||(st==="sealed"&&s.fight)){actP=null;b.style.display="none";return}
+  const lab=st==="home"||st==="set"?"🛰️ Andocken":st==="locked"?"📡 Mission ansehen":st==="open"?"🛰️ Andocken · besiedeln":st==="sealed"?"🔓 Station plündern":st==="looted"?"🛰️ Andocken · besetzen":`🪐 Landen auf ${p.n}`;
   if(b.textContent!==lab)b.textContent=lab;actP=p;b.style.display="block"}
 $("#act").onclick=()=>{if(state!=="play"||!actP)return;if(actP.pod)takePod(actP.pod);else poiMenu(actP)};
 $("#h-rew").onclick=()=>{if(state!=="play")return;state="pause";joy=null;afterRew=()=>{closeOv();state="play";last=performance.now();checkTitle()};nextStep()};
 function enterDock(){state="dock";joy=null;$("#act").style.display="none";$("#h-rew").style.display="none"}
 function leaveDock(){if(!R)return;R.docked=0;closeOv();state="play";last=performance.now();Hr.inv=Math.max(Hr.inv,1);lowSaid=false;checkTitle();updHud();if(!R.saidStart){R.saidStart=1;setTimeout(()=>say("start"),500)}}
 function placeAt(sv){Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;P=[];Q=[];C=[];FX=[];if(!(NET.host&&NET.conns.length)){E=[];TG=[];boss=null;$("#bossbar").style.display="none"}NET.gone={};R.curSec=null;Hr.inv=2}
-const resPanel=()=>`<div class="panel resp">${RK4.map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens an Bord</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
+const resPanel=()=>`<div class="panel resp">${RK4.map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span><span style="font-size:.62rem;opacity:.75;line-height:1.15">${RUSE[k]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens an Bord</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
+function settleNow(p,c){if((R.aliens||0)<c)return;R.aliens-=c;PS(p.id).st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p)}
+const occCost=p=>settleCost()+2;
 function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);if(st==="home"||st==="set")return stationMenu(p);enterDock();const s=PS(p.id);
-  if(st==="locked")openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">GESPERRT · LEVEL ${p.L}</p></div>
+  if(st==="locked"){openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">GESPERRT · LEVEL ${p.L}</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Piraten halten die Bewohner dieser Station gefangen. Zerstöre die <b>Gefangenentransporter</b>, die um die Station kreisen. Flieg zu den grünen <b>Rettungskapseln</b> und nimm sie per Knopf an Bord – aber nur, solange du Platz hast.<div style="margin-top:8px;font-weight:800;color:#86EFAC">Befreit: ${s.p||0} / ${needPods(p)}</div></div>
-    <p class="fnote">Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum Handelsposten und Speicherpunkt.</p><button class="btn" id="d-go">Los geht's</button>`);
+    <p class="fnote">Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum Handelsposten und Speicherpunkt.</p>
+    ${(()=>{const c=occCost(p),ok=(R.aliens||0)>=c;return `<div class="panel" style="font-size:.82rem;line-height:1.45"><b>Oder direkt besetzen:</b> Mit Aliens, die du schon an Bord hast, übernimmst du die Station sofort – ohne Rettungsmission.<div style="margin-top:6px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div><button class="btn ${ok?"":"alt"}" id="d-occ" style="margin-top:8px" ${ok?"":"disabled"}>${resI("ali")} Mit ${c} Aliens besetzen</button></div>`})()}
+    <button class="btn" id="d-go">Los geht's</button>`);
+  {const b=$("#d-occ");if(b)b.onclick=()=>settleNow(p,occCost(p))}}
   else if(st==="open"){const c=settleCost(),ok=(R.aliens||0)>=c;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FFD86B;font-weight:800;font-size:.8rem">BEFREIT · NOCH UNBEWOHNT</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Die Station ist frei, aber leer. Lass befreite Aliens hier wohnen – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.<div style="margin-top:8px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div></div>
     <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besiedeln · ${c} Aliens</button>${ok?"":`<p class="fnote">Weitere Aliens findest du an anderen gesperrten Stationen und auf Planeten mit Notsignal.</p>`}<button class="btn alt" id="d-go">Abflug</button>`);
-    const b=$("#d-set");if(b)b.onclick=()=>{if((R.aliens||0)<c)return;R.aliens-=c;s.st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p)}}
+    const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   else if(st==="sealed"){const hk=!s.alarm;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("tec")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">PIRATENLAGER · LEVEL ${p.L}</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Ein Lager voller Beute, gesichert von einem Abwehrsystem. Du kannst die Station <b>befreien</b> (alle Verteidiger zerstören${p.L>=4?", vielleicht wartet ein Boss":""}) oder ihr System <b>hacken</b>. Scheitert der Hack, geht der Alarm los.</div>
     <button class="btn" id="d-fight">⚔️ Befreien – Verteidiger angreifen</button><button class="btn alt" id="d-hack" ${hk?"":"disabled"}>💻 Hacken${hk?"":" – Alarm wurde ausgelöst"}</button><button class="btn alt" id="d-go">Später</button>`);
     $("#d-fight").onclick=()=>startFight(p);const h=$("#d-hack");if(h)h.onclick=()=>hackGame(p)}
-  else{openOv(`<h2>${esc(p.n)}</h2><p class="fnote">Hier gibt es nichts mehr zu holen.</p><button class="btn" id="d-go">Abflug</button>`)}
+  else{const c=settleCost(),ok=(R.aliens||0)>=c;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#9CA3AF;font-weight:800;font-size:.8rem">GEPLÜNDERT · VERLASSEN</p></div>
+    <div class="panel" style="font-size:.86rem;line-height:1.45">Hier gibt es nichts mehr zu holen – aber die Station steht leer. Besetze sie mit Aliens aus deinem Schiff, dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>.<div style="margin-top:8px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div></div>
+    <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besetzen · ${c} Aliens</button><button class="btn alt" id="d-go">Abflug</button>`);
+    const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
 function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=Math.min(R.hp,R.st.hp);R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
@@ -1364,22 +1378,23 @@ function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDo
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{const h=Math.min(+b.dataset.rep,Math.ceil(R.st.hp-R.hp)),c=repCost(h);if(h<=0||!canPay(c))return;pay(c);R.hp=Math.min(R.st.hp,R.hp+h);sfx("buy");vib(20);stationMenu(p)});
   $("#d-go").onclick=leaveDock}
-const repCost=h=>({ore:Math.ceil(h*.3),cry:Math.ceil(h*.1)});
+const repCost=h=>({ore:Math.ceil(h*.35)});
 function repHTML(){const miss=Math.ceil(R.st.hp-R.hp),pct=Math.round(R.hp/R.st.hp*100);if(miss<=0)return `<div class="panel" style="text-align:center;font-size:.84rem">🔧 Hülle intakt · ${Math.ceil(R.hp)} / ${R.st.hp}</div>`;
   const opt=[10,miss].filter((v,i,a)=>v<=miss&&a.indexOf(v)===i);
   return `<div class="panel"><div class="ptitle">🔧 Reparatur · Hülle ${Math.ceil(R.hp)} / ${R.st.hp} (${pct} %)</div><div class="hbar" style="margin:6px 0 8px"><i style="width:${pct}%"></i></div>
     ${opt.map(h=>{const c=repCost(h),ok=canPay(c);return `<div class="upr"><div><b>${h===miss?"Voll reparieren":"+"+h+" Hülle"}</b><span>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-rep="${h}" ${ok?"":"disabled"}>Reparieren</button></div>`}).join("")}
-    <p class="fnote" style="margin-top:4px">Repariert wird nur hier an der Station – mit Erz und Kristall.${canPay(repCost(Math.min(10,miss)))?"":" Fehlt etwas? Die Rohstoffbörse verkauft es."}</p></div>`}
+    <p class="fnote" style="margin-top:4px">Repariert wird nur hier an der Station – mit Erz.${canPay(repCost(Math.min(10,miss)))?"":" Fehlt etwas? Die Rohstoffbörse verkauft es."}</p></div>`}
 
 /* ---------- Werft & Börse ---------- */
-const UPG=[{k:"hp",n:"Hüllenverstärkung",st:{hp:6},c:{ore:6}},{k:"armor",n:"Panzerplatten",st:{armor:1},c:{ore:8,cry:2}},{k:"speed",n:"Triebwerkstuning",st:{speed:5},c:{pla:6,cry:2}},
-  {k:"dmg",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:6,pla:2}},{k:"aspd",n:"Kühlsystem",st:{aspd:6},c:{pla:6,ore:3}},{k:"regen",n:"Nanoreparatur",st:{regen:1},c:{cry:4,pla:4}},
-  {k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{ore:4,cry:3}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:4,ore:4}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:5,tec:1}},{k:"cab",n:"Passagierdeck",st:{},c:{ore:5,pla:4}}];
+const UPG=[{k:"hp",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",n:"Passagierdeck",st:{},c:{ore:8}},
+  {k:"dmg",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
+  {k:"speed",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}}];
 const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.35),c={};for(const k in u.c)c[k]=Math.round(u.c[k]*f);if(l>=2)c.tec=(c.tec||0)+Math.floor(l/2);return c};
+const RGUIDE=()=>`<div class="panel" style="font-size:.78rem;line-height:1.55"><div class="ptitle">Wofür brauche ich was?</div>${RK4.map(k=>`<div>${resI(k)} <b>${RES[k][0]}</b> → ${{ore:"Hülle, Panzerung, Nanoreparatur, Passagierdeck und Reparatur",cry:"Waffenschaden, Zielcomputer, Sensoren und Waffen-Aufrüstung",pla:"Triebwerk, Kühlsystem (Feuerrate) und Traktorstrahl",tec:"Waffen-Aufrüstung und jede Werft-Stufe ab 2"}[k]}</div>`).join("")}<div>${resI("ali")} <b>Aliens</b> → Stationen besetzen und besiedeln</div><div>${CRI} <b>Credits</b> → Handel (Waffen, Bauteile) und Rohstoffbörse</div></div>`;
 const canPay=c=>RK4.every(k=>(R.res[k]||0)>=(c[k]||0)),pay=c=>RK4.forEach(k=>{R.res[k]=(R.res[k]||0)-(c[k]||0)});
-const wUpCost=w=>({ore:8*(w.t+1),cry:6*(w.t+1),pla:4*(w.t+1),tec:w.t+1});
+const wUpCost=w=>({cry:10*(w.t+1),tec:w.t+1});
 function werft(keep){invCtx="station";const sc=keep?$("#sheet").scrollTop:0;
-  openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div><p class="fnote">Mit Rohstoffen baust du dein Schiff dauerhaft aus.</p>${resPanel()}
+  openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div><p class="fnote">Mit Rohstoffen baust du dein Schiff dauerhaft aus.</p>${resPanel()}${RGUIDE()}
     <div class="panel" style="padding:6px 12px">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<div class="upr"><div><b>${u.k==="cab"?resI("ali"):STAT[u.k][1]} ${u.n} <span class="muted">· Stufe ${l}</span></b><span>${u.k==="cab"?`+2 Plätze für Aliens (jetzt ${alienCap()})`:stTxt(u.st)}<br>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-up="${i}" ${ok?"":"disabled"}>Ausbauen</button></div>`}).join("")}</div>
     <div class="panel" style="padding:6px 12px"><div class="ptitle" style="margin-top:6px">Waffen aufrüsten</div>${R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<div class="upr"><div><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:""}</b><span>${w.t<3?resTxt(c):"Höchste Stufe"}</span></div><button class="btn sm ${ok?"":"alt"}" data-wu="${i}" ${ok?"":"disabled"}>Aufrüsten</button></div>`}).join("")}</div>
     <button class="btn alt stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
@@ -1401,10 +1416,10 @@ function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fig
   if(L>=3)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
   if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id});banner(`${b.e} ${b.n}<small>bewacht dieses Lager!</small>`,2000)}
   else banner(`Alarm!<small>Zerstöre alle Verteidiger</small>`,1600);sfx("boss")}
-function lootStation(p,how){const s=PS(p.id);if(s.st==="looted")return;s.st="looted";s.fight=0;const L=p.L,f=how==="fight",rw={ore:ri(4,8)+L*2,cry:ri(3,6)+L*2,pla:ri(3,6)+L*2,tec:1+Math.floor(L/2)+(f?1:0)},cr=15+L*12,ch=f?2:1;
+function lootStation(p,how){const s=PS(p.id);if(s.st==="looted")return;s.st="looted";s.fight=0;const L=p.L,f=how==="fight",rw={ore:ri(4,8)+L*2,cry:ri(3,6)+L*2,pla:ri(3,6)+L*2,tec:1+Math.floor(L/2)+(f?1:0)},cr=15+L*12,ch=f&&Math.random()<.5?1:0;
   for(const k in rw)R.res[k]=(R.res[k]||0)+rw[k];fragGet({});R.gold+=cr;R.earned=(R.earned||0)+cr;R.chests+=ch;addFame(3);curP=p;enterDock();
   openOv(`<div class="reveal"><div class="re">${resI("tec")}</div><h2>Lager geplündert!</h2><p class="muted" style="font-size:.84rem">${esc(p.n)} · ${f?"Alle Verteidiger zerstört":"System gehackt"}</p></div>
-    <div class="panel" style="text-align:center;line-height:1.8;font-size:.9rem">${resTxt(rw)}<br>${CRI} ${cr} Credits · ${stIcon("box")} ${ch} Lootbox${ch>1?"en":""}</div><p class="fnote">Lootboxen und Stufenaufstiege öffnest du jederzeit über den violetten Knopf oben links.</p><button class="btn" id="lt-ok">Weiter</button>`);
+    <div class="panel" style="text-align:center;line-height:1.8;font-size:.9rem">${resTxt(rw)}<br>${CRI} ${cr} Credits${ch?` · ${stIcon("box")} 1 Lootbox`:""}</div><p class="fnote">Lootboxen und Stufenaufstiege öffnest du jederzeit über den violetten Knopf oben links.</p><button class="btn" id="lt-ok">Weiter</button>`);
   sfx("legend");sparks(50,["#A3E635","#FFD86B","#fff"]);$("#lt-ok").onclick=leaveDock}
 function hackGame(p){state="mini";const s=PS(p.id),L=p.L,need=3;let hits=0,miss=0,pos=0,dir=1,z0=0,zw=Math.max(9,24-L*1.4),spd=.55+L*.06,lt=performance.now(),done=0;
   const newZone=()=>{z0=rnd(4,96-zw)};newZone();
@@ -1530,7 +1545,7 @@ function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id]
     case "gift":if(!p)return;if(m.to==="h")netGiftIn(p.n,m.k,m.n);else{const t=NET.conns.find(x=>x._id===m.to);if(t)netSend(t,{t:"gift",from:p.n,k:m.k,n:m.n})}break;
     case "bye":netDrop(c);break}}
 function netDrop(c){const i=NET.conns.indexOf(c);if(i<0)return;NET.conns.splice(i,1);const p=NET.pl[c._id];delete NET.pl[c._id];delete NET.tm[c._id];if(p)toast(`👥 ${esc(p.n)} hat den Raum verlassen`);netRoster();mpRefresh();try{c.close()}catch(e){}}
-const STR={locked:0,sealed:0,open:1,set:2,looted:3};
+const STR={locked:0,sealed:0,open:1,looted:3,set:4};
 function netMergePS(ps){for(const id in ps||{}){const d=PS(id),s=ps[id];for(const k in s){const v=s[k];if(k==="st"){if((STR[v]||0)>=(STR[d.st]||0))d.st=v}else if(typeof v==="number")d[k]=Math.max(d[k]||0,v);else d[k]=v}}}
 function netPSDiff(){const out={},sh=NET.shadow||(NET.shadow={});let n=0;for(const id in R.ps||{}){const a=R.ps[id],b=sh[id]||{};let d=null;for(const k in a){if(k==="p"||k[0]==="_")continue;if(JSON.stringify(a[k])!==JSON.stringify(b[k]))(d||(d={}))[k]=a[k]}if(d){out[id]=d;n++}}return n?out:null}
 function netWelcome(m,code){NET.busy=0;NET.on=1;NET.cli=1;NET.host=0;NET.code=code;NET.myId=m.id;NET.status="";NET.pl={};NET.gone={};
