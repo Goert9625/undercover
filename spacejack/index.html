@@ -951,8 +951,10 @@ function update(dt){
     if(S.fuel<=0&&!R.o2e){R.o2e=1;toast(supI("fuel")+" Tank leer – Notantrieb: Du fliegst langsamer, bis du nachtankst.")}if(S.fuel>0)R.o2e=0}
   if(live&&st.regen>0&&R.hp<st.hp)R.hp=Math.min(st.hp,R.hp+st.regen*.12*dt);
   // Waffen
-  if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i),tg=nearest(wx,wy,wRng(w)+60);if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;toast("🔹 Keine Munition! Deine Waffen schweigen – Blei aus Bleimeteoren sammeln oder an einer Station nachladen.")}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
-  if(live&&hasFx("storm")){stormT-=dt;if(stormT<=0){stormT=1.5;const lv=E.filter(e=>!e.dead&&e.d.ai!=="rock");if(lv.length){const e=pick(lv);FX.push({bolt:1,x1:e.x+rnd(-30,30),y1:e.y-400,x2:e.x,y2:e.y,t:0,life:.22});dmgEnemy(e,10+2*Math.max(0,st.magic),false);sfx("zap")}}}
+  if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i),tg=nearest(wx,wy,wRng(w)+60);if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;toast("🔹 Keine Munition! Deine Waffen schweigen – flieg ganz nah an einen Bleimeteor, um ihn langsam abzubauen.")}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
+  if(live&&R.sup&&R.sup.ammo<=0){R.mineT=(R.mineT||0)-dt;if(R.mineT<=0){R.mineT=.5;let rk=null,bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock")continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y)-e.r-Hr.r;if(d<14&&d<bd){bd=d;rk=e}}
+    if(rk){for(let i=0;i<5;i++)FX.push({p:1,x:rk.x+(Hr.x-rk.x)*.5,y:rk.y+(Hr.y-rk.y)*.5,vx:rnd(-90,90),vy:rnd(-90,90),c:pick(["#FDE68A","#FDBA74","#fff"]),t:0,life:.35,r:rnd(1.5,3.5)});dmgEnemy(rk,rk.max/14,false);if(!R.mineH){R.mineH=1;toast("⛏️ Notabbau: Ohne Munition baust du Meteore langsam ab, wenn du ganz nah dran bist.")}}}}
+ if(live&&hasFx("storm")){stormT-=dt;if(stormT<=0){stormT=1.5;const lv=E.filter(e=>!e.dead&&e.d.ai!=="rock");if(lv.length){const e=pick(lv);FX.push({bolt:1,x1:e.x+rnd(-30,30),y1:e.y-400,x2:e.x,y2:e.y,t:0,life:.22});dmgEnemy(e,10+2*Math.max(0,st.magic),false);sfx("zap")}}}
   // Ankündigungen
   if(live||NET.host){for(const t of TG){t.t-=dt;if(t.t<=0){if(t.boss){const b=spawnBoss(t.boss,t.x,t.y,t.def,t.L);if(t.guard&&b){b.guard=t.guard;b.mini=1;b.hp*=.5;b.max=b.hp;b.dmg=Math.max(1,Math.round(b.dmg*.8));b.r*=.8;b.d.n="Wächter "+b.d.n}}else spawnEnemy(t.k,t.x,t.y,t.elite,{mis:t.mis,ctr:t.ctr,def:t.def});t.done=1}}TG=TG.filter(t=>!t.done)}
   // Gegner
@@ -1090,6 +1092,7 @@ function render(){
     cx.fillStyle="#fff";cx.beginPath();cx.arc(joy.sx+dx*m,joy.sy+dy*m,22,0,7);cx.fill();cx.globalAlpha=1}
   if(state==="play"&&R.hp<R.st.hp*.3){const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.7);g.addColorStop(0,"#0000");g.addColorStop(1,`rgba(200,30,58,${.35+.15*Math.sin(performance.now()/160)})`);cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
   else if(state==="play"&&(R.playT||0)<5&&!R.kills&&!joy&&!T.inp){cx.globalAlpha=.5+.3*Math.sin(performance.now()/250);cx.fillStyle="#fff";cx.font="700 15px system-ui,sans-serif";cx.textAlign="center";cx.fillText("👆 Finger aufsetzen und ziehen, um zu fliegen",CW/2,CH-100);cx.globalAlpha=1}
+  if(state==="play")netArrows();
   if(state==="play")drawMini();
 }
 
@@ -1310,8 +1313,12 @@ function authTick(dt){const pls=netTargets();if(!pls.length)return;
       else if(!E.some(e=>e.def===p.id&&!e.dead)&&!TG.some(t=>t.def===p.id)){finishFight(p);if(state!=="play"&&pls.includes(Hr))return}}}}
   for(const pp of pls){const id=pp===Hr?"h":pp.id,tm=NET.tm[id]||(NET.tm[id]={sp:3,rk:0});
     withPos(pp,()=>{const L=R.L||1;tm.sp-=dt;if(tm.sp<=0){tm.sp=Math.max(3.2,6.5-L*.25);if(!(pp===Hr?R.safe:pp.sf))spawnGroup(poisNear(1))}
-      tm.rk-=dt;if(tm.rk<=0){tm.rk=1.2;if(E.filter(e=>e.d.ai==="rock"&&Math.abs(e.x-Hr.x)<1300&&Math.abs(e.y-Hr.y)<1300).length<8){const a=rnd(0,6.283),dd=rnd(560,850),x=Hr.x+Math.cos(a)*dd,y=Hr.y+Math.sin(a)*dd;
-        if(!poisNear(1).some(p=>Math.hypot(p.x-x,p.y-y)<p.r+70))spawnEnemy(rockKind(L),x,y,0)}}})}}
+      tm.rk-=dt;if(tm.rk<=0){tm.rk=1.2;const VD=Math.hypot(W/2,(H+TOP)/2)+60;tm.cl=(tm.cl||0)-1.2;
+        if(tm.cl<=0&&Math.random()<.02){const k=rockKind(L),n=k==="mleg"?ri(5,6):k==="mcr"?ri(5,8):ri(5,15),sp=90+n*14,a=rnd(0,6.283),dd=VD+sp+rnd(40,260),gx=Hr.x+Math.cos(a)*dd,gy=Hr.y+Math.sin(a)*dd;
+          if(offView(gx,gy,sp+40)&&!poisNear(1).some(p=>Math.hypot(p.x-gx,p.y-gy)<p.r+sp+70)){tm.cl=45;for(let i=0;i<n;i++){const b=rnd(0,6.283),q=Math.sqrt(Math.random())*sp;spawnEnemy(k,gx+Math.cos(b)*q,gy+Math.sin(b)*q,0)}}}
+        if(E.filter(e=>e.d.ai==="rock"&&Math.abs(e.x-Hr.x)<1300&&Math.abs(e.y-Hr.y)<1300).length<8){const a=rnd(0,6.283),dd=VD+rnd(20,260),x=Hr.x+Math.cos(a)*dd,y=Hr.y+Math.sin(a)*dd;
+        if(offView(x,y,60)&&!poisNear(1).some(p=>Math.hypot(p.x-x,p.y-y)<p.r+70))spawnEnemy(rockKind(L),x,y,0)}}})}}
+function offView(x,y,pad){return Math.abs(x-CAM.x)>W/2+pad||Math.abs(y-CAM.y)>(H+TOP)/2+pad}
 function finishFight(p){const s=PS(p.id);if(NET.host&&NET.conns.length)netBc({t:"loot",id:p.id});if(state==="play"&&Math.hypot(p.x-Hr.x,p.y-Hr.y)<1600)lootStation(p,"fight");else{s.st="looted";s.fight=0}}
 function fragGet(c){const [sx,sy]=secOf(Hr.x,Hr.y);let best=null,bd=1e12;for(let r=1;r<=4&&!best;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(const p of sector(sx+i,sy+j).P){if(isKnown(p)||R.hint&&R.hint[p.id])continue;const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<bd){bd=d;best=p}}
   if(best){(R.hint||(R.hint={}))[best.id]=1;addTxt(Hr.x,Hr.y-40,"Kartenfragment!","#FDE68A",16);0&&toast("Karte markiert")}else{R.gold+=10;addTxt(Hr.x,Hr.y-40,"Kartenfragment +10","#FDE68A",15)}sfx("legend");vib(20)}
@@ -1484,7 +1491,7 @@ const supCost=k=>supQ(k).need;
 function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.sup.fuel<supMax("fuel")*.4){R.sup.fuel=supMax("fuel")*.4;em=`<div class="muted" style="font-size:.72rem">Notration: Die Heimatstation füllt deinen Tank auf 40 %.</div>`}
   return `<div class="panel"><div class="ptitle">${supI("fuel")} Versorgung</div>${em}
     ${SUPK.map(k=>{const q=supQ(k),full=q.need<=0,cur=Math.floor(R.sup[k]),mx=supMax(k);return `<div class="upr"><div><b>${supI(k)} ${SUP[k][0]} ${cur} / ${mx}</b>${full?"":`<span>${resI(q.r)} 1 ${RES[q.r][0]} = ${q.per} · du hast ${fmt(R.res[q.r]||0)}</span>`}</div><button class="btn sm ${q.use>0?"":"alt"}" data-supb="${k}" ${q.use>0?"":"disabled"}>${full?"Voll":q.use>0?(k==="fuel"?"Tanken":"Laden")+" · "+q.use:"Fehlt"}</button></div>`}).join("")}
-    <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition alle Waffen. Aufgefüllt wird mit Rohstoffen – an Stationen oder unterwegs per Tipp auf die Anzeige oben: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff fliegt das Schiff nur noch mit Notantrieb (langsamer); ohne Munition feuert keine Waffe mehr.</div></details></div>`}
+    <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition alle Waffen. Aufgefüllt wird mit Rohstoffen – an Stationen oder unterwegs per Tipp auf die Anzeige oben: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff fliegt das Schiff nur noch mit Notantrieb (langsamer); ohne Munition feuert keine Waffe mehr – dann kannst du Meteore aber im Notabbau langsam abbauen, wenn du ganz nah heranfliegst.</div></details></div>`}
 
 /* ---------- Werft & Börse ---------- */
 const UPG=[{k:"hp",s:"Hülle +6",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",s:"Panzer +1",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",s:"Regeneration",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",s:"Alien-Plätze +2",n:"Passagierdeck",st:{},c:{ore:8}},
@@ -1765,6 +1772,12 @@ function netDraw(t){if(!NET.on)return;const fs=12/SC;for(const id in NET.pl){con
   drawHero(cx,o.x,o.y,{look:ro.lk||R.look,ang:o.a||0,t,move:!!o.m,s:1.3});
   cx.globalAlpha=1;cx.font=`800 ${fs}px system-ui,sans-serif`;cx.textAlign="center";cx.lineJoin="round";cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle="#7DD3FC";const nm=(ro.n||"Pilot")+(o.dk?" · angedockt":"");cx.strokeText(nm,o.x,o.y-52);cx.fillText(nm,o.x,o.y-52);
   const f=clamp((o.hp||0)/(o.mx||1),0,1);cx.fillStyle="#000a";cx.fillRect(o.x-22,o.y-46,44,5);cx.fillStyle=f<.3?"#FF5D6C":"#4ADE80";cx.fillRect(o.x-22,o.y-46,44*f,5)}}
+function netArrows(){if(!NET.on)return;const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y,cxm=CW/2,cym=(TOP*SC+CH)/2,m=26,x0=m,x1=CW-m,y0=TOP*SC+m,y1=CH-m-110;
+  for(const id in NET.pl){const o=NET.pl[id];if(o.x===undefined)continue;const sx=(o.x+ox)*SC,sy=(o.y+oy)*SC;if(sx>-10&&sx<CW+10&&sy>TOP*SC-10&&sy<CH+10)continue;
+    const dx=sx-cxm,dy=sy-cym,f=Math.min((x1-cxm)/Math.abs(dx||1e-6),(y1-cym)/Math.abs(dy||1e-6),1),ax=clamp(cxm+dx*f,x0,x1),ay=clamp(cym+dy*f,y0,y1),an=Math.atan2(dy,dx),dist=Math.hypot(o.x-Hr.x,o.y-Hr.y);
+    cx.save();cx.translate(ax,ay);cx.globalAlpha=o.dk?.55:.95;cx.rotate(an);cx.fillStyle="#38BDF8";cx.strokeStyle="#000";cx.lineWidth=2;cx.beginPath();cx.moveTo(13,0);cx.lineTo(-7,-9);cx.lineTo(-3,0);cx.lineTo(-7,9);cx.closePath();cx.fill();cx.stroke();cx.rotate(-an);
+    const nm=((NET.ro[id]||{}).n||"Pilot").slice(0,10),lb=nm+" · "+(dist>=1000?(dist/1000).toFixed(1)+"k":Math.round(dist));cx.font="800 10px system-ui,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";cx.lineWidth=3;cx.strokeStyle="#000c";
+    const ly=Math.sin(an)>.3?-18:18,lx=clamp(-Math.cos(an)*14,-30,30);cx.strokeText(lb,lx,ly);cx.fillStyle="#7DD3FC";cx.fillText(lb,lx,ly);cx.restore()}cx.globalAlpha=1;cx.textBaseline="alphabetic"}
 function netMapDots(g,cm,k,S,full,MX,MY){if(!NET.on)return;const mg=S*.05;for(const id in NET.pl){const o=NET.pl[id];if(o.x===undefined)continue;let x=cm+(o.x-MX)*k,y=cm+(o.y-MY)*k;const out=x<mg||y<mg||x>S-mg||y>S-mg;if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
   g.globalAlpha=out?.7:1;g.fillStyle="#38BDF8";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.arc(x,y,full?5:3.2,0,7);g.fill();g.stroke();
   if(full){g.globalAlpha=1;g.fillStyle="#7DD3FC";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="center";g.fillText((NET.ro[id]||{}).n||"Pilot",x,y-8)}}g.globalAlpha=1}

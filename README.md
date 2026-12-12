@@ -82,6 +82,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - In der Pause oder an einer Station: **👥 Mehrspieler**. Einer eröffnet einen Raum und bekommt einen **6-stelligen Code** (teilbar per „📤 Code teilen“), bis zu 3 weitere Piloten treten mit dem Code bei.
 - Gäste fliegen im Universum des Hosts: Alle sehen sich gegenseitig (mit Name und Hüllenbalken, auch auf Mini- und Sternenkarte), kämpfen gegen dieselben Gegner, und **jeder bekommt die Beute** eines Abschusses.
 - Stationen, Missionen, Piratenlager und Planeten werden geteilt: Gemeinsam befreite oder geplünderte Stationen gelten für alle; Lager-Beute bekommt jeder, der beim Angriff in der Nähe ist.
+- **Pfeile am Rand:** Ist ein Mitspieler außerhalb des Bildschirms, zeigt ein kleiner blauer Pfeil am Bildschirmrand seine Richtung, mit Name und Entfernung.
 - **Schenken:** Im Mehrspieler-Fenster kann man Mitspielern je Klick 5 Rohstoffe oder 50 Credits schicken.
 - Der Host berechnet Gegner und Welt (Peer-to-Peer über PeerJS, wie Kick League); dockt er an, läuft das Spiel für die Gäste weiter. Gäste behalten Schiff, Rohstoffe und Beute; gespeichert wird immer der eigene Spielstand. Nach dem Trennen geht es zurück ins eigene Universum.
 
@@ -91,10 +92,11 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Level und Entfernung:** Jedes Level umfasst zwei Sektor-Ringe, man muss also weiter fliegen. Gegner werden pro Level deutlich stärker (mehr Leben, mehr Schaden), Bosse ebenso.
 - **Stationen an den Level-Grenzen:** Außenposten liegen immer am Übergang zum nächsten Level. Jede gesperrte Station bewacht ein **Wächter-Boss** (je nach Level stärker); ist er besiegt, ist die Station frei.
 - **Stationen besiedeln:** mit Aliens an Bord, **mit Material aufbauen** (Erz, Silizium, ab Level 3 Silber, ab Level 5 Gold) oder **Kolonisten anheuern** (Credits). Auch geplünderte Piratenlager lassen sich so übernehmen.
-- **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: Notantrieb, das Schiff fliegt langsamer. **Munition** verbrauchen alle Waffen; ist sie leer, feuert keine Waffe mehr. Der Zielkegel mit Reichweite lässt sich in den Einstellungen oder im Pausenmenü ausschalten.
+- **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: Notantrieb, das Schiff fliegt langsamer. **Munition** verbrauchen alle Waffen; ist sie leer, feuert keine Waffe mehr. Dann hilft der **Notabbau**: Fliegt man ganz nah an einen Meteor, baut das Schiff ihn langsam ab (etwa 7 s). Der Zielkegel mit Reichweite lässt sich in den Einstellungen oder im Pausenmenü ausschalten.
 - **Auffüllen mit Rohstoffen:** Wasserstoff (aus Eis- und Gasmeteoren) wird zu Treibstoff, Blei (aus Bleimeteoren) zu Munition – an Stationen, unterwegs per Tipp auf die Anzeige oben oder im Pausenmenü. **Auto-Nachladen** (Einstellungen/Pause, standardmäßig an) füllt automatisch nach, sobald eine Anzeige unter 30 % fällt. Die Heimatstation füllt im Notfall auf 40 %. Tank- und Magazin-Ausbau in der Werft.
 - **Hülle:** Beim Andocken wird das Schiff automatisch und kostenlos instand gesetzt (keine Reparatur-Kosten mehr).
 - **Meteoriten liefern je genau einen Rohstoff** und haben je Erz eine eigene Farbe: Erz, Kristall, Plasma, Wasserstoff, Blei, Silizium (ab Level 2), Silber (3), Gold (4), Palladium (6). Ganz selten: **Credit-Meteoriten** und **legendäre Meteoriten** (ab Level 2) mit einer legendären Lootbox voller Schiffsteile.
+- **Meteoriten-Ansammlungen:** Ab und zu taucht ein Feld aus 5–15 Meteoriten derselben Sorte auf. Die Sorte folgt der normalen Häufigkeit, Felder aus seltenen Sorten sind also auch selten. Neue Meteore entstehen immer außerhalb des Bildschirms.
 - **Schwierigkeit:** Gegner werden pro Level um rund 60 % zäher und 30 % gefährlicher, Bosse ähnlich. Man muss sich in jedem Level-Gebiet erst ausrüsten, bevor das nächste machbar ist; Werft-Ausbauten werden mit jeder Stufe deutlich teurer.
 - **Stationstypen mit eigenen Diensten:** Jede besiedelte Station hat einen Typ (Farbe und Name auf Karte und im All): ⚗️ Raffinerie (Laden + Rohstoffe umwandeln), 🎯 Kopfgeldbüro (Laden + Aufträge), 🔬 Forschungslabor (Werft + Waffen-Modifikationen), 🕶️ Schwarzmarkt (Laden mit besserer Ware + Lootbox kaufen), 🏗️ Großwerft (nur Werft, 20 % günstiger). Nur die Heimatstation hat Laden und Werft zusammen.
 - **Gebiete leeren dauert länger:** Ein Sektor braucht 30 + 8 × Level Abschüsse. Gesäuberte Sektoren bleiben fast leer – für mehr Gegner muss man weiter hinaus fliegen.
@@ -167,5 +169,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v22`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v23`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
