@@ -944,7 +944,7 @@ function update(dt){
   if(state==="dead"&&!(NET.host&&NET.conns.length)){for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.t<f.life);return}
   if(live){R.playT=(R.playT||0)+dt;worldTick(dt);if(state!=="play")return}else if(NET.host)authTick(dt);
   // Held
-  if(!R.sup)supFill();const sp=230*Math.max(.35,1+st.speed/100)*(R.sup.fuel<=0?.6:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
+  if(!R.sup)supFill();const sp=230*Math.max(.35,1+st.speed/100)*(R.sup.fuel<=0?.4:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
   if(Hr.inv>0)Hr.inv-=dt;if(Hr.sayT>0)Hr.sayT-=dt;
   if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*dt);
     if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;toast(supI("fuel")+" Treibstoff knapp! Sammle Wasserstoff aus Eis- und Gasmeteoren und tippe oben auf die Anzeige – oder docke an.")}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
