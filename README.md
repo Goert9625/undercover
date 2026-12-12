@@ -88,12 +88,16 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 ## Welt-Fortschritt
 - **Sternenkarte:** lässt sich mit dem Finger verschieben, mit zwei Fingern, Mausrad oder ＋/− zoomen; ⌖ springt zurück zum eigenen Schiff.
 - **Gesäuberte Sektoren:** Jeder Abschuss in einem Sektor zählt (Bedarf: 16 + 3 × Level). Der Fortschritt steht oben neben dem Level („40 % gesäubert“). Ist ein Sektor gesäubert, wird das dauerhaft gespeichert: Dort tauchen nur noch selten Gegner auf, auf der Karte ist er grün mit ✓ markiert. Asteroiden zum Abbauen gibt es weiterhin.
-- **Lootboxen sind selten:** Elite-Gegner lassen nur in 30 % der Fälle eine fallen, Bosse eine, geplünderte Lager höchstens eine; im All treibt nur noch alle 40–65 Sekunden etwas (meist Kartenfragmente).
-- **Langsameres Leveln:** Erfahrung für Stufe n+1: 12 + 10·n + 0,8·n²; Credits geben 20 % weniger Erfahrung.
-- **Rohstoffe haben feste Aufgaben** (in der Werft unter „Wofür brauche ich was?“ erklärt):
-  Erz → Hülle, Panzerung, Nanoreparatur, Passagierdeck, Reparatur · Kristall → Waffenschaden, Zielcomputer, Sensoren, Waffen-Aufrüstung ·
-  Plasma → Triebwerk, Kühlsystem, Traktorstrahl · Alien-Tech → Waffen-Aufrüstung und jede Werft-Stufe ab 2 · Aliens → Stationen besetzen · Credits → Handel und Börse.
-- **Stationen mit Aliens an Bord besetzen:** Gesperrte Stationen kann man statt per Rettungsmission auch direkt mit Aliens aus dem Schiff übernehmen (Besiedlungskosten + 2). Auch geplünderte Piratenlager lassen sich mit Aliens besetzen und werden so zu Handelsposten und Speicherpunkten.
+- **Level und Entfernung:** Jedes Level umfasst zwei Sektor-Ringe, man muss also weiter fliegen. Gegner werden pro Level deutlich stärker (mehr Leben, mehr Schaden), Bosse ebenso.
+- **Stationen an den Level-Grenzen:** Außenposten liegen immer am Übergang zum nächsten Level. Jede gesperrte Station bewacht ein **Wächter-Boss** (je nach Level stärker); ist er besiegt, ist die Station frei.
+- **Stationen besiedeln:** mit Aliens an Bord, **mit Material aufbauen** (Erz, Silizium, ab Level 3 Silber, ab Level 5 Gold) oder **Kolonisten anheuern** (Credits). Auch geplünderte Piratenlager lassen sich so übernehmen.
+- **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: langsam und die Hülle nimmt Schaden. Nachfüllen: Eis- und Gas-Meteoriten, beim Andocken gratis. Tank-Ausbau in der Werft.
+- **Munition:** Fernwaffen verbrauchen Munition; leer schießen sie nur noch langsam. Nachschub aus Blei-Meteoriten oder an Stationen kaufen. Magazin-Ausbau in der Werft.
+- **Neue Erze nach Level:** Silizium (ab Level 2), Silber (3), Gold (4), Palladium (6). Meteoriten haben je nach Erz eine eigene Farbe. Höhere Werft-Stufen brauchen die seltenen Erze.
+- **Aliens nur auf Planeten:** Zum Mitnehmen muss man ein Minispiel schaffen (Funkpeilung, Vertrauens-Code oder Kapselfang, je nach Planet). Misslingt es, erst beim nächsten Landen wieder.
+- **Lootboxen sind sehr selten** (Elite 8 %, Boss 40 %, Lager 20 %), Alien-Tech ebenfalls seltener. Neu-Würfeln im Laden ist teurer; Leveln ist langsamer.
+- **Eigener Name:** im Schicksal-Bildschirm (✏️) oder im Pausenmenü änderbar.
+- **Rohstoffe haben feste Aufgaben** (in der Werft unter „Wofür brauche ich was?“ erklärt).
 
 ## Schicksal und Konto
 - Das **Schicksal** wird einmal zugeteilt und begleitet den Piloten auf jedem Flug: Name, **Herkunft** (16 verschiedene, vom Schrottsammlerkind bis zum Thronerben),
@@ -153,5 +157,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v11`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v12`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
