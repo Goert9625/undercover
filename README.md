@@ -90,6 +90,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Sternenkarte:** lässt sich mit dem Finger verschieben, mit zwei Fingern, Mausrad oder ＋/− zoomen; ⌖ springt zurück zum eigenen Schiff.
 - **Gesäuberte Sektoren:** Jeder Abschuss in einem Sektor zählt (Bedarf: 16 + 3 × Level). Der Fortschritt steht oben neben dem Level („40 % gesäubert“). Ist ein Sektor gesäubert, wird das dauerhaft gespeichert: Dort tauchen nur noch selten Gegner auf, auf der Karte ist er grün mit ✓ markiert. Asteroiden zum Abbauen gibt es weiterhin.
 - **Sektoren statt Level:** Im Spiel heißt das Level jetzt **Sektor** (Sektor 1, 2, 3 …); in dieser Beschreibung ist mit „Level“ dasselbe gemeint. Jeder Sektor ist größer als der vorige: Sektor 1 umfasst zwei Gebiets-Ringe um die Heimat, Sektor 2 drei, Sektor 3 vier und so weiter – man muss also immer länger fliegen. Gegner werden pro Sektor deutlich stärker (mehr Leben, mehr Schaden), Bosse ebenso.
+- **Gegner auf der Karte** erscheinen als Dreiecke, die in ihre Flugrichtung zeigen, eingefärbt nach Gefahr (grün bis rot). **Neue Gegner und Meteore entstehen außerhalb der Minikarte** (ab etwa 3000 Einheiten Entfernung) und fliegen bzw. liegen dann sichtbar herein. Nach einem Sprung (Wurmloch, Neustart) wird die Umgebung einmal mit Meteoren außerhalb des Bildschirms gefüllt.
 - **Gefahrenanzeige:** Unter jedem Gegner liegt ein farbiger Bogen von Grün (leicht) über Gelb bis Rot (zu stark für die jetzige Ausrüstung). Berechnet aus dem Schaden pro Sekunde deiner Waffen und dem Schaden des Gegners im Verhältnis zu deiner Hülle.
 - **Ereignisse im All:** Ab und zu passiert unterwegs etwas: **⚡ Ionensturm** (Waffen −30 %, dafür repariert sich die Hülle langsam, etwa 30 s), **🛸 treibendes Wrack** (hinfliegen und durchsuchen: Credits, Rohstoffe, manchmal eine Lootbox) oder **🆘 Notruf** (Piraten greifen einen Frachter an – alle Piraten zerstören, bevor der Frachter fällt). Ein Pfeil am Rand zeigt, wo das Ereignis ist.
 - **Eigene Stationen ausbauen (🏗️ Ausbau):** Jede eigene Station hat drei Ausbauten mit je 3 Stufen: **Geschütz** (stärkere, schnellere Abwehr mit mehr Reichweite), **Lager** (mehr Platz) und **Raffinerie** (stellt mit der Zeit Erz, Wasserstoff, Blei und später Silizium und Kristall her). Beim Andocken wird das Lager automatisch geleert.
@@ -182,5 +183,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v27`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v28`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
