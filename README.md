@@ -97,7 +97,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🌀 Wurmlöcher:** Selten liegt in einem Gebiet ein Wurmloch. Wer hineinfliegt, kommt ein bis zwei Sektoren weiter draußen heraus – mit 50 % Chance auf eine Lootbox, aber auch mit stärkeren Gegnern. Entdeckte Wurmlöcher stehen auf der Karte.
 - **📡 Scanner:** Neues Werft-Bauteil „Fernscanner“. Jede Stufe vergrößert den Entdeckungsradius für Stationen, Planeten und Wurmlöcher um 700.
 - **📋 Aufträge:** An jeder Station gibt es Aufträge (bis zu 3 gleichzeitig): Rohstoffe zu einer anderen Station bringen, Rohstoffe hier abliefern oder eine Anzahl Gegner zerstören. Lieferungen werden an der Zielstation automatisch abgegeben, Jagd-Aufträge an jeder Station.
-- **🌫️ Nebel:** Manche Gebiete ab Sektor 2 liegen in einem Nebel (auf der Karte lila). Dort ist die Sicht stark eingeschränkt und es tauchen mehr Gegner auf, dafür sind seltene Meteore (Credits, Legendär, Gold, Silber, Palladium) zwei- bis dreimal so häufig.
+- **🌫️ Nebel:** Ab Sektor 2 gibt es Nebelwolken. Sie sind unregelmäßig geformt, haben weiche Ränder und stehen nicht auf der Karte – man sieht sie erst beim Hinfliegen, und die Sicht nimmt langsam ab, je tiefer man hineinfliegt. Dort ist die Sicht stark eingeschränkt und es tauchen mehr Gegner auf, dafür sind seltene Meteore (Credits, Legendär, Gold, Silber, Palladium) zwei- bis dreimal so häufig.
 - **Stationen an den Level-Grenzen:** Außenposten liegen immer am Übergang zum nächsten Level. Jede gesperrte Station bewacht ein **Wächter-Boss** (je nach Level stärker); ist er besiegt, ist die Station frei.
 - **Stationen besiedeln:** mit Aliens an Bord, **mit Material aufbauen** (Erz, Silizium, ab Level 3 Silber, ab Level 5 Gold) oder **Kolonisten anheuern** (Credits). Auch geplünderte Piratenlager lassen sich so übernehmen.
 - **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: Notantrieb, das Schiff fliegt langsamer. **Munition** verbrauchen alle Waffen; ist sie leer, feuert keine Waffe mehr. Dann hilft der **Notabbau**: Fliegt man ganz nah an einen Meteor, baut das Schiff ihn langsam ab (etwa 7 s). Der Zielkegel mit Reichweite lässt sich in den Einstellungen oder im Pausenmenü ausschalten.
@@ -182,5 +182,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v26`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v27`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

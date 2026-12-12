@@ -1030,7 +1030,7 @@ function render(){
   if(!floorC)buildFloor();cx.setTransform(1,0,0,1,0,0);cx.drawImage(floorC,0,0);
   {const tt=performance.now()/1000,m=(v,M)=>(v%M+M)%M;cx.fillStyle="#fff";for(const st of STARS){const px=m(st.x*CW-CAM.x*SC*st.z*.55,CW),py=m(st.y*CH-CAM.y*SC*st.z*.55+tt*3*st.z,CH),q=(st.z>.8?2.2:1.4)*st.z*DPR;cx.globalAlpha=.25+.6*st.z;cx.fillRect(px*DPR,py*DPR,q,q)}cx.globalAlpha=1}
   if(!R)return;
-  const sx=shake>0?rnd(-1,1)*shake*30:0,sy=shake>0?rnd(-1,1)*shake*30:0;const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y;cx.setTransform(SC*DPR,0,0,SC*DPR,(sx+ox*SC)*DPR,(sy+oy*SC)*DPR);
+  const sx=shake>0?rnd(-1,1)*shake*30:0,sy=shake>0?rnd(-1,1)*shake*30:0;const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y;cx.setTransform(SC*DPR,0,0,SC*DPR,(sx+ox*SC)*DPR,(sy+oy*SC)*DPR);nebClouds();
   drawPOIs(performance.now()/1000);
   for(const c of C){if(c.box){const bb=Math.sin(c.t*3)*3,pu=.5+.5*Math.sin(c.t*5);cx.save();cx.translate(c.x,c.y+bb);const gr=cx.createRadialGradient(0,0,0,0,0,30);gr.addColorStop(0,`rgba(255,216,107,${.35+pu*.3})`);gr.addColorStop(1,"rgba(255,216,107,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,30,0,7);cx.fill();
       cx.rotate(Math.sin(c.t*1.5)*.15);cx.lineWidth=2;cx.strokeStyle="#07060C";cx.fillStyle="#475569";rr(cx,-13,-10,26,20,4);cx.fill();cx.stroke();cx.fillStyle="#FFD86B";cx.fillRect(-13,-2.5,26,5);cx.fillRect(-2.5,-10,5,20);cx.strokeRect(-13,-2.5,26,5);
@@ -1346,7 +1346,12 @@ function stormFx(){if(!EVT||EVT.k!=="storm")return;const k=Math.min(1,EVT.t/2,(E
 function whOf(sx,sy){if(secRing(sx,sy)<2||hsh(sx,sy,(R.seed|0)^5151)%100>=5)return null;const g=srng(hsh(sx,sy,(R.seed|0)^777));let x=sx*SEC+(g()-.5)*(SEC-700),y=sy*SEC+(g()-.5)*(SEC-700);
   for(const p of sector(sx,sy).P)if(Math.hypot(p.x-x,p.y-y)<p.r+260){x=2*sx*SEC-x;y=2*sy*SEC-y}return {id:sx+","+sy,x,y}}
 const nebOf=(sx,sy)=>secLv(sx,sy)>=2&&hsh(sx,sy,(R.seed|0)^4242)%100<14;
-const inNeb=()=>{const [a,b]=secOf(Hr.x,Hr.y);return nebOf(a,b)};
+const NBC={};function nebBlobs(sx,sy){const key=(R.seed|0)+":"+sx+","+sy;if(NBC[key])return NBC[key];const o=[];if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),n=6+Math.floor(g()*4);
+  for(let i=0;i<n;i++)o.push({x:sx*SEC+(g()-.5)*SEC*.95,y:sy*SEC+(g()-.5)*SEC*.95,r:520+g()*700,c:g()})}return NBC[key]=o}
+function nebD(x,y){const [sx,sy]=secOf(x,y);let q=1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>0)q*=1-v*v*(3-2*v)}return 1-q}
+let NBD=0;const inNeb=()=>nebD(Hr.x,Hr.y)>.5;
+function nebClouds(){const [sx,sy]=secOf(CAM.x,CAM.y);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){if(Math.abs(b.x-CAM.x)>W/2+b.r||Math.abs(b.y-CAM.y)>H/2+b.r)continue;
+  const g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r),c=b.c<.5?"120,72,190":"150,80,170";g.addColorStop(0,`rgba(${c},.34)`);g.addColorStop(.55,`rgba(${c},.18)`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fill()}}
 function whNear(){const [sx,sy]=secOf(Hr.x,Hr.y),o=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const w=whOf(sx+i,sy+j);if(w)o.push(w)}return o}
 function whTick(dt){if(R.whCd>0){R.whCd-=dt;return}if(state!=="play")return;for(const w of whNear()){const d=Math.hypot(w.x-Hr.x,w.y-Hr.y);if(d<viewR()+300+scanR())(R.whk||(R.whk={}))[w.id]=1;if(d<48){whJump(w);return}}}
 function whJump(w){const [sx,sy]=secOf(Hr.x,Hr.y),rg=lvStart(secLv(sx,sy)+ri(1,2))+ri(0,1),a=Math.atan2(Hr.y,Hr.x)+rnd(-.5,.5),tx=Math.round(Math.cos(a)*rg),ty=Math.round(Math.sin(a)*rg);
@@ -1357,7 +1362,7 @@ function whJump(w){const [sx,sy]=secOf(Hr.x,Hr.y),rg=lvStart(secLv(sx,sy)+ri(1,2
 function drawWH(t){for(const w of whNear()){if(Math.abs(w.x-CAM.x)>W/2+200||Math.abs(w.y-CAM.y)>H/2+200)continue;cx.save();cx.translate(w.x,w.y);
   const gr=cx.createRadialGradient(0,0,4,0,0,90);gr.addColorStop(0,"#000");gr.addColorStop(.35,"#4C1D95");gr.addColorStop(.7,"rgba(129,140,248,.35)");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,90,0,7);cx.fill();
   cx.lineWidth=3;for(let i=0;i<4;i++){cx.strokeStyle=i%2?"#C084FCaa":"#818CF8aa";cx.beginPath();for(let s=0;s<40;s++){const r=8+s*1.8,an=s*.22-t*2.2+i*Math.PI/2;cx.lineTo(Math.cos(an)*r,Math.sin(an)*r)}cx.stroke()}cx.restore();lbl("🌀 Wurmloch",w.x,w.y-100,"#C4B5FD")}}
-function nebFx(){if(!inNeb())return;const r0=Math.min(CW,CH)*.22,g=cx.createRadialGradient(CW/2,(TOP*SC+CH)/2,r0,CW/2,(TOP*SC+CH)/2,Math.max(CW,CH)*.62);g.addColorStop(0,"rgba(88,52,140,0)");g.addColorStop(.45,"rgba(88,52,140,.6)");g.addColorStop(1,"rgba(70,40,115,.97)");cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
+function nebFx(){NBD+=(nebD(Hr.x,Hr.y)-NBD)*.08;if(NBD<.02)return;cx.globalAlpha=Math.min(1,NBD*1.15);const r0=Math.min(CW,CH)*.22,g=cx.createRadialGradient(CW/2,(TOP*SC+CH)/2,r0,CW/2,(TOP*SC+CH)/2,Math.max(CW,CH)*.62);g.addColorStop(0,"rgba(88,52,140,0)");g.addColorStop(.45,"rgba(88,52,140,.6)");g.addColorStop(1,"rgba(70,40,115,.97)");cx.fillStyle=g;cx.fillRect(0,0,CW,CH);cx.globalAlpha=1}
 
 /* Scanner */
 const scanR=()=>((R.up||{}).scan||0)*700;
@@ -1407,12 +1412,12 @@ const dgCol=v=>`hsl(${Math.round(120*(1-v))},90%,55%)`;
 function worldTick(dt){
   const [sx,sy]=secOf(Hr.x,Hr.y),key=sx+","+sy,L=secLv(sx,sy);
   if(R.curSec!==key){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;
-    {const nb=nebOf(sx,sy);if(nb&&!R.inNb)banner(`🌫️ Nebel<small>Wenig Sicht · mehr Gegner · seltene Meteore</small>`,1800);R.inNb=nb}
-    if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);if(L>(META.best||0)){META.best=L;saveMeta()}}
+        if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);if(L>(META.best||0)){META.best=L;saveMeta()}}
       if(up||first){banner(`Sektor ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120+scanR()&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true}
+  {const nb=inNeb();if(nb&&!R.inNb)banner(`🌫️ Nebel<small>Wenig Sicht · mehr Gegner · seltene Meteore</small>`,1800);R.inNb=nb}
   R.safe=safe;traderTick(dt);eventTick(dt);whTick(dt);updPDPS(dt);if(META.autoSup!==0&&R.sup){R.asT=(R.asT||0)-dt;if(R.asT<=0){R.asT=1;for(const k of SUPK)if(R.sup[k]<supMax(k)*.3&&supQ(k).use>0){supUse(k,1)}}}
   R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.93;if(!fr)C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
   if(!NET.cli)authTick(dt);
@@ -1483,7 +1488,6 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
   const [sx,sy]=secOf(MX,MY),n=Math.ceil(range/SEC)+1;g.strokeStyle="#ffffff12";g.lineWidth=1;
   for(let i=-n;i<=n;i++){const x=cm+((sx+i-.5)*SEC-MX)*k,y=cm+((sy+i-.5)*SEC-MY)*k;g.beginPath();g.moveTo(x,0);g.lineTo(x,S);g.moveTo(0,y);g.lineTo(S,y);g.stroke()}
   if(full){g.font=`700 ${Math.round(S/58)}px system-ui,sans-serif`;g.textAlign="left";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const cl=(sx+i||sy+j)&&clrF(sx+i,sy+j)>=1;if(cl){g.fillStyle="#4ADE8010";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}g.fillStyle=cl?"#86EFAC88":"#ffffff38";g.fillText(secLv(sx+i,sy+j)+(cl?" ✓":""),cm+((sx+i-.5)*SEC-MX)*k+4,cm+((sy+j-.5)*SEC-MY)*k+S/48+3)}}
-  for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(nebOf(sx+i,sy+j)){g.fillStyle="rgba(147,51,234,.16)";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}
   if(full){g.save();g.setLineDash([6,6]);g.strokeStyle="#93C5FD88";g.lineWidth=1.5;for(const [a,b] of routes()){g.beginPath();g.moveTo(cm+(a.x-MX)*k,cm+(a.y-MY)*k);g.lineTo(cm+(b.x-MX)*k,cm+(b.y-MY)*k);g.stroke()}g.restore()}
   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const w=whOf(sx+i,sy+j);if(!w||!(R.whk&&R.whk[w.id]))continue;const x=cm+(w.x-MX)*k,y=cm+(w.y-MY)*k;g.strokeStyle="#C084FC";g.lineWidth=2;g.beginPath();g.arc(x,y,full?6:4,0,7);g.stroke();g.beginPath();g.arc(x,y,full?2.5:1.5,0,7);g.stroke()}
   const rad=full?Math.min(7,n):Math.min(4,n+2),list=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)list.push(...sector(sx+i,sy+j).P);const mg=S*.06;
@@ -1932,7 +1936,7 @@ function netMapDots(g,cm,k,S,full,MX,MY){if(!NET.on)return;const mg=S*.05;for(co
 window.__g={net:{get NET(){return NET},netHost,netJoin,netClose,mpMenu,netTargets},get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls)=>{F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun()},
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
-  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{inNeb,nebFx,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
+  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{inNeb,nebFx,nebD,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();
