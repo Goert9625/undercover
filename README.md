@@ -99,6 +99,9 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Herstellungs-Fortschritt:** Beim Andocken und im Ausbau-Menü zeigt „Herstellung“ für Raffinerie und Warpfabrik Fortschrittsbalken, Restzeit und Lagerfüllung. Im Flug steht der Countdown direkt unter dem Stationsnamen (🏭 0:08 · ⚛️ 3:08). Die Herstellung läuft nur, während du fliegst.
 - **Gerettete Notruf-Frachter** verschwinden nicht mehr, sondern fliegen zur nächsten Station weiter.
 - **Eigene Symbole** für Frachter, Händler, Wrack und Notruf (statt Lkw-, Einkaufswagen- und Ufo-Emojis) – an den Randpfeilen, über den Schiffen und in den Meldungen. Auf der Karte: Frachter als kleines Schiff, Händler als gelbe Raute. Die Kartenmarkierung zeigt am Rand nur noch die Entfernung. Stationshandel heißt jetzt 💱 Handel, das Stationsgeschütz hat 🎯.
+- **Neue Lackiererei / Hangar:** Alle Teile, Muster und Lackeffekte als Vorschau-Kacheln mit Mini-Schiff zum Durchwischen. 12 fertige **Farbschemata** (Polizei, Pirat, Hornisse, Eiskristall, Lava, Tarnkappe, Neonnacht, Galaxie, Dschungel, Gold-Edition, Rubin, Regenbogen). Neu: **Lackeffekte** Metallic, Neon (leuchtet), Chrom, Regenbogen (Farbwechsel) und Holo (wandernder Schimmer); 7 neue Muster (Flammen, Zickzack, Schachbrett, Halbseite, Ringe, Blitz, Heck) und deutlich mehr Farben für Rumpf, Akzent, Flamme und Cockpitglas.
+- **Waffen schießen nur auf sichtbare Gegner:** Ziele außerhalb des Bildschirms (oder tief im Nebel) werden nicht mehr beschossen.
+- **Farbige Nebel:** Jeder Nebel hat eine eigene Farbe (Violett, Türkis, Rosa, Grün, Blau, Bernstein, Dunkelrot); die Nebel-Einblendung entfällt.
 - **⛏️ Abbaulaser:** Meteore werden nur noch mit dem Abbaulaser abgebaut – Waffen treffen keine Meteore mehr (und verbrauchen keine Munition dafür). Der Laser zielt automatisch auf den nächsten Meteor in Reichweite und braucht keine Munition. In der Werft lässt er sich aufrüsten: Grundwert 6 Schaden pro Sekunde und 150 Reichweite, jede Stufe +70 % Schaden und +25 Reichweite. Der frühere Notabbau entfällt.
 - **Stärkere Gegner:** Leben pro Sektor ×1,85 (vorher ×1,6), Schaden ×1,45 (vorher ×1,32), Bosse ×1,75 Leben und ×1,4 Schaden. Meteore werden pro Sektor nur ×1,3 zäher.
 - **Kostenanzeige „Habe/Brauche“:** Überall, wo Kosten stehen (Werft, Waffen, Stationsausbau, Besiedeln, Raffinerie), steht jetzt z. B. „123/7 Erz“ – grün, wenn es reicht, rot, wenn nicht.
@@ -194,5 +197,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v33`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v34`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
