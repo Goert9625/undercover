@@ -1,7 +1,7 @@
 {
   "name": "Space Jack",
   "short_name": "Space Jack",
-  "description": "Würfle dein Schicksal und überlebe mit deinem kleinen Raumschiff 6 schnelle Wellen gegen Alien-Schiffe, Satelliten und Meteoren. Komplett offline.",
+  "description": "Baue dein Raumschiff, erkunde ein endloses All, befreie Stationen, rette Aliens und lande auf Planeten. Komplett offline.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

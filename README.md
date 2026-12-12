@@ -73,38 +73,9 @@ Flick-Fußball mit Bot-KI und Online-Modus gegen Freunde. Erreichbar unter `…/
 
 ---
 
-# Tiefenläufer (`tiefenlaeufer/`)
+# Space Jack (`spacejack/`, früher „Glücksritter“)
 
-Karten-Dungeon für zwischendurch, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/tiefenlaeufer/`.
-
-## So spielt man
-- Du bist die helle Karte in der Mitte eines 3×3-Felds. Tippe ein Nachbarfeld an oder wische (am PC: Pfeiltasten/WASD).
-  Du läufst auf die Karte und nutzt sie; die Karten hinter dir rutschen nach, hinten erscheint eine neue.
-- Jede Nachbarkarte zeigt vorher, was passiert (z. B. `−3 ❤`, `+5 🪙`, `🗡 2→5`).
-- **Monster:** Die Waffe fängt Schaden ab und nutzt sich dabei ab, den Rest schluckt die Rüstung, dann das Leben. Sonderlinge: 🐍 Gift, 👻 Geist (Waffe wirkt nicht), 🗿 Golem (doppelte Abnutzung).
-- Nach 12 Schritten erscheint der **Ausgang** 🚪. Jede Etage ist härter, dafür wählt man einen von drei **Segen** (Roguelike-Teil). Alle 5 Etagen versperrt ein **Boss** den Ausgang.
-- Truhen, Brunnen, Schreine, Fallen und Mimics sorgen für Abwechslung.
-
-## Monster
-- 44 Monster (von der Ratte bis zum Weltenfresser), jedes mit eigenen Eigenschaften (z. B. gepanzert, ausweichend, regeneriert, Mehrfachangriff)
-  und einem eigenen Spezialzug: harter Schlag, Gift, Selbstheilung, Lebensraub, Wut oder Betäubung.
-- Schwere Aufträge bringen oft Varianten: Riesig, Flink, Gepanzert, Tollwütig, Vampirisch, Giftig, Dornig.
-- Auch Turmbosse und Arena-Gegner haben eigene Spezialzüge. Der Kampfbildschirm passt immer auf eine Seite, Kämpfe dauern etwa 10–15 Sekunden.
-
-## Fortschritt (der „Grind“)
-- Gold bleibt nach dem Tod und kauft im **Lager** dauerhafte Verbesserungen (Leben, Startwaffe, Rüstung, Heilung, Gold, Glück, Würfelglück, Phönixfeder).
-- **Helden** mit eigenen Stärken (Ritter, Diebin, Heilerin, Berserker, Magier).
-- **Erfolge** mit Goldbelohnung, **Sammlung** aller entdeckten Karten, **Tageslauf** (gleicher Dungeon für alle, einmal am Tag, +50 % Gold, Serie 🔥).
-- Ein laufender Lauf wird nach jedem Schritt gespeichert und geht nach dem Schließen genau dort weiter. Alles liegt nur im Browser (localStorage).
-
-## Updates
-Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js` (`tiefenlaeufer-v1`) erhöhen.
-
----
-
-# Space Jack (`gluecksritter/`, früher „Glücksritter“)
-
-Weltraum-Erkundungsspiel mit endloser offener Welt, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
+Weltraum-Erkundungsspiel mit endloser offener Welt, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/spacejack/`; die alte Adresse `…/gluecksritter/` leitet dorthin weiter und räumt den alten Service Worker ab. Spielstände bleiben erhalten.
 Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgrenze, die Kamera folgt dem Schiff) gegen Aliens, Piraten- und Alien-Schiffe, Satelliten, Meteoren und Kometen.
 
 ## Schicksal und Konto
@@ -165,5 +136,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v15`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v1`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
