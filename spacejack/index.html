@@ -72,7 +72,9 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 .hrow{display:flex;justify-content:space-between;align-items:start;gap:6px}
 .mmw{display:flex;flex-direction:column;align-items:center;gap:4px}#h-time{font:800 .72rem system-ui,sans-serif;color:#E5E7EB;background:#05070Fcc;border:1px solid #ffffff22;border-radius:999px;padding:2px 9px;white-space:nowrap;text-shadow:0 1px 3px #000}
 .hleft{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-.hsup{display:flex;gap:8px;margin:5px 0 2px;pointer-events:auto}.hsup>div{cursor:pointer;padding:3px 0;border-radius:8px}.hsup>div.can b{animation:supP 1.2s ease-in-out infinite}.hsup>div.can em{box-shadow:0 0 0 1px #FDE68A88}@keyframes supP{50%{transform:scale(1.35)}}.hsup div{flex:1;display:flex;align-items:center;gap:4px}.hsup b{font-size:.7rem;line-height:1;display:flex}.hsup svg{width:15px;height:15px}.hsup em{flex:1;height:7px;border-radius:4px;background:#0009;border:1px solid #ffffff1f;position:relative;overflow:hidden}.hsup i{position:absolute;inset:0 auto 0 0;transition:width .2s}
+.hsup{display:flex;gap:8px;margin:5px 0 2px;pointer-events:auto}.hsup>div{cursor:pointer;padding:3px 0;border-radius:8px}.hsup>div.can b{animation:supP 1.2s ease-in-out infinite}.hsup>div.can em{box-shadow:0 0 0 1px #FDE68A88}@keyframes supP{50%{transform:scale(1.35)}}
+.hsup>div.low{animation:supBl 1.1s ease-in-out infinite}.hsup>div.emp{animation:supBl .45s steps(2,jump-none) infinite}.hsup>div.emp em{border-color:#FF5D6C;box-shadow:0 0 6px #FF5D6C}
+@keyframes supBl{50%{opacity:.2}}.hsup div{flex:1;display:flex;align-items:center;gap:4px}.hsup b{font-size:.7rem;line-height:1;display:flex}.hsup svg{width:15px;height:15px}.hsup em{flex:1;height:7px;border-radius:4px;background:#0009;border:1px solid #ffffff1f;position:relative;overflow:hidden}.hsup i{position:absolute;inset:0 auto 0 0;transition:width .2s}
 .hres{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:.72rem;font-weight:800;text-shadow:0 1px 2px #000;max-width:150px}.hres span{display:inline-flex;align-items:center;gap:2px}.hres svg{width:14px;height:14px}
 .hrew{pointer-events:auto;display:none;align-items:center;gap:5px;padding:5px 10px;border-radius:12px;border:1px solid #B9B0FF88;background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A;font-weight:900;font-size:.74rem;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #7C6CFF33}}
@@ -895,6 +897,7 @@ function killEnemy(e){
   if(e.boss){boss=null;$("#bossbar").style.display="none";shake=.6;vib([80,40,160]);const bx=!e.mini&&Math.random()<.4;if(bx)R.chests++;addFame(e.mini?3:5);banner(`${e.d.e} ${e.d.n} besiegt!<small>${bx?"+1 Lootbox":"Gut gemacht!"}</small>`,1600);sfx("win")}
   if(e.guard&&!NET.cli){const gs=PS(e.guard),gp=findPOI(e.guard);gs.gd=1;if(gp&&pState(gp)==="locked"){gs.st="open";addFame(3);setTimeout(()=>{if(state==="play")banner(`${esc(gp.n)} befreit!<small>Docke an und besiedle sie</small>`,2400)},1700)}}
 }
+const rockCol=k=>k==="rock"?["#8B5E34","#FB923C"]:k==="crys"?["#1E293B","#67E8F9"]:MET[k]?[MET[k][0],MET[k][2]]:["#555","#aaa"];
 const MET={msil:["#6D5A8F","#241B33","#C4B5FD"],mpb:["#4B5563","#111827","#94A3B8"],mice:["#DBEAFE","#3B82F6","#FFFFFF"],mhe:["#4D7C0F","#1A2E05","#D9F99D"],mpla:["#831843","#2A0717","#F472B6"],mcr:["#1E3A8A","#0B1023","#7DD3FC"],mleg:["#B45309","#3B1A02","#FDE68A"],mag:["#9CA3AF","#3F3F46","#F8FAFC"],mau:["#92400E","#2A1606","#FDE047"],mpd:["#475569","#0F172A","#5EEAD4"]};
 const ROCKR={rock:"ore",crys:"cry",mpla:"pla",mice:"h2",mhe:"h2",mpb:"pb",msil:"sil",mag:"agg",mau:"au",mpd:"pd"},RSUP={};
 function rockKind(L){const w={rock:5,crys:3,mpb:6,mice:3,mhe:3,mpla:2,mcr:.25,mleg:L>=2?.12:0,msil:L>=2?3:0,mag:L>=3?2:0,mau:L>=4?1.5:0,mpd:L>=6?1:0};let t=0;for(const k in w)t+=w[k];let x=Math.random()*t;for(const k in w){if((x-=w[k])<=0)return k}return "rock"}
@@ -947,13 +950,13 @@ function update(dt){
   if(!R.sup)supFill();const sp=230*Math.max(.35,1+st.speed/100)*(R.sup.fuel<=0?.4:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
   if(Hr.inv>0)Hr.inv-=dt;if(Hr.sayT>0)Hr.sayT-=dt;
   if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*dt);
-    if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;toast(supI("fuel")+" Treibstoff knapp! Sammle Wasserstoff aus Eis- und Gasmeteoren und tippe oben auf die Anzeige – oder docke an.")}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
-    if(S.fuel<=0&&!R.o2e){R.o2e=1;toast(supI("fuel")+" Tank leer – Notantrieb: Du fliegst langsamer, bis du nachtankst.")}if(S.fuel>0)R.o2e=0}
+    if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;0}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
+    if(S.fuel<=0&&!R.o2e){R.o2e=1;0}if(S.fuel>0)R.o2e=0}
   if(live&&st.regen>0&&R.hp<st.hp)R.hp=Math.min(st.hp,R.hp+st.regen*.12*dt);
   // Waffen
-  if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i),tg=nearest(wx,wy,wRng(w)+60);if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;toast("🔹 Keine Munition! Deine Waffen schweigen – flieg ganz nah an einen Bleimeteor, um ihn langsam abzubauen.")}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
+  if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i),tg=nearest(wx,wy,wRng(w)+60);if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;0}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
   if(live&&R.sup&&R.sup.ammo<=0){R.mineT=(R.mineT||0)-dt;if(R.mineT<=0){R.mineT=.5;let rk=null,bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock")continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y)-e.r-Hr.r;if(d<14&&d<bd){bd=d;rk=e}}
-    if(rk){for(let i=0;i<5;i++)FX.push({p:1,x:rk.x+(Hr.x-rk.x)*.5,y:rk.y+(Hr.y-rk.y)*.5,vx:rnd(-90,90),vy:rnd(-90,90),c:pick(["#FDE68A","#FDBA74","#fff"]),t:0,life:.35,r:rnd(1.5,3.5)});dmgEnemy(rk,rk.max/14,false);if(!R.mineH){R.mineH=1;toast("⛏️ Notabbau: Ohne Munition baust du Meteore langsam ab, wenn du ganz nah dran bist.")}}}}
+    if(rk){for(let i=0;i<5;i++)FX.push({p:1,x:rk.x+(Hr.x-rk.x)*.5,y:rk.y+(Hr.y-rk.y)*.5,vx:rnd(-90,90),vy:rnd(-90,90),c:pick(["#FDE68A","#FDBA74","#fff"]),t:0,life:.35,r:rnd(1.5,3.5)});dmgEnemy(rk,rk.max/14,false);}}}
  if(live&&hasFx("storm")){stormT-=dt;if(stormT<=0){stormT=1.5;const lv=E.filter(e=>!e.dead&&e.d.ai!=="rock");if(lv.length){const e=pick(lv);FX.push({bolt:1,x1:e.x+rnd(-30,30),y1:e.y-400,x2:e.x,y2:e.y,t:0,life:.22});dmgEnemy(e,10+2*Math.max(0,st.magic),false);sfx("zap")}}}
   // Ankündigungen
   if(live||NET.host){for(const t of TG){t.t-=dt;if(t.t<=0){if(t.boss){const b=spawnBoss(t.boss,t.x,t.y,t.def,t.L);if(t.guard&&b){b.guard=t.guard;b.mini=1;b.hp*=.5;b.max=b.hp;b.dmg=Math.max(1,Math.round(b.dmg*.8));b.r*=.8;b.d.n="Wächter "+b.d.n}}else spawnEnemy(t.k,t.x,t.y,t.elite,{mis:t.mis,ctr:t.ctr,def:t.def});t.done=1}}TG=TG.filter(t=>!t.done)}
@@ -1015,7 +1018,7 @@ const xpNeed=()=>Math.round(15+R.lvl*14+R.lvl*R.lvl*1.2);
 function gainXp(v){R.xp+=v*.6;let need=xpNeed();while(R.xp>=need){R.xp-=need;R.lvl++;R.pend++;addTxt(Hr.x,Hr.y-50,"⬆️ Stufe "+R.lvl,"#B9B0FF",18);sfx("lvl");need=xpNeed()}}
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
-  $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);if(R.sup)for(const k of SUPK){const f=clamp(R.sup[k]/supMax(k),0,1),el=$("#hs-"+k);el.style.width=f*100+"%";{const can=f<.97&&supQ(k).use>0,pd=el.parentNode.parentNode;if(pd.classList.contains("can")!==can)pd.classList.toggle("can",can)}el.style.background=f<.25?"#FF5D6C":SUP[k][1]}$("#h-xp").style.width=Math.min(100,R.xp/xpNeed()*100)+"%";
+  $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);if(R.sup)for(const k of SUPK){const f=clamp(R.sup[k]/supMax(k),0,1),el=$("#hs-"+k);el.style.width=f*100+"%";{const can=f<.97&&supQ(k).use>0,pd=el.parentNode.parentNode;if(pd.classList.contains("can")!==can)pd.classList.toggle("can",can);const lo=f>0&&f<.25,em=f<=0;if(pd.classList.contains("low")!==lo)pd.classList.toggle("low",lo);if(pd.classList.contains("emp")!==em)pd.classList.toggle("emp",em)}el.style.background=f<.25?"#FF5D6C":SUP[k][1]}$("#h-xp").style.width=Math.min(100,R.xp/xpNeed()*100)+"%";
   {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const ht=(NET.on?"👥"+netN()+" · ":"")+"Level "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"");if(ht!==hudLv){hudLv=ht;$("#h-time").textContent=ht}}
   const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0).map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;
@@ -1092,7 +1095,7 @@ function render(){
     cx.fillStyle="#fff";cx.beginPath();cx.arc(joy.sx+dx*m,joy.sy+dy*m,22,0,7);cx.fill();cx.globalAlpha=1}
   if(state==="play"&&R.hp<R.st.hp*.3){const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.7);g.addColorStop(0,"#0000");g.addColorStop(1,`rgba(200,30,58,${.35+.15*Math.sin(performance.now()/160)})`);cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
   else if(state==="play"&&(R.playT||0)<5&&!R.kills&&!joy&&!T.inp){cx.globalAlpha=.5+.3*Math.sin(performance.now()/250);cx.fillStyle="#fff";cx.font="700 15px system-ui,sans-serif";cx.textAlign="center";cx.fillText("👆 Finger aufsetzen und ziehen, um zu fliegen",CW/2,CH-100);cx.globalAlpha=1}
-  if(state==="play")netArrows();
+  if(state==="play"){netArrows();supArrows()}
   if(state==="play")drawMini();
 }
 
@@ -1231,6 +1234,7 @@ const RGL={h2:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path 
   pla:'<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/><path d="M12 11v6M9 14h6"/>',tec:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
   ali:'<path d="M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7z"/><path d="M7.5 10.5l3.5 2M16.5 10.5l-3.5 2"/>'};
 const resI=k=>SVG(RGL[k],k==="ali"?"#86EFAC":RES[k][1],1.9);
+const resProg=o=>RK4.filter(k=>o[k]).map(k=>{const h=R.res[k]||0;return `<span style="white-space:nowrap">${resI(k)} <i style="font-style:normal;font-weight:800;color:${h>=o[k]?"#86EFAC":"#FCA5A5"}">${Math.min(h,o[k])}/${o[k]}</i> ${RES[k][0]}</span>`}).join(" · ");
 const resTxt=o=>RK4.filter(k=>o[k]).map(k=>`<span style="white-space:nowrap">${resI(k)} ${o[k]} ${RES[k][0]}</span>`).join(" · ");
 function hsh(a,b,c){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
 function srng(s){s=s>>>0;return ()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^(s>>>15),1|s);t=t+Math.imul(t^(t>>>7),61|t)^t;return ((t^(t>>>14))>>>0)/4294967296}}
@@ -1243,15 +1247,18 @@ const POICOL={hint:"#FDE68A",home:"#86EFAC",set:"#86EFAC",open:"#FFD86B",locked:
 let SECS={},invCtx="station",curP=null,afterRew=null,actP=null,rockT=0,mmT=0;
 function secTypes(sx,sy){const L=Math.min(6,secLv(sx,sy));if(L===1)return ["rat","bat"];const r=srng(hsh(sx,sy,(R.seed|0)+77)),av=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=L),out=[];
   while(out.length<2&&av.length){const w=av.map(k=>EN[k].w0>=L-1?3:1),tot=w.reduce((a,b)=>a+b,0);let x=r()*tot,i=0;while(i<av.length-1&&(x-=w[i])>=0)i++;out.push(av.splice(i,1)[0])}return out}
+const PLA=["Ve","Tor","Kal","Mi","Sa","Or","Ny","Ze","Ar","Ul","Bel","Cas","Dra","Eli","Fen","Gor","Hal","Ira","Jun","Kor","Lys","Mor","Nar","Oph","Pra","Quin","Ral","Sel","Tav","Vor","Xan","Yr"],PLB=["ra","dor","nis","thea","mar","lon","vex","dris","ria","kos","nea","tar","wen","zul","phis","ron","lia","gant","sar","mira"],PLC=["","","","","","n","s","th","x"," Prime"," Minor"," Nova"];
+function plName(sx,sy,q){const g=srng(hsh(sx,sy,(R.seed|0)^8191)),pk=a=>a[Math.floor(g()*a.length)];const b1=pk(PLB);let n=pk(PLA)+b1;if(g()<.3){const b2=pk(PLB);if(b2!==b1)n+=b2}{const c=pk(PLC);if(c[0]===" "||/[aeiou]$/.test(n))n+=c}return n.charAt(0).toUpperCase()+n.slice(1)}
 function sector(sx,sy){const key=sx+","+sy;if(SECS[key])return SECS[key];
   const r=srng(hsh(sx,sy,R.seed|0)),L=secLv(sx,sy),c0x=sx*SEC,c0y=sy*SEC,P=[],pos=m=>[c0x+(r()-.5)*(SEC-2*m),c0y+(r()-.5)*(SEC-2*m)];
   const stn=t=>{let [x,y]=pos(380);const rg=secRing(sx,sy);if(t==="out"&&rg){const e=SEC/2-230;if(Math.abs(sx)===rg)x=c0x+Math.sign(sx)*e;if(Math.abs(sy)===rg)y=c0y+Math.sign(sy)*e}P.push({id:key+"s",k:"st",t,x,y,r:84,n:`Station ${STN_N[Math.floor(r()*STN_N.length)]}-${10+Math.floor(r()*89)}`,L,sx,sy})};
   const pla=miss=>{let [x,y]=pos(480);const s=P.find(q=>q.k==="st");if(s){x=2*c0x-s.x;y=2*c0y-s.y;if(Math.hypot(s.x-x,s.y-y)<650){x=c0x+(s.x>c0x?-780:780);y=c0y+(s.y>c0y?-500:500)}}
-    const T=PL_T[Math.floor(r()*PL_T.length)];P.push({id:key+"p",k:"pl",T:T.k,x,y,r:150+Math.floor(r()*110),n:`${T.n} ${["I","II","III","IV","V","VI","VII"][Math.floor(r()*7)]}`,L,sx,sy,miss:miss===undefined?r()<.45:miss,ring:r()<.35,sd:Math.floor(r()*1e9)})};
+    const T=PL_T[Math.floor(r()*PL_T.length)];P.push({id:key+"p",k:"pl",T:T.k,x,y,r:150+Math.floor(r()*110),n:plName(sx,sy,r()),L,sx,sy,miss:miss===undefined?r()<.45:miss,ring:r()<.35,sd:Math.floor(r()*1e9)})};
   if(!sx&&!sy){P.push({id:"home",k:"st",t:"home",x:0,y:0,r:96,n:"Heimatstation Berta",L:1,sx,sy});P.push({id:"0,0p",k:"pl",T:"ice",x:-820,y:640,r:170,n:"Bertas Mond",L:1,sx,sy,miss:false,ring:false,sd:7})}
   else if(sx===1&&sy===0){stn("out");pla(true)}
   else if(sx===0&&sy===-1){stn("loot");if(r()<.5)pla()}
   else{const old=PSr(key+"s").st,ed=secEdge(sx,sy),a=r(),b=r();if(old)stn(old==="looted"||old==="sealed"?"loot":"out");else if(ed&&a<.6)stn("out");else if(!ed&&a<.3)stn("loot");if(r()<.5)pla()}
+  for(const q of P){const o=PSr(q.id);if(o.nm)q.n=o.nm}
   return SECS[key]={sx,sy,L,P}}
 function poisNear(rad){const [sx,sy]=secOf(Hr.x,Hr.y),out=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)out.push(...sector(sx+i,sy+j).P);return out}
 const PS=id=>(R.ps||(R.ps={}))[id]||(R.ps[id]={});
@@ -1295,7 +1302,7 @@ function worldTick(dt){
   const near=poisNear(1);let safe=false;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true}
-  R.safe=safe;traderTick(dt);if(META.autoSup!==0&&R.sup){R.asT=(R.asT||0)-dt;if(R.asT<=0){R.asT=1;for(const k of SUPK)if(R.sup[k]<supMax(k)*.3&&supQ(k).use>0){supUse(k,1);toast(`${supI(k)} Automatisch nachgeladen: ${SUP[k][0]}`)}}}
+  R.safe=safe;traderTick(dt);if(META.autoSup!==0&&R.sup){R.asT=(R.asT||0)-dt;if(R.asT<=0){R.asT=1;for(const k of SUPK)if(R.sup[k]<supMax(k)*.3&&supQ(k).use>0){supUse(k,1)}}}
   R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.93;if(!fr)C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
   if(!NET.cli)authTick(dt);
 }
@@ -1334,10 +1341,10 @@ function podGet(c){if(NET.cli)netSend(NET.conn,{t:"pod",u:c.u,mis:c.pod});else i
 function drawPOIs(t){const m=SAFE+300,list=poisNear(1).filter(p=>Math.abs(p.x-CAM.x)<W/2+p.r+m&&Math.abs(p.y-CAM.y)<H/2+p.r+m);
   for(const p of list)if(p.k==="pl")drawPlanet(cx,p,t);for(const p of list)if(p.k==="st")drawStation(cx,p,t);
   const fs=13/SC;cx.textAlign="center";cx.lineJoin="round";for(const p of list){const st=pState(p),y0=p.y+p.r*(p.k==="st"?1.3:1)+fs*1.7;
-    cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle=POICOL[st];cx.strokeText(p.n,p.x,y0);cx.fillText(p.n,p.x,y0);
+    cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle=POICOL[st];const pn=(PSr(p.id).mk&&p.k==="st"?PSr(p.id).mk+" ":"")+p.n;cx.strokeText(pn,p.x,y0);cx.fillText(pn,p.x,y0);
     const lab=poiLabel(p,st);cx.font=`700 ${fs*.85}px system-ui,sans-serif`;cx.fillStyle="#E5E7EB";cx.strokeText(lab,p.x,y0+fs*1.25);cx.fillText(lab,p.x,y0+fs*1.25)}}
-function poiLabel(p,st){const s=PSr(p.id),f=p.k==="st"&&stFeat(p);return (f&&st!=="sealed"&&st!=="looted"?STF[f][0]+" "+STF[f][1]+" · ":"")+(st==="home"?"Heimat · Speicherpunkt":st==="set"?"Speicherpunkt":st==="locked"?`Gesperrt · Wächter besiegen`:st==="open"?`Frei · besiedeln mit ${settleCost()} Aliens`:
-  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert · mit Aliens besetzbar":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`)}
+function poiLabel(p,st){const s=PSr(p.id),f=p.k==="st"&&stFeat(p);return (f&&st!=="sealed"&&st!=="looted"?STF[f][0]+" "+STF[f][1]+" · ":"")+(st==="home"?"Heimat · Speicherpunkt":st==="set"?"Speicherpunkt":st==="locked"?`Gesperrt · Wächter besiegen`:st==="open"?`Frei · besiedeln: ${Math.min(R.aliens||0,settleCost())}/${settleCost()} Aliens`:
+  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?`Geplündert · besetzen: ${Math.min(R.aliens||0,settleCost())}/${settleCost()} Aliens`:`${(PL_T.find(q=>q.k===p.T)||{n:"Planet"}).n} · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`)}
 function drawPlanet(g,p,t){const T=PL_T.find(q=>q.k===p.T)||PL_T[0],r=p.r;g.save();g.translate(p.x,p.y);
   const at=g.createRadialGradient(0,0,r*.9,0,0,r*1.25);at.addColorStop(0,T.c[0]+"55");at.addColorStop(1,T.c[0]+"00");g.fillStyle=at;g.beginPath();g.arc(0,0,r*1.25,0,7);g.fill();
   if(p.ring){g.strokeStyle=T.c[0]+"77";g.lineWidth=r*.07;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,-.35,Math.PI,2*Math.PI);g.stroke()}
@@ -1364,7 +1371,7 @@ function drawStation(g,p,t){const st=pState(p),r=p.r,col=st==="set"&&stFeat(p)?S
 function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;const k=S/2/range,cm=S/2;g.fillStyle="#05070F";g.fillRect(0,0,S,S);
   const [sx,sy]=secOf(MX,MY),n=Math.ceil(range/SEC)+1;g.strokeStyle="#ffffff12";g.lineWidth=1;
   for(let i=-n;i<=n;i++){const x=cm+((sx+i-.5)*SEC-MX)*k,y=cm+((sy+i-.5)*SEC-MY)*k;g.beginPath();g.moveTo(x,0);g.lineTo(x,S);g.moveTo(0,y);g.lineTo(S,y);g.stroke()}
-  if(full){g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="left";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const cl=(sx+i||sy+j)&&clrF(sx+i,sy+j)>=1;if(cl){g.fillStyle="#4ADE8010";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}g.fillStyle=cl?"#86EFAC88":"#ffffff38";g.fillText("Lv "+secLv(sx+i,sy+j)+(cl?" ✓":""),cm+((sx+i-.5)*SEC-MX)*k+5,cm+((sy+j-.5)*SEC-MY)*k+S/36)}}
+  if(full){g.font=`700 ${Math.round(S/58)}px system-ui,sans-serif`;g.textAlign="left";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const cl=(sx+i||sy+j)&&clrF(sx+i,sy+j)>=1;if(cl){g.fillStyle="#4ADE8010";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}g.fillStyle=cl?"#86EFAC88":"#ffffff38";g.fillText(secLv(sx+i,sy+j)+(cl?" ✓":""),cm+((sx+i-.5)*SEC-MX)*k+4,cm+((sy+j-.5)*SEC-MY)*k+S/48+3)}}
   const rad=full?Math.min(7,n):Math.min(4,n+2),list=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)list.push(...sector(sx+i,sy+j).P);const mg=S*.06;
   for(const p of list){const kn=isKnown(p),hi=!kn&&R.hint&&R.hint[p.id];if(!kn&&!hi)continue;let x=cm+(p.x-MX)*k,y=cm+(p.y-MY)*k;const rd=Math.hypot(x-cm,y-cm),out=full?(x<mg||y<mg||x>S-mg||y>S-mg):rd>S/2-mg*1.4;if(out&&(full||p.k==="pl"||Math.hypot(p.x-MX,p.y-MY)>range*2.2))continue;
     if(out&&!full){const f=(S/2-mg*1.4)/rd;x=cm+(x-cm)*f;y=cm+(y-cm)*f}else if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
@@ -1372,9 +1379,11 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
       if(full&&!out){g.globalAlpha=1;g.fillStyle="#FDE68A";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.fillText("Unbekanntes Signal",x,y+z+S/32)}continue}
     const st=pState(p),c=POICOL[st];g.globalAlpha=out?.6:1;
     if(p.k==="pl"){const T=PL_T.find(q=>q.k===p.T)||PL_T[0];g.fillStyle=T.c[0];g.beginPath();g.arc(x,y,Math.max(2.5,p.r*k),0,7);g.fill();if(p.miss&&!PSr(p.id).md){g.strokeStyle="#86EFAC";g.lineWidth=1.2;g.beginPath();g.arc(x,y,Math.max(2.5,p.r*k)+2.5,0,7);g.stroke()}}
+    else if(PSr(p.id).mk&&!out){const z=full?15:10;g.font=`${z}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#000";g.beginPath();g.arc(x,y,z*.62,0,7);g.fillStyle=c+"55";g.fill();g.fillStyle="#fff";g.fillText(PSr(p.id).mk,x,y+1);g.textBaseline="alphabetic"}
     else{const z=out?2.6:full?6:4.2;g.fillStyle=c;g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.rect(x-z,y-z,z*2,z*2);g.fill();g.stroke();if(!out&&(st==="locked"||st==="sealed")){g.fillStyle="#0009";g.fillRect(x-z*.4,y-z*.4,z*.8,z*.8)}}
     if(full&&!out&&range<=7500&&(p.k==="st"||p.miss&&!PSr(p.id).md)){g.globalAlpha=1;g.fillStyle="#E5E7EB";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="center";g.fillText(p.n,x,y+(p.k==="pl"?Math.max(3,p.r*k):6)+S/32)}}
   g.globalAlpha=1;
+  for(const e of E){if(e.dead||e.d.ai!=="rock")continue;const x=cm+(e.x-MX)*k,y=cm+(e.y-MY)*k;if(x<0||y<0||x>S||y>S)continue;const [fc,sc]=rockCol(e.k),z=full?5:3.2;g.fillStyle=fc;g.strokeStyle=sc;g.lineWidth=full?1.4:1;g.beginPath();for(let i=0;i<8;i++){const a=(i+.5)/8*6.283;g.lineTo(x+Math.cos(a)*z,y+Math.sin(a)*z)}g.closePath();g.fill();g.stroke()}
   if(!full){g.fillStyle="#F87171";for(const e of E){if(e.dead||e.d.ai==="rock")continue;const x=cm+(e.x-MX)*k,y=cm+(e.y-MY)*k;if(x<0||y<0||x>S||y>S)continue;g.fillRect(x-1.3,y-1.3,2.6,2.6)}
     for(const c of C){if(!c.field)continue;const x=cm+(c.x-MX)*k,y=cm+(c.y-MY)*k;g.fillStyle=c.pod?"#86EFAC":c.frag?"#FDE68A":c.box?"#FFD86B":"#4ADE80";g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
   if(TRD){const x=cm+(TRD.x-MX)*k,y=cm+(TRD.y-MY)*k;g.fillStyle="#FACC15";g.strokeStyle="#000";g.beginPath();g.arc(x,y,full?6:3.6,0,7);g.fill();g.stroke()}netMapDots(g,cm,k,S,full,MX,MY);g.save();g.translate(cm+(Hr.x-MX)*k,cm+(Hr.y-MY)*k);g.rotate(Hr.ang+Math.PI/2);g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath();g.fill();g.stroke();g.restore()}
@@ -1413,32 +1422,32 @@ function enterDock(){state="dock";joy=null;$("#act").style.display="none";$("#h-
 function leaveDock(){if(!R)return;R.docked=0;closeOv();state="play";last=performance.now();Hr.inv=Math.max(Hr.inv,1);lowSaid=false;checkTitle();updHud();if(!R.saidStart){R.saidStart=1;setTimeout(()=>say("start"),500)}}
 function placeAt(sv){TRD=null;Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;P=[];Q=[];C=[];FX=[];if(!(NET.host&&NET.conns.length)){E=[];TG=[];boss=null;$("#bossbar").style.display="none"}NET.gone={};R.curSec=null;Hr.inv=2}
 const resPanel=()=>`<div class="panel resp">${RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0||(R.maxL||1)>=({sil:2,agg:3,au:4,pd:6}[k]||1)).map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
-function settleDone(p){PS(p.id).st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p)}
+function settleDone(p){PS(p.id).st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p);stNameMenu(p,()=>stationMenu(p))}
 function settleNow(p,c){if((R.aliens||0)<c)return;R.aliens-=c;settleDone(p)}
 const matCost=p=>{const L=p.L,c={ore:16+L*6,sil:4+L*2};if(L>=3)c.agg=L;if(L>=5)c.au=L-3;return c},colCost=p=>110+p.L*70+(R.settled||0)*40;
 function settleAlt(p){const mc=matCost(p),mo=canPay(mc),cc=colCost(p),co=R.gold>=cc;return `<div class="panel" style="font-size:.82rem;line-height:1.45"><b>Andere Wege:</b>
-    <div class="upr"><div><b>🧱 Mit Material aufbauen</b><span>${resTxt(mc)}</span></div><button class="btn sm ${mo?"":"alt"}" id="d-mat" ${mo?"":"disabled"}>Bauen</button></div>
-    <div class="upr"><div><b>👷 Kolonisten anheuern</b><span>${CRI} ${cc} Credits</span></div><button class="btn sm ${co?"":"alt"}" id="d-col" ${co?"":"disabled"}>Anheuern</button></div></div>`}
+    <div class="upr"><div><b>🧱 Mit Material aufbauen</b><span>${resProg(mc)}</span></div><button class="btn sm ${mo?"":"alt"}" id="d-mat" ${mo?"":"disabled"}>Bauen</button></div>
+    <div class="upr"><div><b>👷 Kolonisten anheuern</b><span>${CRI} <i style="font-style:normal;font-weight:800;color:${co?"#86EFAC":"#FCA5A5"}">${Math.min(R.gold,cc)}/${cc}</i> Credits</span></div><button class="btn sm ${co?"":"alt"}" id="d-col" ${co?"":"disabled"}>Anheuern</button></div></div>`}
 function settleAltWire(p){const a=$("#d-mat");if(a)a.onclick=()=>{const c=matCost(p);if(!canPay(c))return;pay(c);settleDone(p)};const b=$("#d-col");if(b)b.onclick=()=>{const c=colCost(p);if(R.gold<c)return;R.gold-=c;settleDone(p)}}
 const occCost=p=>settleCost()+2;
 function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);if(st==="home"||st==="set")return stationMenu(p);enterDock();const s=PS(p.id);
   if(st==="locked"){openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">GESPERRT · LEVEL ${p.L}</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Ein <b>Wächter</b> bewacht diese Station an der Grenze zu Level ${p.L+1}. Flieg nah heran und besiege ihn – je höher das Level, desto stärker ist er. Danach ist die Station frei und du kannst sie besiedeln: mit Aliens von Planeten, mit Material oder mit angeheuerten Kolonisten.</div>
     <p class="fnote">Eine besiedelte Station wird zum Handelsposten und Speicherpunkt.</p>
-    ${(()=>{const c=occCost(p),ok=(R.aliens||0)>=c;return `<div class="panel" style="font-size:.82rem;line-height:1.45"><b>Oder direkt besetzen:</b> Mit Aliens, die du schon an Bord hast, übernimmst du die Station sofort – auch ohne den Wächter zu besiegen.<div style="margin-top:6px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div><button class="btn ${ok?"":"alt"}" id="d-occ" style="margin-top:8px" ${ok?"":"disabled"}>${resI("ali")} Mit ${c} Aliens besetzen</button></div>`})()}
+    ${(()=>{const c=occCost(p),ok=(R.aliens||0)>=c;return `<div class="panel" style="font-size:.82rem;line-height:1.45"><b>Oder direkt besetzen:</b> Mit Aliens, die du schon an Bord hast, übernimmst du die Station sofort – auch ohne den Wächter zu besiegen.<div style="margin-top:6px;font-weight:800">Aliens: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${Math.min(R.aliens||0,c)}/${c}</span>${ok?" ✓":` · es fehlen ${c-(R.aliens||0)}`}</div><button class="btn ${ok?"":"alt"}" id="d-occ" style="margin-top:8px" ${ok?"":"disabled"}>${resI("ali")} Mit ${c} Aliens besetzen</button></div>`})()}
     <button class="btn" id="d-go">Los geht's</button>`);
   {const b=$("#d-occ");if(b)b.onclick=()=>settleNow(p,occCost(p))}}
   else if(st==="open"){const c=settleCost(),ok=(R.aliens||0)>=c;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FFD86B;font-weight:800;font-size:.8rem">BEFREIT · NOCH UNBEWOHNT</p></div>
-    <div class="panel" style="font-size:.86rem;line-height:1.45">Die Station ist frei, aber leer. Lass Aliens hier wohnen (oder baue sie mit Material bzw. Kolonisten auf) – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.<div style="margin-top:8px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div></div>
-    <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besiedeln · ${c} Aliens</button>${ok?"":`<p class="fnote">Aliens findest du nur auf Planeten.</p>`}${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
+    <div class="panel" style="font-size:.86rem;line-height:1.45">Die Station ist frei, aber leer. Lass Aliens hier wohnen (oder baue sie mit Material bzw. Kolonisten auf) – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.<div style="margin-top:8px;font-weight:800">Aliens: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${Math.min(R.aliens||0,c)}/${c}</span>${ok?" ✓":` · es fehlen ${c-(R.aliens||0)}`}</div></div>
+    <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besiedeln · ${Math.min(R.aliens||0,c)}/${c} Aliens</button>${ok?"":`<p class="fnote">Aliens findest du nur auf Planeten.</p>`}${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
     const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   else if(st==="sealed"){const hk=!s.alarm;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("tec")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">PIRATENLAGER · LEVEL ${p.L}</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Ein Lager voller Beute, gesichert von einem Abwehrsystem. Du kannst die Station <b>befreien</b> (alle Verteidiger zerstören${p.L>=4?", vielleicht wartet ein Boss":""}) oder ihr System <b>hacken</b>. Scheitert der Hack, geht der Alarm los.</div>
     <button class="btn" id="d-fight">⚔️ Befreien – Verteidiger angreifen</button><button class="btn alt" id="d-hack" ${hk?"":"disabled"}>💻 Hacken${hk?"":" – Alarm wurde ausgelöst"}</button><button class="btn alt" id="d-go">Später</button>`);
     $("#d-fight").onclick=()=>startFight(p);const h=$("#d-hack");if(h)h.onclick=()=>hackGame(p)}
   else{const c=settleCost(),ok=(R.aliens||0)>=c;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#9CA3AF;font-weight:800;font-size:.8rem">GEPLÜNDERT · VERLASSEN</p></div>
-    <div class="panel" style="font-size:.86rem;line-height:1.45">Hier gibt es nichts mehr zu holen – aber die Station steht leer. Besetze sie – mit Aliens, Material oder Kolonisten – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>.<div style="margin-top:8px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div></div>
-    <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besetzen · ${c} Aliens</button>${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
+    <div class="panel" style="font-size:.86rem;line-height:1.45">Hier gibt es nichts mehr zu holen – aber die Station steht leer. Besetze sie – mit Aliens, Material oder Kolonisten – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>.<div style="margin-top:8px;font-weight:800">Aliens: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${Math.min(R.aliens||0,c)}/${c}</span>${ok?" ✓":` · es fehlen ${c-(R.aliens||0)}`}</div></div>
+    <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besetzen · ${Math.min(R.aliens||0,c)}/${c} Aliens</button>${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
     const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
 const STF={raff:["⚗️","Raffinerie","Rohstoffe umwandeln"],bounty:["🎯","Kopfgeldbüro","Aufträge gegen Credits"],lab:["🔬","Forschungslabor","Waffen modifizieren"],black:["🕶️","Schwarzmarkt","seltene Lootboxen kaufen"],dock:["🏗️","Großwerft","Ausbauten 20 % günstiger"]};
@@ -1466,7 +1475,7 @@ function featMenu(p){const f=stFeat(p),F=STF[f],L=stLv(p),back=()=>featMenu(p);l
 function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=R.st.hp;R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
   const rw=R.pend||R.chests,tip=p.t==="home"&&!R.kills;
-  openOv(`<div class="shead"><h2>🛰️ ${esc(p.n)}</h2><span class="chip good">Gespeichert</span></div>
+  const own=p.t==="home"||pState(p)==="set";openOv(`<div class="shead"><h2>${PSr(p.id).mk||"🛰️"} ${esc(p.n)}</h2>${own?`<button class="btn alt" id="d-nm" style="width:auto;padding:6px 10px;font-size:.85rem">✏️</button>`:""}<span class="chip good">Gespeichert</span></div>
     <p class="fnote">${stFeat(p)?STF[stFeat(p)][0]+" "+STF[stFeat(p)][1]+" · ":""}Speicherpunkt · Schutzzone · Level ${stLv(p)}</p>
     ${tip?`<details class="panel fold" style="border-color:var(--gold)"><summary>Willkommen, ${esc(R.name)}! Erste Schritte</summary><div>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal. Rote Stationen bewacht ein Boss oder es sind Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div></details>`:""}
     ${resPanel()}
@@ -1482,7 +1491,16 @@ function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDo
   {const sb=$("#d-shop");if(sb)sb.onclick=openShop;const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p);const wb=$("#d-werft");if(wb)wb.onclick=()=>werft()}$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,q=supQ(k);if(q.use<=0)return;R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);sfx("buy");saveRun();stationMenu(p)});
-  $("#d-go").onclick=leaveDock}
+  $("#d-go").onclick=leaveDock;{const nb=$("#d-nm");if(nb)nb.onclick=()=>stNameMenu(p,()=>stationMenu(p))}}
+const STMK=["🛰️","⭐","🏠","⚔️","💎","🔧","🛒","❤️","🚩","🌙","🔥","👑","⛽","🔹","🧪","🛡️"];
+function stNameMenu(p,back){const o=PS(p.id);let mk=o.mk||"🛰️";
+  openOv(`<h2>✏️ Station benennen</h2><p class="fnote">Diese Station gehört jetzt dir. Gib ihr einen Namen und wähle eine Markierung für die Karte.</p>
+    <input id="sn-in" maxlength="22" value="${esc(p.n)}" autocomplete="off" style="font:800 1.2rem system-ui;text-align:center;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:#fff">
+    <p class="fnote" style="margin:10px 0 4px">Markierung</p><div id="sn-mk" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px">${STMK.map(e=>`<button class="btn alt" data-mk="${e}" style="padding:8px 0;font-size:1.3rem;${e===mk?"outline:2px solid var(--gold)":""}">${e}</button>`).join("")}</div>
+    <button class="btn" id="sn-ok" style="margin-top:10px">Speichern</button><button class="btn alt" id="sn-x">Abbrechen</button>`);
+  const i=$("#sn-in");document.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{mk=b.dataset.mk;document.querySelectorAll("[data-mk]").forEach(x=>x.style.outline=x===b?"2px solid var(--gold)":"")});
+  const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,22);if(!v)return toast("Bitte einen Namen eingeben");o.nm=v;o.mk=mk;p.n=v;if(R.save&&R.save.id===p.id)R.save.n=v;saveRun();toast(`${mk} ${esc(v)} gespeichert`);closeOv();back&&back()};
+  $("#sn-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};$("#sn-x").onclick=()=>{closeOv();back&&back()}}
 const SUPR={fuel:["h2",6],ammo:["pb",8]};
 function supUse(k,quiet){if(!R||!R.sup)return false;const q=supQ(k);if(q.need<=0){if(!quiet)toast(`${SUP[k][0]} ist voll`);return false}if(q.use<=0){if(!quiet)toast(`Kein ${RES[q.r][0]} an Bord – ${k==="fuel"?"Eis- und Gasmeteore":"Bleimeteore"} abbauen`);return false}
   R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);if(k==="fuel")R.o2w=0;if(k==="ammo")R.amW=0;if(typeof Hr!=="undefined")addTxt(Hr.x,Hr.y-40,`+${q.use*q.per} ${SUP[k][0]}`,SUP[k][1],15);sfx("buy");return true}
@@ -1772,6 +1790,20 @@ function netDraw(t){if(!NET.on)return;const fs=12/SC;for(const id in NET.pl){con
   drawHero(cx,o.x,o.y,{look:ro.lk||R.look,ang:o.a||0,t,move:!!o.m,s:1.3});
   cx.globalAlpha=1;cx.font=`800 ${fs}px system-ui,sans-serif`;cx.textAlign="center";cx.lineJoin="round";cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle="#7DD3FC";const nm=(ro.n||"Pilot")+(o.dk?" · angedockt":"");cx.strokeText(nm,o.x,o.y-52);cx.fillText(nm,o.x,o.y-52);
   const f=clamp((o.hp||0)/(o.mx||1),0,1);cx.fillStyle="#000a";cx.fillRect(o.x-22,o.y-46,44,5);cx.fillStyle=f<.3?"#FF5D6C":"#4ADE80";cx.fillRect(o.x-22,o.y-46,44*f,5)}}
+function supArrows(){if(!R||!R.sup||R.docked)return;const tnow=performance.now()/1000;
+  for(const k of ["ammo","fuel"]){if(R.sup[k]>0)continue;const rk=SUPR[k][0];if((R.res[rk]||0)>0)continue;
+    let t=null,bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock"||(ROCKR[e.k]||"")!==rk)continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y);if(d<bd){bd=d;t=e}}
+    let lab=k==="ammo"?"Blei":"Wasserstoff";if(!t){bd=1e9;for(const p of poisNear(2)){if(p.k!=="st"||!(p.t==="home"||pState(p)==="set"))continue;const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<bd){bd=d;t=p}}if(!t)t=findPOI("home");lab="Station"}
+    if(!t)continue;const d=Math.hypot(t.x-Hr.x,t.y-Hr.y);edgeArrow(t.x,t.y,SUP[k][1],d>=1000?(d/1000).toFixed(1)+"k":String(Math.round(d)),tnow,1,supImg(k))}}
+const SUPIMG={};function supImg(k){if(!SUPIMG[k]){const i=new Image();i.src="data:image/svg+xml,"+encodeURIComponent(supI(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" '));SUPIMG[k]=i}return SUPIMG[k]}
+function edgeArrow(wx,wy,col,lb,tnow,onTgt,img){const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y,cxm=CW/2,cym=(TOP*SC+CH)/2,m=26,x0=m,x1=CW-m,y0=TOP*SC+m,y1=CH-m-110,sx=(wx+ox)*SC,sy=(wy+oy)*SC;
+  cx.save();cx.font="800 10px system-ui,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.lineJoin="round";
+  if(sx>x0&&sx<x1&&sy>y0&&sy<y1){if(onTgt){const b=Math.sin(tnow*6)*5;cx.translate(sx,sy-48+b);cx.fillStyle=col;cx.strokeStyle="#000";cx.lineWidth=2;cx.beginPath();cx.moveTo(0,12);cx.lineTo(-9,-6);cx.lineTo(0,-2);cx.lineTo(9,-6);cx.closePath();cx.fill();cx.stroke();if(img&&img.complete&&img.naturalWidth){cx.fillStyle="#0B0E1Add";cx.strokeStyle=col;cx.beginPath();cx.arc(0,-20,12,0,7);cx.fill();cx.stroke();cx.drawImage(img,-8,-28,16,16)}}cx.restore();return}
+  const dx=sx-cxm,dy=sy-cym,f=Math.min((x1-cxm)/Math.abs(dx||1e-6),(y1-cym)/Math.abs(dy||1e-6),1),ax=clamp(cxm+dx*f,x0,x1),ay=clamp(cym+dy*f,y0,y1),an=Math.atan2(dy,dx),pu=1+.12*Math.sin(tnow*6);
+  cx.translate(ax,ay);cx.rotate(an);cx.scale(pu,pu);cx.fillStyle=col;cx.strokeStyle="#000";cx.lineWidth=2;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-7,-10);cx.lineTo(-3,0);cx.lineTo(-7,10);cx.closePath();cx.fill();cx.stroke();cx.scale(1/pu,1/pu);cx.rotate(-an);
+  if(img){const bx=-Math.cos(an)*26,by=-Math.sin(an)*26;cx.fillStyle="#0B0E1Add";cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(bx,by,13,0,7);cx.fill();cx.stroke();if(img.complete&&img.naturalWidth)cx.drawImage(img,bx-9,by-9,18,18);
+    cx.lineWidth=3;cx.strokeStyle="#000c";cx.fillStyle=col;const ty=by+(Math.sin(an)>.3?-21:21);cx.strokeText(lb,bx,ty);cx.fillText(lb,bx,ty);cx.restore();return}
+  const ly=Math.sin(an)>.3?-19:19,lx=clamp(-Math.cos(an)*22,-40,40);cx.lineWidth=3;cx.strokeStyle="#000c";cx.strokeText(lb,lx,ly);cx.fillStyle=col;cx.fillText(lb,lx,ly);cx.restore()}
 function netArrows(){if(!NET.on)return;const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y,cxm=CW/2,cym=(TOP*SC+CH)/2,m=26,x0=m,x1=CW-m,y0=TOP*SC+m,y1=CH-m-110;
   for(const id in NET.pl){const o=NET.pl[id];if(o.x===undefined)continue;const sx=(o.x+ox)*SC,sy=(o.y+oy)*SC;if(sx>-10&&sx<CW+10&&sy>TOP*SC-10&&sy<CH+10)continue;
     const dx=sx-cxm,dy=sy-cym,f=Math.min((x1-cxm)/Math.abs(dx||1e-6),(y1-cym)/Math.abs(dy||1e-6),1),ax=clamp(cxm+dx*f,x0,x1),ay=clamp(cym+dy*f,y0,y1),an=Math.atan2(dy,dx),dist=Math.hypot(o.x-Hr.x,o.y-Hr.y);
