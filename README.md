@@ -110,7 +110,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Meteoriten liefern je genau einen Rohstoff** und haben je Erz eine eigene Farbe: Erz, Kristall, Plasma, Wasserstoff, Blei, Silizium (ab Level 2), Silber (3), Gold (4), Palladium (6). Ganz selten: **Credit-Meteoriten** und **legendäre Meteoriten** (ab Level 2) mit einer legendären Lootbox voller Schiffsteile.
 - **Eigene Stationen:** Nach dem Besiedeln (oder später per ✏️ im Stationsmenü) gibt man der Station einen Namen und wählt eine Markierung, die auf Karte und Minikarte erscheint. Beim Besiedeln zeigt das Menü den Fortschritt, z. B. „Aliens: 3/4 · es fehlen 1“, auch für Material und Credits.
 - **Planeten** tragen eigene Namen (z. B. Elimar, Saria Minor).
-- **Meldungen im Flug** sind standardmäßig aus (keine Einblendungen beim Fliegen); in der Pause lassen sie sich unter „💬 Meldungen im Flug“ wieder einschalten. In Menüs gibt es weiterhin kurze Rückmeldungen.
+- **Meldungen im Flug** sind standardmäßig aus (keine Einblendungen beim Fliegen); in der Pause lassen sie sich unter „💬 Meldungen im Flug“ wieder einschalten. In Menüs gibt es weiterhin kurze Rückmeldungen. Wichtige Hinweise erscheinen im Flug trotzdem kurz als schwebender Text am Schiff („Kein Platz für Aliens“, „Kein Blei an Bord“, „Aliens befreit 3/4“, „Kopfgeld-Auftrag erfüllt“). Ein Handelsschiff in der Nähe bekommt einen gelben Randpfeil 🛒, Mehrspieler-Nachrichten (Beitritt, Verlassen, Geschenke) kommen immer durch. Abgebaute Meteore zählen nicht mehr als Abschüsse für Jagd-Aufträge.
 - **Karte:** Meteore erscheinen als kleine Achtecke in ihrer Farbe. Jedes Gebiet zeigt sein Level als kleine Zahl in der Ecke.
 - **Munition oder Treibstoff leer:** keine Textmeldungen mehr, stattdessen blinkt die Anzeige oben (langsam unter 25 %, schnell wenn leer). Ist der Vorrat leer und fehlt auch der Rohstoff, zeigt ein Pfeil am Bildschirmrand mit dem Symbol aus der Leiste zum nächsten passenden Meteor (sonst zur nächsten eigenen Station).
 - **Meteoriten-Ansammlungen:** Ab und zu taucht ein Feld aus 5–15 Meteoriten derselben Sorte auf. Die Sorte folgt der normalen Häufigkeit, Felder aus seltenen Sorten sind also auch selten. Neue Meteore entstehen immer außerhalb des Bildschirms.
@@ -186,5 +186,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v29`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v30`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

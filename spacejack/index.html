@@ -467,7 +467,7 @@ function show(id){document.querySelectorAll(".screen,#game").forEach(s=>s.classL
 function openOv(h){$("#sheet").innerHTML=h;$("#ov").classList.add("on");$("#sheet").scrollTop=0}
 function closeOv(){$("#ov").classList.remove("on")}
 function ask(msg,yes,no,ok){openOv(`<h2>${msg}</h2><button class="btn red" id="ask-y">${ok||"Ja"}</button><button class="btn alt" id="ask-n">Abbrechen</button>`);$("#ask-y").onclick=()=>{closeOv();yes()};$("#ask-n").onclick=()=>{closeOv();if(no)no()}}
-function toast(t){if(typeof state!=="undefined"&&state==="play"&&!META.msg)return;const d=document.createElement("div");d.className="toast";d.innerHTML=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
+function toast(t,imp){if(!imp&&typeof state!=="undefined"&&state==="play"&&!META.msg)return;const d=document.createElement("div");d.className="toast";d.innerHTML=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
 function sparks(n,cols){const c=document.createElement("div");c.className="cel";document.body.appendChild(c);
   for(let i=0;i<n;i++){const s=document.createElement("i");s.className="spark";s.style.left=rnd(30,70)+"%";s.style.top=rnd(30,55)+"%";s.style.background=pick(cols);
     s.style.setProperty("--dx",rnd(-200,200)+"px");s.style.setProperty("--dy",rnd(-260,240)+"px");s.style.animationDelay=rnd(0,.25)+"s";c.appendChild(s)}setTimeout(()=>c.remove(),1900)}
@@ -885,7 +885,7 @@ function dmgEnemy(e,d,crit,kx,ky){
 function secKill(e){const [a,b]=secOf(e.x,e.y);if(!a&&!b)return;const key=a+","+b,c=R.clr||(R.clr={}),need=clrNeed(a,b),was=c[key]||0;if(was>=need)return;c[key]=was+1;
   if(c[key]>=need){const [ha,hb]=secOf(Hr.x,Hr.y);if(ha===a&&hb===b){banner(`✓ Sektor gesäubert<small>Hier tauchen jetzt kaum noch Gegner auf</small>`,2200);sfx("win");addFame(2)}else toast("✓ Ein Sektor wurde gesäubert")}}
 function killEnemy(e){
-  e.dead=1;R.kills++;sfx("kill");if(R.bounty&&R.bounty.n<R.bounty.need&&e.d.ai!=="rock"&&(e.L||1)>=R.bounty.L){R.bounty.n++;if(R.bounty.n>=R.bounty.need){toast("🎯 Auftrag erfüllt! Belohnung im Kopfgeldbüro abholen");sfx("legend")}}if(NET.host&&e.id)NET.ev.push(["k",e.id]);if(!NET.cli&&e.d.ai!=="rock")secKill(e);
+  e.dead=1;if(e.d.ai!=="rock")R.kills++;sfx("kill");if(R.bounty&&R.bounty.n<R.bounty.need&&e.d.ai!=="rock"&&(e.L||1)>=R.bounty.L){R.bounty.n++;if(R.bounty.n>=R.bounty.need){note("🎯 Kopfgeld-Auftrag erfüllt!","#86EFAC");sfx("legend")}}if(NET.host&&e.id)NET.ev.push(["k",e.id]);if(!NET.cli&&e.d.ai!=="rock")secKill(e);
   const col=e.boss?"#D946EF":e.elite?"#FFD86B":pick(["#FDBA74","#FDE68A","#ffffffcc"]);FX.push({ring:1,x:e.x,y:e.y,rr:e.r*1.8,c:"#FDBA74",t:0,life:.3});for(let i=0;i<(e.boss?50:7);i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-180,180),vy:rnd(-180,180),c:col,t:0,life:.45,r:rnd(2,5)});
   let v=e.d.gold===undefined?1:e.d.gold;if(e.elite)v*=6;if(hasFx("greed"))v*=1.5;v=Math.floor(v)+(Math.random()<v%1?1:0);
   const n=Math.min(v,8);for(let i=0;i<n;i++){const vv=Math.floor(v/n)+(i<v%n?1:0);if(vv>0)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:vv,t:0})}
@@ -903,6 +903,7 @@ const MET={msil:["#6D5A8F","#241B33","#C4B5FD"],mpb:["#4B5563","#111827","#94A3B
 const ROCKR={rock:"ore",crys:"cry",mpla:"pla",mice:"h2",mhe:"h2",mpb:"pb",msil:"sil",mag:"agg",mau:"au",mpd:"pd"},RSUP={};
 function rockKind(L){const w={rock:5,crys:3,mpb:6,mice:3,mhe:3,mpla:2,mcr:.25,mleg:L>=2?.12:0,msil:L>=2?3:0,mag:L>=3?2:0,mau:L>=4?1.5:0,mpd:L>=6?1:0};if(inNeb()){w.mcr*=3;w.mleg*=3;w.mau*=2;w.mpd*=2;w.mag*=2}let t=0;for(const k in w)t+=w[k];let x=Math.random()*t;for(const k in w){if((x-=w[k])<=0)return k}return "rock"}
 const RDROP={bat:"pla",wolf:"pla",jail:"pla",gob:"pla",witch:"pla",wisp:"pla",ghost:"pla",alien:"pla",snail:"ore",comet:"ore",boar:"ore",troll:"ore",spider:"cry",mini:"cry",rat:"ore",pump:"ore"};
+function note(t,c){if(state==="play")addTxt(Hr.x,Hr.y-62,t,c||"#FDE68A",15);else toast(t)}
 function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,t:0,life:.8})}
 
 /* ---------- Waffen ---------- */
@@ -1338,7 +1339,7 @@ function drawEvent(t){const e=EVT;if(!e||e.x===undefined)return;
   drawHero(cx,e.x,e.y,{look:TRLOOK,col:FRCOL,ang:e.ang||0,t,move:e.k==="conv",s:1.6});lbl(e.k==="sos"?"🆘 Frachter":"🚚 Frachter",e.x,e.y-56,e.k==="sos"?"#FCA5A5":"#93C5FD");
   if(e.armed){const w=60;cx.fillStyle="#000a";cx.fillRect(e.x-w/2,e.y-48,w,6);cx.fillStyle=e.hp<35?"#FF5D6C":"#60A5FA";cx.fillRect(e.x-w/2,e.y-48,w*e.hp/100,6)}}
 function lbl(s,x,y,c){cx.font="800 14px system-ui,sans-serif";cx.textAlign="center";cx.lineJoin="round";cx.lineWidth=4;cx.strokeStyle="#000c";cx.fillStyle=c;cx.strokeText(s,x,y);cx.fillText(s,x,y)}
-function evArrow(tnow){const e=EVT;if(!e||e.x===undefined)return;edgeArrow(e.x,e.y,e.k==="wreck"?"#E5E7EB":e.k==="sos"?"#FCA5A5":"#93C5FD",(e.k==="wreck"?"🛸 Wrack":e.k==="sos"?"🆘 Notruf":"🚚 Frachter")+" · "+fmtD(Math.hypot(e.x-Hr.x,e.y-Hr.y)),tnow,0)}
+function evArrow(tnow){if(TRD)edgeArrow(TRD.x,TRD.y,"#FACC15","🛒 Händler · "+fmtD(Math.hypot(TRD.x-Hr.x,TRD.y-Hr.y)),tnow,0);const e=EVT;if(!e||e.x===undefined)return;edgeArrow(e.x,e.y,e.k==="wreck"?"#E5E7EB":e.k==="sos"?"#FCA5A5":"#93C5FD",(e.k==="wreck"?"🛸 Wrack":e.k==="sos"?"🆘 Notruf":"🚚 Frachter")+" · "+fmtD(Math.hypot(e.x-Hr.x,e.y-Hr.y)),tnow,0)}
 const fmtD=d=>d>=1000?(d/1000).toFixed(1)+"k":String(Math.round(d));
 function stormFx(){if(!EVT||EVT.k!=="storm")return;const k=Math.min(1,EVT.t/2,(EVT.life-EVT.t)/2);cx.fillStyle=`rgba(56,140,255,${.07*k+.04*Math.random()*k})`;cx.fillRect(0,0,CW,CH);
   if(Math.random()<.04*k){cx.strokeStyle="#BFE3FFcc";cx.lineWidth=2;cx.beginPath();let x=rnd(0,CW),y=0;cx.moveTo(x,y);while(y<CH*.6){x+=rnd(-30,30);y+=rnd(20,50);cx.lineTo(x,y)}cx.stroke()}}
@@ -1451,9 +1452,9 @@ const alienCap=()=>6+((R.up||{}).cab||0)*2;
 function plAli(p){if(p.k!=="pl")return 0;const sd=p.sd||0;return p.miss?2+sd%2+Math.floor(p.L/3):sd%4?1+sd%3+Math.floor(p.L/4):0}
 const plAvail=p=>Math.max(0,plAli(p)-(PSr(p.id).taken||0));
 function nearPod(){let b=null,bd=95;for(const c of C){if(!c.pod||c.dead)continue;const d=Math.hypot(c.x-Hr.x,c.y-Hr.y);if(d<bd){bd=d;b=c}}return b}
-function takePod(c){if((R.aliens||0)>=alienCap()){toast(`Kein Platz mehr an Bord (${alienCap()} Plätze) – siedle Aliens auf einer Station an oder baue in der Werft ein Passagierdeck.`);sfx("hurt");return}c.dead=1;podGet(c)}
+function takePod(c){if((R.aliens||0)>=alienCap()){(state==="play"?note(`Kein Platz für Aliens (${alienCap()})`,"#FCA5A5"):toast(`Kein Platz mehr an Bord (${alienCap()} Plätze) – siedle Aliens auf einer Station an oder baue in der Werft ein Passagierdeck.`));sfx("hurt");return}c.dead=1;podGet(c)}
 function podGet(c){if(NET.cli)netSend(NET.conn,{t:"pod",u:c.u,mis:c.pod});else if(NET.host&&c.u)netBc({t:"podx",u:c.u});const p=findPOI(c.pod),s=PS(c.pod);s.p=(s.p||0)+1;R.aliens=(R.aliens||0)+1;addTxt(Hr.x,Hr.y-40,"Alien befreit!","#86EFAC",17);sfx("legend");vib(30);
-  if(p&&s.p>=needPods(p)&&!s.st){s.st="open";addFame(2);banner(`${esc(p.n)} befreit!<small>Docke an, um die Station zu besiedeln</small>`,2400)}else if(p)toast(`${resI("ali")} Aliens befreit: ${s.p}/${needPods(p)}`)}
+  if(p&&s.p>=needPods(p)&&!s.st){s.st="open";addFame(2);banner(`${esc(p.n)} befreit!<small>Docke an, um die Station zu besiedeln</small>`,2400)}else if(p)(state==="play"?note(`Aliens befreit: ${s.p}/${needPods(p)}`,"#86EFAC"):toast(`${resI("ali")} Aliens befreit: ${s.p}/${needPods(p)}`))}
 
 /* ---------- Welt zeichnen ---------- */
 function drawPOIs(t){const m=SAFE+300,list=poisNear(1).filter(p=>Math.abs(p.x-CAM.x)<W/2+p.r+m&&Math.abs(p.y-CAM.y)<H/2+p.r+m);
@@ -1625,7 +1626,7 @@ function stNameMenu(p,back){const o=PS(p.id);let mk=o.mk||"🛰️";
   const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,22);if(!v)return toast("Bitte einen Namen eingeben");o.nm=v;o.mk=mk;p.n=v;if(R.save&&R.save.id===p.id)R.save.n=v;saveRun();toast(`${mk} ${esc(v)} gespeichert`);closeOv();back&&back()};
   $("#sn-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};$("#sn-x").onclick=()=>{closeOv();back&&back()}}
 const SUPR={fuel:["h2",6],ammo:["pb",8]};
-function supUse(k,quiet){if(!R||!R.sup)return false;const q=supQ(k);if(q.need<=0){if(!quiet)toast(`${SUP[k][0]} ist voll`);return false}if(q.use<=0){if(!quiet)toast(`Kein ${RES[q.r][0]} an Bord – ${k==="fuel"?"Eis- und Gasmeteore":"Bleimeteore"} abbauen`);return false}
+function supUse(k,quiet){if(!R||!R.sup)return false;const q=supQ(k);if(q.need<=0){if(!quiet)note(`${SUP[k][0]} ist voll`);return false}if(q.use<=0){if(!quiet)note(`Kein ${RES[q.r][0]} an Bord`,"#FCA5A5");return false}
   R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);if(k==="fuel")R.o2w=0;if(k==="ammo")R.amW=0;if(typeof Hr!=="undefined")addTxt(Hr.x,Hr.y-40,`+${q.use*q.per} ${SUP[k][0]}`,SUP[k][1],15);sfx("buy");return true}
 const supQ=k=>{const [rk,per]=SUPR[k],miss=supMax(k)-(R.sup?R.sup[k]:0),need=Math.ceil(miss/per),have=R.res[rk]||0;return {r:rk,per,need,use:Math.min(need,have)}};
 const supCost=k=>supQ(k).need;
@@ -1794,7 +1795,7 @@ function netHost(tries){tries=tries||0;if(NET.on||(NET.busy&&!tries))return;NET.
   loadPeerJS().then(()=>{const code=String(Math.floor(100000+Math.random()*900000)),peer=new Peer(PEER_PREFIX+code,{debug:0});NET.peer=peer;let fin=0;
     const giveUp=t=>{if(fin||NET.peer!==peer||NET.on)return;fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;if(tries<2&&t!=="browser-incompatible"){setTimeout(()=>netHost(tries+1),1200);return}NET.busy=0;NET.status=netHint(t);mpRefresh()};
     const to=setTimeout(()=>giveUp("timeout"),12000);
-    peer.on("open",()=>{if(NET.peer!==peer)return;fin=1;clearTimeout(to);NET.busy=0;NET.on=1;NET.host=1;NET.cli=0;NET.code=code;NET.myId="h";NET.status="";for(const e of E)if(!e.id)e.id=++NET.eid;netRoster();if(!NET.panel)toast(`👥 Raum offen · Code <b>${code}</b>`);mpRefresh()});
+    peer.on("open",()=>{if(NET.peer!==peer)return;fin=1;clearTimeout(to);NET.busy=0;NET.on=1;NET.host=1;NET.cli=0;NET.code=code;NET.myId="h";NET.status="";for(const e of E)if(!e.id)e.id=++NET.eid;netRoster();if(!NET.panel)toast(`👥 Raum offen · Code <b>${code}</b>`,1);mpRefresh()});
     peer.on("connection",c=>{c.on("data",d=>netRxHost(c,d));c.on("close",()=>netDrop(c));c.on("error",()=>{})});
     peer.on("disconnected",()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)});
     peer.on("error",e=>{if(NET.peer!==peer)return;if(e&&e.type==="unavailable-id"&&!NET.on){fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;return netHost(tries+1)}
@@ -1818,7 +1819,7 @@ function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id]
   switch(m.t){
     case "hello":{if(m.v!==NETV){netSend(c,{t:"old"});return}if(!NET.conns.includes(c)){if(NET.conns.length>=NMAX-1){netSend(c,{t:"full"});setTimeout(()=>{try{c.close()}catch(e){}},400);return}NET.conns.push(c);c._id="p"+(++NET.pc)}
       NET.pl[c._id]={id:c._id,n:String(m.n||"Pilot").slice(0,18),lk:m.lk,x:Hr.x,y:Hr.y,tx:Hr.x,ty:Hr.y,a:0,m:0,hp:1,mx:1,dk:1,sf:0,vr:0};
-      netSend(c,{t:"wel",id:c._id,seed:R.seed,ps:R.ps||{},disc:R.disc||{},x:nr(Hr.x),y:nr(Hr.y)});netRoster();toast(`👥 ${esc(NET.pl[c._id].n)} ist beigetreten`);sfx("legend");mpRefresh();break}
+      netSend(c,{t:"wel",id:c._id,seed:R.seed,ps:R.ps||{},disc:R.disc||{},x:nr(Hr.x),y:nr(Hr.y)});netRoster();toast(`👥 ${esc(NET.pl[c._id].n)} ist beigetreten`,1);sfx("legend");mpRefresh();break}
     case "pl":if(!p)return;p.tx=m.x;p.ty=m.y;p.a=m.a;p.m=m.m;p.hp=m.hp;p.mx=m.mx;p.dk=m.dk;p.sf=m.sf;p.vr=m.vr||0;if(m.lk&&JSON.stringify(m.lk)!==JSON.stringify(p.lk)){p.lk=m.lk;netRoster()}break;
     case "h":{const e=E.find(x=>x.id===m.i);if(e&&!e.dead){NET.rh=1;dmgEnemy(e,m.d,!!m.c,m.kx||0,m.ky||0);NET.rh=0}break}
     case "ps":netMergePS(m.ps);break;
@@ -1826,7 +1827,7 @@ function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id]
     case "pod":{const s=PS(m.mis),q=findPOI(m.mis);s.p=(s.p||0)+1;if(q&&s.p>=needPods(q)&&!s.st)s.st="open";for(const x of C)if(x.pod&&x.u===m.u)x.dead=1;netBc({t:"podx",u:m.u},c);break}
     case "gift":if(!p)return;if(m.to==="h")netGiftIn(p.n,m.k,m.n);else{const t=NET.conns.find(x=>x._id===m.to);if(t)netSend(t,{t:"gift",from:p.n,k:m.k,n:m.n})}break;
     case "bye":netDrop(c);break}}
-function netDrop(c){const i=NET.conns.indexOf(c);if(i<0)return;NET.conns.splice(i,1);const p=NET.pl[c._id];delete NET.pl[c._id];delete NET.tm[c._id];if(p)toast(`👥 ${esc(p.n)} hat den Raum verlassen`);netRoster();mpRefresh();try{c.close()}catch(e){}}
+function netDrop(c){const i=NET.conns.indexOf(c);if(i<0)return;NET.conns.splice(i,1);const p=NET.pl[c._id];delete NET.pl[c._id];delete NET.tm[c._id];if(p)toast(`👥 ${esc(p.n)} hat den Raum verlassen`,1);netRoster();mpRefresh();try{c.close()}catch(e){}}
 const STR={locked:0,sealed:0,open:1,looted:3,set:4};
 function netMergePS(ps){for(const id in ps||{}){const d=PS(id),s=ps[id];for(const k in s){const v=s[k];if(k==="st"){if((STR[v]||0)>=(STR[d.st]||0))d.st=v}else if(typeof v==="number")d[k]=Math.max(d[k]||0,v);else d[k]=v}}}
 function netPSDiff(){const out={},sh=NET.shadow||(NET.shadow={});let n=0;for(const id in R.ps||{}){const a=R.ps[id],b=sh[id]||{};let d=null;for(const k in a){if(k==="p"||k[0]==="_")continue;if(JSON.stringify(a[k])!==JSON.stringify(b[k]))(d||(d={}))[k]=a[k]}if(d){out[id]=d;n++}}return n?out:null}
@@ -1875,7 +1876,7 @@ function netTick(dt){if(!NET.on||!R)return;const now=performance.now();
     for(const id in NET.gone)if(now-NET.gone[id].t>2500)delete NET.gone[id]}}
 function netHit(e,d,crit,kx,ky){netSend(NET.conn,{t:"h",i:e.id,d:Math.round(d*10)/10,c:crit?1:0,kx:nr(kx||0),ky:nr(ky||0)});if(e.hp<=0){e.dead=1;NET.gone[e.id]={e,t:performance.now()}}}
 function netGiftIn(from,k,n){n=Math.max(0,Math.min(500,n|0));if(!n||!R)return;if(k==="gold"){R.gold+=n}else if(RES[k])R.res[k]=(R.res[k]||0)+n;else return;
-  toast(`🎁 ${esc(from||"Ein Pilot")} schenkt dir ${k==="gold"?CRI+" "+n+" Credits":resI(k)+" "+n+" "+RES[k][0]}`);sfx("coin");vib(20);updHud();mpRefresh()}
+  toast(`🎁 ${esc(from||"Ein Pilot")} schenkt dir ${k==="gold"?CRI+" "+n+" Credits":resI(k)+" "+n+" "+RES[k][0]}`,1);sfx("coin");vib(20);updHud();mpRefresh()}
 function netGift(to,k){const n=k==="gold"?50:5;if(k==="gold"?R.gold<n:(R.res[k]||0)<n)return;if(k==="gold")R.gold-=n;else R.res[k]-=n;
   if(NET.host){const c=NET.conns.find(x=>x._id===to);if(c)netSend(c,{t:"gift",from:R.name,k,n})}else netSend(NET.conn,{t:"gift",to,k,n});
   const nm=(NET.ro[to]||{}).n||"Pilot";toast(`🎁 An ${esc(nm)} verschenkt: ${k==="gold"?CRI+" "+n:resI(k)+" "+n}`);sfx("buy");mpRefresh()}
@@ -1883,7 +1884,7 @@ function netClose(quiet){const wasCli=NET.cli;if(NET.host)netBc({t:"bye"});else 
   const pr=NET.peer,cs=NET.conns.slice(),cn=NET.conn;setTimeout(()=>{for(const c of cs)try{c.close()}catch(e){}try{cn&&cn.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}},200);
   Object.assign(NET,{on:0,host:0,cli:0,busy:0,peer:null,conn:null,conns:[],pl:{},ro:{},code:"",gone:{},tm:{},ev:[],qs:[],status:"",shadow:null,psJ:""});
   if(wasCli&&R&&R.solo){Object.assign(R,R.solo);delete R.solo;SECS={};placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation"});if(!quiet)stationMenu(findPOI(R.save&&R.save.id||"home")||findPOI("home"))}}
-function netLost(why){if(!NET.on)return;toast(`👥 ${why} – du bist zurück in deinem eigenen Universum`);netClose()}
+function netLost(why){if(!NET.on)return;toast(`👥 ${why} – du bist zurück in deinem eigenen Universum`,1);netClose()}
 function mpMenu(back){NET.back=back;NET.panel=1;NET.first=1;mpRefresh()}
 function mpRefresh(){if(!NET.panel)return;if(!NET.first&&(!$("#mp")||!$("#ov").classList.contains("on"))){NET.panel=0;return}NET.first=0;const b=NET.back;
   const pl=Object.keys(NET.ro).filter(id=>id!==NET.myId);
