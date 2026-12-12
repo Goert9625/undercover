@@ -96,6 +96,9 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🚚 Dauerhafte Frachter:** Auf jeder Handelsroute pendelt ständig ein Frachter (auch auf der Karte als blaue Raute). Er lädt, was die Raffinerien herstellen, und bringt es Station für Station Richtung Heimat (bis zu 60 Einheiten). Die Rohstoffe liegen im Stationslager, bis du sie beim Andocken abholst – über der Station steht dann „📦 n abholen“. Greifen Piraten einen Frachter an, kannst du ihn verteidigen; wird er zerstört, ist die Ladung weg und nach einer Minute startet ein neuer. Frachter verschwinden nicht mehr nach einem Ereignis.
 - **🚀 Schnellreise über Handelsrouten:** An jeder eigenen Station (sobald dir mindestens zwei gehören) reist du entlang der Handelsrouten sofort zu einer anderen eigenen Station. Bezahlt wird mit der eigenen Währung **⚛️ Warpzellen**: 1 Zelle je angefangene 4k Strecke. Du kommst angedockt am Ziel an.
 - **⚛️ Warpfabrik (Stationsausbau, Stufe 1–3):** Stellt Warpzellen her. Jede Zelle kostet 2 Silber, 4 Wasserstoff und 2 Plasma und braucht 4 Minuten (Stufe 2: 2 Min., Stufe 3: 1:20). Im Ausbau-Menü gibst du 1 oder 3 Zellen in Auftrag (Warteschlange 8/12/16). Fertige Zellen holst du beim Andocken an dieser Station ab.
+- **Herstellungs-Fortschritt:** Beim Andocken und im Ausbau-Menü zeigt „Herstellung“ für Raffinerie und Warpfabrik Fortschrittsbalken, Restzeit und Lagerfüllung. Im Flug steht der Countdown direkt unter dem Stationsnamen (🏭 0:08 · ⚛️ 3:08). Die Herstellung läuft nur, während du fliegst.
+- **Gerettete Notruf-Frachter** verschwinden nicht mehr, sondern fliegen zur nächsten Station weiter.
+- **Eigene Symbole** für Frachter, Händler, Wrack und Notruf (statt Lkw-, Einkaufswagen- und Ufo-Emojis) – an den Randpfeilen, über den Schiffen und in den Meldungen. Auf der Karte: Frachter als kleines Schiff, Händler als gelbe Raute. Die Kartenmarkierung zeigt am Rand nur noch die Entfernung. Stationshandel heißt jetzt 💱 Handel, das Stationsgeschütz hat 🎯.
 - **⛏️ Abbaulaser:** Meteore werden nur noch mit dem Abbaulaser abgebaut – Waffen treffen keine Meteore mehr (und verbrauchen keine Munition dafür). Der Laser zielt automatisch auf den nächsten Meteor in Reichweite und braucht keine Munition. In der Werft lässt er sich aufrüsten: Grundwert 6 Schaden pro Sekunde und 150 Reichweite, jede Stufe +70 % Schaden und +25 Reichweite. Der frühere Notabbau entfällt.
 - **Stärkere Gegner:** Leben pro Sektor ×1,85 (vorher ×1,6), Schaden ×1,45 (vorher ×1,32), Bosse ×1,75 Leben und ×1,4 Schaden. Meteore werden pro Sektor nur ×1,3 zäher.
 - **Kostenanzeige „Habe/Brauche“:** Überall, wo Kosten stehen (Werft, Waffen, Stationsausbau, Besiedeln, Raffinerie), steht jetzt z. B. „123/7 Erz“ – grün, wenn es reicht, rot, wenn nicht.
@@ -191,5 +194,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v32`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v33`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
