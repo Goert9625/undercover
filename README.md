@@ -100,6 +100,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Gerettete Notruf-Frachter** verschwinden nicht mehr, sondern fliegen zur nächsten Station weiter.
 - **Eigene Symbole** für Frachter, Händler, Wrack und Notruf (statt Lkw-, Einkaufswagen- und Ufo-Emojis) – an den Randpfeilen, über den Schiffen und in den Meldungen. Auf der Karte: Frachter als kleines Schiff, Händler als gelbe Raute. Die Kartenmarkierung zeigt am Rand nur noch die Entfernung. Stationshandel heißt jetzt 💱 Handel, das Stationsgeschütz hat 🎯.
 - **Neue Lackiererei / Hangar:** Alle Teile, Muster und Lackeffekte als Vorschau-Kacheln mit Mini-Schiff zum Durchwischen. 12 fertige **Farbschemata** (Polizei, Pirat, Hornisse, Eiskristall, Lava, Tarnkappe, Neonnacht, Galaxie, Dschungel, Gold-Edition, Rubin, Regenbogen). Neu: **Lackeffekte** Metallic, Neon (leuchtet), Chrom, Regenbogen (Farbwechsel) und Holo (wandernder Schimmer); 7 neue Muster (Flammen, Zickzack, Schachbrett, Halbseite, Ringe, Blitz, Heck) und deutlich mehr Farben für Rumpf, Akzent, Flamme und Cockpitglas.
+- **19 neue Raumschiff-Teile** (alle mit eigenen Werten, auch als Beute und im Handel): Rümpfe Rochen, Schwert, Käfer, Doppelrumpf, Speerspitze, Tropfen · Flügel Fledermaus, Klingen, Stummel, Breitflügel, Dreidecker · Cockpits Rundum, Dreieck, Kanzel, Vierfach · Triebwerke Großdüse, Breit, Fünffach, Seitlich.
 - **Waffen schießen nur auf sichtbare Gegner:** Ziele außerhalb des Bildschirms (oder tief im Nebel) werden nicht mehr beschossen.
 - **Farbige Nebel:** Jeder Nebel hat eine eigene Farbe (Violett, Türkis, Rosa, Grün, Blau, Bernstein, Dunkelrot); die Nebel-Einblendung entfällt.
 - **⛏️ Abbaulaser:** Meteore werden nur noch mit dem Abbaulaser abgebaut – Waffen treffen keine Meteore mehr (und verbrauchen keine Munition dafür). Der Laser zielt automatisch auf den nächsten Meteor in Reichweite und braucht keine Munition. In der Werft lässt er sich aufrüsten: Grundwert 6 Schaden pro Sekunde und 150 Reichweite, jede Stufe +70 % Schaden und +25 Reichweite. Der frühere Notabbau entfällt.
@@ -197,5 +198,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v34`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v35`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
