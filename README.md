@@ -136,15 +136,19 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
   Zusammen mit 4 Stufen und 4 Halterungen ergeben sich über 2.000 Waffenvarianten. Beim Verschmelzen bleibt der Mod erhalten.
 - **Gegner:** Späherdrohnen, Alien-Jäger, Tentakelaliens, Meteore, Kometen, Kampfsatelliten, Rammer, Kristallasteroiden, Raumminen, Kopfgeldjäger, Psi-Kreuzer,
   Panzerkreuzer, Reparatursatelliten, Phantomschiffe und Gefangenentransporter. Ab Level 3 gelegentlich goldene Elite-Schiffe mit Lootbox.
-- **Fundstücke:** Im All treiben Lootboxen und Reparatur-Kits; Pfeile am Bildschirmrand zeigen, wo sie liegen. Stufenaufstiege und Lootboxen öffnet man jederzeit über den violetten Knopf oben links.
+- **Fundstücke:** Im All treiben Lootboxen und Kartenfragmente; Pfeile am Bildschirmrand zeigen, wo sie liegen. Reparatur-Kits gibt es nicht. Stufenaufstiege und Lootboxen öffnet man jederzeit über den violetten Knopf oben links.
 
 ## Offene Welt
 - **Keine Wellen mehr:** Das All ist in Sektoren aufgeteilt und endlos. Das **Level** eines Sektors steigt mit der Entfernung zur Heimatstation (Level 1 = Heimatsektor, ohne Obergrenze);
   höhere Level bringen stärkere Gegner, neue Gegnerarten und mehr Beute. Pro Sektor treten genau **zwei Gegnertypen** auf (beim Einflug angezeigt). Jedes neue Rekord-Level gibt Ruhm.
 - **Welt per Zufallssaat:** Jeder Flug hat sein eigenes, festes Universum – Stationen und Planeten liegen bei jedem Besuch an derselben Stelle.
 - **Minikarte** oben rechts (Stationen als Quadrate, Planeten als Kreise, Gegner, Fundstücke; entfernte Stationen am Rand). Antippen öffnet die **Sternenkarte** mit Namen, Leveln und Legende.
+- **Kartennebel:** Die Karten zeigen nur selbst entdeckte Orte. **Kartenfragmente** (selten von Gegnern, oft von Elite-Schiffen, immer von Bossen und aus geplünderten Lagern, oder treibend im All) markieren das nächste unbekannte Signal als **?**.
+- **Gegner** tauchen außerhalb des sichtbaren Bereichs auf und kommen angeflogen; es sind deutlich weniger unterwegs als früher. Verteidiger von Piratenlagern starten aus der Station.
+- **Reparatur** nur angedockt an einer Station (Schutzzone) gegen Erz und Kristall; Andocken allein repariert nicht mehr.
+- **Aliens an Bord** nimmt man bewusst auf: auf Planeten mit **Alien-Siedlung** oder grünem **Notsignal** wählt man, wie viele mitfliegen, und Rettungskapseln nimmt man per Knopf auf (kein Einsaugen). Die Plätze sind begrenzt (6, je Passagierdeck in der Werft +2).
 - **Rohstoffe:** Erz, Kristall, Plasma und Alien-Tech – aus Erzasteroiden und Kristalladern, von Gegnern (je nach Typ), Elite-Schiffen und Bossen, von Planeten und aus geplünderten Lagern.
-- **Gesperrte Stationen (Nebenmission):** Gefangenentransporter kreisen um die Station. Abschießen, die grünen **Rettungskapseln** einsammeln – so werden befreundete Aliens befreit.
+- **Gesperrte Stationen (Nebenmission):** Gefangenentransporter kreisen um die Station. Abschießen, die grünen **Rettungskapseln** per Knopf an Bord nehmen – so werden befreundete Aliens befreit.
   Sind genug befreit, ist die Station frei und kann mit Aliens **besiedelt** werden (4 Aliens, jede weitere Station 2 mehr).
 - **Besiedelte Stationen** sind **Handelsposten und Speicherpunkt:** Laden (eigenes Angebot je Station), **Werft** (Schiffs-Ausbau und Waffen-Aufrüstung mit Rohstoffen), **Rohstoffbörse**,
   Lackiererei, volle Reparatur. Ihr Abwehrsystem schützt eine Zone rundherum, in der keine Gegner auftauchen.
@@ -161,5 +165,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v12`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v13`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

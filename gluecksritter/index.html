@@ -266,7 +266,7 @@ const ITEMS=[
  ["swan","Goldener Satellit","🛰️",2,{harvest:22,dmg:-6}],["shroom","Alien-Sporen","🍄",2,{hp:10,regen:3,speed:-4}],
  ["titan","Titanreaktor","☢️",3,{hp:18,regen:5,speed:-6}],["amulet","Alien-Artefakt","🧿",3,{dmg:22,crit:5}],["seven","Warpkern","💫",3,{speed:22,dodge:6}],["wheel","Zufallsgenerator","🎰",3,{luck:28}],["seal","Admiralssiegel","🎖️",3,{dmg:12,armor:3,harvest:10}],
  ["phoenix","Phönixkern","🔥",4,{hp:5},"revive","Einmal pro Flug: statt zu explodieren mit 50 % Hülle zurück."],
- ["mother","Herz des Mutterschiffs","💗",4,{regen:5},"mother","Unter 30 % Hülle: einmal pro Welle 50 % Reparatur."],
+ ["mother","Herz des Mutterschiffs","💗",4,{regen:5},"mother","Unter 30 % Hülle: einmal pro Andocken 50 % Reparatur."],
  ["twins","Zwillingskanonen","♊",4,{},"twin","Ballistik- und Energiewaffen feuern doppelt."],
  ["storm","Ionensturm-Auge","🌩️",4,{magic:2},"storm","Alle 1,5 s trifft ein Blitz einen zufälligen Gegner."],
  ["thorn","Stachelschild","✳️",4,{armor:3},"thorns","Wer dich rammt, nimmt 10 + 3× Panzerung Schaden."],
@@ -323,7 +323,7 @@ const SIGNS={
 const GIFTS={
   heir:{n:"Erbstück",e:"🎁",d:"Ein epischer Gegenstand"},arms:{n:"Zweitwaffe",e:"🔫",d:"Eine zusätzliche Waffe"},purse:{n:"Credit-Chip",e:"💳",d:"+40 Start-Credits"},
   tutor:{n:"Flugschule",e:"🎓",d:"2 Extra-Stufen zum Start"},angel:{n:"Rettungskapsel",e:"🪂",fx:"angel",d:"Rettet dich einmal vor dem Absturz"},
-  penny:{n:"Glückspfennig",e:"🍀",st:{luck:15},d:"+15 Glück"},map:{n:"Sternenkarte",e:"🗺️",d:"Eine Lootbox nach Welle 1"},
+  penny:{n:"Glückspfennig",e:"🍀",st:{luck:15},d:"+15 Glück"},map:{n:"Sternenkarte",e:"🗺️",d:"Eine Lootbox zum Start"},
   whet:{n:"Übertaktung",e:"✨",d:"Startwaffe auf Stufe II"},potion:{n:"Nanobots",e:"🧪",st:{regen:3,hp:3},d:"+3 Reparatur, +3 Hülle"},
   friends:{n:"Gute Freunde",e:"🍻",fx:"friends",d:"Im Laden 10 % billiger"},mail:{n:"Panzerplatten",e:"🦺",st:{armor:3},d:"+3 Panzerung"},
   boots:{n:"Nachbrenner",e:"🔥",st:{speed:8,dodge:3},d:"+8 % Antrieb, +3 % Ausweichen"},
@@ -499,12 +499,13 @@ function help(){
     <div>🎲 <b style="color:var(--ink)">Schicksal:</b> Es wird dir einmal zugeteilt – Herkunft (16 verschiedene), Sternbild und Eigenschaften, meist gute, manchmal zweischneidige, selten schlechte – und begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom ${CRI} Konto. Vor jedem Flug wählst du eine von drei Gaben.</div>
     <div>${CRI} <b style="color:var(--ink)">Konto:</b> Bei jedem Andocken wandern 30 % der neu verdienten Credits auf dein Konto. Jedes Neuwürfeln wird teurer.</div>
     <div>🌌 <b style="color:var(--ink)">Endloses All:</b> Es gibt keine Wellen mehr. Du startest an der Heimatstation und fliegst, wohin du willst – je weiter weg, desto höher das <b>Level</b>: stärkere Gegner, neue Gegnerarten, bessere Beute. Das Universum hört nie auf.</div>
-    <div>🗺️ <b style="color:var(--ink)">Minikarte:</b> Oben rechts siehst du Stationen (Quadrate), Planeten (Kreise), Gegner und Fundstücke. Antippen öffnet die große Sternenkarte.</div>
+    <div>🗺️ <b style="color:var(--ink)">Minikarte:</b> Oben rechts siehst du Stationen (Quadrate), Planeten (Kreise), Gegner und Fundstücke – aber nur, was du selbst entdeckt hast. <b>Kartenfragmente</b> (von Gegnern, Elite-Schiffen, Bossen, Lagern oder treibend im All) markieren ein unbekanntes Signal als <b>?</b>. Antippen öffnet die große Sternenkarte.</div>
     <div>⛏️ <b style="color:var(--ink)">Rohstoffe:</b> Erz, Kristall, Plasma und Alien-Tech bekommst du von Asteroiden, Kristalladern, Gegnern, Planeten und geplünderten Lagern. Damit baust du dein Schiff in der Werft aus und rüstest Waffen auf.</div>
     <div>🛰️ <b style="color:var(--ink)">Stationen:</b> Rote Stationen sind gesperrt: Zerstöre die Gefangenentransporter, sammle die Rettungskapseln und befreie so die Aliens. Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum <b>Handelsposten</b> (Laden, Werft, Rohstoffbörse) und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.</div>
     <div>🏴‍☠️ <b style="color:var(--ink)">Piratenlager:</b> Manche Stationen kann man nur plündern – entweder alle Verteidiger zerstören oder das System in einem Minispiel hacken.</div>
-    <div>🪐 <b style="color:var(--ink)">Planeten:</b> Flieg hin und lande – in einem kleinen Landeanflug. Auf der Oberfläche baust du Rohstoffe ab; ein grünes Notsignal bedeutet gestrandete Aliens zum Retten.</div>
-    <div>📦 <b style="color:var(--ink)">Belohnungen:</b> Stufenaufstiege und Lootboxen öffnest du jederzeit über den violetten Knopf oben links. Im All treiben Lootboxen und Reparatur-Kits 🔧.</div>
+    <div>🪐 <b style="color:var(--ink)">Planeten:</b> Flieg hin und lande – in einem kleinen Landeanflug. Auf der Oberfläche baust du Rohstoffe ab. Auf vielen Planeten leben Aliens: In Siedlungen und bei einem grünen Notsignal entscheidest du selbst, wie viele du an Bord nimmst. Die Plätze an Bord sind begrenzt – das Passagierdeck in der Werft schafft mehr.</div>
+    <div>📦 <b style="color:var(--ink)">Belohnungen:</b> Stufenaufstiege und Lootboxen öffnest du jederzeit über den violetten Knopf oben links. Im All treiben Lootboxen.</div>
+    <div>🔧 <b style="color:var(--ink)">Reparatur:</b> Reparatur-Kits gibt es nicht. Repariert wird nur angedockt an einer Station in der Schutzzone – mit Erz und Kristall.</div>
     <div>💥 <b style="color:var(--ink)">Abschuss:</b> Wirst du zerstört, bringt dich die Rettungskapsel zur letzten Station zurück – du verlierst aber 30 % deiner Rohstoffe und Credits.</div>
     <div>👆 <b style="color:var(--ink)">Fliegen:</b> Finger irgendwo aufsetzen und ziehen – dein Schiff fliegt in diese Richtung. Am PC: WASD oder Pfeiltasten.</div>
     <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 6) feuern von selbst – aber nur auf Ziele im Zielkegel ihrer Halterung. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
@@ -606,7 +607,7 @@ function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0
 function newRun(){
   const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;saveMeta();
   R={alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
-    stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0},ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
+    stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0},ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
   R.weapons.push({k:F.sw||"knife",t:0});
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
   if(F.sign==="comet"){const it=rollItem(4);if(it)addItem(it.id)}
@@ -792,13 +793,14 @@ function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
 function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*(.45+L*.13);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(.6+L*.1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if(b.k==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120)}
+const viewR=()=>Math.hypot(W,H-TOP)/2;
 function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"];
-  if(E.filter(e=>!e.dead&&e.d.ai!=="rock").length+TG.length>=40+L*4)return;
-  const n=L===1?ri(1,2):Math.max(1,ri(1,2+Math.floor(L*.6)));
-  for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(300,480),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
+  if(E.filter(e=>!e.dead&&e.d.ai!=="rock").length+TG.length>=8+L*2)return;
+  const n=L===1?ri(1,2):ri(1,2+Math.floor(L*.35)),vr=viewR();
+  for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(vr+60,vr+200),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
-    for(let i=0;i<n;i++)TG.push({x:ax+rnd(-60,60),y:ay+rnd(-60,60),k:wpick(pool,x=>EN[x].wt+3),elite:0,t:.9});
-    if(L>=3&&Math.random()<.07){const f=pool.filter(x=>x!=="pump");TG.push({x:ax,y:ay,k:pick(f.length?f:pool),elite:1,t:1.2})}
+    for(let i=0;i<n;i++)spawnEnemy(wpick(pool,x=>EN[x].wt+3),ax+rnd(-50,50),ay+rnd(-50,50),0);
+    if(L>=3&&Math.random()<.07){const f=pool.filter(x=>x!=="pump");spawnEnemy(pick(f.length?f:pool),ax,ay,1)}
     return}}
 function shootAt(e,tx,ty,spdM,off,pr){const p=pr||e.d.proj||{c:"#F472B6",spd:220};const a=Math.atan2(ty-e.y,tx-e.x)+(off||0),s=p.spd*(spdM||1);
   Q.push({x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:e.dmg,c:p.c||"#F472B6",home:p.home?1.6:0,life:5,r:9,src:e.d.n})}
@@ -840,10 +842,10 @@ function killEnemy(e){
   const col=e.boss?"#D946EF":e.elite?"#FFD86B":pick(["#FDBA74","#FDE68A","#ffffffcc"]);FX.push({ring:1,x:e.x,y:e.y,rr:e.r*1.8,c:"#FDBA74",t:0,life:.3});for(let i=0;i<(e.boss?50:7);i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-180,180),vy:rnd(-180,180),c:col,t:0,life:.45,r:rnd(2,5)});
   let v=e.d.gold===undefined?1:e.d.gold;if(e.elite)v*=6;if(hasFx("greed"))v*=1.5;v=Math.floor(v)+(Math.random()<v%1?1:0);
   const n=Math.min(v,8);for(let i=0;i<n;i++){const vv=Math.floor(v/n)+(i<v%n?1:0);if(vv>0)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:vv,t:0})}
-  if(Math.random()<.025)C.push({x:e.x,y:e.y,vx:0,vy:0,v:0,heal:1,t:0});
   {const rk=RDROP[e.k],L=e.L||1;if(e.d.ai==="rock"){const n=ri(2,4)+Math.floor(L/2);C.push({x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),v:n,res:e.k==="crys"?"cry":"ore",t:0});if(e.k==="crys"&&Math.random()<.15)C.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:1,res:"pla",t:0})}
     else if(rk&&Math.random()<.4)C.push({x:e.x,y:e.y,vx:rnd(-80,80),vy:rnd(-80,80),v:1+Math.floor(L/4),res:rk,t:0});
     if(e.elite||e.boss)C.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:e.boss?3+Math.floor(L/2):1,res:"tec",t:0});
+    if(e.d.ai!=="rock"&&Math.random()<(e.boss?1:e.elite?.6:.03))C.push({x:e.x,y:e.y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,frag:1,field:1,t:0});
     if(e.k==="jail"&&e.mis)C.push({x:e.x,y:e.y,vx:0,vy:0,v:0,pod:e.mis,field:1,t:0})}
   if(e.elite){R.chests++;addTxt(e.x,e.y-30,"📦 Lootbox!","#FFD86B",18);sfx("legend")}
   if(e.d.split)for(let i=0;i<3;i++)spawnEnemy(e.d.split,e.x+rnd(-15,15),e.y+rnd(-15,15));
@@ -940,9 +942,9 @@ function update(dt){
   // Gold
   const mag=live?(hasFx("magnet")?180:90)+Math.max(0,st.harvest)*2:9999;
   for(const c of C){c.t+=dt;const dx=Hr.x-c.x,dy=Hr.y-c.y,d=Math.hypot(dx,dy)||1;
-    if(d<mag&&c.t>.25){const s=Math.max(420,1000-d);c.x+=dx/d*s*dt;c.y+=dy/d*s*dt}else{c.x+=c.vx*dt;c.y+=c.vy*dt;const k=Math.pow(.02,dt);c.vx*=k;c.vy*=k}
+    if(d<mag&&c.t>.25&&!c.pod){const s=Math.max(420,1000-d);c.x+=dx/d*s*dt;c.y+=dy/d*s*dt}else{c.x+=c.vx*dt;c.y+=c.vy*dt;const k=Math.pow(.02,dt);c.vx*=k;c.vy*=k}
     if(!c.pod&&d>(c.field?1500:2000)){c.dead=1;continue}
-    if(d<Hr.r+10&&c.t>.15){c.dead=1;if(c.pod)podGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){const h=Math.max(3,Math.round(st.hp*(c.field?.2:.1)));R.hp=Math.min(st.hp,R.hp+h);addTxt(Hr.x,Hr.y-34,"🔧 +"+h,"#7CF29A",15);sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
+    if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){const h=Math.max(3,Math.round(st.hp*(c.field?.2:.1)));R.hp=Math.min(st.hp,R.hp+h);addTxt(Hr.x,Hr.y-34,"🔧 +"+h,"#7CF29A",15);sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
   C=C.filter(c=>!c.dead);
   // Effekte
   for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.txt)f.y-=40*dt}FX=FX.filter(f=>f.t<f.life);
@@ -959,7 +961,7 @@ let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
   $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);$("#h-xp").style.width=Math.min(100,R.xp/(8+R.lvl*5)*100)+"%";
   $("#h-time").textContent="Level "+(R.L||1);$("#h-wave").textContent=`Stufe ${R.lvl}${R.safe?" · Schutzzone":R.wt?" · "+R.wt.map(k=>EN[k].n).join(" & "):""}`;
-  const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0);if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}</span>`}
+  const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;
   updAct()}
 function checkTitle(){const ti=clsTitle();if(ti!==R.title&&ti!=="Rekrut")setTimeout(()=>{if(state==="play")banner(`🧬 ${ti}<small>Deine Klasse hat sich entwickelt</small>`,1900)},600);R.title=ti}
@@ -971,12 +973,11 @@ function render(){
   if(!R)return;
   const sx=shake>0?rnd(-1,1)*shake*30:0,sy=shake>0?rnd(-1,1)*shake*30:0;const ox=W/2-CAM.x,oy=(TOP+H)/2-CAM.y;cx.setTransform(SC*DPR,0,0,SC*DPR,(sx+ox*SC)*DPR,(sy+oy*SC)*DPR);
   drawPOIs(performance.now()/1000);
-  for(const t of TG){const k=clamp(1-t.t/1.2,0,1),c=t.elite?"255,216,107":"192,132,252",rr0=8+k*20;cx.save();cx.translate(t.x,t.y);cx.rotate(-t.t*8);
-    const gr=cx.createRadialGradient(0,0,0,0,0,rr0);gr.addColorStop(0,`rgba(${c},.7)`);gr.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,rr0,0,7);cx.fill();
-    cx.strokeStyle=`rgba(${c},.9)`;cx.lineWidth=2.5;for(let i=0;i<3;i++){cx.rotate(2.094);cx.beginPath();cx.arc(0,0,rr0*.8,0,1.3);cx.stroke()}cx.restore()}
   for(const c of C){if(c.box){const bb=Math.sin(c.t*3)*3,pu=.5+.5*Math.sin(c.t*5);cx.save();cx.translate(c.x,c.y+bb);const gr=cx.createRadialGradient(0,0,0,0,0,30);gr.addColorStop(0,`rgba(255,216,107,${.35+pu*.3})`);gr.addColorStop(1,"rgba(255,216,107,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,30,0,7);cx.fill();
       cx.rotate(Math.sin(c.t*1.5)*.15);cx.lineWidth=2;cx.strokeStyle="#07060C";cx.fillStyle="#475569";rr(cx,-13,-10,26,20,4);cx.fill();cx.stroke();cx.fillStyle="#FFD86B";cx.fillRect(-13,-2.5,26,5);cx.fillRect(-2.5,-10,5,20);cx.strokeRect(-13,-2.5,26,5);
       cx.fillStyle="#fff";cx.beginPath();cx.arc(0,0,2.5,0,7);cx.fill();cx.restore();continue}
+    if(c.frag){cx.save();cx.translate(c.x,c.y+Math.sin(c.t*2.5)*3);const gr=cx.createRadialGradient(0,0,0,0,0,28);gr.addColorStop(0,`rgba(253,230,138,${.35+.25*Math.sin(c.t*5)})`);gr.addColorStop(1,"rgba(253,230,138,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,28,0,7);cx.fill();
+      cx.rotate(Math.sin(c.t*1.3)*.25);cx.fillStyle="#1E293B";cx.strokeStyle="#FDE68A";cx.lineWidth=2;poly(cx,[[-11,-12],[6,-13],[12,-3],[9,12],[-8,13],[-12,2]]);cx.fill();cx.stroke();cx.fillStyle="#FDE68A";cx.font="900 15px system-ui,sans-serif";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("?",0,1);cx.textBaseline="alphabetic";cx.restore();continue}
     if(c.pod){const pu=.5+.5*Math.sin(c.t*4);cx.save();cx.translate(c.x,c.y+Math.sin(c.t*2.5)*3);const gr=cx.createRadialGradient(0,0,0,0,0,34);gr.addColorStop(0,`rgba(134,239,172,${.35+pu*.35})`);gr.addColorStop(1,"rgba(134,239,172,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,34,0,7);cx.fill();
       cx.rotate(Math.sin(c.t)*.3);cx.lineWidth=2;cx.strokeStyle="#07060C";cx.fillStyle="#E5E7EB";cx.beginPath();cx.ellipse(0,0,11,16,0,0,7);cx.fill();cx.stroke();cx.fillStyle="#86EFAC";cx.beginPath();cx.ellipse(0,-4,6.5,7,0,0,7);cx.fill();cx.stroke();cx.fillStyle="#14532D";cx.beginPath();cx.ellipse(-2.4,-4,1.5,2.2,.4,0,7);cx.ellipse(2.4,-4,1.5,2.2,-.4,0,7);cx.fill();cx.restore();continue}
     if(c.res){const col=RES[c.res][1],z=c.v>3?9:7;cx.save();cx.translate(c.x,c.y);const gr=cx.createRadialGradient(0,0,0,0,0,z*2.2);gr.addColorStop(0,col+"99");gr.addColorStop(1,col+"00");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,z*2.2,0,7);cx.fill();cx.rotate(c.t*2);cx.fillStyle=col;cx.strokeStyle="#07060C";cx.lineWidth=1.5;poly(cx,Array.from({length:6},(_,i)=>[Math.cos(i*1.047)*z,Math.sin(i*1.047)*z]));cx.fill();cx.stroke();cx.fillStyle="#fff8";poly(cx,[[0,0],[z,0],[z*.5,-z*.87]]);cx.fill();cx.restore();continue}
@@ -994,9 +995,9 @@ function render(){
     if(e.slow>0){cx.fillStyle="#9ad7ff44";cx.beginPath();cx.arc(e.x,e.y,e.r,0,7);cx.fill()}
     if(!e.boss&&e.hp<e.max){const w=e.r*1.6;cx.fillStyle="#0009";cx.fillRect(e.x-w/2,e.y-e.r-10,w,5);cx.fillStyle=e.elite?"#FFD86B":"#FF5D6C";cx.fillRect(e.x-w/2,e.y-e.r-10,w*Math.max(0,e.hp/e.max),5)}}
   {const L0=CAM.x-W/2+22,R0=CAM.x+W/2-22,T0=CAM.y-(H-TOP)/2+22,B0=CAM.y+(H-TOP)/2-22;
-    for(const c of C){if(!c.field)continue;const px=clamp(c.x,L0,R0),py=clamp(c.y,T0,B0);if(px===c.x&&py===c.y)continue;const a=Math.atan2(c.y-py,c.x-px),col=c.pod?"#86EFAC":c.box?"#FFD86B":"#4ADE80";
+    for(const c of C){if(!c.field)continue;const px=clamp(c.x,L0,R0),py=clamp(c.y,T0,B0);if(px===c.x&&py===c.y)continue;const a=Math.atan2(c.y-py,c.x-px),col=c.pod?"#86EFAC":c.frag?"#FDE68A":c.box?"#FFD86B":"#4ADE80";
       cx.save();cx.translate(px,py);cx.globalAlpha=.85;cx.fillStyle="#0B0E1Acc";cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();
-      cx.rotate(a);cx.fillStyle=col;poly(cx,[[22,0],[15,-6],[15,6]]);cx.fill();cx.restore();cx.save();cx.translate(px-7,py-7);cx.scale(14/24,14/24);cx.strokeStyle=col;cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.stroke(new Path2D(c.pod?"M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7zM7.5 10.5l3.5 2M16.5 10.5l-3.5 2":c.box?"M3.5 8h17v11h-17zM3.5 12h17M12 8v11":"M15 4.5a4.5 4.5 0 0 0-5.6 5.8L3.5 16.2l4.3 4.3 5.9-5.9A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3.2-.8-.8-3.2z"));cx.restore()}}
+      cx.rotate(a);cx.fillStyle=col;poly(cx,[[22,0],[15,-6],[15,6]]);cx.fill();cx.restore();cx.save();cx.translate(px-7,py-7);cx.scale(14/24,14/24);cx.strokeStyle=col;cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.stroke(new Path2D(c.frag?"M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zM9 3v16M15 5v16":c.pod?"M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7zM7.5 10.5l3.5 2M16.5 10.5l-3.5 2":c.box?"M3.5 8h17v11h-17zM3.5 12h17M12 8v11":"M15 4.5a4.5 4.5 0 0 0-5.6 5.8L3.5 16.2l4.3 4.3 5.9-5.9A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3.2-.8-.8-3.2z"));cx.restore()}}
   for(const p of P)drawProj(cx,p);
   for(const q of Q){const gr=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*2.2);gr.addColorStop(0,"#fff");gr.addColorStop(.35,q.c||"#F472B6");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(q.x,q.y,q.r*2.2,0,7);cx.fill()}
   const tnow=performance.now()/1000;
@@ -1168,7 +1169,7 @@ const secLv=(sx,sy)=>1+Math.max(Math.abs(sx),Math.abs(sy));
 const STN_N=["Nova","Aurora","Kepler","Vega","Orion","Lyra","Helios","Tycho","Sirius","Atlas","Cassini","Hubble","Zenit","Polaris","Mira","Rigel","Deneb","Halley","Juno","Ceres","Kassandra","Perseus"];
 const PL_T=[{k:"des",n:"Wüstenwelt",c:["#FBBF24","#92400E"],res:{ore:3,cry:1}},{k:"ice",n:"Eiswelt",c:["#BAE6FD","#1E3A8A"],res:{cry:3,ore:1}},{k:"jun",n:"Dschungelwelt",c:["#86EFAC","#14532D"],res:{pla:3,ore:1}},
   {k:"ali",n:"Alienwelt",c:["#E879F9","#4A044E"],res:{tec:1,pla:2}},{k:"lav",n:"Lavawelt",c:["#FB923C","#7F1D1D"],res:{ore:2,pla:2}}];
-const POICOL={home:"#86EFAC",set:"#86EFAC",open:"#FFD86B",locked:"#FCA5A5",sealed:"#F87171",looted:"#9CA3AF",planet:"#C4B5FD"};
+const POICOL={hint:"#FDE68A",home:"#86EFAC",set:"#86EFAC",open:"#FFD86B",locked:"#FCA5A5",sealed:"#F87171",looted:"#9CA3AF",planet:"#C4B5FD"};
 let SECS={},invCtx="station",curP=null,afterRew=null,actP=null,rockT=0,mmT=0;
 function secTypes(sx,sy){const L=Math.min(6,secLv(sx,sy));if(L===1)return ["rat","bat"];const r=srng(hsh(sx,sy,(R.seed|0)+77)),av=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=L),out=[];
   while(out.length<2&&av.length){const w=av.map(k=>EN[k].w0>=L-1?3:1),tot=w.reduce((a,b)=>a+b,0);let x=r()*tot,i=0;while(i<av.length-1&&(x-=w[i])>=0)i++;out.push(av.splice(i,1)[0])}return out}
@@ -1189,6 +1190,7 @@ function findPOI(id){if(!id)return null;if(id==="home")return sector(0,0).P[0];c
 const needPods=p=>2+Math.min(3,Math.floor(p.L/2));
 const settleCost=()=>4+2*(R.settled||0);
 function pState(p){if(p.k==="pl")return "planet";if(p.t==="home")return "home";const s=PSr(p.id);return s.st||(p.t==="out"?"locked":"sealed")}
+const isKnown=p=>p.id==="home"||!!(R.disc&&R.disc[p.id]);
 const isSafe=p=>p.k==="st"&&(p.t==="home"||PSr(p.id).st==="set");
 function addFame(n){const b=META.fame;META.fame+=n;for(const x of START_W)if(x[1]&&b<x[1]&&META.fame>=x[1])toast(`Neue Startwaffe freigeschaltet: ${WP[x[0]].n}`);saveMeta()}
 
@@ -1199,21 +1201,28 @@ function worldTick(dt){
       banner(`Level ${L}<small>${up?"Neuer Rekord! ":""}Gegner hier: ${nt.map(k=>EN[k].n).join(" & ")}</small>`,1900);sfx("wave")}
     else if(chg)toast(`Gegner hier: ${nt.map(k=>EN[k].n).join(" & ")}`)}
   const near=poisNear(1);let safe=false;
-  for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);
+  const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)){if(d<SAFE+60)safe=true;if(d<SAFE+500){p._t=(p._t||0)-dt;if(p._t<=0){p._t=.45;let b=null,bd=SAFE*SAFE;for(const e of E){if(e.dead||e.d.ai==="rock")continue;const q=(e.x-p.x)**2+(e.y-p.y)**2;if(q<bd){bd=q;b=e}}
       if(b){FX.push({bolt:1,x1:p.x,y1:p.y,x2:b.x,y2:b.y,c:"#86EFAC",t:0,life:.2});dmgEnemy(b,b.max*.4+4,false);sfx("zap")}}}}
-    if(p.k==="st"&&p.t==="out"&&pState(p)==="locked"&&d<1000){const s=PSr(p.id),need=needPods(p),have=(s.p||0)+C.filter(c=>c.pod===p.id).length,cur=E.filter(e=>e.mis===p.id&&!e.dead).length+TG.filter(t=>t.mis===p.id).length;
-      if(!cur&&have<need){const n=Math.min(2,need-have);for(let i=0;i<n;i++){const a=rnd(0,6.283),x=p.x+Math.cos(a)*300,y=p.y+Math.sin(a)*300;TG.push({x,y,k:"jail",elite:0,t:1,mis:p.id,ctr:{x:p.x,y:p.y}});
+    if(p.k==="st"&&p.t==="out"&&pState(p)==="locked"&&d<1300){const s=PSr(p.id),need=needPods(p),have=(s.p||0)+C.filter(c=>c.pod===p.id).length,cur=E.filter(e=>e.mis===p.id&&!e.dead).length+TG.filter(t=>t.mis===p.id).length;
+      if(!cur&&have<need){const n=Math.min(2,need-have),vr=viewR(),ux=(p.x-Hr.x)/(d||1),uy=(p.y-Hr.y)/(d||1),off=Math.max(300,vr+120-d);for(let i=0;i<n;i++){const x=p.x+ux*off-uy*(i?140:-140),y=p.y+uy*off+ux*(i?140:-140);TG.push({x,y,k:"jail",elite:0,t:1,mis:p.id,ctr:{x:p.x,y:p.y}});
         for(let j=0;j<1+Math.min(3,Math.floor(p.L/2));j++)TG.push({x:x+rnd(-70,70),y:y+rnd(-70,70),k:pick(secTypes(p.sx,p.sy)),elite:0,t:1.2})}}}
     if(p.k==="st"&&p.t==="loot"){const s=R.ps&&R.ps[p.id];if(s&&s.fight){
       if(d>1500){s.fight=0;for(const e of E)if(e.def===p.id){e.dead=1;if(e.boss){boss=null;$("#bossbar").style.display="none"}}TG=TG.filter(t=>t.def!==p.id);toast("Angriff abgebrochen – die Verteidiger ziehen sich zurück")}
       else if(!E.some(e=>e.def===p.id&&!e.dead)&&!TG.some(t=>t.def===p.id)){lootStation(p,"fight");return}}}}
   R.safe=safe;
-  spT-=dt;if(spT<=0){spT=Math.max(1.3,3.6-L*.18);if(!safe)spawnGroup(near)}
+  spT-=dt;if(spT<=0){spT=Math.max(3.2,6.5-L*.25);if(!safe)spawnGroup(near)}
   rockT-=dt;if(rockT<=0){rockT=1.2;if(E.filter(e=>e.d.ai==="rock").length<8){const a=rnd(0,6.283),dd=rnd(560,850),x=Hr.x+Math.cos(a)*dd,y=Hr.y+Math.sin(a)*dd;
     if(!near.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+70))spawnEnemy(Math.random()<.28+Math.min(.25,L*.03)?"crys":"rock",x,y,0)}}
-  R.fieldT=(R.fieldT===undefined?6:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(11,17);const a0=rnd(0,6.283),d0=rnd(350,600),box=Math.random()<.4;C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,heal:!box,box,field:1})}
+  R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(22,34);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.4;C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
 }
+function fragGet(c){const [sx,sy]=secOf(Hr.x,Hr.y);let best=null,bd=1e12;for(let r=1;r<=4&&!best;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(const p of sector(sx+i,sy+j).P){if(isKnown(p)||R.hint&&R.hint[p.id])continue;const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<bd){bd=d;best=p}}
+  if(best){(R.hint||(R.hint={}))[best.id]=1;addTxt(Hr.x,Hr.y-40,"Kartenfragment!","#FDE68A",16);toast("🧩 Kartenfragment: ein unbekanntes Signal ist jetzt als <b>?</b> auf der Karte markiert")}else{R.gold+=10;addTxt(Hr.x,Hr.y-40,"Kartenfragment +10","#FDE68A",15)}sfx("legend");vib(20)}
+const alienCap=()=>6+((R.up||{}).cab||0)*2;
+function plAli(p){if(p.k!=="pl")return 0;const sd=p.sd||0;return p.miss?2+sd%2+Math.floor(p.L/3):sd%4?1+sd%3+Math.floor(p.L/4):0}
+const plAvail=p=>Math.max(0,plAli(p)-(PSr(p.id).taken||0));
+function nearPod(){let b=null,bd=95;for(const c of C){if(!c.pod||c.dead)continue;const d=Math.hypot(c.x-Hr.x,c.y-Hr.y);if(d<bd){bd=d;b=c}}return b}
+function takePod(c){if((R.aliens||0)>=alienCap()){toast(`Kein Platz mehr an Bord (${alienCap()} Plätze) – siedle Aliens auf einer Station an oder baue in der Werft ein Passagierdeck.`);sfx("hurt");return}c.dead=1;podGet(c)}
 function podGet(c){const p=findPOI(c.pod),s=PS(c.pod);s.p=(s.p||0)+1;R.aliens=(R.aliens||0)+1;addTxt(Hr.x,Hr.y-40,"Alien befreit!","#86EFAC",17);sfx("legend");vib(30);
   if(p&&s.p>=needPods(p)&&!s.st){s.st="open";addFame(2);banner(`${esc(p.n)} befreit!<small>Docke an, um die Station zu besiedeln</small>`,2400)}else if(p)toast(`${resI("ali")} Aliens befreit: ${s.p}/${needPods(p)}`)}
 
@@ -1224,7 +1233,7 @@ function drawPOIs(t){const m=SAFE+300,list=poisNear(1).filter(p=>Math.abs(p.x-CA
     cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle=POICOL[st];cx.strokeText(p.n,p.x,y0);cx.fillText(p.n,p.x,y0);
     const lab=poiLabel(p,st);cx.font=`700 ${fs*.85}px system-ui,sans-serif`;cx.fillStyle="#E5E7EB";cx.strokeText(lab,p.x,y0+fs*1.25);cx.fillText(lab,p.x,y0+fs*1.25)}}
 function poiLabel(p,st){const s=PSr(p.id);return st==="home"||st==="set"?"Handelsposten · Speicherpunkt":st==="locked"?`Gesperrt · Aliens befreien ${s.p||0}/${needPods(p)}`:st==="open"?`Frei · besiedeln mit ${settleCost()} Aliens`:
-  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":""}`}
+  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`}
 function drawPlanet(g,p,t){const T=PL_T.find(q=>q.k===p.T)||PL_T[0],r=p.r;g.save();g.translate(p.x,p.y);
   const at=g.createRadialGradient(0,0,r*.9,0,0,r*1.25);at.addColorStop(0,T.c[0]+"55");at.addColorStop(1,T.c[0]+"00");g.fillStyle=at;g.beginPath();g.arc(0,0,r*1.25,0,7);g.fill();
   if(p.ring){g.strokeStyle=T.c[0]+"77";g.lineWidth=r*.07;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,-.35,Math.PI,2*Math.PI);g.stroke()}
@@ -1253,21 +1262,23 @@ function drawMap(g,S,range,full){const k=S/2/range,cm=S/2;g.fillStyle="#05070F";
   for(let i=-n;i<=n;i++){const x=cm+((sx+i-.5)*SEC-Hr.x)*k,y=cm+((sy+i-.5)*SEC-Hr.y)*k;g.beginPath();g.moveTo(x,0);g.lineTo(x,S);g.moveTo(0,y);g.lineTo(S,y);g.stroke()}
   if(full){g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="left";g.fillStyle="#ffffff38";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)g.fillText("Lv "+secLv(sx+i,sy+j),cm+((sx+i-.5)*SEC-Hr.x)*k+5,cm+((sy+j-.5)*SEC-Hr.y)*k+S/36)}
   const rad=full?Math.min(4,n):Math.min(4,n+2),list=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)list.push(...sector(sx+i,sy+j).P);const mg=S*.06;
-  for(const p of list){let x=cm+(p.x-Hr.x)*k,y=cm+(p.y-Hr.y)*k;const out=x<mg||y<mg||x>S-mg||y>S-mg;if(out&&(full||p.k==="pl"||Math.hypot(p.x-Hr.x,p.y-Hr.y)>range*2.2))continue;
+  for(const p of list){const kn=isKnown(p),hi=!kn&&R.hint&&R.hint[p.id];if(!kn&&!hi)continue;let x=cm+(p.x-Hr.x)*k,y=cm+(p.y-Hr.y)*k;const out=x<mg||y<mg||x>S-mg||y>S-mg;if(out&&(full||p.k==="pl"||Math.hypot(p.x-Hr.x,p.y-Hr.y)>range*2.2))continue;
     if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
+    if(hi){g.globalAlpha=out?.6:1;const z=out?5:full?9:6.5;g.fillStyle="#0B0E1A";g.strokeStyle="#FDE68A";g.lineWidth=1.5;g.beginPath();g.arc(x,y,z,0,7);g.fill();g.stroke();g.fillStyle="#FDE68A";g.font=`900 ${Math.round(z*1.4)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("?",x,y+.5);g.textBaseline="alphabetic";
+      if(full&&!out){g.globalAlpha=1;g.fillStyle="#FDE68A";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.fillText("Unbekanntes Signal",x,y+z+S/32)}continue}
     const st=pState(p),c=POICOL[st];g.globalAlpha=out?.6:1;
     if(p.k==="pl"){const T=PL_T.find(q=>q.k===p.T)||PL_T[0];g.fillStyle=T.c[0];g.beginPath();g.arc(x,y,Math.max(2.5,p.r*k),0,7);g.fill();if(p.miss&&!PSr(p.id).md){g.strokeStyle="#86EFAC";g.lineWidth=1.2;g.beginPath();g.arc(x,y,Math.max(2.5,p.r*k)+2.5,0,7);g.stroke()}}
     else{const z=out?2.6:full?6:4.2;g.fillStyle=c;g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.rect(x-z,y-z,z*2,z*2);g.fill();g.stroke();if(!out&&(st==="locked"||st==="sealed")){g.fillStyle="#0009";g.fillRect(x-z*.4,y-z*.4,z*.8,z*.8)}}
     if(full&&!out&&(p.k==="st"||p.miss&&!PSr(p.id).md)){g.globalAlpha=1;g.fillStyle="#E5E7EB";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="center";g.fillText(p.n,x,y+(p.k==="pl"?Math.max(3,p.r*k):6)+S/32)}}
   g.globalAlpha=1;
   if(!full){g.fillStyle="#F87171";for(const e of E){if(e.dead||e.d.ai==="rock")continue;const x=cm+(e.x-Hr.x)*k,y=cm+(e.y-Hr.y)*k;if(x<0||y<0||x>S||y>S)continue;g.fillRect(x-1.3,y-1.3,2.6,2.6)}
-    for(const c of C){if(!c.field)continue;const x=cm+(c.x-Hr.x)*k,y=cm+(c.y-Hr.y)*k;g.fillStyle=c.pod?"#86EFAC":c.box?"#FFD86B":"#4ADE80";g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
+    for(const c of C){if(!c.field)continue;const x=cm+(c.x-Hr.x)*k,y=cm+(c.y-Hr.y)*k;g.fillStyle=c.pod?"#86EFAC":c.frag?"#FDE68A":c.box?"#FFD86B":"#4ADE80";g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
   g.save();g.translate(cm,cm);g.rotate(Hr.ang+Math.PI/2);g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath();g.fill();g.stroke();g.restore()}
 function drawMini(){if((mmT=(mmT+1)%2))return;const mm=$("#mm");if(!mm||!R)return;const d=Math.min(2,devicePixelRatio||1),S=104;if(mm.width!==S*d||mm.height!==S*d){mm.width=mm.height=S*d}
   const g=mm.getContext("2d");g.setTransform(d,0,0,d,0,0);drawMap(g,S,3000,false)}
 function openMap(){if(state!=="play")return;state="pause";const S=Math.min(innerWidth-28,496);
   openOv(`<h2>🗺️ Sternenkarte</h2><canvas id="bm" style="width:${S}px;height:${S}px;border-radius:16px;align-self:center;border:1px solid #ffffff22"></canvas>
-    <div class="panel" style="font-size:.76rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${[["set","Handelsposten · Speicherpunkt"],["open","Befreit · besiedeln"],["locked","Gesperrt · Aliens befreien"],["sealed","Piratenlager · plündern"],["looted","Geplündert"],["planet","Planet · landen"]].map(([k,t])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:${k==="planet"?"50%":"2px"};background:${POICOL[k]};margin-right:6px"></i>${t}</span>`).join("")}</div>
+    <div class="panel" style="font-size:.76rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${[["set","Handelsposten · Speicherpunkt"],["open","Befreit · besiedeln"],["locked","Gesperrt · Aliens befreien"],["sealed","Piratenlager · plündern"],["looted","Geplündert"],["planet","Planet · landen"],["hint","? Unbekanntes Signal"]].map(([k,t])=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:${k==="planet"?"50%":"2px"};background:${POICOL[k]};margin-right:6px"></i>${t}</span>`).join("")}</div>
     <p class="fnote">Das Level steigt mit der Entfernung zur Heimatstation · Zuletzt gespeichert: ${esc(R.save&&R.save.n||"–")}</p><button class="btn" id="bm-x">Weiter fliegen</button>`);
   const c=$("#bm"),d=Math.min(2,devicePixelRatio||1);c.width=c.height=S*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);drawMap(g,S,5000,true);
   $("#bm-x").onclick=()=>{closeOv();state="play";last=performance.now()}}
@@ -1275,19 +1286,20 @@ $("#mm").onclick=()=>openMap();
 
 /* ---------- Interaktion ---------- */
 function nearPOI(){let best=null,bd=1e9;for(const p of poisNear(1)){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y),lim=p.k==="st"?p.r+150:p.r+20,sc=d-(p.k==="st"?400:0);if(d<lim&&sc<bd){bd=sc;best=p}}return best}
-function updAct(){const b=$("#act"),p=state==="play"?nearPOI():null,st=p&&pState(p),s=p?PSr(p.id):{};
+function updAct(){const b=$("#act"),pd=state==="play"?nearPod():null;if(pd){const lab="👽 Rettungskapsel an Bord nehmen";if(b.textContent!==lab)b.textContent=lab;actP={pod:pd};b.style.display="block";return}
+  const p=state==="play"?nearPOI():null,st=p&&pState(p),s=p?PSr(p.id):{};
   if(!p||st==="looted"||(st==="sealed"&&s.fight)){actP=null;b.style.display="none";return}
   const lab=st==="home"||st==="set"?"🛰️ Andocken":st==="locked"?"📡 Mission ansehen":st==="open"?"🛰️ Andocken · besiedeln":st==="sealed"?"🔓 Station plündern":`🪐 Landen auf ${p.n}`;
   if(b.textContent!==lab)b.textContent=lab;actP=p;b.style.display="block"}
-$("#act").onclick=()=>{if(state==="play"&&actP)poiMenu(actP)};
+$("#act").onclick=()=>{if(state!=="play"||!actP)return;if(actP.pod)takePod(actP.pod);else poiMenu(actP)};
 $("#h-rew").onclick=()=>{if(state!=="play")return;state="pause";joy=null;afterRew=()=>{closeOv();state="play";last=performance.now();checkTitle()};nextStep()};
 function enterDock(){state="dock";joy=null;$("#act").style.display="none";$("#h-rew").style.display="none"}
 function leaveDock(){if(!R)return;R.docked=0;closeOv();state="play";last=performance.now();Hr.inv=Math.max(Hr.inv,1);lowSaid=false;checkTitle();updHud();if(!R.saidStart){R.saidStart=1;setTimeout(()=>say("start"),500)}}
 function placeAt(sv){Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;E=[];P=[];Q=[];C=[];TG=[];FX=[];boss=null;$("#bossbar").style.display="none";R.curSec=null;Hr.inv=2}
-const resPanel=()=>`<div class="panel resp">${RK4.map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}</b><span>Aliens an Bord</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
+const resPanel=()=>`<div class="panel resp">${RK4.map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens an Bord</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
 function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);if(st==="home"||st==="set")return stationMenu(p);enterDock();const s=PS(p.id);
   if(st==="locked")openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FCA5A5;font-weight:800;font-size:.8rem">GESPERRT · LEVEL ${p.L}</p></div>
-    <div class="panel" style="font-size:.86rem;line-height:1.45">Piraten halten die Bewohner dieser Station gefangen. Zerstöre die <b>Gefangenentransporter</b>, die um die Station kreisen, und sammle die grünen <b>Rettungskapseln</b> ein.<div style="margin-top:8px;font-weight:800;color:#86EFAC">Befreit: ${s.p||0} / ${needPods(p)}</div></div>
+    <div class="panel" style="font-size:.86rem;line-height:1.45">Piraten halten die Bewohner dieser Station gefangen. Zerstöre die <b>Gefangenentransporter</b>, die um die Station kreisen. Flieg zu den grünen <b>Rettungskapseln</b> und nimm sie per Knopf an Bord – aber nur, solange du Platz hast.<div style="margin-top:8px;font-weight:800;color:#86EFAC">Befreit: ${s.p||0} / ${needPods(p)}</div></div>
     <p class="fnote">Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum Handelsposten und Speicherpunkt.</p><button class="btn" id="d-go">Los geht's</button>`);
   else if(st==="open"){const c=settleCost(),ok=(R.aliens||0)>=c;openOv(`<div class="reveal"><div class="re" style="font-size:56px">${resI("ali")}</div><h2>${esc(p.n)}</h2><p style="color:#FFD86B;font-weight:800;font-size:.8rem">BEFREIT · NOCH UNBEWOHNT</p></div>
     <div class="panel" style="font-size:.86rem;line-height:1.45">Die Station ist frei, aber leer. Lass befreite Aliens hier wohnen – dann wird sie zum <b>Handelsposten</b> und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.<div style="margin-top:8px;font-weight:800">Benötigt: ${c} Aliens · an Bord: <span style="color:${ok?"#86EFAC":"#FCA5A5"}">${R.aliens||0}</span></div></div>
@@ -1299,13 +1311,14 @@ function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);i
     $("#d-fight").onclick=()=>startFight(p);const h=$("#d-hack");if(h)h.onclick=()=>hackGame(p)}
   else{openOv(`<h2>${esc(p.n)}</h2><p class="fnote">Hier gibt es nichts mehr zu holen.</p><button class="btn" id="d-go">Abflug</button>`)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
-function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=R.st.hp;R.motherUsed=0;R.willUsed=0;
+function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=Math.min(R.hp,R.st.hp);R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
   const rw=R.pend||R.chests,tip=p.t==="home"&&!R.kills;
   openOv(`<div class="shead"><h2>🛰️ ${esc(p.n)}</h2><span class="chip good">Gespeichert</span></div>
-    <p class="fnote">Handelsposten · Speicherpunkt · Hülle repariert${p.t!=="home"?" · von Aliens bewohnt":""}</p>
-    ${tip?`<div class="panel" style="font-size:.82rem;line-height:1.45;border-color:var(--gold)"><b style="color:var(--gold2)">Willkommen, ${esc(R.name)}!</b><br>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Rote Stationen sind gesperrt oder Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div>`:""}
+    <p class="fnote">Handelsposten · Speicherpunkt · Schutzzone${p.t!=="home"?" · von Aliens bewohnt":""}</p>
+    ${tip?`<div class="panel" style="font-size:.82rem;line-height:1.45;border-color:var(--gold)"><b style="color:var(--gold2)">Willkommen, ${esc(R.name)}!</b><br>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal – Kartenfragmente von Gegnern und aus dem All decken weitere auf. Rote Stationen sind gesperrt oder Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div>`:""}
     ${resPanel()}
+    ${repHTML()}
     ${rw?`<button class="btn" id="d-rew" style="background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A">${R.pend?`⬆ ${R.pend} Stufenaufstieg${R.pend>1?"e":""}`:""}${R.pend&&R.chests?" · ":""}${R.chests?`${R.chests} Lootbox${R.chests>1?"en":""} öffnen`:""}</button>`:""}
     <div class="g2"><button class="btn" id="d-shop">🛒 Handel</button><button class="btn" id="d-werft">🔧 Werft</button></div>
     <div class="g2"><button class="btn alt" id="d-trade">💱 Rohstoffbörse</button><button class="btn alt" id="d-paint">🎨 Lackiererei</button></div>
@@ -1314,21 +1327,28 @@ function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDo
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
   $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-trade").onclick=()=>trade();$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
+  document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{const h=Math.min(+b.dataset.rep,Math.ceil(R.st.hp-R.hp)),c=repCost(h);if(h<=0||!canPay(c))return;pay(c);R.hp=Math.min(R.st.hp,R.hp+h);sfx("buy");vib(20);stationMenu(p)});
   $("#d-go").onclick=leaveDock}
+const repCost=h=>({ore:Math.ceil(h*.3),cry:Math.ceil(h*.1)});
+function repHTML(){const miss=Math.ceil(R.st.hp-R.hp),pct=Math.round(R.hp/R.st.hp*100);if(miss<=0)return `<div class="panel" style="text-align:center;font-size:.84rem">🔧 Hülle intakt · ${Math.ceil(R.hp)} / ${R.st.hp}</div>`;
+  const opt=[10,miss].filter((v,i,a)=>v<=miss&&a.indexOf(v)===i);
+  return `<div class="panel"><div class="ptitle">🔧 Reparatur · Hülle ${Math.ceil(R.hp)} / ${R.st.hp} (${pct} %)</div><div class="hbar" style="margin:6px 0 8px"><i style="width:${pct}%"></i></div>
+    ${opt.map(h=>{const c=repCost(h),ok=canPay(c);return `<div class="upr"><div><b>${h===miss?"Voll reparieren":"+"+h+" Hülle"}</b><span>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-rep="${h}" ${ok?"":"disabled"}>Reparieren</button></div>`}).join("")}
+    <p class="fnote" style="margin-top:4px">Repariert wird nur hier an der Station – mit Erz und Kristall.${canPay(repCost(Math.min(10,miss)))?"":" Fehlt etwas? Die Rohstoffbörse verkauft es."}</p></div>`}
 
 /* ---------- Werft & Börse ---------- */
 const UPG=[{k:"hp",n:"Hüllenverstärkung",st:{hp:6},c:{ore:6}},{k:"armor",n:"Panzerplatten",st:{armor:1},c:{ore:8,cry:2}},{k:"speed",n:"Triebwerkstuning",st:{speed:5},c:{pla:6,cry:2}},
   {k:"dmg",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:6,pla:2}},{k:"aspd",n:"Kühlsystem",st:{aspd:6},c:{pla:6,ore:3}},{k:"regen",n:"Nanoreparatur",st:{regen:1},c:{cry:4,pla:4}},
-  {k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{ore:4,cry:3}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:4,ore:4}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:5,tec:1}}];
+  {k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{ore:4,cry:3}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:4,ore:4}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:5,tec:1}},{k:"cab",n:"Passagierdeck",st:{},c:{ore:5,pla:4}}];
 const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.35),c={};for(const k in u.c)c[k]=Math.round(u.c[k]*f);if(l>=2)c.tec=(c.tec||0)+Math.floor(l/2);return c};
 const canPay=c=>RK4.every(k=>(R.res[k]||0)>=(c[k]||0)),pay=c=>RK4.forEach(k=>{R.res[k]=(R.res[k]||0)-(c[k]||0)});
 const wUpCost=w=>({ore:8*(w.t+1),cry:6*(w.t+1),pla:4*(w.t+1),tec:w.t+1});
 function werft(keep){invCtx="station";const sc=keep?$("#sheet").scrollTop:0;
   openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div><p class="fnote">Mit Rohstoffen baust du dein Schiff dauerhaft aus.</p>${resPanel()}
-    <div class="panel" style="padding:6px 12px">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<div class="upr"><div><b>${STAT[u.k][1]} ${u.n} <span class="muted">· Stufe ${l}</span></b><span>${stTxt(u.st)}<br>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-up="${i}" ${ok?"":"disabled"}>Ausbauen</button></div>`}).join("")}</div>
+    <div class="panel" style="padding:6px 12px">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<div class="upr"><div><b>${u.k==="cab"?resI("ali"):STAT[u.k][1]} ${u.n} <span class="muted">· Stufe ${l}</span></b><span>${u.k==="cab"?`+2 Plätze für Aliens (jetzt ${alienCap()})`:stTxt(u.st)}<br>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-up="${i}" ${ok?"":"disabled"}>Ausbauen</button></div>`}).join("")}</div>
     <div class="panel" style="padding:6px 12px"><div class="ptitle" style="margin-top:6px">Waffen aufrüsten</div>${R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<div class="upr"><div><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:""}</b><span>${w.t<3?resTxt(c):"Höchste Stufe"}</span></div><button class="btn sm ${ok?"":"alt"}" data-wu="${i}" ${ok?"":"disabled"}>Aufrüsten</button></div>`}).join("")}</div>
     <button class="btn alt stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
-  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;R.st=calcStats();R.hp=R.st.hp;sfx("buy");saveRun();werft(1)});
+  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
   document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=3||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();werft(1)});
   $("#w-back").onclick=()=>stationMenu(curP)}
 const RPRICE={ore:3,cry:4,pla:4,tec:16};
@@ -1342,12 +1362,12 @@ function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
 
 /* ---------- Piratenlager ---------- */
 function startFight(p){const s=PS(p.id);s.fight=1;leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),n=4+Math.min(8,L),f=pool.filter(x=>x!=="pump");
-  for(let i=0;i<n;i++){const a=rnd(0,6.283),d=rnd(130,280);TG.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,k:i<2?"gob":pick(pool),elite:0,t:.8+i*.12,def:p.id})}
+  for(let i=0;i<n;i++){const a=rnd(0,6.283),d=rnd(10,40);TG.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,k:i<2?"gob":pick(pool),elite:0,t:.3+i*.35,def:p.id})}
   if(L>=3)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
   if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id});banner(`${b.e} ${b.n}<small>bewacht dieses Lager!</small>`,2000)}
   else banner(`Alarm!<small>Zerstöre alle Verteidiger</small>`,1600);sfx("boss")}
 function lootStation(p,how){const s=PS(p.id);if(s.st==="looted")return;s.st="looted";s.fight=0;const L=p.L,f=how==="fight",rw={ore:ri(4,8)+L*2,cry:ri(3,6)+L*2,pla:ri(3,6)+L*2,tec:1+Math.floor(L/2)+(f?1:0)},cr=15+L*12,ch=f?2:1;
-  for(const k in rw)R.res[k]=(R.res[k]||0)+rw[k];R.gold+=cr;R.earned=(R.earned||0)+cr;R.chests+=ch;addFame(3);curP=p;enterDock();
+  for(const k in rw)R.res[k]=(R.res[k]||0)+rw[k];fragGet({});R.gold+=cr;R.earned=(R.earned||0)+cr;R.chests+=ch;addFame(3);curP=p;enterDock();
   openOv(`<div class="reveal"><div class="re">${resI("tec")}</div><h2>Lager geplündert!</h2><p class="muted" style="font-size:.84rem">${esc(p.n)} · ${f?"Alle Verteidiger zerstört":"System gehackt"}</p></div>
     <div class="panel" style="text-align:center;line-height:1.8;font-size:.9rem">${resTxt(rw)}<br>${CRI} ${cr} Credits · ${stIcon("box")} ${ch} Lootbox${ch>1?"en":""}</div><p class="fnote">Lootboxen und Stufenaufstiege öffnest du jederzeit über den violetten Knopf oben links.</p><button class="btn" id="lt-ok">Weiter</button>`);
   sfx("legend");sparks(50,["#A3E635","#FFD86B","#fff"]);$("#lt-ok").onclick=leaveDock}
@@ -1398,14 +1418,22 @@ function landGame(p){curP=p;state="mini";joy=null;const T=PL_T.find(q=>q.k===p.T
     requestAnimationFrame(loop)};requestAnimationFrame(loop);
   $("#ld-x").onclick=()=>{const c2=$("#ld");if(c2)c2.remove();leaveDock()}}
 function surface(p){const s=PS(p.id),T=PL_T.find(q=>q.k===p.T)||PL_T[0];enterDock();s.lc=(s.lc||0)+1;let msg="";
-  if(p.miss&&!s.md){s.md=1;const n=ri(2,3)+Math.floor(p.L/3);R.aliens=(R.aliens||0)+n;addFame(3);msg=`<div class="panel" style="border-color:#4ADE80;text-align:center"><b style="color:#86EFAC">${resI("ali")} Notsignal gefunden!</b><div class="muted" style="font-size:.82rem;margin-top:3px">Du rettest ${n} gestrandete Aliens. Sie warten an Bord auf eine neue Heimat.</div></div>`;sfx("legend");sparks(40,["#86EFAC","#fff"])}
   openOv(`<div class="reveal" style="padding-top:0"><canvas id="sf" style="width:100%;height:150px;border-radius:16px;display:block"></canvas><h2 style="margin-top:8px">Gelandet: ${esc(p.n)}</h2><p class="muted" style="font-size:.82rem">${T.n} · Level ${p.L} · Vorkommen: ${RK4.filter(k=>T.res[k]).map(k=>resI(k)+" "+RES[k][0]).join(", ")}</p></div>${msg}
-    <button class="btn" id="sf-m">⛏️ Rohstoffe abbauen</button><div id="sf-r"></div><button class="btn alt" id="sf-go">🚀 Starten</button>`);
-  drawSurface(p);
+    <div id="sf-a"></div><button class="btn" id="sf-m">⛏️ Rohstoffe abbauen</button><div id="sf-r"></div><button class="btn alt" id="sf-go">🚀 Starten</button>`);
+  drawSurface(p);aliPanel(p);
   $("#sf-m").onclick=()=>{if(s.mineAt===s.lc)return;s.mineAt=s.lc;s.m=(s.m||0)+1;const f=Math.max(.3,Math.pow(.75,s.m-1))*(1+Math.max(0,R.st.harvest)/50),got={};
     for(const k of RK4){if(!T.res[k])continue;got[k]=Math.max(1,Math.round(T.res[k]*(2+p.L*1.2)*f*rnd(.8,1.2)));R.res[k]=(R.res[k]||0)+got[k]}
     sfx("coin");$("#sf-m").disabled=true;$("#sf-m").textContent=s.m>1?"Abgebaut – das Vorkommen wird kleiner":"Abgebaut";$("#sf-r").innerHTML=`<div class="panel" style="text-align:center;font-weight:800;line-height:1.7">${resTxt(got)}</div>`};
   $("#sf-go").onclick=leaveDock}
+function aliPanel(p){const el=$("#sf-a");if(!el)return;const s=PS(p.id),av=plAvail(p),free=Math.max(0,alienCap()-(R.aliens||0)),m=p.miss;
+  if(!plAli(p)){el.innerHTML=`<p class="fnote">Hier leben keine Aliens.</p>`;return}
+  if(!av){el.innerHTML=`<div class="panel" style="text-align:center;font-size:.84rem">${resI("ali")} ${m?"Alle Gestrandeten sind gerettet.":"Niemand aus der Siedlung möchte im Moment mitfliegen."}</div>`;return}
+  const k=Math.min(av,free);
+  el.innerHTML=`<div class="panel" style="border-color:#4ADE80"><b style="color:#86EFAC">${resI("ali")} ${m?"Notsignal: gestrandete Aliens":"Alien-Siedlung"}</b>
+    <div class="muted" style="font-size:.82rem;margin:4px 0 8px;line-height:1.45">${m?`${av} Aliens sind hier gestrandet und bitten dich, sie mitzunehmen.`:`${av} Bewohner würden gern auf einer Station leben, wenn du sie mitnimmst.`} An Bord: ${R.aliens||0} / ${alienCap()} Plätze.</div>
+    ${k?`<div class="g2"><button class="btn sm" data-take="1">1 an Bord nehmen</button><button class="btn sm" data-take="${k}">${k>1?k+" an Bord nehmen":"An Bord nehmen"}</button></div>`:`<p class="fnote" style="color:#FCA5A5">Kein Platz mehr an Bord. Siedle Aliens auf einer Station an oder baue ein Passagierdeck in der Werft.</p>`}</div>`;
+  el.querySelectorAll("[data-take]").forEach(b=>b.onclick=()=>{const n=Math.min(+b.dataset.take,plAvail(p),alienCap()-(R.aliens||0));if(n<=0)return;const first=!s.taken;s.taken=(s.taken||0)+n;R.aliens=(R.aliens||0)+n;if(m&&!plAvail(p))s.md=1;if(first)addFame(m?3:1);
+    sfx("legend");vib(25);sparks(20,["#86EFAC","#fff"]);toast(`${resI("ali")} ${n} Alien${n>1?"s":""} an Bord`);aliPanel(p)})}
 function drawSurface(p){const c=$("#sf");if(!c)return;const T=PL_T.find(q=>q.k===p.T)||PL_T[0],d=Math.min(2,devicePixelRatio||1),w=c.clientWidth||340,h=150;c.width=w*d;c.height=h*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);
   const sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,"#05040C");sk.addColorStop(1,T.c[1]);g.fillStyle=sk;g.fillRect(0,0,w,h);const q=srng(p.sd||3);g.fillStyle="#fff";for(let i=0;i<30;i++){g.globalAlpha=q()*.7;g.fillRect(q()*w,q()*h*.6,1.5,1.5)}g.globalAlpha=.5;
   g.fillStyle=T.c[0];g.beginPath();g.arc(w*.8,h*.28,22,0,7);g.fill();g.globalAlpha=1;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+16;x+=16)g.lineTo(x,h-38-q()*18);g.lineTo(w+16,h);g.fill();
@@ -1419,14 +1447,14 @@ function respawn(){if(!R)return;const lost={};for(const k of RK4){const l=Math.f
   openOv(`<div class="reveal"><div class="re">💥</div><h2>Schiff zerstört!</h2><p class="muted" style="font-size:.86rem">Die Rettungskapsel bringt dich zurück: ${esc(sv.n)}.</p></div>
     <div class="panel" style="text-align:center;font-size:.88rem;line-height:1.7"><b style="color:#FCA5A5">Verloren (30 %):</b><br>${resTxt(lost)||"keine Rohstoffe"}${lg?` · ${CRI} ${lg}`:""}</div><button class="btn" id="rs-ok">Weiter</button>`);
   $("#rs-ok").onclick=()=>stationMenu(findPOI(sv.id))}
-function resumeRun(r){R=r;SECS={};R.st=calcStats();R.hp=R.st.hp;enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
+function resumeRun(r){R=r;SECS={};if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
 function nextStep(){if(R.pend>0)return levelUp();if(R.chests>0)return openChest();(afterRew||leaveDock)()}
 
 /* =================== START =================== */
 window.__g={get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls)=>{F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun()},
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
-  w:{sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get curP(){return curP}};
+  w:{takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get curP(){return curP},get actP(){return actP}};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();
