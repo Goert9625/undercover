@@ -1566,7 +1566,7 @@ function authTick(dt){const pls=netTargets();if(!pls.length)return;
     if(isSafe(p)&&d<SAFE+500){p._t=(p._t||0)-dt;if(p._t<=0){const gU=stUpR(p).gun;p._t=.45/(1+.4*gU);let b=null,bd=(SAFE*(1+.25*gU))**2;for(const e of E){if(e.dead||e.d.ai==="rock")continue;const q=(e.x-p.x)**2+(e.y-p.y)**2;if(q<bd){bd=q;b=e}}
       if(b){FX.push({bolt:1,x1:p.x,y1:p.y,x2:b.x,y2:b.y,c:"#86EFAC",t:0,life:.2});if(NET.host&&NET.conns.length)NET.ev.push(["b",nr(p.x),nr(p.y),nr(b.x),nr(b.y)]);dmgEnemy(b,(b.max*.4+4)*(1+.5*stUpR(p).gun),false);if(Math.hypot(p.x-Hr.x,p.y-Hr.y)<1200)sfx("zap")}}}
     if(p.k==="st"&&p.t!=="home"){const s=PSr(p.id),st=pState(p);if((st==="locked"||st==="sealed")&&!s.gd&&!s.fight){const g=E.find(e=>e.guard===p.id&&!e.dead),gt=TG.some(t=>t.guard===p.id);
-      if(!g&&!gt&&d<1000&&!boss){const b=BOSSES[hsh(p.sx,p.sy,11)%BOSSES.length];TG.push({x:p.x,y:p.y-p.r-110,boss:b,L:p.L,t:1.2,def:p.id,guard:p.id});if(pls.includes(Hr)&&Math.hypot(p.x-Hr.x,p.y-Hr.y)<1100)banner(`Wächter: ${b.e} ${b.n}<small>${st==="locked"?"Besiege ihn, um die Station zu befreien":"Er bewacht das Piratenlager"}</small>`,1900)}
+      if(!g&&!gt&&d<1000&&!boss){const b=BOSSES[hsh(p.sx,p.sy,11)%BOSSES.length];TG.push({x:p.x,y:p.y-p.r-110,boss:b,L:p.L,t:1.2,def:p.id,guard:p.id})}
       else if(g&&d>1700){g.dead=1;if(g===boss){boss=null;$("#bossbar").style.display="none"}}}}
     if(p.k==="st"&&p.t==="loot"){const s=R.ps&&R.ps[p.id];if(s&&s.fight){
       if(d>1500){s.fight=0;for(const e of E)if(e.def===p.id){e.dead=1;if(e.boss){boss=null;$("#bossbar").style.display="none"}}TG=TG.filter(t=>t.def!==p.id);if(Math.hypot(p.x-Hr.x,p.y-Hr.y)<2500)toast("Angriff abgebrochen – die Verteidiger ziehen sich zurück")}
@@ -1849,7 +1849,7 @@ function anOf(sx,sy){if(secRing(sx,sy)<2||hsh(sx,sy,(R.seed|0)^919)%100>=7||whOf
 function anNear(){const [sx,sy]=secOf(Hr.x,Hr.y),o=[];for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const a=anOf(sx+i,sy+j);if(a)o.push(a)}return o}
 let anHT=0;
 function anTick(dt){if(state!=="play")return;R.ank=R.ank||{};R.anD=R.anD||{};anHT-=dt;
-  for(const a of anNear()){const d=Math.hypot(a.x-Hr.x,a.y-Hr.y);if(d<viewR()+250&&!R.ank[a.id]){R.ank[a.id]=1;if(a.t==="bh")banner(`🕳️ Schwarzes Loch<small>Starker Sog! Seltene Meteore kreisen um den Rand</small>`,2400);else banner(`👻 Geisterstation<small>Verlassen … oder doch nicht? Flieg heran</small>`,2400);sfx("tick")}
+  for(const a of anNear()){const d=Math.hypot(a.x-Hr.x,a.y-Hr.y);if(d<viewR()+250&&!R.ank[a.id]){R.ank[a.id]=1;if(a.t==="bh"){note("🕳️ Starker Sog!","#FDBA74");sfx("tick")}}
     if(a.t==="bh"){if(d<1150&&d>1){const f=Math.pow(1-d/1150,2)*185*dt;Hr.x+=(a.x-Hr.x)/d*f;Hr.y+=(a.y-Hr.y)/d*f}
       if(d<75&&anHT<=0){anHT=.5;hurtHero(Math.max(1,Math.ceil(R.st.hp*.08)),"Schwarzes Loch");note("Ereignishorizont!","#F87171")}
       if(d<1400&&!R.anD[a.id]&&!NET.cli){R.anD[a.id]=1;for(let i=0;i<7;i++){const q=i/7*6.283+rnd(-.2,.2),rr=rnd(300,460);spawnEnemy(pick(["mpd","mau","mag","mpla","mau"]),a.x+Math.cos(q)*rr,a.y+Math.sin(q)*rr,0)}}}
@@ -1869,7 +1869,7 @@ function drawAn(t){for(const a of anNear()){if(Math.abs(a.x-CAM.x)>W/2+600||Math
   else{const dn=R.anD&&R.anD[a.id];cx.rotate(.15);cx.fillStyle="#1F2937";cx.strokeStyle="#07060C";cx.lineWidth=3;cx.beginPath();cx.arc(0,0,70,0,7);cx.fill();cx.stroke();cx.fillStyle="#374151";cx.fillRect(-120,-14,240,28);cx.strokeRect(-120,-14,240,28);cx.fillRect(-14,-115,28,90);cx.strokeRect(-14,-115,28,90);
     cx.fillStyle="#0B0E1A";cx.beginPath();cx.arc(0,0,40,0,7);cx.fill();cx.strokeStyle="#4B5563";cx.beginPath();cx.moveTo(30,-60);cx.lineTo(55,-30);cx.lineTo(45,-5);cx.stroke();
     for(let i=0;i<6;i++){const on=!dn&&Math.sin(t*7+i*2.3)>.3;cx.fillStyle=on?"#86EFAC":"#1F2937";cx.beginPath();cx.arc(-100+i*40,0,4,0,7);cx.fill()}
-    cx.rotate(-.15);lbl(dn?"👻 Geisterstation (leer)":"👻 Geisterstation",0,-140,"#A5B4FC")}
+    }
   cx.restore()}}
 const ACES=[["Rote Viper","kor"],["Kapitän Knochenhand","kor"],["Silberfalke","gil"],["Kaltblut Kira","gil"],["Eisenfaust Bruno","eis"],["Graf Zahnrad","eis"],["Nova-Hexe","xen"],["Der Grüne Schatten","xen"]];
 function aceTry(ax,ay,L){if(L<2||E.some(e=>e.ace!==undefined&&!e.dead)||(R.aceCd||0)>(R.playT||0)||Math.random()>.035)return false;const i=Math.floor(Math.random()*ACES.length),[n,f]=ACES[i];if(repLv(f)>0)return false;
@@ -1887,7 +1887,7 @@ function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
 function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fight",id:p.id});leaveDock();banner(`Alarm!<small>Zerstört alle Verteidiger</small>`,1600);sfx("boss");return}const s=PS(p.id);s.fight=1;if(!rem)leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),n=4+Math.min(8,L),f=pool.filter(x=>x!=="pump");
   const fgs=(1+hsh(p.sx,p.sy,(R.seed|0)+991)%2e8)*8+1;let ck="gob",cl=0;for(let i=0;i<n;i++){if(cl<=0){ck=i===0?"gob":pick(pool);cl=ri(2,4)}cl--;const a=rnd(0,6.283),d=rnd(10,40);TG.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,k:ck,elite:0,t:.3+i*.35,def:p.id,gs:fgs,hm:1.2,dm:1.1})}
   if(L>=3)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
-  if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id});banner(`${b.e} ${b.n}<small>bewacht dieses Lager!</small>`,2000)}
+  if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id})}
   else banner(`Alarm!<small>Zerstöre alle Verteidiger</small>`,1600);sfx("boss")}
 function lootStation(p,how){const s=PS(p.id);if(s.st==="looted")return;s.st="looted";s.fight=0;const L=p.L,f=how==="fight",rw={ore:ri(4,8)+L*2,cry:ri(3,6)+L*2,pla:ri(3,6)+L*2,tec:(f?1:0)+(L>=4&&Math.random()<.5?1:0)},cr=15+L*12,ch=f&&Math.random()<.2?1:0;
   for(const k in rw)R.res[k]=(R.res[k]||0)+rw[k];fragGet({});R.gold+=cr;R.earned=(R.earned||0)+cr;R.chests+=ch;addFame(3);curP=p;enterDock();
