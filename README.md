@@ -106,6 +106,8 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **19 neue Raumschiff-Teile** (alle mit eigenen Werten, auch als Beute und im Handel): Rümpfe Rochen, Schwert, Käfer, Doppelrumpf, Speerspitze, Tropfen · Flügel Fledermaus, Klingen, Stummel, Breitflügel, Dreidecker · Cockpits Rundum, Dreieck, Kanzel, Vierfach · Triebwerke Großdüse, Breit, Fünffach, Seitlich.
 - **Waffen schießen nur auf sichtbare Gegner:** Ziele außerhalb des Bildschirms (oder tief im Nebel) werden nicht mehr beschossen.
 - **Farbige Nebel:** Jeder Nebel hat eine eigene Farbe (Violett, Türkis, Rosa, Grün, Blau, Bernstein, Dunkelrot); die Nebel-Einblendung entfällt.
+- **🚀 Gegner-Staffeln:** Gegner kommen allein oder in kleinen Gruppen von 1–5 derselben Sorte. Viele davon sind Schiffe aus dem Baukasten: Eine Staffel hat einen gemeinsamen Bauplan und dieselben Farben, damit man die Zugehörigkeit sieht. Ab drei Schiffen führt ein Anführer (gestrichelter Ring) die Gruppe an. Staffelschiffe sind deutlich stärker, besonders wenn sie allein fliegen, und lassen dafür mehr Credits fallen. Insgesamt sind weniger Gegner gleichzeitig unterwegs. Die Verteidiger eines Lagers tragen die Farben ihrer Station.
+- **👑 Boss-Eskorten:** Erscheint ein Boss, kommen Begleitstaffeln mit (beim Lager-Boss zwei, beim Wächter eine). Fällt der Boss unter 50 % Hülle, ruft er eine weitere Staffel als Verstärkung. Auch seine Beschwörungen erscheinen als einfarbige Gruppe.
 - **⛏️ Abbaulaser:** Meteore werden nur noch mit dem Abbaulaser abgebaut – Waffen treffen keine Meteore mehr (und verbrauchen keine Munition dafür). Der Laser zielt automatisch auf den nächsten Meteor in Reichweite und braucht keine Munition. In der Werft lässt er sich aufrüsten: Grundwert 6 Schaden pro Sekunde und 150 Reichweite, jede Stufe +70 % Schaden und +25 Reichweite. Der frühere Notabbau entfällt.
 - **Stärkere Gegner:** Leben pro Sektor ×1,85 (vorher ×1,6), Schaden ×1,45 (vorher ×1,32), Bosse ×1,75 Leben und ×1,4 Schaden. Meteore werden pro Sektor nur ×1,3 zäher.
 - **Kostenanzeige „Habe/Brauche“:** Überall, wo Kosten stehen (Werft, Waffen, Stationsausbau, Besiedeln, Raffinerie), steht jetzt z. B. „123/7 Erz“ – grün, wenn es reicht, rot, wenn nicht.
@@ -201,5 +203,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v36`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v37`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
