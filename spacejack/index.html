@@ -782,12 +782,13 @@ function banner(h,ms){const b=$("#banner");b.innerHTML=h;b.classList.add("on");c
 function say(kind){const o=LINES.o[R.origin.k]&&LINES.o[R.origin.k][kind]||[],t=R.traits.map(k=>LINES.t[k]&&LINES.t[k][kind]).filter(Boolean).flat();
   const pool=[...(LINES[kind]||[]),...o,...o,...t,...t];if(!pool.length)return;Hr.say=pick(pool);Hr.sayT=2.2}
 function pauseGame(){if(state!=="play")return;state="pause";rPause()}
+function quitGame(all){closeOv();netClose(1);state="menu";R=null;E=[];P=[];Q=[];C=[];TG=[];if(all){location.href="../";return}show("s-menu");rMenu()}
 function rPause(){
-  openOv(`<h2>⏸ Pause</h2>${resPanel()}<div class="panel">${statMini()}</div>${invHTML()}<div class="g2"><button class="btn alt" id="p-map">🗺️ Sternenkarte</button><button class="btn alt" id="p-paint">🎨 Lackieren</button></div><button class="btn alt" id="p-mp">👥 Mehrspieler${NET.on?` · ${netN()} Piloten`:""}</button><button class="btn" id="p-go">▶ Weiter</button><button class="btn red" id="p-quit">Zum Hauptmenü</button>`);
+  openOv(`<h2>⏸ Pause</h2>${resPanel()}<div class="panel">${statMini()}</div>${invHTML()}<div class="g2"><button class="btn alt" id="p-map">🗺️ Sternenkarte</button><button class="btn alt" id="p-paint">🎨 Lackieren</button></div><button class="btn alt" id="p-mp">👥 Mehrspieler${NET.on?` · ${netN()} Piloten`:""}</button><button class="btn" id="p-go">▶ Weiter</button><div class="g2"><button class="btn red" id="p-quit">🏠 Hauptmenü</button><button class="btn red" id="p-all">🎮 Spiel beenden</button></div>`);
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws,1));
   document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>partMenu(b.dataset.ps));
   $("#p-paint").onclick=()=>hangar(0,1);$("#p-mp").onclick=()=>mpMenu(rPause);$("#p-map").onclick=()=>{closeOv();state="play";openMap()};
-  $("#p-go").onclick=()=>{closeOv();state="play";last=performance.now()};$("#p-quit").onclick=()=>ask("Zum Hauptmenü? Gespeichert wurde beim letzten Andocken – was du seitdem gesammelt hast, geht verloren.",()=>{closeOv();netClose(1);state="menu";R=null;E=[];P=[];Q=[];C=[];TG=[];show("s-menu");rMenu()},()=>rPause(),"Zum Menü");
+  $("#p-go").onclick=()=>{closeOv();state="play";last=performance.now()};const qm="Gespeichert wurde beim letzten Andocken – was du seitdem gesammelt hast, geht verloren.";$("#p-quit").onclick=()=>ask("Zum Hauptmenü? "+qm,()=>quitGame(),()=>rPause(),"Zum Menü");$("#p-all").onclick=()=>ask("Spiel beenden und zurück zu allen Spielen? "+qm,()=>quitGame(1),()=>rPause(),"Beenden");
 }
 $("#pause").onclick=pauseGame;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")pauseGame()});
@@ -1344,9 +1345,11 @@ function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDo
     <div class="g2"><button class="btn alt" id="d-trade">💱 Rohstoffbörse</button><button class="btn alt" id="d-paint">🎨 Lackiererei</button></div>
     <button class="btn alt" id="d-mp">👥 Mehrspieler${NET.on?` · ${netN()} Piloten`:""}</button>
     ${invHTML()}
+    <div class="g2"><button class="btn alt" id="d-menu">🏠 Hauptmenü</button><button class="btn alt" id="d-all">🎮 Spiel beenden</button></div>
+    <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>
     <button class="btn stick" id="d-go">🚀 Abflug</button>`);
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
-  $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-trade").onclick=()=>trade();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-paint").onclick=()=>hangar(0,1);
+  $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-trade").onclick=()=>trade();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{const h=Math.min(+b.dataset.rep,Math.ceil(R.st.hp-R.hp)),c=repCost(h);if(h<=0||!canPay(c))return;pay(c);R.hp=Math.min(R.st.hp,R.hp+h);sfx("buy");vib(20);stationMenu(p)});
   $("#d-go").onclick=leaveDock}
