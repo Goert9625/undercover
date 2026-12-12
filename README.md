@@ -82,6 +82,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - In der Pause oder an einer Station: **👥 Mehrspieler**. Einer eröffnet einen Raum und bekommt einen **6-stelligen Code** (teilbar per „📤 Code teilen“), bis zu 3 weitere Piloten treten mit dem Code bei.
 - Gäste fliegen im Universum des Hosts: Alle sehen sich gegenseitig (mit Name und Hüllenbalken, auch auf Mini- und Sternenkarte), kämpfen gegen dieselben Gegner, und **jeder bekommt die Beute** eines Abschusses.
 - Stationen, Missionen, Piratenlager und Planeten werden geteilt: Gemeinsam befreite oder geplünderte Stationen gelten für alle; Lager-Beute bekommt jeder, der beim Angriff in der Nähe ist.
+- **Sternenkarte:** lässt sich mit dem Finger verschieben, mit zwei Fingern, Mausrad oder ＋/− zoomen; ⌖ springt zurück zum eigenen Schiff.
 - **Schenken:** Im Mehrspieler-Fenster kann man Mitspielern je Klick 5 Rohstoffe oder 50 Credits schicken.
 - Der Host berechnet Gegner und Welt (Peer-to-Peer über PeerJS, wie Kick League); dockt er an, läuft das Spiel für die Gäste weiter. Gäste behalten Schiff, Rohstoffe und Beute; gespeichert wird immer der eigene Spielstand. Nach dem Trennen geht es zurück ins eigene Universum.
 
@@ -143,5 +144,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v7`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v8`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
