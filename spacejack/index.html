@@ -819,10 +819,10 @@ function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
 function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*.6*Math.pow(1.55,L-1);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*.75*Math.pow(1.3,L-1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
-const clrNeed=(sx,sy)=>16+secLv(sx,sy)*3;
+const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
-function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.12:Math.random()<cf*.7)return;
+function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
   const nb=o=>Math.abs(o.x-Hr.x)<1500&&Math.abs(o.y-Hr.y)<1500;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((8+L*2)*(1-cf*.6)))return;
   const n=L===1?ri(1,2):ri(1,2+Math.floor(L*.35)),vr=viewR();
   for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(vr+60,vr+200),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
@@ -1040,6 +1040,8 @@ function render(){
       cx.fillStyle="#F0FDF4";rr(cx,c.x-8,c.y-8,16,16,4);cx.fill();cx.fillStyle="#16A34A";cx.fillRect(c.x-2,c.y-6,4,12);cx.fillRect(c.x-6,c.y-2,12,4);continue}
     const s0=c.v>3?8:6,ro=c.t*3;cx.save();cx.translate(c.x,c.y);cx.rotate(ro);const gr=cx.createRadialGradient(0,0,0,0,0,s0*2);gr.addColorStop(0,"rgba(255,216,107,.5)");gr.addColorStop(1,"rgba(255,216,107,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,s0*2,0,7);cx.fill();
     cx.fillStyle="#FFD86B";poly(cx,[[0,-s0],[s0*.7,0],[0,s0],[-s0*.7,0]]);cx.fill();cx.fillStyle="#fff9";poly(cx,[[0,-s0],[s0*.7,0],[0,0]]);cx.fill();cx.restore()}
+  if(TRD){cx.save();cx.strokeStyle=`rgba(250,204,21,${.35+.2*Math.sin(TRD.t*4)})`;cx.lineWidth=3;cx.setLineDash([8,8]);cx.beginPath();cx.arc(TRD.x,TRD.y,190,0,7);cx.stroke();cx.setLineDash([]);cx.restore();
+    drawHero(cx,TRD.x,TRD.y,{look:TRLOOK,col:TRCOL,ang:Math.atan2(TRD.vy,TRD.vx),t:TRD.t,move:1,s:1.5});cx.font="800 15px system-ui,sans-serif";cx.textAlign="center";cx.lineWidth=4;cx.strokeStyle="#000c";cx.fillStyle="#FACC15";cx.strokeText("🛒 Handelsschiff",TRD.x,TRD.y-48);cx.fillText("🛒 Handelsschiff",TRD.x,TRD.y-48)}
   for(const e of E){
     if(e.elite||e.boss){cx.strokeStyle=e.boss?"#D946EF":"#FFD86B";cx.lineWidth=3;cx.globalAlpha=.6+.3*Math.sin(e.t*6);cx.beginPath();cx.arc(e.x,e.y,e.r+4,0,7);cx.stroke();cx.globalAlpha=1}
     if((e.d.ai==="charge"&&e.st===1)||(e.boss&&e.mv==="charge"&&!e.dash)){cx.strokeStyle="#FF5D6C66";cx.lineWidth=e.r*1.4;cx.lineCap="round";cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(e.x+e.tx*(e.boss?290:190),e.y+e.ty*(e.boss?290:190));cx.stroke();cx.lineCap="butt"}
@@ -1139,7 +1141,7 @@ function genOffer(L,sp){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0];
   if(Math.random()<S[3]||(r===4&&!rollItem(4))){const t=Math.min(3,r),k=Math.random()<.35&&R.weapons.length?pick(R.weapons).k:pick(WK);return {w:k,t,m:rollMod(k,t)}}
   const it=rollItem(r)||rollItem(Math.max(0,r-1));return {i:it.id}}
 function openShop(){
-  const id=curP?curP.id:"x",L=shopLv(),n=hasFx("freeroll")?5:4;R.shops=R.shops||{};let sh=R.shops[id];
+  const id=curP?curP.id:"x",L=shopLv()+(curP&&stFeat(curP)==="black"?1:0),n=hasFx("freeroll")?5:4;R.shops=R.shops||{};let sh=R.shops[id];
   if(!sh){let h=0;for(const ch of String(id)+(R.seed||0))h=(h*31+ch.charCodeAt(0))|0;sh=R.shops[id]={t:R.playT||0,sp:Math.abs(h)%3,L,offers:[]}}
   if((R.playT||0)-sh.t>420||L>sh.L){sh.offers=sh.offers.filter(o=>!o.sold);sh.t=R.playT||0;sh.L=L}
   while(sh.offers.length<n)sh.offers.push(genOffer(L,sh.sp));R.shop=sh;
@@ -1259,6 +1261,29 @@ const isKnown=p=>p.id==="home"||!!(R.disc&&R.disc[p.id]);
 const isSafe=p=>p.k==="st"&&(p.t==="home"||PSr(p.id).st==="set");
 function addFame(n){const b=META.fame;META.fame+=n;for(const x of START_W)if(x[1]&&b<x[1]&&META.fame>=x[1])toast(`Neue Startwaffe freigeschaltet: ${WP[x[0]].n}`);saveMeta()}
 
+let TRD=null;
+const TRLOOK={h:7,w:3,c:1,e:2,d:0,hc:0,ac:0,fc:0,gc:0},TRCOL={h:"#334155",a:"#FACC15",f:"#FDE68A",g:["#E0F2FE","#0369A1"]};
+function traderTick(dt){if(NET.cli)return;
+  if(TRD){TRD.life-=dt;TRD.x+=TRD.vx*dt;TRD.y+=TRD.vy*dt;TRD.t+=dt;const d=Math.hypot(TRD.x-Hr.x,TRD.y-Hr.y);
+    if(d<170){TRD.vx*=.92;TRD.vy*=.92}else if(Math.hypot(TRD.vx,TRD.vy)<20){const a=Math.atan2(TRD.ty-TRD.y,TRD.tx-TRD.x);TRD.vx=Math.cos(a)*45;TRD.vy=Math.sin(a)*45}
+    if(TRD.life<=0&&d>viewR()+200||d>4500){TRD=null;R.trT=rnd(150,260)}return}
+  if(R.safe)return;R.trT=(R.trT===undefined?rnd(60,120):R.trT)-dt;if(R.trT>0)return;
+  const a=rnd(0,6.283),d0=viewR()+250,x=Hr.x+Math.cos(a)*d0,y=Hr.y+Math.sin(a)*d0,tx=Hr.x-Math.cos(a)*d0+rnd(-200,200),ty=Hr.y-Math.sin(a)*d0+rnd(-200,200),b=Math.atan2(ty-y,tx-x);
+  TRD={x,y,tx,ty,vx:Math.cos(b)*45,vy:Math.sin(b)*45,life:150,t:0,L:R.L||1,offer:null,bought:{}};toast("🛒 Ein Handelsschiff ist in der Nähe! Flieg hin und funk es an.");sfx("tick")}
+const TRBUY=L=>["h2","pb","ore","cry","pla"].concat(L>=2?["sil"]:[],L>=3?["agg"]:[],L>=4?["au"]:[],L>=6?["pd"]:[]);
+function traderMenu(){if(!TRD)return;enterDock();const L=TRD.L;if(!TRD.offer)TRD.offer=genOffer(L+1,Math.floor(Math.random()*3));const o=TRD.offer,op=Math.round(offerPrice(o)*1.1);
+  const sell=RK4.filter(k=>(R.res[k]||0)>=5&&k!=="tec").map(k=>`<div class="upr"><div><b>${resI(k)} ${RES[k][0]} <span class="muted">${fmt(R.res[k])}</span></b></div><button class="btn sm alt" data-tsell="${k}">5 verkaufen · +${RPRICE[k]*4} ${CRI}</button></div>`).join("");
+  const buy=TRBUY(L).map(k=>{const pr=Math.round(RPRICE[k]*2.4)*5,ok=R.gold>=pr;return `<div class="upr"><div><b>${resI(k)} ${RES[k][0]} <span class="muted">${fmt(R.res[k]||0)}</span></b></div><button class="btn sm ${ok?"":"alt"}" data-tbuy="${k}" ${ok?"":"disabled"}>5 kaufen · ${pr} ${CRI}</button></div>`}).join("");
+  const nm=o.w?`${WP[o.w].e} ${WP[o.w].n} ${TN[o.t]}`:o.p?`${PSLOT[o.p]}: ${partArr(o.p)[o.s].n} (${PTN[o.t]})`:`${IT[o.i].e} ${esc(IT[o.i].n)}`;
+  openOv(`<div class="shead"><h2>🛒 Handelsschiff</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">Fliegender Händler · kauft und verkauft Rohstoffe · zieht bald weiter</p>
+    ${TRD.sold?"":`<div class="panel" style="border-color:var(--gold)"><div class="ptitle">⭐ Sonderangebot</div><div class="upr"><div><b>${nm}</b><span>${o.w?wInfo(o.w,o.t,o.m):o.p?stLines(partStats(o.p,o)):stLines(IT[o.i].st)}</span></div><button class="btn sm ${R.gold>=op?"":"alt"}" id="tr-off" ${R.gold>=op?"":"disabled"}>${op} ${CRI}</button></div></div>`}
+    <div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Kaufen</div>${buy}</div>
+    ${sell?`<div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Verkaufen</div>${sell}</div>`:""}
+    <button class="btn stick" id="tr-x">🚀 Weiterfliegen</button>`);
+  document.querySelectorAll("[data-tsell]").forEach(b=>b.onclick=()=>{const k=b.dataset.tsell;if((R.res[k]||0)<5)return;R.res[k]-=5;R.gold+=RPRICE[k]*4;R.earned=(R.earned||0)+RPRICE[k]*4;sfx("coin");traderMenu()});
+  document.querySelectorAll("[data-tbuy]").forEach(b=>b.onclick=()=>{const k=b.dataset.tbuy,pr=Math.round(RPRICE[k]*2.4)*5;if(R.gold<pr)return;R.gold-=pr;R.res[k]=(R.res[k]||0)+5;sfx("buy");traderMenu()});
+  const ob=$("#tr-off");if(ob)ob.onclick=()=>{if(R.gold<op)return;if(o.w){if(!addWeapon(o))return}else if(o.p)equipPart(o);else addItem(o.i);R.gold-=op;TRD.sold=1;sfx("legend");traderMenu()};
+  $("#tr-x").onclick=()=>{if(TRD){TRD.life=Math.min(TRD.life,20)}leaveDock()}}
 function worldTick(dt){
   const [sx,sy]=secOf(Hr.x,Hr.y),key=sx+","+sy,L=secLv(sx,sy);
   if(R.curSec!==key){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;
@@ -1267,7 +1292,7 @@ function worldTick(dt){
   const near=poisNear(1);let safe=false;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true}
-  R.safe=safe;
+  R.safe=safe;traderTick(dt);
   R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.93;if(!fr)C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
   if(!NET.cli)authTick(dt);
 }
@@ -1304,8 +1329,8 @@ function drawPOIs(t){const m=SAFE+300,list=poisNear(1).filter(p=>Math.abs(p.x-CA
   const fs=13/SC;cx.textAlign="center";cx.lineJoin="round";for(const p of list){const st=pState(p),y0=p.y+p.r*(p.k==="st"?1.3:1)+fs*1.7;
     cx.font=`800 ${fs}px system-ui,sans-serif`;cx.lineWidth=4/SC;cx.strokeStyle="#000c";cx.fillStyle=POICOL[st];cx.strokeText(p.n,p.x,y0);cx.fillText(p.n,p.x,y0);
     const lab=poiLabel(p,st);cx.font=`700 ${fs*.85}px system-ui,sans-serif`;cx.fillStyle="#E5E7EB";cx.strokeText(lab,p.x,y0+fs*1.25);cx.fillText(lab,p.x,y0+fs*1.25)}}
-function poiLabel(p,st){const s=PSr(p.id);return st==="home"||st==="set"?"Handelsposten · Speicherpunkt":st==="locked"?`Gesperrt · Wächter besiegen`:st==="open"?`Frei · besiedeln mit ${settleCost()} Aliens`:
-  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert · mit Aliens besetzbar":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`}
+function poiLabel(p,st){const s=PSr(p.id),f=p.k==="st"&&stFeat(p);return (f&&st!=="sealed"&&st!=="looted"?STF[f][0]+" "+STF[f][1]+" · ":"")+(st==="home"?"Heimat · Speicherpunkt":st==="set"?"Speicherpunkt":st==="locked"?`Gesperrt · Wächter besiegen`:st==="open"?`Frei · besiedeln mit ${settleCost()} Aliens`:
+  st==="sealed"?(s.fight?"Verteidiger aktiv!":"Piratenlager · befreien oder hacken"):st==="looted"?"Geplündert · mit Aliens besetzbar":`Planet · Landen möglich${p.miss&&!s.md?" · Notsignal!":plAvail(p)&&s.lc?" · Alien-Siedlung":""}`)}
 function drawPlanet(g,p,t){const T=PL_T.find(q=>q.k===p.T)||PL_T[0],r=p.r;g.save();g.translate(p.x,p.y);
   const at=g.createRadialGradient(0,0,r*.9,0,0,r*1.25);at.addColorStop(0,T.c[0]+"55");at.addColorStop(1,T.c[0]+"00");g.fillStyle=at;g.beginPath();g.arc(0,0,r*1.25,0,7);g.fill();
   if(p.ring){g.strokeStyle=T.c[0]+"77";g.lineWidth=r*.07;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,-.35,Math.PI,2*Math.PI);g.stroke()}
@@ -1316,7 +1341,7 @@ function drawPlanet(g,p,t){const T=PL_T.find(q=>q.k===p.T)||PL_T[0],r=p.r;g.save
   if(p.ring){g.strokeStyle=T.c[0]+"aa";g.lineWidth=r*.07;g.beginPath();g.ellipse(0,0,r*1.7,r*.42,-.35,0,Math.PI);g.stroke()}
   if(p.miss&&!PSr(p.id).md){const pu=(t*1.2)%1;g.strokeStyle=`rgba(134,239,172,${1-pu})`;g.lineWidth=3;g.beginPath();g.arc(r*.25,-r*.25,6+pu*30,0,7);g.stroke();g.fillStyle="#86EFAC";g.beginPath();g.arc(r*.25,-r*.25,5,0,7);g.fill()}
   g.restore()}
-function drawStation(g,p,t){const st=pState(p),r=p.r,col=POICOL[st],dead=st==="looted";g.save();g.translate(p.x,p.y);
+function drawStation(g,p,t){const st=pState(p),r=p.r,col=st==="set"&&stFeat(p)?STCOL[stFeat(p)]:POICOL[st],dead=st==="looted";g.save();g.translate(p.x,p.y);
   if(st==="home"||st==="set"){g.fillStyle="rgba(74,222,128,.045)";g.beginPath();g.arc(0,0,SAFE,0,7);g.fill();g.strokeStyle="rgba(74,222,128,.28)";g.setLineDash([16,14]);g.lineDashOffset=-t*12;g.lineWidth=2;g.beginPath();g.arc(0,0,SAFE,0,7);g.stroke();g.setLineDash([])}
   const gl=g.createRadialGradient(0,0,r*.3,0,0,r*1.6);gl.addColorStop(0,col+"30");gl.addColorStop(1,col+"00");g.fillStyle=gl;g.beginPath();g.arc(0,0,r*1.6,0,7);g.fill();
   g.save();g.rotate(t*(dead?.03:.12));g.lineJoin="round";
@@ -1345,7 +1370,7 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
   g.globalAlpha=1;
   if(!full){g.fillStyle="#F87171";for(const e of E){if(e.dead||e.d.ai==="rock")continue;const x=cm+(e.x-MX)*k,y=cm+(e.y-MY)*k;if(x<0||y<0||x>S||y>S)continue;g.fillRect(x-1.3,y-1.3,2.6,2.6)}
     for(const c of C){if(!c.field)continue;const x=cm+(c.x-MX)*k,y=cm+(c.y-MY)*k;g.fillStyle=c.pod?"#86EFAC":c.frag?"#FDE68A":c.box?"#FFD86B":"#4ADE80";g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}}
-  netMapDots(g,cm,k,S,full,MX,MY);g.save();g.translate(cm+(Hr.x-MX)*k,cm+(Hr.y-MY)*k);g.rotate(Hr.ang+Math.PI/2);g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath();g.fill();g.stroke();g.restore()}
+  if(TRD){const x=cm+(TRD.x-MX)*k,y=cm+(TRD.y-MY)*k;g.fillStyle="#FACC15";g.strokeStyle="#000";g.beginPath();g.arc(x,y,full?6:3.6,0,7);g.fill();g.stroke()}netMapDots(g,cm,k,S,full,MX,MY);g.save();g.translate(cm+(Hr.x-MX)*k,cm+(Hr.y-MY)*k);g.rotate(Hr.ang+Math.PI/2);g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath();g.fill();g.stroke();g.restore()}
 function drawMini(){if((mmT=(mmT+1)%2))return;const mm=$("#mm");if(!mm||!R)return;const d=Math.min(2,devicePixelRatio||1),S=104;if(mm.width!==S*d||mm.height!==S*d){mm.width=mm.height=S*d}
   const g=mm.getContext("2d");g.setTransform(d,0,0,d,0,0);drawMap(g,S,3000,false)}
 let MAPV=null,hudLv="";
@@ -1369,16 +1394,16 @@ $("#mm").onclick=()=>openMap();
 
 /* ---------- Interaktion ---------- */
 function nearPOI(){let best=null,bd=1e9;for(const p of poisNear(1)){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y),lim=p.k==="st"?p.r+150:p.r+20,sc=d-(p.k==="st"?400:0);if(d<lim&&sc<bd){bd=sc;best=p}}return best}
-function updAct(){const b=$("#act"),pd=state==="play"?nearPod():null;if(pd){const lab="👽 Rettungskapsel an Bord nehmen";if(b.textContent!==lab)b.textContent=lab;actP={pod:pd};b.style.display="block";return}
+function updAct(){const b=$("#act"),pd=state==="play"?nearPod():null;if(!pd&&state==="play"&&TRD&&Math.hypot(TRD.x-Hr.x,TRD.y-Hr.y)<190){const lab="🛒 Handelsschiff anfunken";if(b.textContent!==lab)b.textContent=lab;actP={trader:1};b.style.display="block";return}if(pd){const lab="👽 Rettungskapsel an Bord nehmen";if(b.textContent!==lab)b.textContent=lab;actP={pod:pd};b.style.display="block";return}
   const p=state==="play"?nearPOI():null,st=p&&pState(p),s=p?PSr(p.id):{};
   if(!p||(st==="sealed"&&s.fight)){actP=null;b.style.display="none";return}
   const lab=st==="home"||st==="set"?"🛰️ Andocken":st==="locked"?"📡 Station ansehen":st==="open"?"🛰️ Andocken · besiedeln":st==="sealed"?"🔓 Station plündern":st==="looted"?"🛰️ Andocken · besetzen":`🪐 Landen auf ${p.n}`;
   if(b.textContent!==lab)b.textContent=lab;actP=p;b.style.display="block"}
-$("#act").onclick=()=>{if(state!=="play"||!actP)return;if(actP.pod)takePod(actP.pod);else poiMenu(actP)};
+$("#act").onclick=()=>{if(state!=="play"||!actP)return;if(actP.trader)return traderMenu();if(actP.pod)takePod(actP.pod);else poiMenu(actP)};
 $("#h-rew").onclick=()=>{if(state!=="play")return;state="pause";joy=null;afterRew=()=>{closeOv();state="play";last=performance.now();checkTitle()};nextStep()};
 function enterDock(){state="dock";joy=null;$("#act").style.display="none";$("#h-rew").style.display="none"}
 function leaveDock(){if(!R)return;R.docked=0;closeOv();state="play";last=performance.now();Hr.inv=Math.max(Hr.inv,1);lowSaid=false;checkTitle();updHud();if(!R.saidStart){R.saidStart=1;setTimeout(()=>say("start"),500)}}
-function placeAt(sv){Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;P=[];Q=[];C=[];FX=[];if(!(NET.host&&NET.conns.length)){E=[];TG=[];boss=null;$("#bossbar").style.display="none"}NET.gone={};R.curSec=null;Hr.inv=2}
+function placeAt(sv){TRD=null;Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;P=[];Q=[];C=[];FX=[];if(!(NET.host&&NET.conns.length)){E=[];TG=[];boss=null;$("#bossbar").style.display="none"}NET.gone={};R.curSec=null;Hr.inv=2}
 const resPanel=()=>`<div class="panel resp">${RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0||(R.maxL||1)>=({sil:2,agg:3,au:4,pd:6}[k]||1)).map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
 function settleDone(p){PS(p.id).st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p)}
 function settleNow(p,c){if((R.aliens||0)<c)return;R.aliens-=c;settleDone(p)}
@@ -1409,6 +1434,8 @@ function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);i
     const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
 const STF={raff:["⚗️","Raffinerie","Rohstoffe umwandeln"],bounty:["🎯","Kopfgeldbüro","Aufträge gegen Credits"],lab:["🔬","Forschungslabor","Waffen modifizieren"],black:["🕶️","Schwarzmarkt","seltene Lootboxen kaufen"],dock:["🏗️","Großwerft","Ausbauten 20 % günstiger"]};
+const STSV={raff:["shop","feat"],bounty:["shop","feat"],lab:["werft","feat"],black:["shop","feat"],dock:["werft"]},STCOL={raff:"#FB923C",bounty:"#FACC15",lab:"#C084FC",black:"#94A3B8",dock:"#60A5FA"};
+const stHas=(p,k)=>{const f=stFeat(p);return !f||STSV[f].includes(k)};
 const stFeat=p=>!p||p.id==="home"||p.t==="home"?null:Object.keys(STF)[hsh(p.sx|0,p.sy|0,77)%5];
 function stLv(p){if(!p||p.id==="home")return 1;const [a,b]=secOf(p.x,p.y);return secLv(a,b)}
 const RAFF=L=>[[{ore:12},{sil:4}],[{ore:6},{pb:4}],[{cry:6},{h2:4}],[{cry:10},{agg:3}],[{pla:8},{au:2}],[{sil:8,au:2},{pd:1}]].filter((x,i)=>i<3||L>=[0,0,0,2,3,4][i]);
@@ -1437,14 +1464,14 @@ function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDo
     ${resPanel()}
     ${supHTML()}
     ${rw?`<button class="btn" id="d-rew" style="background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A">${R.pend?`⬆ ${R.pend} Stufenaufstieg${R.pend>1?"e":""}`:""}${R.pend&&R.chests?" · ":""}${R.chests?`${R.chests} Lootbox${R.chests>1?"en":""} öffnen`:""}</button>`:""}
-    <div class="g2"><button class="btn" id="d-shop">🛒 Handel</button><button class="btn" id="d-werft">🔧 Werft</button></div>${stFeat(p)?`<button class="btn" id="d-feat" style="background:linear-gradient(180deg,#7DD3FC,#3B82F6);color:#06142A">${STF[stFeat(p)][0]} ${STF[stFeat(p)][1]}<small style="color:#06142A">${STF[stFeat(p)][2]}</small></button>`:""}${R.bounty&&R.bounty.n>=R.bounty.need&&stFeat(p)!=="bounty"?`<p class="fnote">🎯 Auftrag erfüllt – abholen in einem Kopfgeldbüro</p>`:""}
+    <div class="g2">${stHas(p,"shop")?`<button class="btn" id="d-shop">🛒 ${stFeat(p)==="black"?"Schwarzhändler":"Handel"}</button>`:""}${stHas(p,"werft")?`<button class="btn" id="d-werft">🔧 ${stFeat(p)==="dock"?"Großwerft −20 %":"Werft"}</button>`:""}${stFeat(p)&&STSV[stFeat(p)].includes("feat")?`<button class="btn" id="d-feat" style="background:linear-gradient(180deg,#7DD3FC,#3B82F6);color:#06142A">${STF[stFeat(p)][0]} ${STF[stFeat(p)][1]}</button>`:""}</div>${stFeat(p)?`<p class="fnote">${stHas(p,"werft")?"Kein Laden hier":"Keine Werft hier"} – andere Stationen bieten andere Dienste.</p>`:""}${R.bounty&&R.bounty.n>=R.bounty.need&&stFeat(p)!=="bounty"?`<p class="fnote">🎯 Auftrag erfüllt – abholen in einem Kopfgeldbüro</p>`:""}
     <div class="g2"><button class="btn alt" id="d-paint">🎨 Lackiererei</button><button class="btn alt" id="d-mp">👥 Mehrspieler${NET.on?` · ${netN()}`:""}</button></div>
     ${invHTML()}
     <div class="g2"><button class="btn alt" id="d-menu">🏠 Hauptmenü</button><button class="btn alt" id="d-all">🎮 Spiel beenden</button></div>
     <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>
     <button class="btn stick" id="d-go">🚀 Abflug</button>`);
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
-  $("#d-shop").onclick=openShop;{const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p)}$("#d-werft").onclick=()=>werft();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
+  {const sb=$("#d-shop");if(sb)sb.onclick=openShop;const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p);const wb=$("#d-werft");if(wb)wb.onclick=()=>werft()}$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,q=supQ(k);if(q.use<=0)return;R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);sfx("buy");saveRun();stationMenu(p)});
   $("#d-go").onclick=leaveDock}
@@ -1741,7 +1768,7 @@ function netMapDots(g,cm,k,S,full,MX,MY){if(!NET.on)return;const mg=S*.05;for(co
 window.__g={net:{get NET(){return NET},netHost,netJoin,netClose,mpMenu,netTargets},get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls)=>{F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun()},
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
-  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
+  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();

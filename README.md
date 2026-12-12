@@ -96,7 +96,9 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Hülle:** Beim Andocken wird das Schiff automatisch und kostenlos instand gesetzt (keine Reparatur-Kosten mehr).
 - **Meteoriten liefern je genau einen Rohstoff** und haben je Erz eine eigene Farbe: Erz, Kristall, Plasma, Wasserstoff, Blei, Silizium (ab Level 2), Silber (3), Gold (4), Palladium (6). Ganz selten: **Credit-Meteoriten** und **legendäre Meteoriten** (ab Level 2) mit einer legendären Lootbox voller Schiffsteile.
 - **Schwierigkeit:** Gegner werden pro Level um rund 60 % zäher und 30 % gefährlicher, Bosse ähnlich. Man muss sich in jedem Level-Gebiet erst ausrüsten, bevor das nächste machbar ist; Werft-Ausbauten werden mit jeder Stufe deutlich teurer.
-- **Stationstypen:** Jede besiedelte Station hat neben Laden und Werft eine Besonderheit: ⚗️ Raffinerie (Rohstoffe umwandeln), 🎯 Kopfgeldbüro (Aufträge: Gegner ab einem Level zerstören → Credits und Erfahrung), 🔬 Forschungslabor (Waffen-Modifikationen für Kristall und Alien-Tech), 🕶️ Schwarzmarkt (alle 8 Minuten eine Lootbox kaufen) oder 🏗️ Großwerft (Ausbauten 20 % günstiger).
+- **Stationstypen mit eigenen Diensten:** Jede besiedelte Station hat einen Typ (Farbe und Name auf Karte und im All): ⚗️ Raffinerie (Laden + Rohstoffe umwandeln), 🎯 Kopfgeldbüro (Laden + Aufträge), 🔬 Forschungslabor (Werft + Waffen-Modifikationen), 🕶️ Schwarzmarkt (Laden mit besserer Ware + Lootbox kaufen), 🏗️ Großwerft (nur Werft, 20 % günstiger). Nur die Heimatstation hat Laden und Werft zusammen.
+- **Gebiete leeren dauert länger:** Ein Sektor braucht 30 + 8 × Level Abschüsse. Gesäuberte Sektoren bleiben fast leer – für mehr Gegner muss man weiter hinaus fliegen.
+- **Handelsschiff:** Ab und zu kreuzt außerhalb der Schutzzonen ein fliegender Händler (gelb auf der Minikarte). Hinfliegen und anfunken: Rohstoffe kaufen und verkaufen und ein Sonderangebot. Nach einer Weile zieht es weiter.
 - **Höchstens 4 Waffen** (ältere Spielstände mit mehr Waffen behalten die 4 besten, der Rest wird verschrottet).
 - **Bosse:** acht verschiedene mit eigenen Angriffen (Spirale, Laser mit Vorwarnung, Minenfeld, Nova-Ringe, Teleport, Sturmangriff, Verstärkung …); unter 50 % Hülle werden sie schneller und heftiger.
 - **Aliens nur auf Planeten:** Zum Mitnehmen muss man ein Minispiel schaffen (Funkpeilung, Vertrauens-Code oder Kapselfang, je nach Planet). Misslingt es, erst beim nächsten Landen wieder.
@@ -165,5 +167,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v16`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v17`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
