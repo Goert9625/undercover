@@ -459,6 +459,7 @@ function bertaLine(){const l=META.last;return l===null?pick(BERTA.first):Math.ra
 function rMenu(){
   const saved=loadRun(),nextW=START_W.find(x=>x[1]>META.fame);
   $("#menu").innerHTML=`
+    <button id="m-all" aria-label="Alle Spiele" title="Alle Spiele" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;width:44px;height:44px;border-radius:14px;background:#0008;border:1px solid #ffffff33;font-size:1.3rem">🎮</button>
     <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 6px;box-shadow:0 6px 22px #0009"><h1>Space Jack</h1>
       <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
@@ -474,7 +475,7 @@ function rMenu(){
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>`;
   const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
   $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask("Dein laufender Flug geht dabei verloren. Neu starten?",go,null,"🚀 Neu starten");else go()};
-  $("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
+  $("#m-all").onclick=()=>{location.href="../"};$("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
   if(META.last===null&&!META.helped){META.helped=1;saveMeta();help()}
 }
 function graveModal(){
