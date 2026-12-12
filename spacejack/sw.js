@@ -1,6 +1,6 @@
 // Service Worker für Space Jack: eigene App, komplett offline spielbar.
 // Bei Änderungen an index.html die Versionsnummer erhöhen.
-const CACHE = "spacejack-v17";
+const CACHE = "spacejack-v18";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "peerjs.min.js"];
 
 self.addEventListener("install", e => {

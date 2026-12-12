@@ -91,7 +91,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Level und Entfernung:** Jedes Level umfasst zwei Sektor-Ringe, man muss also weiter fliegen. Gegner werden pro Level deutlich stärker (mehr Leben, mehr Schaden), Bosse ebenso.
 - **Stationen an den Level-Grenzen:** Außenposten liegen immer am Übergang zum nächsten Level. Jede gesperrte Station bewacht ein **Wächter-Boss** (je nach Level stärker); ist er besiegt, ist die Station frei.
 - **Stationen besiedeln:** mit Aliens an Bord, **mit Material aufbauen** (Erz, Silizium, ab Level 3 Silber, ab Level 5 Gold) oder **Kolonisten anheuern** (Credits). Auch geplünderte Piratenlager lassen sich so übernehmen.
-- **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: langsam und die Hülle nimmt Schaden. **Munition** verbrauchen die Fernwaffen; leer schießen sie nur noch langsam.
+- **Treibstoff & Sauerstoff** (eine gemeinsame Anzeige) sinken außerhalb der Schutzzone, beim Fliegen schneller. Leer: langsam und die Hülle nimmt Schaden. **Munition** verbrauchen alle Waffen außer Nahbereichswaffen; ist sie leer, feuern nur noch Nahbereichswaffen. Der Zielkegel mit Reichweite lässt sich in den Einstellungen oder im Pausenmenü ausschalten.
 - **Auffüllen nur an Stationen, mit Rohstoffen:** Wasserstoff (aus Eis- und Gasmeteoren) wird zu Treibstoff, Blei (aus Bleimeteoren) zu Munition. Die Heimatstation füllt im Notfall auf 40 %. Tank- und Magazin-Ausbau in der Werft.
 - **Hülle:** Beim Andocken wird das Schiff automatisch und kostenlos instand gesetzt (keine Reparatur-Kosten mehr).
 - **Meteoriten liefern je genau einen Rohstoff** und haben je Erz eine eigene Farbe: Erz, Kristall, Plasma, Wasserstoff, Blei, Silizium (ab Level 2), Silber (3), Gold (4), Palladium (6). Ganz selten: **Credit-Meteoriten** und **legendäre Meteoriten** (ab Level 2) mit einer legendären Lootbox voller Schiffsteile.
@@ -167,5 +167,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v17`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v18`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
