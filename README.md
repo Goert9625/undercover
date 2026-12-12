@@ -101,7 +101,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Läden:** Kein Neu-Würfeln. Jede Station hat ihren eigenen Laden (Waffenhändler, Schiffsausrüster oder Kuriositätenladen), weiter draußen gibt es bessere Ware; Verkauftes wird nach einigen Minuten nachgeliefert. Die Rohstoffbörse gibt es nicht mehr.
 - **Gabe:** Die drei angebotenen Gaben und die Auswahl bleiben gespeichert, bis man losfliegt.
 - **Bildschirm:** runde Minikarte mit Level-Anzeige darunter, weniger Einblendungen; Erklärungen in Menüs sind eingeklappt (ℹ️), Werft als kompaktes Kachelraster.
-- **Eigener Name:** im Schicksal-Bildschirm (✏️) oder im Pausenmenü änderbar.
+- **Eigener Name:** in den ⚙️ Einstellungen im Hauptmenü, im Schicksal-Bildschirm (✏️) oder im Pausenmenü änderbar.
 - **Rohstoffe haben feste Aufgaben** (in der Werft unter „Wofür brauche ich was?“ erklärt).
 
 ## Schicksal und Konto
@@ -162,5 +162,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v13`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v14`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

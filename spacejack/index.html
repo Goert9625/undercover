@@ -105,8 +105,8 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .off.locked{box-shadow:0 0 0 2px #fff inset}
 .off.sold{opacity:.25;pointer-events:none}
 .wslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.ws{aspect-ratio:1;border-radius:12px;background:#0004;border:2px solid var(--rc,#ffffff18);display:grid;place-items:center;font-size:24px;position:relative}
-.ws .mtb{position:absolute;top:1px;left:1px;width:16px;height:16px;line-height:0}.ws .mtb svg{width:100%;height:100%}.ws .md{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#FDE68A;box-shadow:0 0 6px #FDE68A}
+.ws{height:38px;border-radius:10px;background:#0004;border:2px solid var(--rc,#ffffff18);display:grid;place-items:center;font-size:19px;position:relative}
+.ws .mtb{position:absolute;top:1px;left:1px;width:11px;height:11px;line-height:0}.ws .mtb svg{width:100%;height:100%}.ws .md{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#FDE68A;box-shadow:0 0 6px #FDE68A}
 .mod{color:#FDE68A;font-size:.74rem;font-weight:800}.mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mtbtn{background:#0004;border:2px solid #ffffff18;border-radius:12px;padding:6px 2px;color:inherit;font:inherit;font-size:.66rem;display:grid;justify-items:center;gap:2px}.mtbtn.on{border-color:var(--gold);background:#FFD86B18}.mtbtn svg{width:34px;height:34px}
 .ws i{position:absolute;bottom:1px;right:4px;font-style:normal;font-size:.6rem;font-weight:900;color:var(--rc)}
 .ws.empty{border-style:dashed;opacity:.4}
@@ -138,9 +138,9 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .fnote{font-size:.76rem;text-align:center;color:var(--muted);margin:-2px 0 2px}
 .gi{width:1em;height:1em;display:inline-block;vertical-align:-.16em;overflow:visible}
 .ws .gi,.oe .gi,.re .gi,.ce .gi,.fo .gi,.le .gi,.te .gi,.it .gi{filter:drop-shadow(0 0 5px #0008)}
-.pslots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-.ps{border-radius:12px;background:#0004;border:2px solid var(--rc,#ffffff18);padding:4px 2px 5px;text-align:center;font-size:.62rem;line-height:1.15;color:var(--muted)}
-.ps svg{width:100%;height:42px;display:block}.ps b{display:block;color:var(--rc);font-size:.64rem}
+.pslots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}
+.ps{border-radius:10px;background:#0004;border:2px solid var(--rc,#ffffff18);padding:2px 2px 3px;display:flex;align-items:center;gap:2px;text-align:center;font-size:.62rem;line-height:1.15;color:var(--muted)}
+.ps svg{width:30px;height:26px;display:block;flex:none}.ps b{display:block;color:var(--rc);font-size:.6rem;text-align:left}
 .wdot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:middle;margin-right:4px;box-shadow:0 0 6px currentColor}
 .fo{font-size:44px;line-height:1.1}.fo.roll{animation:roll .12s linear infinite}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
@@ -511,8 +511,8 @@ function codexModal(){
 function settings(){
   openOv(`<h2>⚙️ Einstellungen</h2><div class="panel" style="display:flex;flex-direction:column;gap:8px">
     <button class="btn alt" id="s-snd">${META.snd?"🔊 Ton an":"🔇 Ton aus"}</button><button class="btn alt" id="s-vib">${META.vib?"📳 Vibration an":"📴 Vibration aus"}</button>
-    <button class="btn red" id="s-del">Alles löschen (Ruhm, Gedenkwand, Sammlung)</button></div><button class="btn alt" id="ov-x">Schließen</button>`);
-  $("#s-snd").onclick=()=>{META.snd=META.snd?0:1;saveMeta();settings()};$("#s-vib").onclick=()=>{META.vib=META.vib?0:1;saveMeta();settings()};
+    <button class="btn alt" id="s-name">✏️ Pilotenname: ${esc(META.ownName||(META.fate&&META.fate.name)||"–")}</button><button class="btn red" id="s-del">Alles löschen (Ruhm, Gedenkwand, Sammlung)</button></div><button class="btn alt" id="ov-x">Schließen</button>`);
+  $("#s-snd").onclick=()=>{META.snd=META.snd?0:1;saveMeta();settings()};$("#s-vib").onclick=()=>{META.vib=META.vib?0:1;saveMeta();settings()};$("#s-name").onclick=()=>nameEdit(settings);
   $("#s-del").onclick=()=>ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);localStorage.removeItem(RK);location.reload()},null,"Löschen");
   $("#ov-x").onclick=()=>{closeOv();rMenu()};
 }
@@ -541,10 +541,10 @@ function help(){
 let F=null;
 const BANK_RATE=.3,rrCost=()=>400+200*(META.rr||0);
 const swOk=k=>START_W.some(x=>x[0]===k&&META.fame>=x[1]);
-function nameEdit(back){const cur=(R&&R.name)||(F&&F.name)||"";openOv(`<h2>✏️ Dein Pilotenname</h2><p class="fnote">Wie soll dein Pilot heißen? Der Name bleibt auch beim Neu-Würfeln des Schicksals erhalten.</p>
+function nameEdit(back){const cur=(R&&R.name)||(F&&F.name)||META.ownName||(META.fate&&META.fate.name)||"";openOv(`<h2>✏️ Dein Pilotenname</h2><p class="fnote">Wie soll dein Pilot heißen? Der Name bleibt auch beim Neu-Würfeln des Schicksals erhalten.</p>
     <input id="nm-in" maxlength="16" value="${esc(cur)}" autocomplete="off" style="font:800 1.3rem system-ui;text-align:center;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:#fff">
     <button class="btn" id="nm-ok">Speichern</button><button class="btn alt" id="nm-x">Abbrechen</button>`);const i=$("#nm-in");setTimeout(()=>{i.focus();i.select()},50);
-  const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,16);if(!v)return toast("Bitte einen Namen eingeben");META.ownName=v;if(F)F.name=v;if(META.fate)META.fate.name=v;saveMeta();if(R){R.name=v;if(NET.on)netRoster();saveRun()}toast(`Willkommen an Bord, ${esc(v)}!`);closeOv();back&&back()};
+  const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,16);if(!v)return toast("Bitte einen Namen eingeben");META.ownName=v;if(F)F.name=v;if(META.fate)META.fate.name=v;saveMeta();if(R){R.name=v;if(NET.on)netRoster();saveRun()}else{try{const sv=JSON.parse(localStorage.getItem(RK));if(sv){sv.name=v;localStorage.setItem(RK,JSON.stringify(sv))}}catch(e){}}toast(`Willkommen an Bord, ${esc(v)}!`);closeOv();back&&back()};
   $("#nm-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};$("#nm-x").onclick=()=>{closeOv();back&&back()}}
 function saveFate(){META.fate={name:F.name,o:F.O.k,tr:F.tr,sign:F.sign,stars:F.stars,gifts:F.gifts,gift:F.gift};saveMeta()}
 function rollGifts(){F.gifts=Object.keys(GIFTS).sort(()=>Math.random()-.5).slice(0,3);F.gift=null}
@@ -1163,11 +1163,10 @@ function offerHTML(o,i){
 function invHTML(){
   const ids=Object.keys(R.items);
   const L=normLook(R.look);
-  return `<div class="panel" style="padding:10px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:.82rem">Bauteile</b><span class="muted" style="font-size:.7rem">Antippen: Werte</span></div>
-    <div class="pslots">${["h","w","c","e"].map(sl=>{const pt=R.parts[sl];return `<button class="ps" style="--rc:${PTC[pt.t]}" data-ps="${sl}">${partSVG(sl,pt.s,L)}<b>${PSLOT[sl]}</b>${PTN[pt.t]}</button>`}).join("")}</div>
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b style="font-size:.82rem">Waffen ${R.weapons.length}/6</b><span class="muted" style="font-size:.7rem">Antippen: Halterung &amp; mehr</span></div>
+  return `<div class="panel" style="padding:8px"><div class="row" style="justify-content:space-between;margin-bottom:5px"><b style="font-size:.76rem">Bauteile · Waffen ${R.weapons.length}/6</b><span class="muted" style="font-size:.66rem">Antippen für Details</span></div>
+    <div class="pslots">${["h","w","c","e"].map(sl=>{const pt=R.parts[sl];return `<button class="ps" style="--rc:${PTC[pt.t]}" data-ps="${sl}">${partSVG(sl,pt.s,L)}<span><b>${PSLOT[sl]}</b>${PTN[pt.t]}</span></button>`}).join("")}</div>
     <div class="wslots">${Array.from({length:6},(_,i)=>{const w=R.weapons[i];return w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
-    ${ids.length?`<div class="itemsrow" style="margin-top:8px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
+    ${ids.length?`<div class="itemsrow" style="margin-top:6px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
 }
 function rShop(){
   invCtx="shop";const SP=SHOPSPEC[R.shop.sp||0];
@@ -1433,7 +1432,7 @@ const supQ=k=>{const [rk,per]=SUPR[k],miss=supMax(k)-(R.sup?R.sup[k]:0),need=Mat
 const supCost=k=>supQ(k).need;
 function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.sup.fuel<supMax("fuel")*.4){R.sup.fuel=supMax("fuel")*.4;em=`<div class="muted" style="font-size:.72rem">Notration: Die Heimatstation füllt deinen Tank auf 40 %.</div>`}
   return `<div class="panel"><div class="ptitle">${supI("fuel")} Versorgung</div>${em}
-    ${SUPK.map(k=>{const q=supQ(k),full=q.need<=0,cur=Math.floor(R.sup[k]),mx=supMax(k);return `<div class="upr"><div><b>${supI(k)} ${SUP[k][0]} ${cur} / ${mx}</b><span>${full?"voll":`${resI(q.r)} 1 ${RES[q.r][0]} = ${q.per} · du hast ${fmt(R.res[q.r]||0)}`}</span></div><button class="btn sm ${q.use>0?"":"alt"}" data-supb="${k}" ${q.use>0?"":"disabled"}>${full?"Voll":q.use>0?(k==="fuel"?"Tanken":"Laden")+" · "+q.use:"Fehlt"}</button></div>`}).join("")}
+    ${SUPK.map(k=>{const q=supQ(k),full=q.need<=0,cur=Math.floor(R.sup[k]),mx=supMax(k);return `<div class="upr"><div><b>${supI(k)} ${SUP[k][0]} ${cur} / ${mx}</b>${full?"":`<span>${resI(q.r)} 1 ${RES[q.r][0]} = ${q.per} · du hast ${fmt(R.res[q.r]||0)}</span>`}</div><button class="btn sm ${q.use>0?"":"alt"}" data-supb="${k}" ${q.use>0?"":"disabled"}>${full?"Voll":q.use>0?(k==="fuel"?"Tanken":"Laden")+" · "+q.use:"Fehlt"}</button></div>`}).join("")}
     <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition die Fernwaffen (Railgun, Pulslaser, Drohne, Prallkugel). Aufgefüllt wird nur an Stationen – mit Rohstoffen: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff wird das Schiff langsam und die Hülle nimmt Schaden; ohne Munition feuern die Fernwaffen nur noch langsam.</div></details></div>`}
 
 /* ---------- Werft & Börse ---------- */
