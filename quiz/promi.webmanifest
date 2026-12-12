@@ -6,7 +6,8 @@
   "start_url": "promi.html",
   "scope": "promi",
   "id": "promi.html",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#F3EEF2",
   "theme_color": "#C2185B",
   "icons": [
