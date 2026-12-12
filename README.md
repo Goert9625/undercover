@@ -165,5 +165,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v13`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v14`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

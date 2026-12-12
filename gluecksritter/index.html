@@ -119,6 +119,7 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 @media (max-height:700px){.fate .fo{font-size:44px}.cls{padding:6px 4px}.cls .ce{font-size:24px}.cls span{display:none}.cls.lock span{display:block}.statl div{padding:1px 0}}
 .fhead{display:flex;align-items:center;gap:12px}
 #f-por{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 40%,#4A3560,#1E1829);flex:none;cursor:pointer}
+.hgv{display:flex;align-items:center;justify-content:center;gap:14px}.hgv .hgr2{width:62px;height:62px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:1.5rem;font-weight:800;background:#ffffff12;border:1px solid #ffffff33;color:inherit}.hgv .hgr2 small{font-size:.6rem}.hgv .hgsp{width:62px;flex:none}
 #hg-cv{width:150px;height:150px;display:block;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2A3554,#0B0E1A)}
 .hgr{display:grid;grid-template-columns:86px 38px 1fr 38px;align-items:center;gap:6px;padding:3px 0}
 .hgr>span,.hgc>span{font-size:.78rem;color:var(--muted)}
@@ -549,10 +550,10 @@ function drawHangarCv(id,S0){const c=$(id||"#hg-cv");if(!c)return;const d=Math.m
   const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2+S*.03);g.scale(S/98,S/98);drawHero(g,0,0,{look:c.id==="hg-cv"&&hgRun&&R?normLook(R.look):myShip(),ang:-Math.PI/2+Math.sin(t*1.3)*.12,t,move:1});g.restore()}
 function hangar(keep,run){hgRun=!!run;myShip();const L=run?R.look:myShip(),sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N/1e6).toLocaleString("de-DE",{maximumFractionDigits:1});
   if(run)for(const k of ["d","hc","ac","fc","gc"])if(typeof L[k]!=="number")L[k]=META.ship[k]||0;
-  openOv(`<h2>${run?"🎨 Lackiererei":"🛠️ Hangar"}</h2><canvas id="hg-cv"></canvas><p class="fnote">${run?"Farben und Muster kannst du jederzeit ändern. Rumpf, Flügel, Cockpit und Triebwerk ergeben sich aus deinen eingebauten Bauteilen.":`Eines von ${mio} Mio. möglichen Schiffen. Hier wählst du Grundform und Farben – Bauteile mit Werten (schnellere Flügel, stärkere Triebwerke …) findest du im Flug. Lackieren geht auch später im Flug (Laden oder Pause).`}</p>
+  openOv(`<h2>${run?"🎨 Lackiererei":"🛠️ Hangar"}</h2><div class="hgv"><span class="hgsp"></span><canvas id="hg-cv" style="margin:0"></canvas><button class="hgr2" id="hg-rnd" aria-label="Zufall">🎲<small>Zufall</small></button></div><p class="fnote">${run?"Farben und Muster kannst du jederzeit ändern. Rumpf, Flügel, Cockpit und Triebwerk ergeben sich aus deinen eingebauten Bauteilen.":`Eines von ${mio} Mio. möglichen Schiffen. Hier wählst du Grundform und Farben – Bauteile mit Werten (schnellere Flügel, stärkere Triebwerke …) findest du im Flug. Lackieren geht auch später im Flug (an Stationen oder in der Pause).`}</p>
     <div class="panel">${SPARTS.filter(x=>!run||x[0]==="d").map(([k,lab,arr])=>`<div class="hgr"><span>${lab}</span><button class="hgb" data-hp="${k}" data-d="-1">‹</button><b>${arr[L[k]].n}</b><button class="hgb" data-hp="${k}" data-d="1">›</button></div>`).join("")}</div>
     <div class="panel">${SCOLS.map(([k,lab,arr])=>`<div class="hgc"><span>${lab}</span><div>${arr.map((c,i)=>`<button class="sw ${L[k]===i?"on":""}" data-hc="${k}" data-i="${i}" style="background:${Array.isArray(c)?`linear-gradient(${c[0]},${c[1]})`:c}" aria-label="${lab} ${i+1}"></button>`).join("")}</div></div>`).join("")}</div>
-    <div class="g2"><button class="btn alt" id="hg-rnd">🎲 Zufall</button><button class="btn" id="hg-ok">✔ Fertig</button></div>`);
+    <button class="btn" id="hg-ok">✔ Fertig</button>`);
   $("#sheet").scrollTop=sc;
   const upd=()=>{if(run){for(const k of ["d","hc","ac","fc","gc"])META.ship[k]=L[k];saveRun()}saveMeta();hangar(1,run);sfx("tick")};
   document.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{const k=b.dataset.hp,n=SPARTS.find(x=>x[0]===k)[2].length;L[k]=(L[k]+ +b.dataset.d+n)%n;upd()});
