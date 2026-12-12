@@ -4,7 +4,7 @@
   "description": "Flick-Fußball gegen Bots oder online gegen Freunde.",
   "lang": "de",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../",
   "id": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

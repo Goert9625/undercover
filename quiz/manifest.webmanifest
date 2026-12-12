@@ -4,7 +4,7 @@
   "description": "Quizabend mit Freunden – Multiple Choice, Schätzen, Karte, Jahreszahlen, Buzzer und Promi-Bilderraten. Jeder spielt am eigenen Handy.",
   "lang": "de",
   "start_url": "index.html",
-  "scope": "index.html",
+  "scope": "../",
   "id": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

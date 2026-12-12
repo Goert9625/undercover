@@ -1,6 +1,6 @@
 // Service Worker für BSmart Quiz (index.html) und Promi Quiz (promi.html): hält beide Apps offline bereit.
 // Fragen und Bilder liegen in IndexedDB, nicht hier. Bei Änderungen CACHE erhöhen (und APP_VERSION in der geänderten Seite).
-const CACHE = "bsmartquiz-v9";
+const CACHE = "bsmartquiz-v10";
 const PAGES = ["index.html", "promi.html"];
 const CORE = ["./", ...PAGES, "shared.js", "shared.css", "starter.js", "manifest.webmanifest", "promi.webmanifest",
   "vendor/peerjs.min.js", "vendor/qrcode.js", "vendor/leaflet/leaflet.js", "vendor/leaflet/leaflet.css",

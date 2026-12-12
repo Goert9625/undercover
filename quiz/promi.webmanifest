@@ -4,7 +4,7 @@
   "description": "Bilder raten mit Freunden – jeder am eigenen Handy.",
   "lang": "de",
   "start_url": "promi.html",
-  "scope": "promi",
+  "scope": "../",
   "id": "promi.html",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

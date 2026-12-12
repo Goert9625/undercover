@@ -8,13 +8,13 @@ Läuft komplett offline als installierbare App (PWA).
 - **iPhone (Safari):** Seite öffnen → Teilen-Symbol → „Zum Home-Bildschirm“.
 
 ## Schutz vor versehentlichem Schließen
-- Startet im Vollbild ohne Browserleiste.
+- Startet im Vollbild ohne Browserleiste. Alle Spiele-Apps haben den App-Bereich (`scope`) der ganzen Seite, damit „Alle Spiele“ und der Wechsel in ein anderes Spiel im Vollbild bleiben statt in den Browser zu springen.
 - Die Zurück-Taste beendet nie ein laufendes Spiel; auf dem Startbildschirm muss man zweimal Zurück drücken.
 - Der Bildschirm bleibt an, während die App offen ist.
 - Wird die App trotzdem geschlossen, geht die Runde beim nächsten Öffnen genau dort weiter.
 
 ## Updates
-Undercover liegt in `undercover/` (eigene App, eigener Service Worker). Nach Änderungen in `undercover/sw.js` die Versionsnummer (`uc-undercover-v19`) und in `undercover/index.html` `APP_VERSION` erhöhen.
+Undercover liegt in `undercover/` (eigene App, eigener Service Worker). Nach Änderungen in `undercover/sw.js` die Versionsnummer (derzeit `uc-undercover-v26`) und in `undercover/index.html` `APP_VERSION` erhöhen.
 
 Die Hauptadresse (`index.html`) ist nur eine Startseite mit Links zu allen Apps. `sw.js` auf der Hauptadresse entfernt den alten Undercover-Service-Worker, der früher alle Unterordner übernommen hat.
 
@@ -63,7 +63,7 @@ Für das erste Zusammenfinden wird der kostenlose öffentliche PeerJS-Vermittlun
   (z. B. `npx peer --port 9000` hinter HTTPS); er wird automatisch in Einladungslink und QR-Code übernommen.
 - Kartenfragen laden die Kacheln von CARTO/OpenStreetMap bzw. Esri (Satellit), die Ortssuche im Editor nutzt Nominatim (OpenStreetMap). Beides braucht Internet.
 - Test mit eigenem Vermittlungsserver: `npx peer --port 9000` und die Seite mit `?peer=localhost:9000` öffnen.
-- Nach Änderungen in `quiz/` die Versionsnummer in `quiz/sw.js` (`bsmartquiz-v9`) und `APP_VERSION` der geänderten Seite erhöhen.
+- Nach Änderungen in `quiz/` die Versionsnummer in `quiz/sw.js` (`bsmartquiz-v10`) und `APP_VERSION` der geänderten Seite erhöhen.
 
 ---
 
@@ -153,5 +153,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v9`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v10`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

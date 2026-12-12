@@ -4,7 +4,7 @@
   "description": "Baue dein Raumschiff, erkunde ein endloses All, befreie Stationen, rette Aliens und lande auf Planeten. Komplett offline.",
   "lang": "de",
   "start_url": "./",
-  "scope": "./",
+  "scope": "../",
   "id": "./",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
