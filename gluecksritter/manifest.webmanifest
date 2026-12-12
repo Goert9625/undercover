@@ -1,0 +1,19 @@
+{
+  "name": "Space Jack",
+  "short_name": "Space Jack",
+  "description": "Ein Abenteurer im All – diese alte Installation führt zur neuen Adresse spacejack/.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "../",
+  "id": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#120E1A",
+  "theme_color": "#120E1A",
+  "icons": [
+    { "src": "../spacejack/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../spacejack/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../spacejack/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

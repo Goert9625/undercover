@@ -1,5 +1,18 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Space Jack</title><meta http-equiv="refresh" content="0;url=../spacejack/">
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope.includes("/gluecksritter/"))r.unregister()}));location.replace("../spacejack/")</script>
-</head><body style="background:#120E1A;color:#fff;font-family:system-ui;text-align:center;padding-top:30vh">Glücksritter heißt jetzt <a style="color:#FFD86B" href="../spacejack/">Space Jack</a> …</body></html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Space Jack</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#120E1A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../spacejack/icons/icon-192.png">
+<link rel="apple-touch-icon" href="../spacejack/icons/apple-touch-icon.png">
+<script>
+// Alte Adresse von Space Jack (früher „Glücksritter“). Alten Service Worker abmelden und weiterleiten.
+// Als installierte App kurz warten, damit das Handy das neue Manifest (Vollbild, größerer App-Bereich) lesen kann.
+if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(r.scope.includes("/gluecksritter/"))r.unregister()}));
+var app=window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches);
+setTimeout(function(){location.replace("../spacejack/")},app?1500:0);
+</script>
+</head><body style="background:#120E1A;color:#fff;font-family:system-ui;text-align:center;padding-top:40vh">🚀 Space Jack startet …</body></html>
