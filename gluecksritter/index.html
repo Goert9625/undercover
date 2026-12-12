@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#120E1A">
-<title>Glücksritter</title>
+<title>Space Jack</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -455,7 +455,7 @@ function bertaLine(){const l=META.last;return l===null?pick(BERTA.first):Math.ra
 function rMenu(){
   const saved=loadRun(),nextW=START_W.find(x=>x[1]>META.fame);
   $("#menu").innerHTML=`
-    <div style="text-align:center;margin-top:6px"><div style="font-size:54px;line-height:1">🚀</div><h1>Glücksritter</h1>
+    <div style="text-align:center;margin-top:6px"><div style="font-size:54px;line-height:1">🚀</div><h1>Space Jack</h1>
       <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Glücksritter im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
     ${saved?`<button class="btn" id="m-cont">▶ Weiterspielen: ${esc(saved.name)}<small>${esc(saved.save&&saved.save.n||"Heimatstation")} · Rekord Level ${saved.maxL||1} · ${esc(saved.title||"Rekrut")}</small></button>`:""}

@@ -102,7 +102,7 @@ Nach Änderungen in `tiefenlaeufer/` die Versionsnummer in `tiefenlaeufer/sw.js`
 
 ---
 
-# Glücksritter (`gluecksritter/`)
+# Space Jack (`gluecksritter/`, früher „Glücksritter“)
 
 Weltraum-Erkundungsspiel mit endloser offener Welt, komplett offline (eigene PWA, keine externen Dateien). Erreichbar unter `…/gluecksritter/`.
 Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgrenze, die Kamera folgt dem Schiff) gegen Aliens, Piraten- und Alien-Schiffe, Satelliten, Meteoren und Kometen.
@@ -165,5 +165,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v14`) erhöhen.
+Nach Änderungen in `gluecksritter/` die Versionsnummer in `gluecksritter/sw.js` (derzeit `gluecksritter-v15`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
