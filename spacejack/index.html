@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .btn.red{background:linear-gradient(180deg,#F05A63,#B32631);color:#fff}
 .btn.sm{padding:9px 12px;font-size:.88rem;width:auto;border-radius:12px}
 .btn:active{transform:scale(.96)}.btn:disabled{opacity:.4;filter:grayscale(.5);transform:none}
-.panel{background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--line);border-radius:20px;padding:14px}
+.panel{background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--line);border-radius:18px;padding:11px}
 .row{display:flex;align-items:center;gap:10px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 h1{font-family:Georgia,serif;font-size:clamp(2rem,9vw,2.8rem);color:var(--gold2);text-shadow:0 0 30px #E8B85C66,0 3px 0 #0008;text-align:center;line-height:1.05}
@@ -69,16 +69,19 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 #pause{pointer-events:auto;width:36px;height:36px;border-radius:12px;background:#0008;border:1px solid #ffffff22;font-size:1rem}
 .wv{text-align:center;font-family:Georgia,serif;font-weight:700;text-shadow:0 2px 6px #000}
 .wv b{display:block;font-size:1.3rem;line-height:1.05;color:#fff}.wv span{font-size:.7rem;color:#ddd;display:block;max-width:150px;margin:0 auto}
-.hrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:6px}
+.hrow{display:flex;justify-content:space-between;align-items:start;gap:6px}
+.mmw{display:flex;flex-direction:column;align-items:center;gap:4px}#h-time{font:800 .72rem system-ui,sans-serif;color:#E5E7EB;background:#05070Fcc;border:1px solid #ffffff22;border-radius:999px;padding:2px 9px;white-space:nowrap;text-shadow:0 1px 3px #000}
 .hleft{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-.hsup{display:flex;gap:8px;margin:5px 0 2px}.hsup div{flex:1;display:flex;align-items:center;gap:4px}.hsup b{font-size:.7rem;line-height:1}.hsup em{flex:1;height:7px;border-radius:4px;background:#0009;border:1px solid #ffffff1f;position:relative;overflow:hidden}.hsup i{position:absolute;inset:0 auto 0 0;transition:width .2s}
+.hsup{display:flex;gap:8px;margin:5px 0 2px}.hsup div{flex:1;display:flex;align-items:center;gap:4px}.hsup b{font-size:.7rem;line-height:1;display:flex}.hsup svg{width:15px;height:15px}.hsup em{flex:1;height:7px;border-radius:4px;background:#0009;border:1px solid #ffffff1f;position:relative;overflow:hidden}.hsup i{position:absolute;inset:0 auto 0 0;transition:width .2s}
 .hres{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:.72rem;font-weight:800;text-shadow:0 1px 2px #000;max-width:150px}.hres span{display:inline-flex;align-items:center;gap:2px}.hres svg{width:14px;height:14px}
 .hrew{pointer-events:auto;display:none;align-items:center;gap:5px;padding:5px 10px;border-radius:12px;border:1px solid #B9B0FF88;background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A;font-weight:900;font-size:.74rem;animation:pulse 1.4s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #7C6CFF33}}
-#mm{pointer-events:auto;justify-self:end;width:104px;height:104px;border-radius:14px;border:1px solid #ffffff33;background:#05070F;box-shadow:0 4px 14px #0009;cursor:pointer}
+#mm{pointer-events:auto;width:104px;height:104px;border-radius:50%;border:1px solid #ffffff33;background:#05070F;box-shadow:0 4px 14px #0009;cursor:pointer}
 #act{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 26px);transform:translateX(-50%);display:none;padding:14px 22px;border-radius:16px;border:2px solid #FFD86B;background:linear-gradient(180deg,#2A3554ee,#0B0E1Aee);color:#FFE7A0;font-weight:900;font-size:1rem;box-shadow:0 6px 20px #000a;white-space:nowrap;z-index:3}
-.resp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.resp div{display:flex;flex-direction:column;align-items:center;gap:1px}.resp svg{width:22px;height:22px}.resp b{font-size:1.05rem}.resp span{font-size:.66rem;color:var(--muted)}
-.upr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff10}.upr:last-child{border-bottom:0}.upr b{font-size:.84rem;display:block}.upr span{font-size:.72rem;color:var(--muted);line-height:1.5}.upr svg{width:14px;height:14px;vertical-align:-2px}.upr .btn{flex:none}
+.resp{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 2px;text-align:center;padding:8px 6px}.resp div{display:flex;flex-direction:column;align-items:center;gap:1px}.resp svg{width:18px;height:18px}.resp b{font-size:.86rem}.resp span{font-size:.58rem;color:var(--muted);line-height:1.1}
+details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:none;font-weight:800;font-size:.78rem;color:var(--muted)}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary::before{content:"ℹ️ ";}details.fold>summary::after{content:" ▸"}details.fold[open]>summary::after{content:" ▾"}details.fold[open]>summary{margin-bottom:6px}details.fold>div{font-size:.78rem;line-height:1.5}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ut{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:7px 9px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff1c;color:var(--ink);font-size:.66rem;line-height:1.3;min-width:0}.ut b{font-size:.76rem;line-height:1.2}.ut .muted{font-size:.64rem}.ut.ok{border-color:var(--gold);background:linear-gradient(180deg,#3A2C18,#241A10)}.ut[disabled]{opacity:.55}.ut svg{width:12px;height:12px;vertical-align:-2px}.ugrid .ptitle{grid-column:1/-1;margin:2px 0 0}
+.upr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ffffff10}.upr:last-child{border-bottom:0}.upr b{font-size:.84rem;display:block}.upr span{font-size:.72rem;color:var(--muted);line-height:1.5}.upr svg{width:14px;height:14px;vertical-align:-2px}.upr .btn{flex:none}
 .hk{position:relative;height:56px;border-radius:14px;background:#05070F;border:1px solid #ffffff22;overflow:hidden;margin:6px 0}.hkz{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#4ADE8099,#16A34A99);border-left:2px solid #86EFAC;border-right:2px solid #86EFAC}.hkc{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 10px #fff}.hkd{text-align:center;font-size:1.3rem;letter-spacing:4px;min-height:1.6rem}
 .ldc{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}.ldc .btn{padding:18px 0;touch-action:none;user-select:none;-webkit-user-select:none}
 #bossbar{display:none;margin:0 auto;width:min(420px,86%)}
@@ -87,7 +90,7 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 #banner.on{opacity:1;transform:scale(1)}#banner small{display:block;font-size:.95rem;color:#fff;font-family:system-ui;font-weight:700;margin-top:4px}
 #ov{position:fixed;inset:0;z-index:50;display:none;background:#08060Cd9;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);align-items:stretch;justify-content:center}
 #ov.on{display:flex}
-#sheet{width:100%;max-width:520px;display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto}
+#sheet{width:100%;max-width:520px;display:flex;flex-direction:column;gap:7px;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto}
 .shead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .shead h2{text-align:left;font-size:1.2rem}
 .offers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -169,8 +172,8 @@ var go=function(){if(document.fullscreenElement||document.webkitFullscreenElemen
   <canvas id="cv"></canvas>
   <div id="hud">
     <div class="top"><div class="hbar"><i id="h-hp"></i><span id="h-hpt"></span></div><div class="hgold" id="h-gold">💠 0</div><button id="pause" aria-label="Pause">⏸</button></div>
-    <div class="hsup" id="h-sup"><div><b>⛽</b><em><i id="hs-fuel"></i></em></div><div><b>🔹</b><em><i id="hs-ammo"></i></em></div></div><div class="xbar"><i id="h-xp"></i></div>
-    <div class="hrow"><div class="hleft"><div class="hres" id="h-res"></div><button class="hrew" id="h-rew"></button></div><div class="wv"><b id="h-time">Level 1</b><span id="h-wave"></span></div><canvas id="mm" aria-label="Minikarte"></canvas></div>
+    <div class="hsup" id="h-sup"><div><b><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="#FDBA74" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M10 12v5M14 12v5M10 14.5h4"/></svg></b><em><i id="hs-fuel"></i></em></div><div><b><svg class="gi" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l3-9h10l3 9z"/><path d="M9 12h6"/></svg></b><em><i id="hs-ammo"></i></em></div></div><div class="xbar"><i id="h-xp"></i></div>
+    <div class="hrow"><div class="hleft"><div class="hres" id="h-res"></div><button class="hrew" id="h-rew"></button></div><div class="mmw"><canvas id="mm" aria-label="Minikarte"></canvas><div id="h-time">Level 1</div></div></div>
     <div id="bossbar"><div class="hbar"><i id="h-boss"></i><span id="h-bosst"></span></div></div>
   </div>
   <div id="banner"></div>
@@ -315,7 +318,7 @@ const TRAITS={
   vigor:{n:"Lebensfroh",e:"🌻",g:1,w:8,st:{regen:2,hp:2}},sharp:{n:"Scharfsinnig",e:"🧠",g:1,w:7,st:{crit:3,range:20}},archer:{n:"Geübter Schütze",e:"🎯",g:1,w:7,st:{ranged:2}},
   brawler:{n:"Raufbold",e:"👊",g:1,w:7,st:{melee:3}},mystic:{n:"Energiebegabt",e:"🔮",g:1,w:7,st:{magic:2}},tireless:{n:"Unermüdlich",e:"⏱️",g:1,w:8,st:{aspd:8}},
   thirst:{n:"Blutdurst",e:"🩸",g:1,w:5,st:{ls:4}},nose:{n:"Sammlernase",e:"👃",g:1,w:6,st:{},fx:"magnet",d:"Zieht Credits aus doppelter Entfernung an"},
-  seeker:{n:"Schatzsucher",e:"🗝️",g:1,w:5,st:{luck:3},fx:"chestup",d:"Lootboxen enthalten bessere Gegenstände"},regular:{n:"Stammkunde",e:"🤝",g:1,w:6,st:{},fx:"freeroll",d:"Erstes Neu-Würfeln im Laden gratis"},
+  seeker:{n:"Schatzsucher",e:"🗝️",g:1,w:5,st:{luck:3},fx:"chestup",d:"Lootboxen enthalten bessere Gegenstände"},regular:{n:"Stammkunde",e:"🤝",g:1,w:6,st:{},fx:"freeroll",d:"Ein Angebot mehr in jedem Laden"},
   learner:{n:"Wissbegierig",e:"📚",g:1,w:6,st:{},fx:"xp",d:"25 % mehr Erfahrung"},
   hothead:{n:"Hitzkopf",e:"😤",g:2,w:6,st:{dmg:12,armor:-2}},daredevil:{n:"Draufgänger",e:"🤺",g:2,w:6,st:{crit:8,hp:-3}},giant:{n:"Riese",e:"🗿",g:2,w:6,st:{hp:10,speed:-6}},
   tiny:{n:"Winzling",e:"🐭",g:2,w:6,st:{dodge:10,hp:-4}},miser:{n:"Geizhals",e:"💠",g:2,w:5,st:{harvest:12,luck:-5}},wild:{n:"Wildfang",e:"🌪️",g:2,w:6,st:{speed:10,armor:-2}},
@@ -402,14 +405,18 @@ const EN={
   rock:{n:"Erzasteroid",e:"🪨",hp:12,spd:0,dmg:0,r:28,ai:"rock",gold:0},
   crys:{n:"Kristallader",e:"💎",hp:18,spd:0,dmg:0,r:26,ai:"rock",gold:0},
   msil:{n:"Siliziumbrocken",e:"🪨",hp:22,spd:0,dmg:0,r:27,ai:"rock",gold:0},mpb:{n:"Bleimeteor",e:"🪨",hp:14,spd:0,dmg:0,r:25,ai:"rock",gold:0},
-  mice:{n:"Eismeteor",e:"🧊",hp:12,spd:0,dmg:0,r:26,ai:"rock",gold:0},mhe:{n:"Gasmeteor",e:"🪨",hp:12,spd:0,dmg:0,r:25,ai:"rock",gold:0},
+  mice:{n:"Eismeteor",e:"🧊",hp:12,spd:0,dmg:0,r:26,ai:"rock",gold:0},mhe:{n:"Gasmeteor",e:"🪨",hp:12,spd:0,dmg:0,r:25,ai:"rock",gold:0},mpla:{n:"Plasmameteor",e:"🪨",hp:16,spd:0,dmg:0,r:26,ai:"rock",gold:0},mcr:{n:"Credit-Meteor",e:"🪨",hp:30,spd:0,dmg:0,r:24,ai:"rock",gold:0},mleg:{n:"Legendärer Meteor",e:"🌟",hp:70,spd:0,dmg:0,r:30,ai:"rock",gold:0},
   mag:{n:"Silberader",e:"🪨",hp:28,spd:0,dmg:0,r:28,ai:"rock",gold:0},mau:{n:"Goldader",e:"🪨",hp:34,spd:0,dmg:0,r:29,ai:"rock",gold:0},mpd:{n:"Palladiumader",e:"🪨",hp:42,spd:0,dmg:0,r:30,ai:"rock",gold:0},
 };
 const BOSSES=[
-  {k:"mother",n:"Alien-Mutterschiff",e:"🛸",hp:520,spd:72,dmg:5,r:54,moves:["charge","summon","ring"],min:"rat"},
-  {k:"queen",n:"Piraten-Flaggschiff",e:"🏴‍☠️",hp:470,spd:80,dmg:4,r:50,moves:["ring","summon","charge"],min:"wolf"},
-  {k:"colossus",n:"Kristallkoloss",e:"💎",hp:560,spd:62,dmg:5,r:54,moves:["ring","summon","spit"],min:"mini"},
-  {k:"kraken",n:"Weltraumkrake",e:"🐙",hp:620,spd:65,dmg:6,r:54,moves:["fire","charge","ring"],min:"rat"},
+  {k:"mother",n:"Alien-Mutterschiff",e:"🛸",hp:520,spd:72,dmg:5,r:54,moves:["charge","summon","ring","spiral"],min:"rat"},
+  {k:"queen",n:"Piraten-Flaggschiff",e:"🏴‍☠️",hp:470,spd:80,dmg:4,r:50,moves:["ring","summon","charge","laser"],min:"wolf"},
+  {k:"colossus",n:"Kristallkoloss",e:"💎",hp:560,spd:62,dmg:5,r:54,moves:["ring","summon","spit","mines"],min:"mini"},
+  {k:"kraken",n:"Weltraumkrake",e:"🐙",hp:620,spd:65,dmg:6,r:54,moves:["fire","charge","ring","nova"],min:"rat"},
+  {k:"warden",dk:"colossus",aura:"rgba(250,204,21,.22)",n:"Stahlwächter",e:"🛡️",hp:640,spd:55,dmg:5,r:56,moves:["mines","laser","nova"],min:"mini"},
+  {k:"hydra",dk:"kraken",aura:"rgba(244,114,182,.22)",n:"Plasmahydra",e:"🐉",hp:560,spd:78,dmg:5,r:52,moves:["spiral","spit","blink"],min:"bat"},
+  {k:"admiral",dk:"queen",aura:"rgba(96,165,250,.22)",n:"Kopfgeld-Admiral",e:"🎯",hp:500,spd:90,dmg:5,r:48,moves:["laser","blink","fire","mines"],min:"wolf"},
+  {k:"brood",dk:"mother",aura:"rgba(163,230,53,.22)",n:"Schwarmmutter",e:"🪲",hp:600,spd:68,dmg:4,r:56,moves:["spiral","summon","nova"],min:"bat"},
 ];
 const LV={hp:[3,6,9,12],regen:[2,3,4,5],ls:[1,2,3,4],dmg:[5,8,12,16],melee:[2,3,4,5],ranged:[1,2,3,4],magic:[1,2,3,4],aspd:[5,10,15,20],crit:[3,5,7,9],
   range:[15,30,45,60],armor:[1,2,3,4],dodge:[3,6,9,12],speed:[3,6,9,12],luck:[5,10,15,20],harvest:[5,8,10,12]};
@@ -516,11 +523,11 @@ function help(){
     <div>🌌 <b style="color:var(--ink)">Endloses All:</b> Es gibt keine Wellen mehr. Du startest an der Heimatstation und fliegst, wohin du willst – je weiter weg, desto höher das <b>Level</b>: stärkere Gegner, neue Gegnerarten, bessere Beute. Das Universum hört nie auf.</div>
     <div>🗺️ <b style="color:var(--ink)">Minikarte:</b> Oben rechts siehst du Stationen (Quadrate), Planeten (Kreise), Gegner und Fundstücke – aber nur, was du selbst entdeckt hast. <b>Kartenfragmente</b> (von Gegnern, Elite-Schiffen, Bossen, Lagern oder treibend im All) markieren ein unbekanntes Signal als <b>?</b>. Antippen öffnet die große Sternenkarte.</div>
     <div>⛏️ <b style="color:var(--ink)">Rohstoffe:</b> Erz, Kristall, Plasma und Alien-Tech bekommst du von Asteroiden, Kristalladern, Gegnern, Planeten und geplünderten Lagern. Damit baust du dein Schiff in der Werft aus und rüstest Waffen auf.</div>
-    <div>🛰️ <b style="color:var(--ink)">Stationen:</b> Rote Stationen sind gesperrt: Zerstöre die Gefangenentransporter, sammle die Rettungskapseln und befreie so die Aliens. Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum <b>Handelsposten</b> (Laden, Werft, Rohstoffbörse) und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.</div>
+    <div>🛰️ <b style="color:var(--ink)">Stationen:</b> Rote Stationen sind gesperrt: Zerstöre die Gefangenentransporter, sammle die Rettungskapseln und befreie so die Aliens. Danach kannst du die Station mit befreiten Aliens besiedeln – sie wird zum <b>Handelsposten</b> (Laden, Werft) und <b>Speicherpunkt</b>, und ihr Abwehrsystem schützt dich.</div>
     <div>🏴‍☠️ <b style="color:var(--ink)">Piratenlager:</b> Manche Stationen kann man nur plündern – entweder alle Verteidiger zerstören oder das System in einem Minispiel hacken.</div>
     <div>🪐 <b style="color:var(--ink)">Planeten:</b> Flieg hin und lande – in einem kleinen Landeanflug. Auf der Oberfläche baust du Rohstoffe ab. Auf vielen Planeten leben Aliens: In Siedlungen und bei einem grünen Notsignal entscheidest du selbst, wie viele du an Bord nimmst. Die Plätze an Bord sind begrenzt – das Passagierdeck in der Werft schafft mehr.</div>
     <div>📦 <b style="color:var(--ink)">Belohnungen:</b> Stufenaufstiege und Lootboxen öffnest du jederzeit über den violetten Knopf oben links. Im All treiben Lootboxen.</div>
-    <div>🔧 <b style="color:var(--ink)">Reparatur:</b> Reparatur-Kits gibt es nicht. Repariert wird nur angedockt an einer Station in der Schutzzone – mit Erz und Kristall.</div>
+    <div>🔧 <b style="color:var(--ink)">Hülle:</b> Beim Andocken an einer Station wird dein Schiff automatisch und kostenlos instand gesetzt.</div>
     <div>💥 <b style="color:var(--ink)">Abschuss:</b> Wirst du zerstört, bringt dich die Rettungskapsel zur letzten Station zurück – du verlierst aber 30 % deiner Rohstoffe und Credits.</div>
     <div>👆 <b style="color:var(--ink)">Fliegen:</b> Finger irgendwo aufsetzen und ziehen – dein Schiff fliegt in diese Richtung. Am PC: WASD oder Pfeiltasten.</div>
     <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 6) feuern von selbst – aber nur auf Ziele im Zielkegel ihrer Halterung. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
@@ -539,14 +546,14 @@ function nameEdit(back){const cur=(R&&R.name)||(F&&F.name)||"";openOv(`<h2>✏�
     <button class="btn" id="nm-ok">Speichern</button><button class="btn alt" id="nm-x">Abbrechen</button>`);const i=$("#nm-in");setTimeout(()=>{i.focus();i.select()},50);
   const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,16);if(!v)return toast("Bitte einen Namen eingeben");META.ownName=v;if(F)F.name=v;if(META.fate)META.fate.name=v;saveMeta();if(R){R.name=v;if(NET.on)netRoster();saveRun()}toast(`Willkommen an Bord, ${esc(v)}!`);closeOv();back&&back()};
   $("#nm-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};$("#nm-x").onclick=()=>{closeOv();back&&back()}}
-function saveFate(){META.fate={name:F.name,o:F.O.k,tr:F.tr,sign:F.sign,stars:F.stars};saveMeta()}
+function saveFate(){META.fate={name:F.name,o:F.O.k,tr:F.tr,sign:F.sign,stars:F.stars,gifts:F.gifts,gift:F.gift};saveMeta()}
 function rollGifts(){F.gifts=Object.keys(GIFTS).sort(()=>Math.random()-.5).slice(0,3);F.gift=null}
 function startFate(){
   if(!META.ship||typeof META.ship.h!=="number"){META.ship=randLook();saveMeta()}
   const f=META.fate,O=f&&ORIGINS.find(o=>o.k===f.o),fresh=!O;
   F={cls:"pilot",sw:swOk(META.sw)?META.sw:"knife",fresh,name:META.ownName||pick(FIRST)};
   if(fresh){rollFateData();saveFate()}
-  else{F.name=f.name;F.O=O;F.tr=(f.tr||[]).filter(k=>TRAITS[k]);F.sign=SIGNS[f.sign]?f.sign:Object.keys(SIGNS)[0];F.stars=f.stars||0;F.look=META.ship;rollGifts()}
+  else{F.name=f.name;F.O=O;F.tr=(f.tr||[]).filter(k=>TRAITS[k]);F.sign=SIGNS[f.sign]?f.sign:Object.keys(SIGNS)[0];F.stars=f.stars||0;F.look=META.ship;if(Array.isArray(f.gifts)&&f.gifts.length===3&&f.gifts.every(k=>GIFTS[k])){F.gifts=f.gifts;F.gift=GIFTS[f.gift]&&f.gifts.includes(f.gift)?f.gift:null}else{rollGifts();saveFate()}}
   show("s-fate");rFate(fresh);sfx(fresh?"legend":"tick")}
 function wpick(list,wf){const t=list.reduce((s,x)=>s+wf(x),0);let r=Math.random()*t;for(const x of list){if((r-=wf(x))<0)return x}return list[0]}
 function rollTraits(){const n=Math.random()<.4?3:2,tr=[];
@@ -598,7 +605,7 @@ function rFate(anim){
   drawPortrait();
   if(anim)setTimeout(()=>{const o=$("#f-o");if(o)o.classList.remove("roll")},500);
   document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw,f=START_W.find(x=>x[0]===k)[1];if(META.fame<f)return toast(`🔒 Braucht ${f} Ruhm`);F.sw=k;rFate(false);sfx("tick")});
-  document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{F.gift=b.dataset.gift;rFate(false);sfx("buy")});
+  document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{F.gift=b.dataset.gift;if(META.fate)saveFate();rFate(false);sfx("buy")});
   $("#f-re").onclick=()=>{const c=rrCost(),b=META.bank||0;if(b<c)return toast(`🔒 Dir fehlen noch ${fmt(c-b)} ${CRI} auf dem Konto`);
     ask(`Schicksal für ${fmt(c)} ${CRI} neu würfeln?`,()=>{META.bank=b-c;META.rr=(META.rr||0)+1;rollFateData();F.name=META.ownName||pick(FIRST);F.fresh=false;saveFate();rFate(true);sfx("legend")},null,"🎲 Neu würfeln")};
   $("#f-ship").onclick=()=>hangar();$("#f-por").onclick=()=>hangar();$("#f-nm").onclick=()=>nameEdit(()=>rFate(false));
@@ -625,9 +632,9 @@ function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0
   const ad=[["Gepanzerter",(st.hp-25)*.4+st.armor*2,12],["Flinker",st.speed+st.dodge*1.5,18],["Glücklicher",st.luck+st.harvest,25],["Präziser",st.crit,12],["Zäher",st.ls*3+st.regen*2,12],["Wuchtiger",st.dmg,18]].map(a=>[a[0],a[1]/a[2]]).sort((a,b)=>b[1]-a[1]);
   return (ad[0][1]>=1?ad[0][0]+" ":"")+base}
 function newRun(){
-  const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;saveMeta();
+  const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;if(META.fate&&F.O){const g0=F.gift;rollGifts();saveFate();F.gift=g0}saveMeta();
   R={alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
-    stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0},sup:null,ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
+    stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0,h2:8,pb:8},sup:null,ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
   R.weapons.push({k:F.sw||"knife",t:0});
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
   if(F.sign==="comet"){const it=rollItem(4);if(it)addItem(it.id)}
@@ -712,12 +719,13 @@ function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?
   if(k==="sling"){g.strokeStyle="#CCFBF1";g.lineWidth=1.5;g.beginPath();g.arc(p.x,p.y,r*.75,0,7);g.stroke()}
 }
 function drawEnemy(g,e,t){
-  const r=e.r,k=e.boss?e.b.k:e.k,fa=Math.atan2(Hr.y-e.y,Hr.x-e.x);
+  const r=e.r,k=e.boss?(e.b.dk||e.b.k):e.k,fa=Math.atan2(Hr.y-e.y,Hr.x-e.x);
   g.save();g.translate(e.x,e.y);g.lineJoin="round";g.lineCap="round";g.lineWidth=2;g.strokeStyle="#07060C";
   const P=()=>{g.fill();g.stroke()},lin=(y0,y1,c0,c1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,c0);gr.addColorStop(1,c1);return gr};
   const glowC=(x,y,rad,c)=>{const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()};
   const flame=(x,y,w,len,c)=>{const gr=g.createLinearGradient(x,0,x-len,0);gr.addColorStop(0,"#fff");gr.addColorStop(.3,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.moveTo(x,y-w);g.quadraticCurveTo(x-len*1.3,y,x,y+w);g.closePath();g.fill()};
   const rock=(c0,c1)=>{g.rotate(t*(e.spin||.5));g.fillStyle=lin(-r,r,c0,c1);poly(g,e.v||[[r,0],[0,r],[-r,0],[0,-r]]);P()};
+  if(e.boss&&e.b.aura)glowC(0,0,r*1.8,e.b.aura);
   switch(k){
     case "rat":case "mother":{const big=k==="mother";
       if(big){g.save();g.globalAlpha=.18+.08*Math.sin(t*4);g.fillStyle="#4ADE80";poly(g,[[-r*.3,r*.2],[r*.3,r*.2],[r*.9,r*2.2],[-r*.9,r*2.2]]);g.fill();g.restore()}
@@ -729,7 +737,7 @@ function drawEnemy(g,e,t){
       break}
     case "bat":case "wolf":case "queen":case "jail":{g.restore();if(k==="jail"){g.save();g.strokeStyle=`rgba(134,239,172,${.4+.3*Math.sin(t*5)})`;g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();g.arc(e.x,e.y,e.r+8,0,7);g.stroke();g.setLineDash([]);g.restore()}drawHero(g,e.x,e.y,{look:e.look,col:e.col,ang:k==="queen"?fa:Math.atan2(e.my||Math.sin(fa),e.mx||Math.cos(fa)),t,move:1,s:e.r/(k==="queen"?24:k==="jail"?19:21)});return}
     case "rock":rock("#8B6B4E","#2E2118");g.fillStyle="#F59E0B";for(const q of [[.3,-.2,.13],[-.35,.25,.1],[-.1,-.45,.08],[.1,.35,.09]]){g.beginPath();g.arc(r*q[0],r*q[1],r*q[2],0,7);g.fill()}break;
-    case "msil":case "mpb":case "mice":case "mhe":case "mag":case "mau":case "mpd":{const M=MET[k];rock(M[0],M[1]);g.fillStyle=M[2];for(const q of [[.3,-.2,.14],[-.35,.25,.11],[-.1,-.45,.09],[.12,.35,.1],[-.42,-.12,.07]]){g.beginPath();g.arc(r*q[0],r*q[1],r*q[2],0,7);g.fill()}if(k==="mice"||k==="mpd"||k==="mag"||k==="mau"){g.fillStyle="#ffffffaa";g.beginPath();g.arc(-r*.2,-r*.25,r*.07,0,7);g.fill()}break}
+    case "msil":case "mpb":case "mice":case "mleg":case "mhe":case "mpla":case "mcr":case "mag":case "mau":case "mpd":{const M=MET[k];if(k==="mleg"){g.save();g.rotate(-t*(e.spin||.5));glowC(0,0,r*2,`rgba(253,186,116,${.35+.15*Math.sin(t*4)})`);g.restore()}rock(M[0],M[1]);g.fillStyle=M[2];for(const q of [[.3,-.2,.14],[-.35,.25,.11],[-.1,-.45,.09],[.12,.35,.1],[-.42,-.12,.07]]){g.beginPath();g.arc(r*q[0],r*q[1],r*q[2],0,7);g.fill()}if(k==="mice"||k==="mcr"||k==="mpd"||k==="mag"||k==="mau"){g.fillStyle="#ffffffaa";g.beginPath();g.arc(-r*.2,-r*.25,r*.07,0,7);g.fill()}break}
     case "crys":rock("#475569","#1E293B");for(const q of [[-.3,-.1,0],[.15,-.3,.5],[.25,.2,-.4],[-.1,.3,2.6]]){g.save();g.translate(r*q[0],r*q[1]);g.rotate(q[2]);g.fillStyle=lin(-r*.4,r*.1,"#E0F2FE","#22D3EE");poly(g,[[0,-r*.45],[r*.14,0],[0,r*.12],[-r*.14,0]]);P();g.restore()}break;
     case "alien":{const c0="#A3E635",c1="#3F6212";for(let i=0;i<5;i++){const bx=(i-2)*r*.3;g.strokeStyle=c1;g.lineWidth=r*.18;g.beginPath();g.moveTo(bx,r*.2);for(let j=1;j<=4;j++)g.lineTo(bx+Math.sin(t*5+i+j)*r*.15*j/2,r*.2+j*r*.22);g.stroke()}
       g.lineWidth=2;g.strokeStyle=c1;for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*r*.3,-r*.55);g.lineTo(sx*r*.5,-r*1.02);g.stroke();g.fillStyle="#F0ABFC";g.beginPath();g.arc(sx*r*.5,-r*1.02,r*.11,0,7);g.fill()}
@@ -809,7 +817,7 @@ function eStats(d,elite,L){const w=L||1,hm=1+(w-1)*.55+(w-1)*(w-1)*.05,dm=1+(w-1
 function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,qy),s=eStats(d,elite,L);
   const e={k,d,x,y,v:null,spin:rnd(-1,1),r:d.r*(elite?1.35:1),hp:s.hp,max:s.hp,dmg:s.dmg,spd:s.spd,elite,flash:0,cd:rnd(.6,2),st:0,wt:0,t:0,slow:0,kx:0,ky:0,ph:Math.random()*6,fl:false};e.L=L;if(ex)for(const q in ex)if(ex[q]!==undefined)e[q]=ex[q];e.v=rockV(e.r);if(d.ship){e.look=randLook();e.col=pick(SHIPPAL[d.ship])}e.id=++NET.eid;E.push(e);return e}
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
-function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*(.45+L*.18+L*L*.01);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(.6+L*.14)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if(b.k==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
+function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*(.45+L*.18+L*L*.01);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(.6+L*.14)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
 const clrNeed=(sx,sy)=>16+secLv(sx,sy)*3;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
@@ -824,13 +832,26 @@ function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat
     return}}
 function shootAt(e,tx,ty,spdM,off,pr){const p=pr||e.d.proj||{c:"#F472B6",spd:220};const a=Math.atan2(ty-e.y,tx-e.x)+(off||0),s=p.spd*(spdM||1);
   const q={x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:e.dmg,c:p.c||"#F472B6",home:p.home?1.6:0,life:5,r:9,src:e.d.n};Q.push(q);if(NET.host&&NET.conns.length)NET.qs.push([nr(q.x),nr(q.y),nr(q.vx),nr(q.vy),q.dmg,q.c,q.home,q.src])}
+function qPush(q){Q.push(q);if(NET.host&&NET.conns.length)NET.qs.push([nr(q.x),nr(q.y),nr(q.vx),nr(q.vy),q.dmg,q.c,q.home,q.src])}
 function bossAI(e,dt,ux,uy){
-  const b=e.b,next=()=>{e.mv=null;e.mt=rnd(1.8,2.8)*(e.hp<e.max*.4?.75:1)};
+  const b=e.b,rage=e.hp<e.max*.5,next=()=>{e.mv=null;e.mt=rnd(1.6,2.6)*(rage?.65:1)};
+  if(e.burst){const B=e.burst;B.t-=dt;if(B.t<=0){B.i++;
+      if(B.m==="spiral"){B.t=.06;const arms=rage?3:2;for(let j=0;j<arms;j++){const a=B.a+B.i*.32+j*6.283/arms;shootAt(e,e.x+Math.cos(a),e.y+Math.sin(a),1,0,{c:"#F472B6",spd:190})}}
+      else if(B.m==="laser"){B.t=.045;const a=B.a;qPush({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*520,vy:Math.sin(a)*520,dmg:e.dmg,c:"#F87171",home:0,life:3,r:8,src:e.d.n})}
+      else if(B.m==="nova"){B.t=.38;const n=14+Math.min(8,Math.floor((e.L||1)/2)),off=B.i%2?.5:0;for(let i=0;i<n;i++){const a=(i+off)/n*6.283;shootAt(e,e.x+Math.cos(a),e.y+Math.sin(a),1,0,{c:"#FACC15",spd:150+B.i*30})}sfx("boom")}
+      if(B.i>=B.n){e.burst=null;next()}}
+    return B.m==="spiral"?[ux*.25,uy*.25]:[0,0]}
   if(e.dash>0){e.dash-=dt;if(e.dash<=0)next();return [e.tx*5.2,e.ty*5.2]}
-  if(!e.mv){e.mt-=dt;if(e.mt<=0){e.mv=pick(b.moves);e.wt=e.mv==="charge"?.85:.65}return [ux*.7,uy*.7]}
-  e.wt-=dt;if(e.mv==="charge"){e.tx=ux;e.ty=uy}
+  if(!e.mv){e.mt-=dt;if(e.mt<=0){let m=pick(b.moves);if(m===e.lastMv)m=pick(b.moves);e.mv=e.lastMv=m;e.wt=m==="charge"?.85:m==="laser"?1.05:.65;e.la=Math.atan2(eTY-e.y,eTX-e.x)}return [ux*.7,uy*.7]}
+  e.wt-=dt;if(e.mv==="charge"){e.tx=ux;e.ty=uy}if(e.mv==="laser"&&e.wt>.35)e.la=Math.atan2(eTY-e.y,eTX-e.x);
   if(e.wt<=0){const m=e.mv;
     if(m==="charge"){e.dash=.55;return [0,0]}
+    if(m==="spiral"){e.burst={m,n:rage?34:26,i:0,t:0,a:rnd(0,6.283)};return [0,0]}
+    if(m==="laser"){e.burst={m,n:rage?16:11,i:0,t:0,a:e.la};sfx("boom");return [0,0]}
+    if(m==="nova"){e.burst={m,n:rage?3:2,i:0,t:0};return [0,0]}
+    if(m==="blink"){for(let i=0;i<20;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-200,200),vy:rnd(-200,200),c:"#C084FC",t:0,life:.5,r:rnd(3,6)});const a=rnd(0,6.283),d=rnd(240,320);e.x=eTX+Math.cos(a)*d;e.y=eTY+Math.sin(a)*d;for(let i=0;i<20;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-200,200),vy:rnd(-200,200),c:"#C084FC",t:0,life:.5,r:rnd(3,6)});for(let i=-2;i<=2;i++)shootAt(e,eTX,eTY,1.15,i*.18,{c:"#C084FC",spd:240});sfx("boom")}
+    else if(m==="mines"){const n=rage?8:6;for(let i=0;i<n;i++){const a=i/n*6.283+rnd(-.3,.3),d=rnd(110,230);qPush({x:eTX+Math.cos(a)*d,y:eTY+Math.sin(a)*d,vx:0,vy:0,dmg:Math.round(e.dmg*1.3),c:"#FACC15",home:0,life:6,r:12,src:e.d.n})}sfx("tick")}
+    else 
     if(m==="ring"){const n=12+Math.min(10,Math.floor((e.L||1)/2));for(let i=0;i<n;i++)shootAt(e,e.x+Math.cos(i/n*6.283),e.y+Math.sin(i/n*6.283),1,0,{c:"#F472B6",spd:200});sfx("boom")}
     else if(m==="fire"){for(let i=-3;i<=3;i++)shootAt(e,eTX,eTY,1.3,i*.13,{c:"#FB923C",spd:260});sfx("boom")}
     else if(m==="spit"){for(let i=-1;i<=1;i++)shootAt(e,eTX,eTY,1,i*.4,{c:"#4ADE80",spd:170,home:1})}
@@ -865,19 +886,18 @@ function killEnemy(e){
   const col=e.boss?"#D946EF":e.elite?"#FFD86B":pick(["#FDBA74","#FDE68A","#ffffffcc"]);FX.push({ring:1,x:e.x,y:e.y,rr:e.r*1.8,c:"#FDBA74",t:0,life:.3});for(let i=0;i<(e.boss?50:7);i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-180,180),vy:rnd(-180,180),c:col,t:0,life:.45,r:rnd(2,5)});
   let v=e.d.gold===undefined?1:e.d.gold;if(e.elite)v*=6;if(hasFx("greed"))v*=1.5;v=Math.floor(v)+(Math.random()<v%1?1:0);
   const n=Math.min(v,8);for(let i=0;i<n;i++){const vv=Math.floor(v/n)+(i<v%n?1:0);if(vv>0)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:vv,t:0})}
-  {const rk=RDROP[e.k],L=e.L||1;if(e.d.ai==="rock"){const sp=RSUP[e.k];if(sp)C.push({x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),v:sp[1]+Math.floor(L*2),sup:sp[0],t:0});else{const rk=ROCKR[e.k]||"ore",n=rk==="ore"||rk==="cry"?ri(2,4)+Math.floor(L/2):rk==="sil"?ri(2,3)+Math.floor(L/3):ri(1,2)+Math.floor(L/4);C.push({x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),v:n,res:rk,t:0})}if(e.k==="crys"&&Math.random()<.15)C.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:1,res:"pla",t:0})}
+  {const rk=RDROP[e.k],L=e.L||1;if(e.d.ai==="rock"){const sp=RSUP[e.k];if(e.k==="mleg"){R.chests=(R.chests||0)+1;R.lchests=(R.lchests||0)+1;addTxt(e.x,e.y-34,"🌟 Legendäre Lootbox!","#FDE68A",19);sfx("legend");shake=Math.max(shake,.3);for(let i=0;i<40;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),c:pick(["#FDE68A","#FB923C","#fff"]),t:0,life:.8,r:rnd(2,6)})}else if(e.k==="mcr"){for(let i=0;i<6;i++)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:Math.round(rnd(4,8)*(1+L*.4)),t:0});addTxt(e.x,e.y-30,"Credit-Meteor!","#7DD3FC",16)}else if(sp)C.push({x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),v:sp[1]+Math.floor(L*2),sup:sp[0],t:0});else{const rk=ROCKR[e.k]||"ore",n=rk==="ore"||rk==="cry"||rk==="h2"||rk==="pb"?ri(2,4)+Math.floor(L/2):rk==="sil"?ri(2,3)+Math.floor(L/3):ri(1,2)+Math.floor(L/4);C.push({x:e.x,y:e.y,vx:rnd(-40,40),vy:rnd(-40,40),v:n,res:rk,t:0})}}
     else if(rk&&Math.random()<.4)C.push({x:e.x,y:e.y,vx:rnd(-80,80),vy:rnd(-80,80),v:1+Math.floor(L/4),res:rk,t:0});
     if(e.boss||e.elite&&Math.random()<.3)C.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:e.boss?1+Math.floor(L/4):1,res:"tec",t:0});
-    if(e.d.ai!=="rock"&&Math.random()<(e.boss?1:e.elite?.6:.03))C.push({x:e.x,y:e.y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,frag:1,field:1,t:0});
     if(e.k==="jail"&&e.mis)C.push({x:e.x,y:e.y,vx:0,vy:0,v:0,pod:e.mis,u:e.id,field:1,t:0})}
   if(e.elite&&Math.random()<.08){R.chests++;addTxt(e.x,e.y-30,"📦 Lootbox!","#FFD86B",18);sfx("legend")}
   if(e.d.split&&!NET.cli)for(let i=0;i<3;i++)spawnEnemy(e.d.split,e.x+rnd(-15,15),e.y+rnd(-15,15));
   if(e.boss){boss=null;$("#bossbar").style.display="none";shake=.6;vib([80,40,160]);const bx=!e.mini&&Math.random()<.4;if(bx)R.chests++;addFame(e.mini?3:5);banner(`${e.d.e} ${e.d.n} besiegt!<small>${bx?"+1 Lootbox":"Gut gemacht!"}</small>`,1600);sfx("win")}
   if(e.guard&&!NET.cli){const gs=PS(e.guard),gp=findPOI(e.guard);gs.gd=1;if(gp&&pState(gp)==="locked"){gs.st="open";addFame(3);setTimeout(()=>{if(state==="play")banner(`${esc(gp.n)} befreit!<small>Docke an und besiedle sie</small>`,2400)},1700)}}
 }
-const MET={msil:["#6D5A8F","#241B33","#C4B5FD"],mpb:["#4B5563","#111827","#94A3B8"],mice:["#DBEAFE","#3B82F6","#FFFFFF"],mhe:["#4D7C0F","#1A2E05","#D9F99D"],mag:["#9CA3AF","#3F3F46","#F8FAFC"],mau:["#92400E","#2A1606","#FDE047"],mpd:["#475569","#0F172A","#5EEAD4"]};
-const ROCKR={rock:"ore",crys:"cry",msil:"sil",mag:"agg",mau:"au",mpd:"pd"},RSUP={mpb:["ammo",30],mice:["fuel",20],mhe:["fuel",28]};
-function rockKind(L){const w={rock:5,crys:3,mpb:3,mice:3,mhe:3,msil:L>=2?3:0,mag:L>=3?2:0,mau:L>=4?1.5:0,mpd:L>=6?1:0};let t=0;for(const k in w)t+=w[k];let x=Math.random()*t;for(const k in w){if((x-=w[k])<=0)return k}return "rock"}
+const MET={msil:["#6D5A8F","#241B33","#C4B5FD"],mpb:["#4B5563","#111827","#94A3B8"],mice:["#DBEAFE","#3B82F6","#FFFFFF"],mhe:["#4D7C0F","#1A2E05","#D9F99D"],mpla:["#831843","#2A0717","#F472B6"],mcr:["#1E3A8A","#0B1023","#7DD3FC"],mleg:["#B45309","#3B1A02","#FDE68A"],mag:["#9CA3AF","#3F3F46","#F8FAFC"],mau:["#92400E","#2A1606","#FDE047"],mpd:["#475569","#0F172A","#5EEAD4"]};
+const ROCKR={rock:"ore",crys:"cry",mpla:"pla",mice:"h2",mhe:"h2",mpb:"pb",msil:"sil",mag:"agg",mau:"au",mpd:"pd"},RSUP={};
+function rockKind(L){const w={rock:5,crys:3,mpb:3,mice:3,mhe:3,mpla:2,mcr:.25,mleg:L>=2?.12:0,msil:L>=2?3:0,mag:L>=3?2:0,mau:L>=4?1.5:0,mpd:L>=6?1:0};let t=0;for(const k in w)t+=w[k];let x=Math.random()*t;for(const k in w){if((x-=w[k])<=0)return k}return "rock"}
 const RDROP={bat:"pla",wolf:"pla",jail:"pla",gob:"pla",witch:"pla",wisp:"pla",ghost:"pla",alien:"pla",snail:"ore",comet:"ore",boar:"ore",troll:"ore",spider:"cry",mini:"cry",rat:"ore",pump:"ore"};
 function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,t:0,life:.8})}
 
@@ -927,7 +947,7 @@ function update(dt){
   if(!R.sup)supFill();const sp=230*Math.max(.35,1+st.speed/100)*(R.sup.fuel<=0?.4:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
   if(Hr.inv>0)Hr.inv-=dt;if(Hr.sayT>0)Hr.sayT-=dt;
   if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*dt);
-    if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;toast("⛽ Treibstoff knapp! Ohne Treibstoff fallen Antrieb und Sauerstoff aus. Docke an oder sammle Eis- und Gasmeteore.")}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
+    if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;toast(supI("fuel")+" Treibstoff knapp! Ohne Treibstoff fallen Antrieb und Sauerstoff aus. Docke an oder sammle Eis- und Gasmeteore.")}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
     if(S.fuel<=0){R.killer="Treibstoff- und Sauerstoffmangel";R.hp-=Math.max(1,R.st.hp*.035)*dt;if(R.hp<=0){die();return}}}
   if(live&&st.regen>0&&R.hp<st.hp)R.hp=Math.min(st.hp,R.hp+st.regen*.12*dt);
   // Waffen
@@ -994,7 +1014,7 @@ function gainXp(v){R.xp+=v*.6;let need=xpNeed();while(R.xp>=need){R.xp-=need;R.l
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
   $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);if(R.sup)for(const k of SUPK){const f=clamp(R.sup[k]/supMax(k),0,1),el=$("#hs-"+k);el.style.width=f*100+"%";el.style.background=f<.25?"#FF5D6C":SUP[k][1]}$("#h-xp").style.width=Math.min(100,R.xp/xpNeed()*100)+"%";
-  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;$("#h-time").textContent="Level "+(R.L||1)+(f>=1?" · ✓ gesäubert":f>0?` · ${Math.floor(f*100)} % gesäubert`:"")}$("#h-wave").textContent=(NET.on?"👥 "+netN()+" · ":"")+`Stufe ${R.lvl}${R.safe?" · Schutzzone":R.wt?" · "+R.wt.map(k=>EN[k].n).join(" & "):""}`;
+  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const ht=(NET.on?"👥"+netN()+" · ":"")+"Level "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"");if(ht!==hudLv){hudLv=ht;$("#h-time").textContent=ht}}
   const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0).map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;
   updAct()}
@@ -1023,7 +1043,8 @@ function render(){
   for(const e of E){
     if(e.elite||e.boss){cx.strokeStyle=e.boss?"#D946EF":"#FFD86B";cx.lineWidth=3;cx.globalAlpha=.6+.3*Math.sin(e.t*6);cx.beginPath();cx.arc(e.x,e.y,e.r+4,0,7);cx.stroke();cx.globalAlpha=1}
     if((e.d.ai==="charge"&&e.st===1)||(e.boss&&e.mv==="charge"&&!e.dash)){cx.strokeStyle="#FF5D6C66";cx.lineWidth=e.r*1.4;cx.lineCap="round";cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(e.x+e.tx*(e.boss?290:190),e.y+e.ty*(e.boss?290:190));cx.stroke();cx.lineCap="butt"}
-    if(e.boss&&e.mv&&e.mv!=="charge"){cx.fillStyle=`rgba(217,70,239,${.25+.2*Math.sin(e.t*30)})`;cx.beginPath();cx.arc(e.x,e.y,e.r+20,0,7);cx.fill()}
+    if(e.boss&&e.mv==="laser"&&!e.burst){cx.strokeStyle=`rgba(248,113,113,${.35+.3*Math.sin(e.t*40)})`;cx.lineWidth=4;cx.setLineDash([14,10]);cx.beginPath();cx.moveTo(e.x,e.y);cx.lineTo(e.x+Math.cos(e.la)*1400,e.y+Math.sin(e.la)*1400);cx.stroke();cx.setLineDash([])}
+    if(e.boss&&e.mv&&e.mv!=="charge"&&e.mv!=="laser"){cx.fillStyle=`rgba(217,70,239,${.25+.2*Math.sin(e.t*30)})`;cx.beginPath();cx.arc(e.x,e.y,e.r+20,0,7);cx.fill()}
     if(e.d.ai==="bomb"&&e.st===1){cx.fillStyle=`rgba(251,146,60,${.18+.18*Math.sin(e.t*30)})`;cx.beginPath();cx.arc(e.x,e.y,90,0,7);cx.fill()}
     const bob=0;drawEnemy(cx,e,e.t);
     if(e.flash>0){cx.globalAlpha=.55;cx.fillStyle="#fff";cx.beginPath();cx.arc(e.x,e.y+bob,e.r*.9,0,7);cx.fill();cx.globalAlpha=1}
@@ -1081,16 +1102,16 @@ function levelUp(){
   sfx("lvl");
   document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.lv];R.lv[o.k]=(R.lv[o.k]||0)+o.v;R.pend--;R.st=calcStats();if(o.t>=2)sparks(30,[RC[o.t],"#fff"]);saveRun();nextStep()});
 }
-function shopRar(){const w=Math.min(10,1+(R.maxL||1)),lf=Math.max(.4,1+R.st.luck/100),star=hasFx("star")?3:1;
+function shopRar(L){const w=Math.min(10,1+(L||R.maxL||1)),lf=Math.max(.4,1+R.st.luck/100),star=hasFx("star")?3:1;
   return wpick([0,1,2,3,4],i=>[100,(w-1)*11*lf,Math.max(0,(w-2)*5)*lf,Math.max(0,(w-3)*2.2)*lf,w>=2?.9*lf*star:0][i])}
-function openChest(){
-  if(Math.random()<.22){R.chests--;const t=clamp(shopRar()-1+(hasFx("chestup")?1:0),0,3),k=pick(WK),o={w:k,t,m:rollMod(k,t+1)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t);
+function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;
+  if(!leg&&Math.random()<.22){R.chests--;const t=clamp(shopRar()-1+(hasFx("chestup")?1:0),0,3),k=pick(WK),o={w:k,t,m:rollMod(k,t+1)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t);
     openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div class="re">${D.e}</div><h2 style="color:${RC[t]}">${D.n} ${TN[t]}</h2><p style="color:${RC[t]};font-weight:800;font-size:.8rem">WAFFE · ${WTN[D.t].toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m)}</div></div>
       <button class="btn" id="c-ok" ${ok?"":"disabled"}>${ok?"🔧 Einbauen":"Alle 6 Waffenplätze belegt"}</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
     sfx(t>=2?"legend":"buy");$("#c-ok").onclick=()=>{if(addWeapon(o)){saveRun();nextStep()}};$("#c-scrap").onclick=()=>{R.gold+=scrap;sfx("coin");saveRun();nextStep()};return}
-  if(Math.random()<.35){R.chests--;const o=rollPart(Math.min(3,shopRar()+(hasFx("chestup")?1:0))),cur=R.parts[o.p],scrap=Math.round(partPrice(o)*.4),L={...normLook(R.look),[o.p]:o.s};
-    openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div style="height:110px">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[o.t]}">${PSLOT[o.p]}: ${partArr(o.p)[o.s].n}</h2><p style="color:${PTC[o.t]};font-weight:800;font-size:.8rem">BAUTEIL · ${PTN[o.t].toUpperCase()}</p>
+  if(leg||Math.random()<.35){R.chests--;const o=leg?rollPart(Math.random()<.3?3:2):rollPart(Math.min(3,shopRar()+(hasFx("chestup")?1:0))),cur=R.parts[o.p],scrap=Math.round(partPrice(o)*.4),L={...normLook(R.look),[o.p]:o.s};
+    openOv(`<div class="reveal"><p class="muted">${leg?"🌟 Du öffnest eine legendäre Lootbox …":"Du öffnest eine Lootbox …"}</p><div style="height:110px">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[o.t]}">${PSLOT[o.p]}: ${partArr(o.p)[o.s].n}</h2><p style="color:${PTC[o.t]};font-weight:800;font-size:.8rem">BAUTEIL · ${PTN[o.t].toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${stLines(partStats(o.p,o))}<div class="muted" style="margin-top:4px">Eingebaut: ${partArr(o.p)[cur.s].n} (${PTN[cur.t]})${cur.t?" – "+stLines(partStats(o.p,cur)):""}</div></div></div>
       <button class="btn" id="c-ok">🔧 Einbauen</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
     sfx(o.t>=3?"legend":"buy");$("#c-ok").onclick=()=>{equipPart(o);saveRun();nextStep()};$("#c-scrap").onclick=()=>{R.gold+=scrap;sfx("coin");saveRun();nextStep()};return}
@@ -1112,27 +1133,32 @@ function addWeapon(o){const same=R.weapons.findIndex(w=>w.k===o.w&&w.t===o.t);
   if(same>=0&&o.t<3){const W=R.weapons[same];W.t++;if(!W.m&&o.m)W.m=o.m;toast(`♻️ ${WP[o.w].n} verschmolzen zu ${TN[o.t+1]}!`);sfx("legend");sparks(30,[RC[o.t+1],"#fff"]);return true}
   if(R.weapons.length>=6){toast("Alle 6 Waffenplätze belegt");return false}
   R.weapons.push({k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0});return true}
-function genOffer(){const r=shopRar();
-  if(Math.random()<.28)return rollPart(Math.min(3,r));
-  if(Math.random()<.35||(r===4&&!rollItem(4))){const t=Math.min(3,r),k=Math.random()<.35&&R.weapons.length?pick(R.weapons).k:pick(WK);return {w:k,t,m:rollMod(k,t)}}
+const SHOPSPEC=[["Waffenhändler","⚔️",.18,.6],["Schiffsausrüster","🔩",.5,.25],["Kuriositätenladen","🧿",.15,.2]];
+function genOffer(L,sp){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0];
+  if(Math.random()<S[2])return rollPart(Math.min(3,r));
+  if(Math.random()<S[3]||(r===4&&!rollItem(4))){const t=Math.min(3,r),k=Math.random()<.35&&R.weapons.length?pick(R.weapons).k:pick(WK);return {w:k,t,m:rollMod(k,t)}}
   const it=rollItem(r)||rollItem(Math.max(0,r-1));return {i:it.id}}
 function openShop(){
-  const sk=(curP?curP.id:"x")+":"+Math.floor((R.playT||0)/150);if(!R.shop||R.shop.wave!==sk){const keep=(R.shop&&R.shop.offers||[]).filter(o=>o.lock&&!o.sold);R.shop={wave:sk,offers:keep.slice(0,4)};while(R.shop.offers.length<4)R.shop.offers.push(genOffer());R.rerolls=0}
+  const id=curP?curP.id:"x",L=shopLv(),n=hasFx("freeroll")?5:4;R.shops=R.shops||{};let sh=R.shops[id];
+  if(!sh){let h=0;for(const ch of String(id)+(R.seed||0))h=(h*31+ch.charCodeAt(0))|0;sh=R.shops[id]={t:R.playT||0,sp:Math.abs(h)%3,L,offers:[]}}
+  if((R.playT||0)-sh.t>420||L>sh.L){sh.offers=sh.offers.filter(o=>!o.sold);sh.t=R.playT||0;sh.L=L}
+  while(sh.offers.length<n)sh.offers.push(genOffer(L,sh.sp));R.shop=sh;
   rShop();saveRun();
 }
-const rerollCost=()=>R.rerolls===0&&hasFx("freeroll")?0:Math.round((6+(R.maxL||1)*4)*(1+R.rerolls));
+const shopLv=()=>{if(!curP||curP.id==="home")return 1;const [a,b]=secOf(curP.x,curP.y);return secLv(a,b)};
+const rerollCost=()=>0;
 const canBuyW=(k,t)=>R.weapons.length<6||R.weapons.some(w=>w.k===k&&w.t===t&&t<3);
 function offerHTML(o,i){
   if(o.w){const D=WP[o.w],p=wOfferP(o),ok=R.gold>=p&&canBuyW(o.w,o.t),own=R.weapons.some(w=>w.k===o.w&&w.t===o.t)&&o.t<3;
     return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[o.t]}" data-of="${i}"><span class="ot">Waffe ${TN[o.t]} · ${WTN[D.t]}</span><span class="oe">${D.e}</span><b><i class="wdot" style="background:${WCOL[o.w]};color:${WCOL[o.w]}"></i>${D.n} ${TN[o.t]}</b>
       <div class="ol">${wInfo(o.w,o.t,o.m)}${own?`<br><span class="p">♻️ verschmilzt zu ${TN[o.t+1]}</span>`:""}</div>
-      <div class="opr"><span class="muted" style="font-size:.66rem">${canBuyW(o.w,o.t)?"":"Plätze voll"}</span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`}
+      <div class="opr"><span class="muted" style="font-size:.66rem">${canBuyW(o.w,o.t)?"":"Plätze voll"}</span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`}
   if(o.p){const p=partPrice(o),ok=R.gold>=p,cur=R.parts[o.p],ps=partStats(o.p,o),L={...R.look,[o.p]:o.s};
     return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${PTC[o.t]}" data-of="${i}"><span class="ot">Bauteil · ${PSLOT[o.p]} · ${PTN[o.t]}</span><span class="oe" style="height:42px;display:block">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:42px;width:100%" ')}</span><b>${partArr(o.p)[o.s].n} ${TN[o.t-1]}</b>
-      <div class="ol">${stLines(ps)}<div class="muted">statt ${partArr(o.p)[cur.s].n} (${PTN[cur.t]})</div></div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`}
+      <div class="ol">${stLines(ps)}<div class="muted">statt ${partArr(o.p)[cur.s].n} (${PTN[cur.t]})</div></div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`}
   const it=IT[o.i],p=itemPrice(it),ok=R.gold>=p;
   return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[it.r]}" data-of="${i}"><span class="ot">${RN[it.r]}${R.items[it.id]?` · hast ${R.items[it.id]}×`:""}</span><span class="oe">${it.e}</span><b>${esc(it.n)}</b>
-    <div class="ol">${stLines(it.st)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div><span class="lk" data-lk="${i}">${o.lock?"🔒":"🔓"}</span></button>`;
+    <div class="ol">${stLines(it.st)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`;
 }
 function invHTML(){
   const ids=Object.keys(R.items);
@@ -1144,23 +1170,21 @@ function invHTML(){
     ${ids.length?`<div class="itemsrow" style="margin-top:8px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
 }
 function rShop(){
-  const rc=rerollCost();invCtx="shop";
-  openOv(`<div class="shead"><h2>🛒 Handel</h2><b style="color:var(--gold2);font-size:1.15rem" id="sh-gold">${CRI} ${R.gold}</b></div>
-    <div class="berta" style="gap:8px"><div class="bav" style="font-size:34px">🤖</div><span class="say" style="font-size:.8rem;padding:6px 10px">${esc(pick(["Frische Ware, kaum geborgen!","Für dich: Sonderpreis. Fast.","Sperr dir, was du später willst – 🔒!","Zwei gleiche Waffen? Ich schweiße sie zusammen.","Alles ehrlich geborgen. Fast alles."]))}</span></div>
+  invCtx="shop";const SP=SHOPSPEC[R.shop.sp||0];
+  openOv(`<div class="shead"><h2>${SP[1]} ${SP[0]}</h2><b style="color:var(--gold2);font-size:1.15rem" id="sh-gold">${CRI} ${R.gold}</b></div>
+    <div class="berta" style="gap:8px"><div class="bav" style="font-size:34px">🤖</div><span class="say" style="font-size:.8rem;padding:6px 10px">${esc(pick(["Frische Ware, kaum geborgen!","Für dich: Sonderpreis. Fast.","Weiter draußen gibt es bessere Ware.","Zwei gleiche Waffen? Ich schweiße sie zusammen.","Alles ehrlich geborgen. Fast alles."]))}</span></div>
     <div class="offers">${R.shop.offers.map(offerHTML).join("")}</div>
-    <div class="g2"><button class="btn alt" id="sh-re" ${R.gold<rc?"disabled":""}>🎲 Neu würfeln · ${rc} ${CRI}</button><button class="btn alt" id="sh-st">📊 Werte</button></div>
+    <button class="btn alt" id="sh-st">📊 Werte</button>
     ${invHTML()}
-    <p class="fnote">Neue Ware alle paar Minuten · jede Station hat ihr eigenes Angebot</p>
+    <p class="fnote">Jede Station hat ihr eigenes Angebot · Ware für Level ${R.shop.L||1} · Verkauftes wird nach einigen Minuten nachgeliefert</p>
     <button class="btn stick" id="sh-go">‹ Zur Station</button>`);
-  document.querySelectorAll("[data-lk]").forEach(b=>b.onclick=e=>{e.stopPropagation();const o=R.shop.offers[+b.dataset.lk];o.lock=!o.lock;sfx("tick");saveRun();rShop()});
   document.querySelectorAll("[data-of]").forEach(b=>b.onclick=()=>buy(+b.dataset.of));
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws));
   document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>partMenu(b.dataset.ps));
-  $("#sh-re").onclick=reroll;
   $("#sh-st").onclick=()=>{openOv(`<h2>📊 Deine Werte</h2><div class="panel">${statMini()}</div>${invHTML()}<button class="btn" id="st-x">Zurück zum Laden</button>`);$("#st-x").onclick=rShop;document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws))};
   $("#sh-go").onclick=()=>stationMenu(curP);
 }
-function reroll(){const c=rerollCost();if(R.gold<c)return false;R.gold-=c;R.rerolls++;R.shop.offers=R.shop.offers.map(o=>o.lock&&!o.sold?o:genOffer());sfx("tick");rShop();return true}
+function reroll(){return false}
 function buy(i){
   const o=R.shop.offers[i];if(o.sold)return false;
   if(o.w){const p=wOfferP(o);if(R.gold<p){toast("Nicht genug Credits");return false}
@@ -1192,13 +1216,13 @@ function die(){if(state==="dead"||state==="end")return;state="dead";slowmo=.3;sf
 
 /* =================== WELT =================== */
 const SEC=2400,SAFE=520;
-const RES={ore:["Erz","#D6A06B"],cry:["Kristall","#67E8F9"],pla:["Plasma","#F472B6"],tec:["Alien-Tech","#A3E635"],sil:["Silizium","#C4B5FD"],agg:["Silber","#E2E8F0"],au:["Gold","#FACC15"],pd:["Palladium","#5EEAD4"]},RK4=Object.keys(RES),RBASE=["ore","cry","pla","tec"];
-const RUSE={ore:"Hülle · Panzer · Reparatur",cry:"Waffen · Zielsysteme",pla:"Antrieb · Kühlung · Traktor",tec:"Waffen · Werft ab Stufe 4",sil:"Werft ab Stufe 1",agg:"Werft ab 3 · Waffen",au:"Werft ab 5 · Waffen",pd:"Werft ab 7 · Waffen"};
-const SUP={fuel:["Treibstoff","#FDBA74","⛽"],ammo:["Munition","#CBD5E1","🔹"]},SUPK=Object.keys(SUP);
+const RES={ore:["Erz","#D6A06B"],cry:["Kristall","#67E8F9"],pla:["Plasma","#F472B6"],tec:["Alien-Tech","#A3E635"],sil:["Silizium","#C4B5FD"],agg:["Silber","#E2E8F0"],au:["Gold","#FACC15"],pd:["Palladium","#5EEAD4"],h2:["Wasserstoff","#93C5FD"],pb:["Blei","#94A3B8"]},RK4=Object.keys(RES),RBASE=["ore","cry","pla","tec"];
+const RUSE={ore:"Hülle · Panzer · Munition",cry:"Waffen · Zielsysteme",pla:"Antrieb · Kühlung · Traktor",tec:"Waffen · Werft ab Stufe 4",sil:"Werft ab Stufe 1",agg:"Werft ab 3 · Waffen",au:"Werft ab 5 · Waffen",pd:"Werft ab 7 · Waffen",h2:"Treibstoff (Station)",pb:"Munition (Station)"};
+const SUP={fuel:["Treibstoff","#FDBA74","⛽"],ammo:["Munition","#CBD5E1","🔹"]},SUPK=Object.keys(SUP),SUPG={fuel:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M10 12v5M14 12v5M10 14.5h4"/>',ammo:'<path d="M4 17l3-9h10l3 9z"/><path d="M9 12h6"/>'},supI=k=>SVG(SUPG[k],SUP[k][1]);
 const supMax=k=>({fuel:120,ammo:150})[k]+((R.up||{})[{fuel:"tank",ammo:"mag"}[k]]||0)*({fuel:50,ammo:60})[k];
 function supFill(){R.sup=R.sup||{};for(const k of SUPK)R.sup[k]=supMax(k);R.o2w=0}
 function supAdd(k,v){if(!R.sup)supFill();R.sup[k]=Math.min(supMax(k),R.sup[k]+v);addTxt(Hr.x,Hr.y-34,`+${Math.round(v)} ${SUP[k][2]} ${SUP[k][0]}`,SUP[k][1],14);sfx("coin")}
-const RGL={sil:'<path d="M6 4h12l3 8-3 8H6l-3-8z"/><path d="M9 9h6v6H9z"/>',agg:'<rect x="4" y="10" width="16" height="7" rx="1"/><path d="M6 10l2-3h8l2 3"/>',au:'<path d="M3 18l3-7h12l3 7z"/><path d="M8 11l1.5-4h5l1.5 4"/>',pd:'<circle cx="12" cy="12" r="8"/><path d="M12 6v12M7 9l10 6M17 9L7 15"/>',ore:'<path d="M4 15l3-8 7-3 6 6-2 9-9 1z"/><path d="M7 7l4 5 7-2M11 12l-2 8"/>',cry:'<path d="M12 2l5 7-5 13-5-13z"/><path d="M7 9h10M12 2v20"/>',
+const RGL={h2:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M10 12v5M14 12v5M10 14.5h4"/>',pb:'<path d="M4 17l3-9h10l3 9z"/><path d="M9 12h6"/>',sil:'<path d="M6 4h12l3 8-3 8H6l-3-8z"/><path d="M9 9h6v6H9z"/>',agg:'<rect x="4" y="10" width="16" height="7" rx="1"/><path d="M6 10l2-3h8l2 3"/>',au:'<path d="M3 18l3-7h12l3 7z"/><path d="M8 11l1.5-4h5l1.5 4"/>',pd:'<circle cx="12" cy="12" r="8"/><path d="M12 6v12M7 9l10 6M17 9L7 15"/>',ore:'<path d="M4 15l3-8 7-3 6 6-2 9-9 1z"/><path d="M7 7l4 5 7-2M11 12l-2 8"/>',cry:'<path d="M12 2l5 7-5 13-5-13z"/><path d="M7 9h10M12 2v20"/>',
   pla:'<path d="M12 2c4 5 7 8 7 12a7 7 0 0 1-14 0c0-4 3-7 7-12z"/><path d="M12 11v6M9 14h6"/>',tec:'<rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
   ali:'<path d="M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7z"/><path d="M7.5 10.5l3.5 2M16.5 10.5l-3.5 2"/>'};
 const resI=k=>SVG(RGL[k],k==="ali"?"#86EFAC":RES[k][1],1.9);
@@ -1239,13 +1263,12 @@ function worldTick(dt){
   const [sx,sy]=secOf(Hr.x,Hr.y),key=sx+","+sy,L=secLv(sx,sy);
   if(R.curSec!==key){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;
     if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);if(L>(META.best||0)){META.best=L;saveMeta()}}
-      banner(`Level ${L}<small>${up?"Neuer Rekord! ":""}Gegner hier: ${nt.map(k=>EN[k].n).join(" & ")}</small>`,1900);sfx("wave")}
-    else if(chg)toast(`Gegner hier: ${nt.map(k=>EN[k].n).join(" & ")}`)}
+      if(up||first){banner(`Level ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true}
   R.safe=safe;
-  R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.93;C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
+  R.fieldT=(R.fieldT===undefined?15:R.fieldT)-dt;if(R.fieldT<=0){R.fieldT=rnd(40,65);const a0=rnd(0,6.283),d0=viewR()+rnd(40,260);const fr=Math.random()<.93;if(!fr)C.push({x:Hr.x+Math.cos(a0)*d0,y:Hr.y+Math.sin(a0)*d0,vx:0,vy:0,v:0,t:0,box:fr?0:1,frag:fr?1:0,field:1})}
   if(!NET.cli)authTick(dt);
 }
 function withPos(pp,fn){if(pp===Hr)return fn();const ox=Hr.x,oy=Hr.y,oL=R.L,ow=R.wt,ov=VRo,[a,b]=secOf(pp.x,pp.y);Hr.x=pp.x;Hr.y=pp.y;R.L=secLv(a,b);R.wt=secTypes(a,b);VRo=pp.vr||0;try{return fn()}finally{Hr.x=ox;Hr.y=oy;R.L=oL;R.wt=ow;VRo=ov}}
@@ -1266,7 +1289,7 @@ function authTick(dt){const pls=netTargets();if(!pls.length)return;
         if(!poisNear(1).some(p=>Math.hypot(p.x-x,p.y-y)<p.r+70))spawnEnemy(rockKind(L),x,y,0)}}})}}
 function finishFight(p){const s=PS(p.id);if(NET.host&&NET.conns.length)netBc({t:"loot",id:p.id});if(state==="play"&&Math.hypot(p.x-Hr.x,p.y-Hr.y)<1600)lootStation(p,"fight");else{s.st="looted";s.fight=0}}
 function fragGet(c){const [sx,sy]=secOf(Hr.x,Hr.y);let best=null,bd=1e12;for(let r=1;r<=4&&!best;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)for(const p of sector(sx+i,sy+j).P){if(isKnown(p)||R.hint&&R.hint[p.id])continue;const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<bd){bd=d;best=p}}
-  if(best){(R.hint||(R.hint={}))[best.id]=1;addTxt(Hr.x,Hr.y-40,"Kartenfragment!","#FDE68A",16);toast("🧩 Kartenfragment: ein unbekanntes Signal ist jetzt als <b>?</b> auf der Karte markiert")}else{R.gold+=10;addTxt(Hr.x,Hr.y-40,"Kartenfragment +10","#FDE68A",15)}sfx("legend");vib(20)}
+  if(best){(R.hint||(R.hint={}))[best.id]=1;addTxt(Hr.x,Hr.y-40,"Kartenfragment!","#FDE68A",16);0&&toast("Karte markiert")}else{R.gold+=10;addTxt(Hr.x,Hr.y-40,"Kartenfragment +10","#FDE68A",15)}sfx("legend");vib(20)}
 const alienCap=()=>6+((R.up||{}).cab||0)*2;
 function plAli(p){if(p.k!=="pl")return 0;const sd=p.sd||0;return p.miss?2+sd%2+Math.floor(p.L/3):sd%4?1+sd%3+Math.floor(p.L/4):0}
 const plAvail=p=>Math.max(0,plAli(p)-(PSr(p.id).taken||0));
@@ -1311,8 +1334,8 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
   for(let i=-n;i<=n;i++){const x=cm+((sx+i-.5)*SEC-MX)*k,y=cm+((sy+i-.5)*SEC-MY)*k;g.beginPath();g.moveTo(x,0);g.lineTo(x,S);g.moveTo(0,y);g.lineTo(S,y);g.stroke()}
   if(full){g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.textAlign="left";for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const cl=(sx+i||sy+j)&&clrF(sx+i,sy+j)>=1;if(cl){g.fillStyle="#4ADE8010";g.fillRect(cm+((sx+i-.5)*SEC-MX)*k,cm+((sy+j-.5)*SEC-MY)*k,SEC*k,SEC*k)}g.fillStyle=cl?"#86EFAC88":"#ffffff38";g.fillText("Lv "+secLv(sx+i,sy+j)+(cl?" ✓":""),cm+((sx+i-.5)*SEC-MX)*k+5,cm+((sy+j-.5)*SEC-MY)*k+S/36)}}
   const rad=full?Math.min(7,n):Math.min(4,n+2),list=[];for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)list.push(...sector(sx+i,sy+j).P);const mg=S*.06;
-  for(const p of list){const kn=isKnown(p),hi=!kn&&R.hint&&R.hint[p.id];if(!kn&&!hi)continue;let x=cm+(p.x-MX)*k,y=cm+(p.y-MY)*k;const out=x<mg||y<mg||x>S-mg||y>S-mg;if(out&&(full||p.k==="pl"||Math.hypot(p.x-MX,p.y-MY)>range*2.2))continue;
-    if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
+  for(const p of list){const kn=isKnown(p),hi=!kn&&R.hint&&R.hint[p.id];if(!kn&&!hi)continue;let x=cm+(p.x-MX)*k,y=cm+(p.y-MY)*k;const rd=Math.hypot(x-cm,y-cm),out=full?(x<mg||y<mg||x>S-mg||y>S-mg):rd>S/2-mg*1.4;if(out&&(full||p.k==="pl"||Math.hypot(p.x-MX,p.y-MY)>range*2.2))continue;
+    if(out&&!full){const f=(S/2-mg*1.4)/rd;x=cm+(x-cm)*f;y=cm+(y-cm)*f}else if(out){const dx=x-cm,dy=y-cm,f=Math.min((S/2-mg)/Math.abs(dx||1e-6),(S/2-mg)/Math.abs(dy||1e-6));x=cm+dx*f;y=cm+dy*f}
     if(hi){g.globalAlpha=out?.6:1;const z=out?5:full?9:6.5;g.fillStyle="#0B0E1A";g.strokeStyle="#FDE68A";g.lineWidth=1.5;g.beginPath();g.arc(x,y,z,0,7);g.fill();g.stroke();g.fillStyle="#FDE68A";g.font=`900 ${Math.round(z*1.4)}px system-ui,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("?",x,y+.5);g.textBaseline="alphabetic";
       if(full&&!out){g.globalAlpha=1;g.fillStyle="#FDE68A";g.font=`700 ${Math.round(S/44)}px system-ui,sans-serif`;g.fillText("Unbekanntes Signal",x,y+z+S/32)}continue}
     const st=pState(p),c=POICOL[st];g.globalAlpha=out?.6:1;
@@ -1325,7 +1348,7 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
   netMapDots(g,cm,k,S,full,MX,MY);g.save();g.translate(cm+(Hr.x-MX)*k,cm+(Hr.y-MY)*k);g.rotate(Hr.ang+Math.PI/2);g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=1;g.beginPath();g.moveTo(0,-6);g.lineTo(4.5,5);g.lineTo(0,2.5);g.lineTo(-4.5,5);g.closePath();g.fill();g.stroke();g.restore()}
 function drawMini(){if((mmT=(mmT+1)%2))return;const mm=$("#mm");if(!mm||!R)return;const d=Math.min(2,devicePixelRatio||1),S=104;if(mm.width!==S*d||mm.height!==S*d){mm.width=mm.height=S*d}
   const g=mm.getContext("2d");g.setTransform(d,0,0,d,0,0);drawMap(g,S,3000,false)}
-let MAPV=null;
+let MAPV=null,hudLv="";
 function openMap(){if(state!=="play")return;state="pause";MAPV=null;const S=Math.min(innerWidth-28,496);
   openOv(`<h2>🗺️ Sternenkarte</h2><div style="position:relative;align-self:center;width:${S}px;height:${S}px"><canvas id="bm" style="width:${S}px;height:${S}px;border-radius:16px;border:1px solid #ffffff22;touch-action:none;cursor:grab;display:block"></canvas>
     <div style="position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px">${[["bm-in","＋"],["bm-out","−"],["bm-me","⌖"]].map(([id,t])=>`<button id="${id}" style="width:40px;height:40px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1Acc;color:#fff;font:800 1.25rem system-ui;cursor:pointer">${t}</button>`).join("")}</div></div>
@@ -1356,7 +1379,7 @@ $("#h-rew").onclick=()=>{if(state!=="play")return;state="pause";joy=null;afterRe
 function enterDock(){state="dock";joy=null;$("#act").style.display="none";$("#h-rew").style.display="none"}
 function leaveDock(){if(!R)return;R.docked=0;closeOv();state="play";last=performance.now();Hr.inv=Math.max(Hr.inv,1);lowSaid=false;checkTitle();updHud();if(!R.saidStart){R.saidStart=1;setTimeout(()=>say("start"),500)}}
 function placeAt(sv){Hr.x=sv.x;Hr.y=sv.y+170;Hr.ang=-Math.PI/2;CAM.x=Hr.x;CAM.y=Hr.y;P=[];Q=[];C=[];FX=[];if(!(NET.host&&NET.conns.length)){E=[];TG=[];boss=null;$("#bossbar").style.display="none"}NET.gone={};R.curSec=null;Hr.inv=2}
-const resPanel=()=>`<div class="panel resp">${RK4.map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span><span style="font-size:.62rem;opacity:.75;line-height:1.15">${RUSE[k]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens an Bord</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
+const resPanel=()=>`<div class="panel resp">${RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0||(R.maxL||1)>=({sil:2,agg:3,au:4,pd:6}[k]||1)).map(k=>`<div>${resI(k)}<b>${fmt(R.res[k]||0)}</b><span>${RES[k][0]}</span></div>`).join("")}<div>${resI("ali")}<b>${R.aliens||0}/${alienCap()}</b><span>Aliens</span></div><div>${CRI}<b>${fmt(R.gold)}</b><span>Credits</span></div></div>`;
 function settleDone(p){PS(p.id).st="set";R.settled=(R.settled||0)+1;META.stn=(META.stn||0)+1;addFame(10);sfx("legend");sparks(70,["#86EFAC","#FFD86B","#fff"]);vib([40,30,80]);toast(`${esc(p.n)} ist jetzt ein Handelsposten!`);stationMenu(p)}
 function settleNow(p,c){if((R.aliens||0)<c)return;R.aliens-=c;settleDone(p)}
 const matCost=p=>{const L=p.L,c={ore:16+L*6,sil:4+L*2};if(L>=3)c.agg=L;if(L>=5)c.au=L-3;return c},colCost=p=>110+p.L*70+(R.settled||0)*40;
@@ -1385,58 +1408,53 @@ function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);i
     <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besetzen · ${c} Aliens</button>${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
     const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
-function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=Math.min(R.hp,R.st.hp);R.motherUsed=0;R.willUsed=0;
+function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=R.st.hp;R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
   const rw=R.pend||R.chests,tip=p.t==="home"&&!R.kills;
   openOv(`<div class="shead"><h2>🛰️ ${esc(p.n)}</h2><span class="chip good">Gespeichert</span></div>
     <p class="fnote">Handelsposten · Speicherpunkt · Schutzzone${p.t!=="home"?" · von Aliens bewohnt":""}</p>
-    ${tip?`<div class="panel" style="font-size:.82rem;line-height:1.45;border-color:var(--gold)"><b style="color:var(--gold2)">Willkommen, ${esc(R.name)}!</b><br>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal – Kartenfragmente von Gegnern und aus dem All decken weitere auf. Rote Stationen sind gesperrt oder Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div>`:""}
+    ${tip?`<details class="panel fold" style="border-color:var(--gold)"><summary>Willkommen, ${esc(R.name)}! Erste Schritte</summary><div>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal. Rote Stationen bewacht ein Boss oder es sind Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div></details>`:""}
     ${resPanel()}
-    ${repHTML()}
     ${supHTML()}
     ${rw?`<button class="btn" id="d-rew" style="background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A">${R.pend?`⬆ ${R.pend} Stufenaufstieg${R.pend>1?"e":""}`:""}${R.pend&&R.chests?" · ":""}${R.chests?`${R.chests} Lootbox${R.chests>1?"en":""} öffnen`:""}</button>`:""}
     <div class="g2"><button class="btn" id="d-shop">🛒 Handel</button><button class="btn" id="d-werft">🔧 Werft</button></div>
-    <div class="g2"><button class="btn alt" id="d-trade">💱 Rohstoffbörse</button><button class="btn alt" id="d-paint">🎨 Lackiererei</button></div>
-    <button class="btn alt" id="d-mp">👥 Mehrspieler${NET.on?` · ${netN()} Piloten`:""}</button>
+    <div class="g2"><button class="btn alt" id="d-paint">🎨 Lackiererei</button><button class="btn alt" id="d-mp">👥 Mehrspieler${NET.on?` · ${netN()}`:""}</button></div>
     ${invHTML()}
     <div class="g2"><button class="btn alt" id="d-menu">🏠 Hauptmenü</button><button class="btn alt" id="d-all">🎮 Spiel beenden</button></div>
     <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>
     <button class="btn stick" id="d-go">🚀 Abflug</button>`);
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
-  $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-trade").onclick=()=>trade();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
+  $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
-  document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,c=supCost(k);if(R.gold<c)return;R.gold-=c;R.sup[k]=supMax(k);sfx("buy");stationMenu(p)});
-  document.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{const h=Math.min(+b.dataset.rep,Math.ceil(R.st.hp-R.hp)),c=repCost(h);if(h<=0||!canPay(c))return;pay(c);R.hp=Math.min(R.st.hp,R.hp+h);sfx("buy");vib(20);stationMenu(p)});
+  document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,q=supQ(k);if(q.use<=0)return;R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);sfx("buy");saveRun();stationMenu(p)});
   $("#d-go").onclick=leaveDock}
-const repCost=h=>({ore:Math.ceil(h*.35)});
-const supCost=k=>Math.ceil((supMax(k)-(R.sup?R.sup[k]:0))*.2);
-function supHTML(){if(!R.sup)supFill();R.sup.fuel=supMax("fuel");return `<div class="panel"><div class="ptitle">⛽ Versorgung</div><div style="font-size:.78rem;line-height:1.5;margin:4px 0 6px">${SUPK.map(k=>`${SUP[k][2]} ${SUP[k][0]}: <b>${Math.floor(R.sup[k])} / ${supMax(k)}</b>`).join(" · ")}<br><span class="muted">Treibstoff versorgt Antrieb und Sauerstoff. Er wird an Stationen kostenlos aufgefüllt und hält etwa 3–6 Minuten (Stillstand spart). Unterwegs: Eis- und Gasmeteore → Treibstoff, Bleimeteore → Munition (für Railgun, Pulslaser, Drohne und Prallkugel). Ohne Munition feuern diese Waffen nur noch langsam.</span></div>
-    ${["ammo"].map(k=>{const c=supCost(k),full=R.sup[k]>=supMax(k);return `<div class="upr"><div><b>${SUP[k][2]} Munition auffüllen</b><span>${full?"voll":CRI+" "+c+" Credits"}</span></div><button class="btn sm ${full||R.gold<c?"alt":""}" data-supb="${k}" ${full||R.gold<c?"disabled":""}>${full?"Voll":"Kaufen"}</button></div>`}).join("")}</div>`}
-function repHTML(){const miss=Math.ceil(R.st.hp-R.hp),pct=Math.round(R.hp/R.st.hp*100);if(miss<=0)return `<div class="panel" style="text-align:center;font-size:.84rem">🔧 Hülle intakt · ${Math.ceil(R.hp)} / ${R.st.hp}</div>`;
-  const opt=[10,miss].filter((v,i,a)=>v<=miss&&a.indexOf(v)===i);
-  return `<div class="panel"><div class="ptitle">🔧 Reparatur · Hülle ${Math.ceil(R.hp)} / ${R.st.hp} (${pct} %)</div><div class="hbar" style="margin:6px 0 8px"><i style="width:${pct}%"></i></div>
-    ${opt.map(h=>{const c=repCost(h),ok=canPay(c);return `<div class="upr"><div><b>${h===miss?"Voll reparieren":"+"+h+" Hülle"}</b><span>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-rep="${h}" ${ok?"":"disabled"}>Reparieren</button></div>`}).join("")}
-    <p class="fnote" style="margin-top:4px">Repariert wird nur hier an der Station – mit Erz.${canPay(repCost(Math.min(10,miss)))?"":" Fehlt etwas? Die Rohstoffbörse verkauft es."}</p></div>`}
+const SUPR={fuel:["h2",6],ammo:["pb",8]};
+const supQ=k=>{const [rk,per]=SUPR[k],miss=supMax(k)-(R.sup?R.sup[k]:0),need=Math.ceil(miss/per),have=R.res[rk]||0;return {r:rk,per,need,use:Math.min(need,have)}};
+const supCost=k=>supQ(k).need;
+function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.sup.fuel<supMax("fuel")*.4){R.sup.fuel=supMax("fuel")*.4;em=`<div class="muted" style="font-size:.72rem">Notration: Die Heimatstation füllt deinen Tank auf 40 %.</div>`}
+  return `<div class="panel"><div class="ptitle">${supI("fuel")} Versorgung</div>${em}
+    ${SUPK.map(k=>{const q=supQ(k),full=q.need<=0,cur=Math.floor(R.sup[k]),mx=supMax(k);return `<div class="upr"><div><b>${supI(k)} ${SUP[k][0]} ${cur} / ${mx}</b><span>${full?"voll":`${resI(q.r)} 1 ${RES[q.r][0]} = ${q.per} · du hast ${fmt(R.res[q.r]||0)}`}</span></div><button class="btn sm ${q.use>0?"":"alt"}" data-supb="${k}" ${q.use>0?"":"disabled"}>${full?"Voll":q.use>0?(k==="fuel"?"Tanken":"Laden")+" · "+q.use:"Fehlt"}</button></div>`}).join("")}
+    <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition die Fernwaffen (Railgun, Pulslaser, Drohne, Prallkugel). Aufgefüllt wird nur an Stationen – mit Rohstoffen: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff wird das Schiff langsam und die Hülle nimmt Schaden; ohne Munition feuern die Fernwaffen nur noch langsam.</div></details></div>`}
 
 /* ---------- Werft & Börse ---------- */
 const UPG=[{k:"hp",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",n:"Passagierdeck",st:{},c:{ore:8}},
   {k:"dmg",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
   {k:"speed",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}},
   {k:"tank",n:"Treibstofftank",st:{},c:{pla:6}},{k:"mag",n:"Munitionsmagazin",st:{},c:{ore:5,cry:2}}];
-const SPU={cab:[()=>resI("ali"),()=>`+2 Plätze für Aliens (jetzt ${alienCap()})`],tank:[()=>"⛽",()=>`+50 Treibstoff (jetzt ${supMax("fuel")})`],mag:[()=>"🔹",()=>`+60 Munition (jetzt ${supMax("ammo")})`]};
+const SPU={cab:[()=>resI("ali"),()=>`+2 Plätze für Aliens (jetzt ${alienCap()})`],tank:[()=>supI("fuel"),()=>`+50 Treibstoff (jetzt ${supMax("fuel")})`],mag:[()=>supI("ammo"),()=>`+60 Munition (jetzt ${supMax("ammo")})`]};
 const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.35),c={};for(const k in u.c)c[k]=Math.round(u.c[k]*f);if(l>=1)c.sil=(c.sil||0)+l*2;if(l>=3)c.agg=(c.agg||0)+(l-2)*2;if(l>=5)c.au=(c.au||0)+(l-4)*2;if(l>=7)c.pd=(c.pd||0)+(l-6);if(l>=4)c.tec=(c.tec||0)+Math.floor((l-2)/2);return c};
-const RGUIDE=()=>`<div class="panel" style="font-size:.78rem;line-height:1.55"><div class="ptitle">Wofür brauche ich was?</div>${RK4.map(k=>`<div>${resI(k)} <b>${RES[k][0]}</b> → ${{ore:"Hülle, Panzerung, Nanoreparatur, Munitionsmagazin, Reparatur",cry:"Waffenschaden, Zielcomputer, Sensoren, Waffen-Aufrüstung",pla:"Triebwerk, Kühlsystem, Traktorstrahl, Treibstofftank",tec:"Waffen-Aufrüstung ab Stufe 2 und Werft ab Stufe 4 (selten!)",sil:"jede Werft-Stufe ab 1 und Waffen-Aufrüstung",agg:"Werft ab Stufe 3, Waffen auf Stufe 2",au:"Werft ab Stufe 5, Waffen auf Stufe 3",pd:"Werft ab Stufe 7, Waffen auf Stufe 3"}[k]}</div>`).join("")}<div style="margin-top:4px">${resI("ali")} <b>Aliens</b> (nur auf Planeten) → Stationen besiedeln</div><div>${CRI} <b>Credits</b> → Handel, Munition, Kolonisten</div><div>⛽ <b>Treibstoff</b> (inkl. Sauerstoff) → kostenlos an Stationen, unterwegs aus Eis- und Gasmeteoren</div><div class="muted" style="margin-top:4px">Je weiter draußen, desto wertvoller die Meteore: Silizium ab Level 2, Silber ab 3, Gold ab 4, Palladium ab 6. Silber, Gold und Palladium bringen an der Börse viele Credits.</div></div>`;
+const RGUIDE=()=>`<details class="panel fold"><summary>Wofür brauche ich was?</summary><div>${RK4.map(k=>`<div>${resI(k)} <b>${RES[k][0]}</b> → ${{ore:"Hülle, Panzerung, Nanoreparatur, Munitionsmagazin",cry:"Waffenschaden, Zielcomputer, Sensoren, Waffen-Aufrüstung",pla:"Triebwerk, Kühlsystem, Traktorstrahl, Treibstofftank",tec:"Waffen-Aufrüstung ab Stufe 2 und Werft ab Stufe 4 (selten!)",sil:"jede Werft-Stufe ab 1 und Waffen-Aufrüstung",agg:"Werft ab Stufe 3, Waffen auf Stufe 2",au:"Werft ab Stufe 5, Waffen auf Stufe 3",pd:"Werft ab Stufe 7, Waffen auf Stufe 3"}[k]}</div>`).join("")}<div style="margin-top:4px">${resI("ali")} <b>Aliens</b> (nur auf Planeten) → Stationen besiedeln</div><div>${CRI} <b>Credits</b> → Handel, Munition, Kolonisten</div><div>${supI("fuel")} <b>Treibstoff &amp; Munition</b> → nur an Stationen auffüllen: Wasserstoff (Eis-/Gasmeteore) → Treibstoff, Blei (Bleimeteore) → Munition</div><div class="muted" style="margin-top:4px">Je weiter draußen, desto wertvoller die Meteore: Silizium ab Level 2, Silber ab 3, Gold ab 4, Palladium ab 6. Seltene Erze brauchst du für die höheren Werft-Stufen.</div></div></details>`;
 const canPay=c=>RK4.every(k=>(R.res[k]||0)>=(c[k]||0)),pay=c=>RK4.forEach(k=>{R.res[k]=(R.res[k]||0)-(c[k]||0)});
 const wUpCost=w=>[{cry:10,sil:4},{cry:20,agg:4,tec:1},{cry:30,au:4,pd:2,tec:2},{}][w.t];
 function werft(keep){invCtx="station";const sc=keep?$("#sheet").scrollTop:0;
-  openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div><p class="fnote">Mit Rohstoffen baust du dein Schiff dauerhaft aus.</p>${resPanel()}${RGUIDE()}
-    <div class="panel" style="padding:6px 12px">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<div class="upr"><div><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.n} <span class="muted">· Stufe ${l}</span></b><span>${SPU[u.k]?SPU[u.k][1]():stTxt(u.st)}<br>${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-up="${i}" ${ok?"":"disabled"}>Ausbauen</button></div>`}).join("")}</div>
-    <div class="panel" style="padding:6px 12px"><div class="ptitle" style="margin-top:6px">Waffen aufrüsten</div>${R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<div class="upr"><div><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:""}</b><span>${w.t<3?resTxt(c):"Höchste Stufe"}</span></div><button class="btn sm ${ok?"":"alt"}" data-wu="${i}" ${ok?"":"disabled"}>Aufrüsten</button></div>`}).join("")}</div>
+  openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div>${resPanel()}
+    <div class="ugrid">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<button class="ut ${ok?"ok":""}" data-up="${i}" ${ok?"":"disabled"}><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.n} <span class="muted">${l}</span></b><span class="muted">${SPU[u.k]?SPU[u.k][1]():stTxt(u.st)}</span><span>${resTxt(c)}</span></button>`}).join("")}
+    ${R.weapons.length?`<div class="ptitle">Waffen aufrüsten</div>`+R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-wu="${i}" ${ok?"":"disabled"}><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:""}</b><span>${w.t<3?resTxt(c):"Höchste Stufe"}</span></button>`}).join(""):""}</div>${RGUIDE()}
     <button class="btn alt stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
   document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
   document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=3||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();werft(1)});
   $("#w-back").onclick=()=>stationMenu(curP)}
-const RPRICE={ore:3,cry:4,pla:4,tec:16,sil:6,agg:10,au:16,pd:24};
+const RPRICE={h2:3,pb:3,ore:3,cry:4,pla:4,tec:16,sil:6,agg:10,au:16,pd:24};
 function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
   openOv(`<div class="shead"><h2>💱 Rohstoffbörse</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">Verkaufe überschüssige Rohstoffe oder kaufe, was dir für den Ausbau fehlt.</p>${resPanel()}
     <div class="panel" style="padding:6px 12px">${RK4.map(k=>{const sp=RPRICE[k]*5,bp=Math.round(RPRICE[k]*2.5)*5;return `<div class="upr"><div><b>${resI(k)} ${RES[k][0]}</b><span>5 verkaufen: +${sp} · 5 kaufen: −${bp} Credits</span></div><div class="row" style="gap:6px;flex:none"><button class="btn sm alt" data-sell="${k}" ${(R.res[k]||0)>=5?"":"disabled"}>−5</button><button class="btn sm" data-buyr="${k}" ${R.gold>=bp?"":"disabled"}>+5</button></div></div>`}).join("")}</div>
@@ -1698,7 +1716,7 @@ function netMapDots(g,cm,k,S,full,MX,MY){if(!NET.on)return;const mg=S*.05;for(co
 window.__g={net:{get NET(){return NET},netHost,netJoin,netClose,mpMenu,netTargets},get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls)=>{F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun()},
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
-  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get curP(){return curP},get actP(){return actP},drawHero};
+  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,hackGame,surface,startFight,openMap,respawn,werft,trade,secTypes,podGet,get SECS(){return SECS}},get TG(){return TG},get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();
