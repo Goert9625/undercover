@@ -1588,27 +1588,32 @@ const nr=v=>Math.round(v);
 function netSend(c,m){try{if(c&&c.open)c.send(m)}catch(e){}}
 function netBc(m,ex){for(const c of NET.conns)if(c!==ex)netSend(c,m)}
 const netN=()=>Object.keys(NET.pl).length+1;
-function netHost(){if(NET.on||NET.busy)return;NET.busy=1;NET.status="⏳ Raum wird eröffnet…";mpRefresh();
-  loadPeerJS().then(()=>{const code=String(Math.floor(100000+Math.random()*900000)),peer=new Peer(PEER_PREFIX+code,{debug:0});NET.peer=peer;
-    peer.on("open",()=>{if(NET.peer!==peer)return;NET.busy=0;NET.on=1;NET.host=1;NET.cli=0;NET.code=code;NET.myId="h";NET.status="";for(const e of E)if(!e.id)e.id=++NET.eid;netRoster();if(!NET.panel)toast(`👥 Raum offen · Code <b>${code}</b>`);mpRefresh()});
+const NET_FRAME=(()=>{try{return self!==top}catch(e){return true}})()&&!/github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
+const NET_ERR={network:"Netzwerkfehler",["server-error"]:"Server-Fehler",["socket-error"]:"Verbindungsfehler",["socket-closed"]:"Verbindung abgebrochen",["browser-incompatible"]:"Browser unterstützt das nicht",["ssl-unavailable"]:"keine sichere Verbindung",timeout:"keine Antwort"};
+const netHint=t=>`❌ Mehrspieler-Server nicht erreichbar (${NET_ERR[t]||t||"unbekannt"}).`+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Prüfe deine Internetverbindung (WLAN/mobile Daten) und versuche es gleich noch einmal.");
+function netHost(tries){tries=tries||0;if(NET.on||(NET.busy&&!tries))return;NET.busy=1;NET.status=tries?`⏳ Raum wird eröffnet… (Versuch ${tries+1})`:"⏳ Raum wird eröffnet…";mpRefresh();
+  loadPeerJS().then(()=>{const code=String(Math.floor(100000+Math.random()*900000)),peer=new Peer(PEER_PREFIX+code,{debug:0});NET.peer=peer;let fin=0;
+    const giveUp=t=>{if(fin||NET.peer!==peer||NET.on)return;fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;if(tries<2&&t!=="browser-incompatible"){setTimeout(()=>netHost(tries+1),1200);return}NET.busy=0;NET.status=netHint(t);mpRefresh()};
+    const to=setTimeout(()=>giveUp("timeout"),12000);
+    peer.on("open",()=>{if(NET.peer!==peer)return;fin=1;clearTimeout(to);NET.busy=0;NET.on=1;NET.host=1;NET.cli=0;NET.code=code;NET.myId="h";NET.status="";for(const e of E)if(!e.id)e.id=++NET.eid;netRoster();if(!NET.panel)toast(`👥 Raum offen · Code <b>${code}</b>`);mpRefresh()});
     peer.on("connection",c=>{c.on("data",d=>netRxHost(c,d));c.on("close",()=>netDrop(c));c.on("error",()=>{})});
     peer.on("disconnected",()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)});
-    peer.on("error",e=>{if(NET.peer!==peer)return;if(e&&e.type==="unavailable-id"&&!NET.on){try{peer.destroy()}catch(_){}NET.peer=null;NET.busy=0;return netHost()}
-      if(!NET.on){NET.busy=0;NET.status="❌ Mehrspieler-Server nicht erreichbar – bist du online?";try{peer.destroy()}catch(_){}NET.peer=null;mpRefresh()}})
-  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden – bist du online?";mpRefresh()})}
+    peer.on("error",e=>{if(NET.peer!==peer)return;if(e&&e.type==="unavailable-id"&&!NET.on){fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;return netHost(tries+1)}
+      if(!NET.on)giveUp(e&&e.type)})
+  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
 function netJoin(code){code=String(code||"").replace(/\D/g,"");if(NET.on||NET.busy)return;if(code.length!==6){NET.status="Bitte den 6-stelligen Code eingeben";mpRefresh();return}
   NET.busy=1;NET.status=`⏳ Verbinde mit Raum ${code}…`;mpRefresh();
   loadPeerJS().then(()=>{const peer=new Peer({debug:0});NET.peer=peer;let done=0;
     const fail=w=>{if(done)return;done=1;clearTimeout(to);NET.busy=0;NET.status=w;try{peer.destroy()}catch(e){}if(NET.peer===peer)NET.peer=null;mpRefresh()};
     const to=setTimeout(()=>fail("❌ Kein offener Raum mit diesem Code gefunden"),12000);
-    peer.on("error",e=>{if(!NET.on)fail(e&&e.type==="peer-unavailable"?"❌ Kein offener Raum mit diesem Code gefunden":"❌ Verbindung fehlgeschlagen")});
+    peer.on("error",e=>{if(!NET.on)fail(e&&e.type==="peer-unavailable"?"❌ Kein offener Raum mit diesem Code gefunden":netHint(e&&e.type))});
     peer.on("disconnected",()=>{if(NET.cli&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)});
     peer.on("open",()=>{const c=peer.connect(PEER_PREFIX+code,{reliable:true,serialization:"json"});
       c.on("open",()=>netSend(c,{t:"hello",n:R.name,lk:R.look,v:NETV}));
       c.on("data",d=>{if(!d)return;if(d.t==="wel"){if(done||!R)return;done=1;clearTimeout(to);NET.conn=c;netWelcome(d,code)}
         else if(d.t==="full")fail(`❌ Der Raum ist voll (höchstens ${NMAX} Piloten)`);else if(d.t==="old")fail("❌ Unterschiedliche Spielversionen – bitte beide die Seite neu laden");else if(NET.cli)netRxCli(d)});
       c.on("close",()=>{if(NET.cli&&NET.conn===c)netLost("Verbindung zum Host verloren")});c.on("error",()=>{})})
-  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden – bist du online?";mpRefresh()})}
+  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
 function netRoster(){const ro={h:{n:NET.host?R.name:(NET.ro.h||{}).n,lk:NET.host?R.look:(NET.ro.h||{}).lk}};for(const id in NET.pl)ro[id]={n:NET.pl[id].n,lk:NET.pl[id].lk};NET.ro=ro;if(NET.host)netBc({t:"ro",ro})}
 function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id];
   switch(m.t){
@@ -1696,7 +1701,7 @@ function mpRefresh(){if(!NET.panel)return;if(!NET.first&&(!$("#mp")||!$("#ov").c
   const cv=$("#mp-code")?$("#mp-code").value:"";
   openOv(`<div id="mp"><h2>👥 Mehrspieler</h2></div>${body}${st}<button class="btn alt stick" id="mp-back">‹ Zurück</button>`);
   if($("#mp-code")){$("#mp-code").value=cv;$("#mp-code").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}}
-  const sh=$("#mp-share");if(sh)sh.onclick=()=>{const t=`Flieg mit mir in Space Jack! Raum-Code: ${NET.code}`;if(navigator.share)navigator.share({text:t,url:location.href.split("#")[0]}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert"),()=>{})};const hb=$("#mp-host");if(hb)hb.onclick=netHost;const jb=$("#mp-join");if(jb)jb.onclick=()=>netJoin($("#mp-code").value);
+  const sh=$("#mp-share");if(sh)sh.onclick=()=>{const t=`Flieg mit mir in Space Jack! Raum-Code: ${NET.code}`;if(navigator.share)navigator.share({text:t,url:location.href.split("#")[0]}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert"),()=>{})};const hb=$("#mp-host");if(hb)hb.onclick=()=>netHost();const jb=$("#mp-join");if(jb)jb.onclick=()=>netJoin($("#mp-code").value);
   const xb=$("#mp-x");if(xb)xb.onclick=()=>{const c=NET.cli;NET.panel=0;netClose();if(!c)(b||leaveDock)()};
   document.querySelectorAll("[data-gift]").forEach(x=>x.onclick=()=>{const [to,k]=x.dataset.gift.split("|");netGift(to,k)});
   $("#mp-back").onclick=()=>{NET.panel=0;(b||leaveDock)()}}
