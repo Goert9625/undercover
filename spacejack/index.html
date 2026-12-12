@@ -104,7 +104,7 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .off .lk{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:9px;background:#0006;font-size:.9rem;display:grid;place-items:center}
 .off.locked{box-shadow:0 0 0 2px #fff inset}
 .off.sold{opacity:.25;pointer-events:none}
-.wslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.wslots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .ws{height:38px;border-radius:10px;background:#0004;border:2px solid var(--rc,#ffffff18);display:grid;place-items:center;font-size:19px;position:relative}
 .ws .mtb{position:absolute;top:1px;left:1px;width:11px;height:11px;line-height:0}.ws .mtb svg{width:100%;height:100%}.ws .md{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:#FDE68A;box-shadow:0 0 6px #FDE68A}
 .mod{color:#FDE68A;font-size:.74rem;font-weight:800}.mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mtbtn{background:#0004;border:2px solid #ffffff18;border-radius:12px;padding:6px 2px;color:inherit;font:inherit;font-size:.66rem;display:grid;justify-items:center;gap:2px}.mtbtn.on{border-color:var(--gold);background:#FFD86B18}.mtbtn svg{width:34px;height:34px}
@@ -530,7 +530,7 @@ function help(){
     <div>🔧 <b style="color:var(--ink)">Hülle:</b> Beim Andocken an einer Station wird dein Schiff automatisch und kostenlos instand gesetzt.</div>
     <div>💥 <b style="color:var(--ink)">Abschuss:</b> Wirst du zerstört, bringt dich die Rettungskapsel zur letzten Station zurück – du verlierst aber 30 % deiner Rohstoffe und Credits.</div>
     <div>👆 <b style="color:var(--ink)">Fliegen:</b> Finger irgendwo aufsetzen und ziehen – dein Schiff fliegt in diese Richtung. Am PC: WASD oder Pfeiltasten.</div>
-    <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 6) feuern von selbst – aber nur auf Ziele im Zielkegel ihrer Halterung. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
+    <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (bis zu 4) feuern von selbst – aber nur auf Ziele im Zielkegel ihrer Halterung. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
     <div>⭐ <b style="color:var(--ink)">Ruhm:</b> Neue Level, befreite und geplünderte Stationen bringen Ruhm – damit schaltest du neue Startwaffen frei.</div>
     <div>🧬 <b style="color:var(--ink)">Klasse:</b> Feste Klassen gibt es nicht. Je nachdem, welche Waffen und Werte du sammelst, wirst du z. B. zum Gepanzerten Rammjäger, Flinken Scharfschützen oder Plasmaritter.</div></div>
     <button class="btn" id="ov-x">Verstanden</button>`);$("#ov-x").onclick=closeOv;
@@ -812,12 +812,12 @@ $("#pause").onclick=pauseGame;
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="play")pauseGame()});
 
 /* ---------- Gegner ---------- */
-function eStats(d,elite,L){const w=L||1,hm=1+(w-1)*.55+(w-1)*(w-1)*.05,dm=1+(w-1)*.27;
+function eStats(d,elite,L){const w=L||1,hm=1.25*Math.pow(1.6,w-1),dm=1.2*Math.pow(1.32,w-1);
   return {hp:d.hp*hm*(elite?5:1),dmg:d.dmg?Math.max(1,Math.round(d.dmg*dm*(elite?1.5:1))):0,spd:d.spd*(elite?.9:1)*(1+Math.min(.4,(w-1)*.03))}}
 function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,qy),s=eStats(d,elite,L);
   const e={k,d,x,y,v:null,spin:rnd(-1,1),r:d.r*(elite?1.35:1),hp:s.hp,max:s.hp,dmg:s.dmg,spd:s.spd,elite,flash:0,cd:rnd(.6,2),st:0,wt:0,t:0,slow:0,kx:0,ky:0,ph:Math.random()*6,fl:false};e.L=L;if(ex)for(const q in ex)if(ex[q]!==undefined)e[q]=ex[q];e.v=rockV(e.r);if(d.ship){e.look=randLook();e.col=pick(SHIPPAL[d.ship])}e.id=++NET.eid;E.push(e);return e}
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
-function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*(.45+L*.18+L*L*.01);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*(.6+L*.14)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
+function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*.6*Math.pow(1.55,L-1);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*.75*Math.pow(1.3,L-1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
 const clrNeed=(sx,sy)=>16+secLv(sx,sy)*3;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
@@ -882,7 +882,7 @@ function dmgEnemy(e,d,crit,kx,ky){
 function secKill(e){const [a,b]=secOf(e.x,e.y);if(!a&&!b)return;const key=a+","+b,c=R.clr||(R.clr={}),need=clrNeed(a,b),was=c[key]||0;if(was>=need)return;c[key]=was+1;
   if(c[key]>=need){const [ha,hb]=secOf(Hr.x,Hr.y);if(ha===a&&hb===b){banner(`✓ Sektor gesäubert<small>Hier tauchen jetzt kaum noch Gegner auf</small>`,2200);sfx("win");addFame(2)}else toast("✓ Ein Sektor wurde gesäubert")}}
 function killEnemy(e){
-  e.dead=1;R.kills++;sfx("kill");if(NET.host&&e.id)NET.ev.push(["k",e.id]);if(!NET.cli&&e.d.ai!=="rock")secKill(e);
+  e.dead=1;R.kills++;sfx("kill");if(R.bounty&&R.bounty.n<R.bounty.need&&e.d.ai!=="rock"&&(e.L||1)>=R.bounty.L){R.bounty.n++;if(R.bounty.n>=R.bounty.need){toast("🎯 Auftrag erfüllt! Belohnung im Kopfgeldbüro abholen");sfx("legend")}}if(NET.host&&e.id)NET.ev.push(["k",e.id]);if(!NET.cli&&e.d.ai!=="rock")secKill(e);
   const col=e.boss?"#D946EF":e.elite?"#FFD86B":pick(["#FDBA74","#FDE68A","#ffffffcc"]);FX.push({ring:1,x:e.x,y:e.y,rr:e.r*1.8,c:"#FDBA74",t:0,life:.3});for(let i=0;i<(e.boss?50:7);i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-180,180),vy:rnd(-180,180),c:col,t:0,life:.45,r:rnd(2,5)});
   let v=e.d.gold===undefined?1:e.d.gold;if(e.elite)v*=6;if(hasFx("greed"))v*=1.5;v=Math.floor(v)+(Math.random()<v%1?1:0);
   const n=Math.min(v,8);for(let i=0;i<n;i++){const vv=Math.floor(v/n)+(i<v%n?1:0);if(vv>0)C.push({x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),v:vv,t:0})}
@@ -1108,7 +1108,7 @@ function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;
   if(!leg&&Math.random()<.22){R.chests--;const t=clamp(shopRar()-1+(hasFx("chestup")?1:0),0,3),k=pick(WK),o={w:k,t,m:rollMod(k,t+1)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t);
     openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div class="re">${D.e}</div><h2 style="color:${RC[t]}">${D.n} ${TN[t]}</h2><p style="color:${RC[t]};font-weight:800;font-size:.8rem">WAFFE · ${WTN[D.t].toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m)}</div></div>
-      <button class="btn" id="c-ok" ${ok?"":"disabled"}>${ok?"🔧 Einbauen":"Alle 6 Waffenplätze belegt"}</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
+      <button class="btn" id="c-ok" ${ok?"":"disabled"}>${ok?"🔧 Einbauen":"Alle 4 Waffenplätze belegt"}</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
     sfx(t>=2?"legend":"buy");$("#c-ok").onclick=()=>{if(addWeapon(o)){saveRun();nextStep()}};$("#c-scrap").onclick=()=>{R.gold+=scrap;sfx("coin");saveRun();nextStep()};return}
   if(leg||Math.random()<.35){R.chests--;const o=leg?rollPart(Math.random()<.3?3:2):rollPart(Math.min(3,shopRar()+(hasFx("chestup")?1:0))),cur=R.parts[o.p],scrap=Math.round(partPrice(o)*.4),L={...normLook(R.look),[o.p]:o.s};
     openOv(`<div class="reveal"><p class="muted">${leg?"🌟 Du öffnest eine legendäre Lootbox …":"Du öffnest eine Lootbox …"}</p><div style="height:110px">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[o.t]}">${PSLOT[o.p]}: ${partArr(o.p)[o.s].n}</h2><p style="color:${PTC[o.t]};font-weight:800;font-size:.8rem">BAUTEIL · ${PTN[o.t].toUpperCase()}</p>
@@ -1131,7 +1131,7 @@ const wOfferP=o=>Math.round(wPrice(o.w,o.t)*(o.m?1.15:1));
 const wInfo=(k,t,m)=>{const D=WP[k],M=WMOD[m]||WMOD[""];return `⚔️ ${Math.round(D.dmg*TM[t]*(M.dm||1))} Schaden${D.pel?" ×"+D.pel:""} · alle ${(D.cd*TC[t]*(M.cd||1)).toFixed(2).replace(".",",")} s${D.d?`<br><span class="muted">${D.d}</span>`:""}${m?`<br><span class="mod">+ ${M.n}</span> <span class="muted">${M.d}</span>`:""}`};
 function addWeapon(o){const same=R.weapons.findIndex(w=>w.k===o.w&&w.t===o.t);
   if(same>=0&&o.t<3){const W=R.weapons[same];W.t++;if(!W.m&&o.m)W.m=o.m;toast(`♻️ ${WP[o.w].n} verschmolzen zu ${TN[o.t+1]}!`);sfx("legend");sparks(30,[RC[o.t+1],"#fff"]);return true}
-  if(R.weapons.length>=6){toast("Alle 6 Waffenplätze belegt");return false}
+  if(R.weapons.length>=WMAX){toast("Alle 4 Waffenplätze belegt");return false}
   R.weapons.push({k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0});return true}
 const SHOPSPEC=[["Waffenhändler","⚔️",.18,.6],["Schiffsausrüster","🔩",.5,.25],["Kuriositätenladen","🧿",.15,.2]];
 function genOffer(L,sp){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0];
@@ -1147,7 +1147,8 @@ function openShop(){
 }
 const shopLv=()=>{if(!curP||curP.id==="home")return 1;const [a,b]=secOf(curP.x,curP.y);return secLv(a,b)};
 const rerollCost=()=>0;
-const canBuyW=(k,t)=>R.weapons.length<6||R.weapons.some(w=>w.k===k&&w.t===t&&t<3);
+const WMAX=4;
+const canBuyW=(k,t)=>R.weapons.length<WMAX||R.weapons.some(w=>w.k===k&&w.t===t&&t<3);
 function offerHTML(o,i){
   if(o.w){const D=WP[o.w],p=wOfferP(o),ok=R.gold>=p&&canBuyW(o.w,o.t),own=R.weapons.some(w=>w.k===o.w&&w.t===o.t)&&o.t<3;
     return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[o.t]}" data-of="${i}"><span class="ot">Waffe ${TN[o.t]} · ${WTN[D.t]}</span><span class="oe">${D.e}</span><b><i class="wdot" style="background:${WCOL[o.w]};color:${WCOL[o.w]}"></i>${D.n} ${TN[o.t]}</b>
@@ -1163,9 +1164,9 @@ function offerHTML(o,i){
 function invHTML(){
   const ids=Object.keys(R.items);
   const L=normLook(R.look);
-  return `<div class="panel" style="padding:8px"><div class="row" style="justify-content:space-between;margin-bottom:5px"><b style="font-size:.76rem">Bauteile · Waffen ${R.weapons.length}/6</b><span class="muted" style="font-size:.66rem">Antippen für Details</span></div>
+  return `<div class="panel" style="padding:8px"><div class="row" style="justify-content:space-between;margin-bottom:5px"><b style="font-size:.76rem">Bauteile · Waffen ${R.weapons.length}/${WMAX}</b><span class="muted" style="font-size:.66rem">Antippen für Details</span></div>
     <div class="pslots">${["h","w","c","e"].map(sl=>{const pt=R.parts[sl];return `<button class="ps" style="--rc:${PTC[pt.t]}" data-ps="${sl}">${partSVG(sl,pt.s,L)}<span><b>${PSLOT[sl]}</b>${PTN[pt.t]}</span></button>`}).join("")}</div>
-    <div class="wslots">${Array.from({length:6},(_,i)=>{const w=R.weapons[i];return w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
+    <div class="wslots">${Array.from({length:Math.max(WMAX,R.weapons.length)},(_,i)=>{const w=R.weapons[i];return w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
     ${ids.length?`<div class="itemsrow" style="margin-top:6px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
 }
 function rShop(){
@@ -1407,23 +1408,43 @@ function poiMenu(p){curP=p;const st=pState(p);if(p.k==="pl")return landGame(p);i
     <button class="btn" id="d-set" ${ok?"":"disabled"}>${resI("ali")} Besetzen · ${c} Aliens</button>${settleAlt(p)}<button class="btn alt" id="d-go">Abflug</button>`);settleAltWire(p);
     const b=$("#d-set");if(b)b.onclick=()=>settleNow(p,c)}
   const g=$("#d-go");if(g)g.onclick=leaveDock}
+const STF={raff:["⚗️","Raffinerie","Rohstoffe umwandeln"],bounty:["🎯","Kopfgeldbüro","Aufträge gegen Credits"],lab:["🔬","Forschungslabor","Waffen modifizieren"],black:["🕶️","Schwarzmarkt","seltene Lootboxen kaufen"],dock:["🏗️","Großwerft","Ausbauten 20 % günstiger"]};
+const stFeat=p=>!p||p.id==="home"||p.t==="home"?null:Object.keys(STF)[hsh(p.sx|0,p.sy|0,77)%5];
+function stLv(p){if(!p||p.id==="home")return 1;const [a,b]=secOf(p.x,p.y);return secLv(a,b)}
+const RAFF=L=>[[{ore:12},{sil:4}],[{ore:6},{pb:4}],[{cry:6},{h2:4}],[{cry:10},{agg:3}],[{pla:8},{au:2}],[{sil:8,au:2},{pd:1}]].filter((x,i)=>i<3||L>=[0,0,0,2,3,4][i]);
+function featMenu(p){const f=stFeat(p),F=STF[f],L=stLv(p),back=()=>featMenu(p);let body="";
+  if(f==="raff")body=RAFF(L).map(([a,b],i)=>{const ok=canPay(a);return `<div class="upr"><div><b>${resTxt(a)} → ${resTxt(b)}</b></div><button class="btn sm ${ok?"":"alt"}" data-rf="${i}" ${ok?"":"disabled"}>Umwandeln</button></div>`}).join("");
+  else if(f==="bounty"){const B=R.bounty;if(B&&B.n>=B.need)body=`<div class="upr"><div><b>✅ Auftrag erfüllt</b><span>${B.need} Gegner ab Level ${B.L}</span></div><button class="btn sm" id="bo-claim">+${B.cr} ${CRI}</button></div>`;
+    else if(B)body=`<div class="upr"><div><b>Laufender Auftrag</b><span>Zerstöre ${B.need} Gegner ab Level ${B.L} · ${B.n} / ${B.need}</span></div><button class="btn sm alt" id="bo-x">Abbrechen</button></div>`;
+    else{const need=10+L*3,cr=Math.round((70+L*55)*(1+L*.15));body=`<div class="upr"><div><b>Neuer Auftrag</b><span>Zerstöre ${need} Gegner ab Level ${L} · Belohnung ${cr} ${CRI} und Erfahrung</span></div><button class="btn sm" id="bo-take">Annehmen</button></div>`;R._bo={need,cr,L}}}
+  else if(f==="lab"){const c={cry:18+L*6,tec:1};body=R.weapons.map((w,i)=>{const ok=canPay(c)&&!WP[w.k].nova;return `<div class="upr"><div><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}</b><span>${w.m?(WMOD[w.m]||{}).n||"":"keine Modifikation"} · ${resTxt(c)}</span></div><button class="btn sm ${ok?"":"alt"}" data-lb="${i}" ${ok?"":"disabled"}>${w.m?"Neu":"Modifizieren"}</button></div>`}).join("");R._lc=c}
+  else if(f==="black"){const sh=(R.bm||(R.bm={}))[p.id]||0,cd=Math.max(0,Math.ceil((sh-(R.playT||0))/60)),pr=Math.round((160+L*80)*priceMul());body=`<div class="upr"><div><b>📦 Lootbox</b><span>${cd?`Wieder da in ${cd} Min.`:`${pr} ${CRI}`}</span></div><button class="btn sm ${!cd&&R.gold>=pr?"":"alt"}" id="bm-buy" ${!cd&&R.gold>=pr?"":"disabled"}>Kaufen</button></div>`;R._bp=pr}
+  else if(f==="dock")body=`<p class="fnote">Hier kosten alle Ausbauten in der Werft 20 % weniger.</p><button class="btn" id="dk-w">🔧 Zur Werft</button>`;
+  openOv(`<div class="shead"><h2>${F[0]} ${F[1]}</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">${F[2]}</p>${f==="raff"||f==="lab"?resPanel():""}<div class="panel" style="padding:4px 12px">${body}</div><button class="btn alt stick" id="ft-back">‹ Zur Station</button>`);
+  document.querySelectorAll("[data-rf]").forEach(b=>b.onclick=()=>{const [a,o]=RAFF(L)[+b.dataset.rf];if(!canPay(a))return;pay(a);for(const k in o)R.res[k]=(R.res[k]||0)+o[k];sfx("buy");saveRun();back()});
+  document.querySelectorAll("[data-lb]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.lb],c=R._lc;if(!canPay(c))return;let m="";for(let i=0;i<20&&!m;i++){const x=pick(Object.keys(WMOD).filter(q=>q&&modOk(w.k,q)));if(x&&x!==w.m)m=x}if(!m)return toast("Keine Modifikation möglich");pay(c);w.m=m;sfx("legend");toast(`${WP[w.k].e} ${WMOD[m].n}`);saveRun();back()});
+  const q=id=>$(id);if(q("#bo-take"))q("#bo-take").onclick=()=>{R.bounty={...R._bo,n:0};sfx("tick");saveRun();back()};if(q("#bo-x"))q("#bo-x").onclick=()=>{R.bounty=null;saveRun();back()};
+  if(q("#bo-claim"))q("#bo-claim").onclick=()=>{R.gold+=R.bounty.cr;R.earned=(R.earned||0)+R.bounty.cr;gainXp(20+R.bounty.L*15);addFame(2);R.bounty=null;sfx("coin");saveRun();back()};
+  if(q("#bm-buy"))q("#bm-buy").onclick=()=>{if(R.gold<R._bp)return;R.gold-=R._bp;R.chests++;(R.bm||(R.bm={}))[p.id]=(R.playT||0)+480;sfx("buy");saveRun();back()};
+  if(q("#dk-w"))q("#dk-w").onclick=()=>werft();
+  $("#ft-back").onclick=()=>stationMenu(p)}
 function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=R.st.hp;R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
   const rw=R.pend||R.chests,tip=p.t==="home"&&!R.kills;
   openOv(`<div class="shead"><h2>🛰️ ${esc(p.n)}</h2><span class="chip good">Gespeichert</span></div>
-    <p class="fnote">Handelsposten · Speicherpunkt · Schutzzone${p.t!=="home"?" · von Aliens bewohnt":""}</p>
+    <p class="fnote">${stFeat(p)?STF[stFeat(p)][0]+" "+STF[stFeat(p)][1]+" · ":""}Speicherpunkt · Schutzzone · Level ${stLv(p)}</p>
     ${tip?`<details class="panel fold" style="border-color:var(--gold)"><summary>Willkommen, ${esc(R.name)}! Erste Schritte</summary><div>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal. Rote Stationen bewacht ein Boss oder es sind Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher das Level. Gespeichert wird nur an Stationen wie dieser.</div></details>`:""}
     ${resPanel()}
     ${supHTML()}
     ${rw?`<button class="btn" id="d-rew" style="background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A">${R.pend?`⬆ ${R.pend} Stufenaufstieg${R.pend>1?"e":""}`:""}${R.pend&&R.chests?" · ":""}${R.chests?`${R.chests} Lootbox${R.chests>1?"en":""} öffnen`:""}</button>`:""}
-    <div class="g2"><button class="btn" id="d-shop">🛒 Handel</button><button class="btn" id="d-werft">🔧 Werft</button></div>
+    <div class="g2"><button class="btn" id="d-shop">🛒 Handel</button><button class="btn" id="d-werft">🔧 Werft</button></div>${stFeat(p)?`<button class="btn" id="d-feat" style="background:linear-gradient(180deg,#7DD3FC,#3B82F6);color:#06142A">${STF[stFeat(p)][0]} ${STF[stFeat(p)][1]}<small style="color:#06142A">${STF[stFeat(p)][2]}</small></button>`:""}${R.bounty&&R.bounty.n>=R.bounty.need&&stFeat(p)!=="bounty"?`<p class="fnote">🎯 Auftrag erfüllt – abholen in einem Kopfgeldbüro</p>`:""}
     <div class="g2"><button class="btn alt" id="d-paint">🎨 Lackiererei</button><button class="btn alt" id="d-mp">👥 Mehrspieler${NET.on?` · ${netN()}`:""}</button></div>
     ${invHTML()}
     <div class="g2"><button class="btn alt" id="d-menu">🏠 Hauptmenü</button><button class="btn alt" id="d-all">🎮 Spiel beenden</button></div>
     <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>
     <button class="btn stick" id="d-go">🚀 Abflug</button>`);
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
-  $("#d-shop").onclick=openShop;$("#d-werft").onclick=()=>werft();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
+  $("#d-shop").onclick=openShop;{const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p)}$("#d-werft").onclick=()=>werft();$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,q=supQ(k);if(q.use<=0)return;R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);sfx("buy");saveRun();stationMenu(p)});
   $("#d-go").onclick=leaveDock}
@@ -1436,19 +1457,19 @@ function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.su
     <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition die Fernwaffen (Railgun, Pulslaser, Drohne, Prallkugel). Aufgefüllt wird nur an Stationen – mit Rohstoffen: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff wird das Schiff langsam und die Hülle nimmt Schaden; ohne Munition feuern die Fernwaffen nur noch langsam.</div></details></div>`}
 
 /* ---------- Werft & Börse ---------- */
-const UPG=[{k:"hp",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",n:"Passagierdeck",st:{},c:{ore:8}},
-  {k:"dmg",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
-  {k:"speed",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}},
-  {k:"tank",n:"Treibstofftank",st:{},c:{pla:6}},{k:"mag",n:"Munitionsmagazin",st:{},c:{ore:5,cry:2}}];
+const UPG=[{k:"hp",s:"Hülle +6",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",s:"Panzer +1",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",s:"Regeneration",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",s:"Alien-Plätze +2",n:"Passagierdeck",st:{},c:{ore:8}},
+  {k:"dmg",s:"Schaden +6 %",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",s:"Krit +3 %",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",s:"Reichweite",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
+  {k:"speed",s:"Antrieb +5 %",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",s:"Feuerrate +6 %",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",s:"Traktor",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}},
+  {k:"tank",s:"Tank +50",n:"Treibstofftank",st:{},c:{pla:6}},{k:"mag",s:"Magazin +60",n:"Munitionsmagazin",st:{},c:{ore:5,cry:2}}];
 const SPU={cab:[()=>resI("ali"),()=>`+2 Plätze für Aliens (jetzt ${alienCap()})`],tank:[()=>supI("fuel"),()=>`+50 Treibstoff (jetzt ${supMax("fuel")})`],mag:[()=>supI("ammo"),()=>`+60 Munition (jetzt ${supMax("ammo")})`]};
-const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.35),c={};for(const k in u.c)c[k]=Math.round(u.c[k]*f);if(l>=1)c.sil=(c.sil||0)+l*2;if(l>=3)c.agg=(c.agg||0)+(l-2)*2;if(l>=5)c.au=(c.au||0)+(l-4)*2;if(l>=7)c.pd=(c.pd||0)+(l-6);if(l>=4)c.tec=(c.tec||0)+Math.floor((l-2)/2);return c};
+const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.5)*(curP&&stFeat(curP)==="dock"?.8:1),c={};for(const k in u.c)c[k]=Math.round(u.c[k]*f);if(l>=1)c.sil=(c.sil||0)+l*2;if(l>=3)c.agg=(c.agg||0)+(l-2)*2;if(l>=5)c.au=(c.au||0)+(l-4)*2;if(l>=7)c.pd=(c.pd||0)+(l-6);if(l>=4)c.tec=(c.tec||0)+Math.floor((l-2)/2);return c};
 const RGUIDE=()=>`<details class="panel fold"><summary>Wofür brauche ich was?</summary><div>${RK4.map(k=>`<div>${resI(k)} <b>${RES[k][0]}</b> → ${{ore:"Hülle, Panzerung, Nanoreparatur, Munitionsmagazin",cry:"Waffenschaden, Zielcomputer, Sensoren, Waffen-Aufrüstung",pla:"Triebwerk, Kühlsystem, Traktorstrahl, Treibstofftank",tec:"Waffen-Aufrüstung ab Stufe 2 und Werft ab Stufe 4 (selten!)",sil:"jede Werft-Stufe ab 1 und Waffen-Aufrüstung",agg:"Werft ab Stufe 3, Waffen auf Stufe 2",au:"Werft ab Stufe 5, Waffen auf Stufe 3",pd:"Werft ab Stufe 7, Waffen auf Stufe 3"}[k]}</div>`).join("")}<div style="margin-top:4px">${resI("ali")} <b>Aliens</b> (nur auf Planeten) → Stationen besiedeln</div><div>${CRI} <b>Credits</b> → Handel, Munition, Kolonisten</div><div>${supI("fuel")} <b>Treibstoff &amp; Munition</b> → nur an Stationen auffüllen: Wasserstoff (Eis-/Gasmeteore) → Treibstoff, Blei (Bleimeteore) → Munition</div><div class="muted" style="margin-top:4px">Je weiter draußen, desto wertvoller die Meteore: Silizium ab Level 2, Silber ab 3, Gold ab 4, Palladium ab 6. Seltene Erze brauchst du für die höheren Werft-Stufen.</div></div></details>`;
 const canPay=c=>RK4.every(k=>(R.res[k]||0)>=(c[k]||0)),pay=c=>RK4.forEach(k=>{R.res[k]=(R.res[k]||0)-(c[k]||0)});
 const wUpCost=w=>[{cry:10,sil:4},{cry:20,agg:4,tec:1},{cry:30,au:4,pd:2,tec:2},{}][w.t];
 function werft(keep){invCtx="station";const sc=keep?$("#sheet").scrollTop:0;
   openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div>${resPanel()}
-    <div class="ugrid">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<button class="ut ${ok?"ok":""}" data-up="${i}" ${ok?"":"disabled"}><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.n} <span class="muted">${l}</span></b><span class="muted">${SPU[u.k]?SPU[u.k][1]():stTxt(u.st)}</span><span>${resTxt(c)}</span></button>`}).join("")}
-    ${R.weapons.length?`<div class="ptitle">Waffen aufrüsten</div>`+R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-wu="${i}" ${ok?"":"disabled"}><b>${WP[w.k].e} ${WP[w.k].n} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:""}</b><span>${w.t<3?resTxt(c):"Höchste Stufe"}</span></button>`}).join(""):""}</div>${RGUIDE()}
+    <div class="ugrid">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<button class="ut ${ok?"ok":""}" data-up="${i}" ${ok?"":"disabled"}><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.s||u.n} <span class="muted">${l}</span></b><span>${resTxt(c)}</span></button>`}).join("")}
+    ${R.weapons.length?`<div class="ptitle">Waffen aufrüsten</div>`+R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-wu="${i}" ${ok?"":"disabled"}><b>${WP[w.k].e} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:" max"}</b><span>${w.t<3?resTxt(c):""}</span></button>`}).join(""):""}</div>${RGUIDE()}
     <button class="btn alt stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
   document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
   document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=3||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();werft(1)});
@@ -1575,7 +1596,7 @@ function respawn(){if(!R)return;const lost={};for(const k of RK4){const l=Math.f
   openOv(`<div class="reveal"><div class="re">💥</div><h2>Schiff zerstört!</h2><p class="muted" style="font-size:.86rem">Die Rettungskapsel bringt dich zurück: ${esc(sv.n)}.</p></div>
     <div class="panel" style="text-align:center;font-size:.88rem;line-height:1.7"><b style="color:#FCA5A5">Verloren (30 %):</b><br>${resTxt(lost)||"keine Rohstoffe"}${lg?` · ${CRI} ${lg}`:""}</div><button class="btn" id="rs-ok">Weiter</button>`);
   $("#rs-ok").onclick=()=>stationMenu(findPOI(sv.id))}
-function resumeRun(r){R=r;SECS={};if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
+function resumeRun(r){R=r;SECS={};if(R.weapons&&R.weapons.length>WMAX){R.weapons.sort((a,b)=>b.t-a.t);const x=R.weapons.splice(WMAX);R.gold+=x.reduce((s,w)=>s+Math.round(wPrice(w.k,w.t)*.4),0);setTimeout(()=>toast(`Nur noch ${WMAX} Waffenplätze – ${x.length} Waffe(n) verschrottet`),800)}if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
 function nextStep(){if(R.pend>0)return levelUp();if(R.chests>0)return openChest();(afterRew||leaveDock)()}
 
 /* =================== START =================== */
