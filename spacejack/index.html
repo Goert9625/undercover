@@ -247,7 +247,7 @@ const START_W=[["knife",0]];
 // Ab welchem Sektor eine Waffe im Handel und in Lootboxen auftaucht
 const WSEC={knife:1,dagger:1,wand:1,sling:1,bow:2,sword:2,shot:2,mine:2,frost:2,boom:3,gat:3,saw:3,fire:3,flak:4,beam:4,spear:4,bolt:4,rocket:5,hammer:5,nova:5,lance:5,grav:6,swarm:6,storm:7};
 const wPool=L=>Object.keys(WSEC).filter(k=>WSEC[k]<=Math.max(1,L||1));
-const WEVERY=10,WB=k=>1+.5*Math.max(0,Object.keys(WSEC).indexOf(k));
+const WEVERY=4,WB=k=>1+.5*Math.max(0,Object.keys(WSEC).indexOf(k));
 const wAvail=()=>R.wun||(R.wun=[...new Set([...R.weapons.map(w=>w.k),...wPool(R.maxL)])]);
 function wUnlockNext(){const k=Object.keys(WSEC).find(k=>!wAvail().includes(k));if(!k)return;R.wun.push(k);sfx("legend");toast(`🔓 Neue Waffe freigeschaltet: ${WP[k].e} ${WP[k].n} – ab jetzt im Handel und in Lootboxen`)}
 function secVisit(key){if(!R.vis){R.vis={};R.visN=0}if(R.vis[key])return;R.vis[key]=1;R.visN=(R.visN||0)+1}
