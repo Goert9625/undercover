@@ -231,7 +231,7 @@ const FXK={revive:"hp",mother:"regen",twin:"aspd",storm:"magic",thorns:"armor",g
 function mainStat(st,fx){let b=null,bv=0;for(const k in st||{}){const v=st[k]/(k==="range"?8:1);if(v>bv){bv=v;b=k}}return b||FXK[fx]||"luck"}
 const constIcon=(n,rare)=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const pts=[];for(let i=0;i<5;i++){h=(h*1103515245+12345)>>>0;const x=3+(h%1800)/100;h=(h*1103515245+12345)>>>0;pts.push([x,3+(h%1800)/100])}
   const c=rare?"#FFD86B":"#A5B4FC";return `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2" stroke-opacity=".7"><path d="M${pts.map(q=>q.join(" ")).join("L")}"/>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i%2?1.4:2}" fill="${c}" stroke="none"/>`).join("")}</svg>`};
-const STAT={hp:["Hülle","❤️",""],regen:["Reparatur","🔧",""],ls:["Energieraub","🔋","%"],dmg:["Schaden","💥","%"],melee:["Nahbereich","✴️",""],ranged:["Ballistik","☄️",""],
+const STAT={hp:["Hülle","❤️",""],regen:["Nanostruktur","🔧",""],ls:["Munitionsraub","🔋","%"],dmg:["Schaden","💥","%"],melee:["Nahbereich","✴️",""],ranged:["Ballistik","☄️",""],
   magic:["Energie","🔆",""],aspd:["Feuerrate","⚡","%"],crit:["Krit-Chance","🎯","%"],range:["Reichweite","📡",""],armor:["Panzerung","🛡️",""],dodge:["Ausweichen","💨","%"],
   speed:["Antrieb","🚀","%"],luck:["Glück","🍀",""],harvest:["Bergung","🧲",""]};
 const SKEYS=Object.keys(STAT);
@@ -276,7 +276,7 @@ const WMOD={"":{n:"",d:""},
   dr:{n:"Durchschlag",d:"durchdringt 2 weitere Gegner",pierce:2,p:1},
   pr:{n:"Abpraller",d:"springt 2× zum nächsten Gegner",bounce:2,p:1},
   lg:{n:"Langlauf",d:"+35 % Reichweite",rg:1.35},
-  vp:{n:"Vampirkern",d:"20 % Chance: Treffer repariert 1 Hülle",ls:.2}};
+  vp:{n:"Vampirkern",d:"20 % Chance: Treffer bringt 1 Munition",ls:.2}};
 const wM=w=>WMOD[w&&w.m]||WMOD[""];
 const modOk=(k,m)=>{const D=WP[k],M=WMOD[m];if(!M||!m)return false;if(M.p&&(D.t==="melee"||D.chain||D.nova||D.bomb))return false;if(m==="ex"&&D.aoe)return false;if(m==="kr"&&D.slow)return false;return true};
 const rollMod=(k,t)=>Math.random()<.3+.15*t?pick(Object.keys(WMOD).filter(m=>modOk(k,m))):"";
@@ -297,7 +297,7 @@ const ITEMS=[
  ["swan","Goldener Satellit","🛰️",2,{harvest:22,dmg:-6}],["shroom","Alien-Sporen","🍄",2,{hp:10,regen:3,speed:-4}],
  ["titan","Titanreaktor","☢️",3,{hp:18,regen:5,speed:-6}],["amulet","Alien-Artefakt","🧿",3,{dmg:22,crit:5}],["seven","Warpkern","💫",3,{speed:22,dodge:6}],["wheel","Zufallsgenerator","🎰",3,{luck:28}],["seal","Admiralssiegel","🎖️",3,{dmg:12,armor:3,harvest:10}],
  ["phoenix","Phönixkern","🔥",4,{hp:5},"revive","Einmal pro Flug: statt zu explodieren mit 50 % Hülle zurück."],
- ["mother","Herz des Mutterschiffs","💗",4,{regen:5},"mother","Unter 30 % Hülle: einmal pro Andocken 50 % Reparatur."],
+ ["mother","Herz des Mutterschiffs","💗",4,{regen:5},"mother","Unter 30 % Hülle: einmal pro Andocken 4 s unverwundbar."],
  ["twins","Zwillingskanonen","♊",4,{},"twin","Ballistik- und Energiewaffen feuern doppelt."],
  ["storm","Ionensturm-Auge","🌩️",4,{magic:2},"storm","Alle 1,5 s trifft ein Blitz einen zufälligen Gegner."],
  ["thorn","Stachelschild","✳️",4,{armor:3},"thorns","Wer dich rammt, nimmt 10 + 3× Panzerung Schaden."],
@@ -355,7 +355,7 @@ const GIFTS={
   heir:{n:"Erbstück",e:"🎁",d:"Ein epischer Gegenstand"},arms:{n:"Zweitwaffe",e:"🔫",d:"Eine zusätzliche Waffe"},purse:{n:"Credit-Chip",e:"💳",d:"+40 Start-Credits"},
   tutor:{n:"Flugschule",e:"🎓",d:"2 Extra-Stufen zum Start"},angel:{n:"Rettungskapsel",e:"🪂",fx:"angel",d:"Rettet dich einmal vor dem Absturz"},
   penny:{n:"Glückspfennig",e:"🍀",st:{luck:15},d:"+15 Glück"},map:{n:"Sternenkarte",e:"🗺️",d:"Eine Lootbox zum Start"},
-  whet:{n:"Übertaktung",e:"✨",d:"Startwaffe auf Stufe II"},potion:{n:"Nanobots",e:"🧪",st:{regen:3,hp:3},d:"+3 Reparatur, +3 Hülle"},
+  whet:{n:"Übertaktung",e:"✨",d:"Startwaffe auf Stufe II"},potion:{n:"Nanobots",e:"🧪",st:{regen:3,hp:3},d:"+3 Nanostruktur, +3 Hülle"},
   friends:{n:"Gute Freunde",e:"🍻",fx:"friends",d:"Im Laden 10 % billiger"},mail:{n:"Panzerplatten",e:"🦺",st:{armor:3},d:"+3 Panzerung"},
   boots:{n:"Nachbrenner",e:"🔥",st:{speed:8,dodge:3},d:"+8 % Antrieb, +3 % Ausweichen"},
 };
@@ -666,7 +666,7 @@ function calcStats(){
   add((CLASSES[R.cls]||CLASSES.pilot).st);if(R.parts)for(const sl in R.parts)add(partStats(sl,R.parts[sl]));add(R.origin.st);R.traits.forEach(k=>TRAITS[k]&&add(TRAITS[k].st));
   if(R.sign&&SIGNS[R.sign])add(SIGNS[R.sign].st);if(R.gift&&GIFTS[R.gift])add(GIFTS[R.gift].st);
   for(const id in R.items)for(let i=0;i<R.items[id];i++)add(IT[id].st);add(R.lv);if(R.up)for(const u of UPG)if(R.up[u.k])for(const k in u.st)st[k]+=u.st[k]*R.up[u.k];
-  st.hp=Math.max(1,st.hp);return st;
+  st.hp=Math.max(1,st.hp+Math.max(0,st.regen)*2);return st;
 }
 const hasFx=f=>(R.fx||[]).includes(f)||R.traits.some(k=>TRAITS[k]&&TRAITS[k].fx===f)||Object.keys(R.items).some(id=>IT[id].fx===f);
 function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0,ranged:0,magic:0};
@@ -943,7 +943,7 @@ function hurtHero(dmg,src){
   if(Math.random()*100<Math.min(60,R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;return}
   if(hasFx("cat")){R.hits++;if(R.hits%9===0){addTxt(Hr.x,Hr.y-30,"🐈 Neun Leben!","#FFD86B",15);Hr.inv=.4;return}}
   const a=R.st.armor,f=a>=0?1/(1+a/15):1+(-a)/15,d=Math.max(1,Math.round(dmg*f));R.hp-=d;Hr.inv=.45;shake=Math.max(shake,.22);sfx("hurt");vib(40);addTxt(Hr.x,Hr.y-30,"-"+d,"#FF5D6C",17);if(src)R.killer=src;
-  if(R.hp<R.st.hp*.3&&R.hp>0){if(!lowSaid){lowSaid=true;say("low")}if(hasFx("mother")&&!R.motherUsed){R.motherUsed=1;R.hp=Math.min(R.st.hp,R.hp+R.st.hp*.5);addTxt(Hr.x,Hr.y-50,"💗 Herz der Mutter","#FF9AD5",16)}}
+  if(R.hp<R.st.hp*.3&&R.hp>0){if(!lowSaid){lowSaid=true;say("low")}if(hasFx("mother")&&!R.motherUsed){R.motherUsed=1;Hr.inv=Math.max(Hr.inv||0,4);addTxt(Hr.x,Hr.y-50,"💗 Notschild!","#FF9AD5",16)}}
   if(R.hp<=0){
     if(hasFx("will")&&!R.willUsed){R.willUsed=1;R.hp=1;addTxt(Hr.x,Hr.y-50,"🔥 Eiserner Wille!","#FFB347",17);Hr.inv=1;return}
     if(hasFx("angel")&&!R.usedAngel){R.usedAngel=1;R.hp=R.st.hp*.6;Hr.inv=2;addTxt(Hr.x,Hr.y-50,"👼 Schutzengel!","#FFF3C4",20);sfx("legend");return}
@@ -955,7 +955,7 @@ function dmgEnemy(e,d,crit,kx,ky){
   if(e.dead||e.d.ai==="rock"&&!MINE&&!NET.rh)return;e.hp-=d;e.flash=.08;
   addTxt(e.x+rnd(-8,8),e.y-e.r-6,(crit?"💥":"")+Math.round(d),crit?"#FFD86B":"#fff",crit?18:13);
   if(kx&&!e.boss){e.kx+=kx;e.ky+=ky}
-  if(!NET.rh&&R.st.ls>0&&Math.random()*100<R.st.ls&&R.hp<R.st.hp){R.hp=Math.min(R.st.hp,R.hp+1);addTxt(Hr.x+12,Hr.y-24,"+1","#7CF29A",12)}
+  if(!NET.rh&&R.st.ls>0&&Math.random()*100<R.st.ls)ammoSteal(1)
   if(NET.cli){netHit(e,d,crit,kx,ky);return}
   if(e.hp<=0)killEnemy(e);
 }
@@ -1000,7 +1000,7 @@ function attack(w,i){
   const D=WP[w.k],M=wM(w),[wx,wy]=wOrigin(w,i),rg=wRng(w),ca=Hr.ang+MT[wMt(w)].a;
   VISF=1;const tg=D.nova?nearest(Hr.x,Hr.y,rg+10):nearestCone(Hr.x,Hr.y,rg+20,ca,AIMT[D.t]);VISF=0;if(!tg)return false;
   const dm=wDmg(w),ang=Math.atan2(tg.y-wy,tg.x-wx);w.ang=ang;
-  const hit=e=>{const c=critRoll(w);dmgEnemy(e,dm*(c?critM():1),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)R.hp=Math.min(R.st.hp,R.hp+1)};
+  const hit=e=>{const c=critRoll(w);dmgEnemy(e,dm*(c?critM():1),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
   const wc=WCOL[w.k],tz=(1+w.t*.2)*(M.big?1.3:1);
   if(D.nova){const r=rg+10;for(const e of E)if(!e.dead&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<r+e.r)hit(e);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:r,c:wc,t:0,life:.35,w:5*tz},{flash:1,x:Hr.x,y:Hr.y,c:wc,t:0,life:.15,r:30});sfx("zap")}
   else if(D.t==="melee"){w.an=.22;w.tx=tg.x;w.ty=tg.y;sfx("hit");
@@ -1032,7 +1032,7 @@ function update(dt){
   if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*dt);
     if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;0}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
     if(S.fuel<=0&&!R.o2e){R.o2e=1;0}if(S.fuel>0)R.o2e=0}
-  if(live&&st.regen>0&&R.hp<st.hp)R.hp=Math.min(st.hp,R.hp+st.regen*.12*dt);
+
   // Waffen
   if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i);VISF=1;const tg=nearest(wx,wy,wRng(w)+60);VISF=0;if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;0}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
  if(live){const mr=mlRng();if(MLT&&(MLT.dead||Math.hypot(MLT.x-Hr.x,MLT.y-Hr.y)-MLT.r>mr+20))MLT=null;if(!MLT){let bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock")continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y)-e.r;if(d<mr&&d<bd){bd=d;MLT=e}}}
@@ -1070,7 +1070,7 @@ function update(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.tr.push(p.x,p.y);if(p.tr.length>14)p.tr.splice(0,2);if(p.k==="fire"&&Math.random()<.6&&FX.length<400)FX.push({p:1,x:p.x+rnd(-4,4),y:p.y+rnd(-4,4),vx:rnd(-40,40),vy:rnd(-40,40),c:pick(["#FDE68A","#FB923C","#F87171"]),t:0,life:.3,r:rnd(2,5)});if(p.t>p.life){if(p.bomb&&!p.dead)pBlast(p,critRoll(p.w));p.dead=1}
     for(const e of E){if(p.dead||e.dead||p.hit.has(e)||e.d.ai==="rock")continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+(p.bomb?14:8)){p.hit.add(e);const c=critRoll(p.w);
       if(p.aoe){pBlast(p,c);p.dead=1;break}
-      dmgEnemy(e,p.dmg*(c?critM():1),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)R.hp=Math.min(R.st.hp,R.hp+1);
+      dmgEnemy(e,p.dmg*(c?critM():1),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)ammoSteal();
       if(p.bounce>0){p.bounce--;const t=nearest(p.x,p.y,260,p.hit);if(t){const a=Math.atan2(t.y-p.y,t.x-p.x),s=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;p.t=0}else p.dead=1}
       else if(p.pierce>0)p.pierce--;else p.dead=1}}}
   P=P.filter(p=>!p.dead);
@@ -1083,7 +1083,7 @@ function update(dt){
   for(const c of C){c.t+=dt;const dx=Hr.x-c.x,dy=Hr.y-c.y,d=Math.hypot(dx,dy)||1;
     if(d<mag&&c.t>.25&&!c.pod){const s=Math.max(420,1000-d);c.x+=dx/d*s*dt;c.y+=dy/d*s*dt}else{c.x+=c.vx*dt;c.y+=c.vy*dt;const k=Math.pow(.02,dt);c.vx*=k;c.vy*=k}
     if(!c.pod&&d>(c.field?1500:2000)){c.dead=1;continue}if(d<Hr.r+10&&c.t>.15&&c.sup){c.dead=1;supAdd(c.sup,c.v);continue}
-    if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){const h=Math.max(3,Math.round(st.hp*(c.field?.2:.1)));R.hp=Math.min(st.hp,R.hp+h);addTxt(Hr.x,Hr.y-34,"🔧 +"+h,"#7CF29A",15);sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
+    if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
   C=C.filter(c=>!c.dead);
   // Effekte
   for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.txt)f.y-=40*dt}FX=FX.filter(f=>f.t<f.life);
@@ -1313,6 +1313,7 @@ const RES={ore:["Erz","#D6A06B"],cry:["Kristall","#67E8F9"],pla:["Plasma","#F472
 const RUSE={ore:"Hülle · Panzer · Munition",cry:"Waffen · Zielsysteme",pla:"Antrieb · Kühlung · Traktor",tec:"Waffen · Werft ab Stufe 4",sil:"Werft ab Stufe 1",agg:"Werft ab 3 · Waffen",au:"Werft ab 5 · Waffen",pd:"Werft ab 7 · Waffen",h2:"Treibstoff (Station)",pb:"Munition (Station)"};
 const SUP={fuel:["Treibstoff","#FDBA74","⛽"],ammo:["Munition","#CBD5E1","🔹"]},SUPK=Object.keys(SUP),SUPG={fuel:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M10 12v5M14 12v5M10 14.5h4"/>',ammo:'<path d="M4 17l3-9h10l3 9z"/><path d="M9 12h6"/>'},supI=k=>SVG(SUPG[k],SUP[k][1]);
 const supMax=k=>({fuel:120,ammo:150})[k]+((R.up||{})[{fuel:"tank",ammo:"mag"}[k]]||0)*({fuel:50,ammo:60})[k];
+function ammoSteal(t){if(!R.sup)supFill();if(R.sup.ammo<supMax("ammo")){R.sup.ammo=Math.min(supMax("ammo"),R.sup.ammo+1);if(t)addTxt(Hr.x+12,Hr.y-24,"+1","#FBBF24",12)}}
 function supFill(){R.sup=R.sup||{};for(const k of SUPK)R.sup[k]=supMax(k);R.o2w=0}
 function supAdd(k,v){if(!R.sup)supFill();R.sup[k]=Math.min(supMax(k),R.sup[k]+v);addTxt(Hr.x,Hr.y-34,`+${Math.round(v)} ${SUP[k][2]} ${SUP[k][0]}`,SUP[k][1],14);sfx("coin")}
 const RGL={h2:'<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M10 12v5M14 12v5M10 14.5h4"/>',pb:'<path d="M4 17l3-9h10l3 9z"/><path d="M9 12h6"/>',sil:'<path d="M6 4h12l3 8-3 8H6l-3-8z"/><path d="M9 9h6v6H9z"/>',agg:'<rect x="4" y="10" width="16" height="7" rx="1"/><path d="M6 10l2-3h8l2 3"/>',au:'<path d="M3 18l3-7h12l3 7z"/><path d="M8 11l1.5-4h5l1.5 4"/>',pd:'<circle cx="12" cy="12" r="8"/><path d="M12 6v12M7 9l10 6M17 9L7 15"/>',ore:'<path d="M4 15l3-8 7-3 6 6-2 9-9 1z"/><path d="M7 7l4 5 7-2M11 12l-2 8"/>',cry:'<path d="M12 2l5 7-5 13-5-13z"/><path d="M7 9h10M12 2v20"/>',
@@ -1412,7 +1413,7 @@ function eventTick(dt){if(R.evCd>0)R.evCd-=dt;
   if(RTT<=0||!RTC){RTT=5;RTC=routes();for(const p of ownSt())stProduce(p)}else RTT-=dt;frTick(dt);ambTick(dt);trfTick(dt);
   if(RTC.length){const rate=RTC.reduce((s,[a,b])=>s+6+2*(a.L+b.L),0);R.rtBank=Math.min(rtCap(),(R.rtBank||0)+dt/60*rate)}
   if(EVT){EVT.t+=dt;const e=EVT,d=e.x!==undefined?Math.hypot(e.x-Hr.x,e.y-Hr.y):0;
-    if(e.k==="storm"){if(R.hp<R.st.hp)R.hp=Math.min(R.st.hp,R.hp+dt*R.st.hp*.02);if(e.t>e.life)EVT=null;return}
+    if(e.k==="storm"){if(e.t>e.life)EVT=null;return}
     if(e.k==="wreck"){e.x+=e.vx*dt;e.y+=e.vy*dt;e.a+=dt*.2;if(d<80&&state==="play"){evReward(e.L,.35);banner(`${evI("wrk")} Wrack durchsucht<small>Beute eingesammelt</small>`,1500);EVT=null;R.evT=rnd(70,120)}else if(e.t>e.life&&d>viewR()+300){EVT=null}return}
     if(e.k==="sos"||e.k==="conv"){if(e.k==="conv"){const f=e.f;if(!f||f.dead||f.x===undefined){EVT=null;R.evT=rnd(60,100);return}e.x=f.x;e.y=f.y;e.ang=f.ang}
       const pir=E.filter(q=>q.sos&&!q.dead),hit=pir.filter(q=>Math.hypot(q.x-e.x,q.y-e.y)<520).length;
@@ -1424,7 +1425,7 @@ function eventTick(dt){if(R.evCd>0)R.evCd-=dt;
   const L=R.L||1,a=rnd(0,6.283),dd=evDist(),x=Hr.x+Math.cos(a)*dd,y=Hr.y+Math.sin(a)*dd;
   let conv=null;for(const id in R.frs||{}){const f=R.frs[id];if(!f.dead&&f.x!==undefined&&f.w<=0&&Math.hypot(f.x-Hr.x,f.y-Hr.y)<1600){conv=f;break}}
   const opts=R.evK?[R.evK]:["storm","wreck","wreck"].concat(NET.cli?[]:["sos","sos"],conv&&!NET.cli?["conv","conv","conv"]:[]),k=pick(opts);R.evK=null;
-  if(k==="storm"){EVT={k,t:0,life:28};banner(`⚡ Ionensturm<small>Waffen −30 % · Hülle repariert sich</small>`,1900);sfx("wave");return}
+  if(k==="storm"){EVT={k,t:0,life:28};banner(`⚡ Ionensturm<small>Waffen −30 %</small>`,1900);sfx("wave");return}
   if(k==="wreck"){const b=rnd(0,6.283);EVT={k,x,y,vx:Math.cos(b)*14,vy:Math.sin(b)*14,a:0,t:0,life:110,L};banner(`${evI("wrk")} Treibendes Wrack<small>Flieg hin und durchsuche es</small>`,1700);return}
   if(k==="sos"){EVT={k,x,y,hp:100,t:0,life:100,L,armed:1,ang:0};sosPirates(x,y,L);banner(`${evI("sos")} Notruf!<small>Ein Frachter wird von Piraten angegriffen</small>`,1900);sfx("wave");return}
   if(k==="conv"){const f=conv;EVT={k,f,x:f.x,y:f.y,hp:100,t:0,life:240,L,armed:1,ang:f.ang};sosPirates(f.x,f.y,L);banner(`${evI("frt")} Frachter in Not<small>Piraten greifen deine Handelsroute an</small>`,1900);sfx("wave")}}
@@ -1779,7 +1780,7 @@ function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.su
     <details class="fold" style="padding:4px 0 0"><summary>So funktioniert die Versorgung</summary><div class="muted">Treibstoff versorgt Antrieb und Sauerstoff, Munition alle Waffen. Aufgefüllt wird mit Rohstoffen – an Stationen oder unterwegs per Tipp auf die Anzeige oben: Wasserstoff aus Eis- und Gasmeteoren wird zu Treibstoff, Blei aus Bleimeteoren zu Munition. Ohne Treibstoff fliegt das Schiff nur noch mit Notantrieb (langsamer); ohne Munition feuert keine Waffe mehr. Meteore baust du immer mit dem Abbaulaser ab – der braucht keine Munition.</div></details></div>`}
 
 /* ---------- Werft & Börse ---------- */
-const UPG=[{k:"hp",s:"Hülle +6",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",s:"Panzer +1",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",s:"Regeneration",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",s:"Alien-Plätze +2",n:"Passagierdeck",st:{},c:{ore:8}},
+const UPG=[{k:"hp",s:"Hülle +6",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",s:"Panzer +1",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",s:"Hülle +2",n:"Nanostruktur",st:{regen:1},c:{ore:8}},{k:"cab",s:"Alien-Plätze +2",n:"Passagierdeck",st:{},c:{ore:8}},
   {k:"dmg",s:"Schaden +6 %",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",s:"Krit +3 %",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",s:"Reichweite",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
   {k:"speed",s:"Antrieb +5 %",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",s:"Feuerrate +6 %",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",s:"Traktor",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}},
   {k:"tank",s:"Tank +50",n:"Treibstofftank",st:{},c:{pla:6}},{k:"mag",s:"Magazin +60",n:"Munitionsmagazin",st:{},c:{ore:5,cry:2}},{k:"scan",s:"Scanner",n:"Fernscanner",st:{},c:{cry:6,pla:4}},{k:"mine",s:"Abbaulaser",n:"Abbaulaser",st:{},c:{ore:5,cry:4}}];
