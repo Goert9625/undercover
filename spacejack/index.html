@@ -1619,7 +1619,7 @@ function worldTick(dt){
       if(up||first){banner(`Sektor ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false,hs=null;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120+scanR()&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
-    if(isSafe(p)&&d<SAFE+60)safe=true;if(p.k==="st"&&d<SAFE+60&&/^(set|open)$/.test(pState(p)))hs=p}
+    if(isSafe(p)&&d<SAFE+60)safe=true;if(p.k==="st"&&d<SAFE+60&&/^(home|set|open)$/.test(pState(p)))hs=p}
   {R.inNb=inNeb()}
   {const fg=fogAtP(Hr.x,Hr.y);if(fg&&!R.fog){const o=openRing(),[d,n]=ringProg(o);note(`☠️ Giftiger Nebel! Sektor ${o+1} wird erst frei, wenn du in Sektor ${o} eine Station eroberst`,"#BEF264");sfx("hurt")}R.fog=fg;
     if(fg&&Hr&&R.hp>0){R.hp-=R.st.hp*.018*dt;R.fogT=(R.fogT||0)-dt;if(R.fogT<=0){R.fogT=1;addTxt(Hr.x,Hr.y-30,"☠️ -"+Math.max(1,Math.round(R.st.hp*.018)),"#BEF264",14)}
