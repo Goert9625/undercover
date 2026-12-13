@@ -243,7 +243,7 @@ const fmtS=(k,v)=>`${v>0?"+":""}${v}${STAT[k][2]?" %":""} ${STAT[k][0]}`;
 const stLines=st=>Object.keys(st).map(k=>`<div class="${st[k]<0?"n":"p"}">${fmtS(k,st[k])}</div>`).join("");
 
 const CLASSES={pilot:{n:"Pilot",e:"🧑‍🚀",st:{},d:""}};
-const START_W=[["knife",0],["dagger",0],["wand",0],["sling",25]];
+const START_W=[["knife",0]];
 // Ab welchem Sektor eine Waffe im Handel und in Lootboxen auftaucht
 const WSEC={knife:1,dagger:1,wand:1,sling:1,bow:2,sword:2,shot:2,mine:2,frost:2,boom:3,gat:3,saw:3,fire:3,flak:4,beam:4,spear:4,bolt:4,rocket:5,hammer:5,nova:5,lance:5,grav:6,swarm:6,storm:7};
 const wPool=L=>Object.keys(WSEC).filter(k=>WSEC[k]<=Math.max(1,L||1));
@@ -662,7 +662,7 @@ function hangar(keep,run){hgRun=!!run;myShip();const L=run?R.look:myShip(),sc=ke
   $("#hg-ok").onclick=()=>{hgRun=false;if(run){if(state==="pause")rPause();else stationMenu(curP);return}closeOv();if($("#s-fate").classList.contains("on")&&F)rFate(false);else rMenu()};drawHangarCv();
 }
 function rFate(anim){
-  const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
+  F.sw="knife";const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
   $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left;display:flex;align-items:center;gap:8px">${esc(F.name)}<button class="btn alt sm" id="f-nm" style="padding:4px 10px;font-size:.8rem;flex:none" aria-label="Namen ändern">✏️</button></h2><div class="stars">${"★".repeat(F.stars+1)}${"☆".repeat(4-F.stars)}</div><div class="muted" style="font-size:.8rem">${FATE_TXT[F.stars]}</div><button class="btn alt sm" id="f-ship" style="margin-top:6px;padding:6px 12px">🛠️ Schiff anpassen</button></div></div>
     ${F.fresh?`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">✨ Dein Schicksal wurde bestimmt!</b><div class="muted" style="font-size:.78rem;margin-top:3px">Es begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom Konto.</div></div>`:`<p class="fnote">🔒 Dein Schicksal begleitet dich auf jedem Flug · Konto: ${fmt(META.bank||0)} ${CRI}</p>`}
     <div class="panel"><div class="ptitle">Startwaffe</div><div class="clsg">${START_W.filter(([k,f])=>META.fame>=f||f===(START_W.find(x=>x[1]>META.fame)||[0,-1])[1]).map(([k,f])=>{const lk=META.fame<f,D=WP[k];return `<button class="cls ${F.sw===k?"on":""} ${lk?"lock":""}" data-sw="${k}"><span class="ce">${lk?"🔒":D.e}</span><b>${lk?"???":D.n}</b><span>${lk?`${f} Ruhm`:`<i class="wdot" style="background:${WCOL[k]};color:${WCOL[k]}"></i>${WTN[D.t]}`}</span></button>`}).join("")}</div>
@@ -709,7 +709,7 @@ function newRun(){
   const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;if(META.fate&&F.O){const g0=F.gift;rollGifts();saveFate();F.gift=g0}saveMeta();
   R={alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
     stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0,h2:8,pb:8},sup:null,ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
-  R.weapons.push({k:F.sw||"knife",t:0});R.wun=[R.weapons[0].k];R.vis={};R.visN=0;R.wCq=0;R.wHn=-1;
+  R.weapons.push({k:"knife",t:0});R.wun=[R.weapons[0].k];R.vis={};R.visN=0;R.wCq=0;R.wHn=-1;
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
   
   ({heir:()=>{const it=rollItem(1);if(it)addItem(it.id)},arms:()=>{const k=Object.keys(WSEC).find(k=>!R.wun.includes(k));R.wun.push(k);R.weapons.push({k,t:0})},purse:()=>R.gold+=40,
