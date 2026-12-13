@@ -155,6 +155,9 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Stationsmenü in Reitern:** Station (Dienste als Kacheln), Schiff (Rohstoffe, Versorgung, Werte, Ausrüstung), Übersicht (alle eigenen Stationen und Förderstationen mit Lager, Ausbauten und Markierungsknopf) und Mehr (Ruf, Mehrspieler, Beenden).
 - **Pausemenü aufgeräumt:** Werte, Ausrüstung, Rohstoff-Erklärung und Einstellungen sind eingeklappt.
 - **Werte erklärt:** Unter „Was bedeuten die Werte?“ (Station, Werft, Pause) steht zu jedem Wert, was er bewirkt. Bei Nahbereich, Ballistik und Energie steht, welche eigenen Waffen davon wie stark profitieren.
+- **6 Modulplätze:** Die kleinen Zusatzgeräte (früher unbegrenzt) heißen jetzt Module, und es gibt genau 6 Plätze. Jedes Modul lässt sich antippen: Name, Seltenheit, Werte, Wirkung, dazu „Ausbauen und verkaufen“. Sind alle Plätze voll, bietet Lootbox, Laden oder Händler an, ein altes Modul gegen das neue zu tauschen (das alte wird verkauft) oder das neue zu verkaufen. Alte Spielstände mit mehr als 6 Modulen behalten sie, bis man welche verkauft.
+- **Mehr Bauteile:** Den Großteil der Werte bringen jetzt die Schiffsteile. Lootboxen enthalten öfter Bauteile (55 % statt 35 %), und die Läden bieten öfter Rumpf, Flügel, Cockpit und Triebwerk an.
+- **⭐ Basis-Station:** Ab 2 eigenen Stationen legt man an einer eigenen Station mit „Als Basis“ fest, wohin die Frachter liefern. Alle Rohstoffe aus Raffinerien und Förderstationen wandern Station für Station dorthin, und die Credits aus den Handelsrouten holt man nur dort ab. Andere Stationen zeigen, wie viele Credits in der Basis warten. Anfangs ist die Heimatstation die Basis.
 - **Eigene Stationen:** Nach dem Besiedeln (oder später per ✏️ im Stationsmenü) gibt man der Station einen Namen und wählt eine Markierung, die auf Karte und Minikarte erscheint. Beim Besiedeln zeigt das Menü den Fortschritt, z. B. „Aliens: 3/4 · es fehlen 1“, auch für Material und Credits.
 - **Planeten** tragen eigene Namen (z. B. Elimar, Saria Minor).
 - **🪐 Planeten mit Profil:** Neun Planetentypen – Wüste, Eis, Dschungel, Alien, Lava, Gasriese (Wasserstoff), Metallwelt (Blei), Kristallwelt (Kristall, Silizium, später Palladium) und Ozeanwelt (Plasma, Wasserstoff). Jeder Planet hat einen **Hauptrohstoff** (doppelte Ausbeute) und manchmal eine Besonderheit: 🟡 Goldader, 🏛️ Alien-Ruinen (Alien-Tech bei jedem Abbau), 🌋 Instabil (doppelte Ausbeute, kostet 15 % Hülle) oder sehr selten 💎 Juwelwelt (Gold und Palladium).
@@ -236,5 +239,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v65`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v66`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
