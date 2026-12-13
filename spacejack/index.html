@@ -251,9 +251,9 @@ const WEVERY=10;
 const wAvail=()=>R.wun||(R.wun=[...new Set([...R.weapons.map(w=>w.k),...wPool(R.maxL)])]);
 function wUnlockNext(){const k=Object.keys(WSEC).find(k=>!wAvail().includes(k));if(!k)return;R.wun.push(k);sfx("legend");toast(`🔓 Neue Waffe freigeschaltet: ${WP[k].e} ${WP[k].n} – ab jetzt im Handel und in Lootboxen`)}
 function secVisit(key){if(!R.vis){R.vis={};R.visN=0}if(R.vis[key])return;R.vis[key]=1;R.visN=(R.visN||0)+1}
-/* Eroberte Sektoren: mindestens eine Station befreit, besiedelt oder ein Piratenlager geplündert. Die Heimat (0,0) zählt immer. */
+/* Besiedelte Sektoren: mindestens eine Station besiedelt. Die Heimat (0,0) zählt immer. */
 let CQ=null,CQt=0;
-function conqSecs(){const now=performance.now();if(CQ&&CQ.r===R&&now-CQt<700)return CQ.s;const s=new Set(["0,0"]);if(R&&R.ps)for(const id in R.ps){const q=R.ps[id];if(q&&/^(open|set|looted)$/.test(q.st)){const m=/^(-?\d+),(-?\d+)/.exec(id);if(m)s.add((+m[1])+","+(+m[2]))}}CQ={s,r:R};CQt=now;return s}
+function conqSecs(){const now=performance.now();if(CQ&&CQ.r===R&&now-CQt<700)return CQ.s;const s=new Set(["0,0"]);if(R&&R.ps)for(const id in R.ps){const q=R.ps[id];if(q&&q.st==="set"){const m=/^(-?\d+),(-?\d+)/.exec(id);if(m)s.add((+m[1])+","+(+m[2]))}}CQ={s,r:R};CQt=now;return s}
 const cqDirty=()=>{CQ=null};
 const nConq=()=>conqSecs().size-1;
 /* Giftiger Nebel: ringweise. Ring 1 ist immer frei; Ring r+1 wird frei, wenn in Ring r jede Station erobert ist
@@ -266,7 +266,7 @@ function openRing(){if(ORc&&CQ&&ORc.q===CQ)return ORc.v;const q=(conqSecs(),CQ);
 const fogR=()=>ringR(openRing()),fogAtP=(x,y)=>Math.hypot(x,y)>fogR();
 function wSync(){if(!R)return;const n=nConq();if(R.wCq===undefined)R.wCq=Math.floor(n/WEVERY);const left=()=>Object.keys(WSEC).some(k=>!wAvail().includes(k));
   while(R.wCq<Math.floor(n/WEVERY)){R.wCq++;wUnlockNext()}
-  if(n%WEVERY===WEVERY-3&&R.wHn!==n&&left()){R.wHn=n;note("⚔️ Noch 3 eroberte Sektoren bis zur nächsten Waffe","#FDE68A")}}
+  if(n%WEVERY===WEVERY-3&&R.wHn!==n&&left()){R.wHn=n;note("⚔️ Noch 3 besiedelte Sektoren bis zur nächsten Waffe","#FDE68A")}}
 const tierCap=L=>(L||1)<=2?1:(L||1)<=4?2:(L||1)<=6?3:4,WTOP=4,tierNeed={2:3,3:5,4:7};
 const TCOL=["#4ADE80","#60A5FA","#F87171","#FACC15","#C084FC"];
 const WP={
@@ -789,8 +789,7 @@ function drawHero(g,x,y,o){
 function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?p.w.t:0,z=(1+tier*.22)*(p.big?1.35:1),c=p.w?TCOL[tier]||WCOL[k]:WCOL[k]||"#FFF3C4",cr=rgbOf(c);
   const glowLine=(len,w,core)=>{g.save();g.translate(p.x,p.y);g.rotate(a);g.shadowColor=c;g.shadowBlur=12;g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(-len,0);g.lineTo(0,0);g.stroke();g.strokeStyle=core;g.lineWidth=w*.4;g.stroke();g.restore()};
   const n=tr.length/2,line=k==="bow"||k==="knife"||k==="gat"||k==="beam";g.save();g.globalCompositeOperation="lighter";
-  for(let i=0;i<n;i++){const al=(i+1)/n;g.fillStyle=`rgba(${cr},${al*(line?.18:.35)})`;g.beginPath();g.arc(tr[i*2],tr[i*2+1],((k==="fire"?8:line?2.5:5)*al+1)*z,0,7);g.fill()}
-  if(tier>0){g.strokeStyle=RC[tier];g.globalAlpha=.55+.25*Math.sin(p.t*30);g.lineWidth=1.5;g.beginPath();g.arc(p.x,p.y,(9+tier*2)*z,0,7);g.stroke();g.globalAlpha=1}
+  if(k!=="knife")for(let i=0;i<n;i++){const al=(i+1)/n;g.fillStyle=`rgba(${cr},${al*(line?.18:.35)})`;g.beginPath();g.arc(tr[i*2],tr[i*2+1],((k==="fire"?8:line?2.5:5)*al+1)*z,0,7);g.fill()}
   g.restore();
   if(k==="gat")return glowLine(12*z,3*z,"#D1FAE5");
   if(k==="mine"){g.save();g.translate(p.x,p.y);g.scale(z,z);g.shadowColor=c;g.shadowBlur=10;g.fillStyle="#2A2F3D";g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.arc(0,0,8,0,7);g.fill();g.stroke();g.rotate(p.t*2);for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(8,0);g.lineTo(11.5,0);g.stroke()}g.shadowBlur=0;g.fillStyle=Math.sin(p.t*(8+p.t*10))>0?"#fff":c;g.beginPath();g.arc(0,0,2.8,0,7);g.fill();g.restore();return}
@@ -798,7 +797,7 @@ function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?
   if(k==="bow")return glowLine(46*z,5*z,"#fff");
   if(k==="beam")return glowLine(34*z,4*z,"#FFE4E6");
   if(k==="saw"){g.save();g.translate(p.x,p.y);g.rotate(p.t*22);g.scale(z,z);g.shadowColor=c;g.shadowBlur=8;g.fillStyle="#E2E8F0";g.strokeStyle="#07060C";g.lineWidth=1.3;g.beginPath();for(let i=0;i<16;i++){const rr2=i%2?7:10.5,aa=i/16*6.283;g.lineTo(Math.cos(aa)*rr2,Math.sin(aa)*rr2)}g.closePath();g.fill();g.stroke();g.shadowBlur=0;g.fillStyle="#475569";g.beginPath();g.arc(0,0,3,0,7);g.fill();g.restore();return}
-  if(k==="knife")return glowLine(16*z,4*z,"#FEE2E2");
+  if(k==="knife")return glowLine(24+6*tier,2.2+.5*tier,"#fff");
   if(k==="boom"){g.save();g.translate(p.x,p.y);g.rotate(p.t*16);g.scale(z,z);g.shadowColor=c;g.shadowBlur=12;g.fillStyle=c;g.strokeStyle="#07060C";g.lineWidth=1.5;
     for(let i=0;i<3;i++){g.rotate(2.094);poly(g,[[0,-2.5],[14,-4.5],[16,0],[14,3],[0,2.5]]);g.fill();g.stroke()}g.shadowBlur=0;g.fillStyle="#3A4256";g.beginPath();g.arc(0,0,4,0,7);g.fill();g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(0,0,1.6,0,7);g.fill();g.restore();return}
   const r=(k==="fire"?11:k==="grav"?12:k==="wand"?9:k==="shot"||k==="flak"?5:7)*z,gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,r*1.8);gr.addColorStop(0,"#fff");gr.addColorStop(.35,`rgba(${cr},1)`);gr.addColorStop(.7,`rgba(${cr},.5)`);gr.addColorStop(1,`rgba(${cr},0)`);
@@ -1300,7 +1299,7 @@ function unlHTML(){const n=nOwn(),seen=R.unlN||0;let h="";
   const nx=Object.keys(UNL).filter(k=>UNL[k][0]>n).sort((a,b)=>UNL[a][0]-UNL[b][0]);
   if(nx.length){const m=UNL[nx[0]][0],ks=nx.filter(k=>UNL[k][0]===m);h+=`<p class="fnote" style="margin:2px 0 6px">🛰️ Eigene Stationen: <b>${n}</b> · bei ${m}: ${ks.map(k=>UNL[k][1]).join(", ")}</p>`}
   {const o=openRing(),[d,n]=ringProg(o);h+=`<p class="fnote" style="margin:0 0 6px">☠️ Nebelfrei bis Sektor <b>${o}</b> · Sektor ${o+1} wird frei, sobald du in Sektor ${o} <b>eine Station</b> besiedelst</p>`}
-  {const nx=Object.keys(WSEC).find(k=>!wAvail().includes(k));h+=`<p class="fnote" style="margin:0 0 6px">⚔️ Freigeschaltete Waffen: <b>${wAvail().length}</b>/${Object.keys(WSEC).length}${nx?` · nächste nach ${WEVERY-(nConq()%WEVERY)} weiteren eroberten Sektoren (bisher ${nConq()})`:""} · Stufen bis <b style="color:${TCOL[tierCap(R.maxL)]}">${TN[tierCap(R.maxL)]}</b></p>`}
+  {const nx=Object.keys(WSEC).find(k=>!wAvail().includes(k));h+=`<p class="fnote" style="margin:0 0 6px">⚔️ Freigeschaltete Waffen: <b>${wAvail().length}</b>/${Object.keys(WSEC).length}${nx?` · nächste nach ${WEVERY-(nConq()%WEVERY)} weiteren besiedelten Sektoren (bisher ${nConq()})`:""} · Stufen bis <b style="color:${TCOL[tierCap(R.maxL)]}">${TN[tierCap(R.maxL)]}</b></p>`}
   return h}
 const canBuyW=(k,t)=>R.weapons.length<wMax()||R.weapons.some(w=>w.k===k&&w.t===t&&t<Math.min(WTOP,tierCap(R.maxL)));
 function offerHTML(o,i){
