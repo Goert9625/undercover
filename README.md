@@ -117,6 +117,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🕳️ Anomalien:** Selten gibt es Schwarze Löcher (starker Sog, Schaden am Ereignishorizont, seltene Meteore am Rand) und Geisterstationen (Erkunden bringt einen Schatz, einen Datenkern für Ruf, oder eine Falle mit Phantomschiffen). Entdeckte Anomalien stehen auf der Karte.
 - **🔧 Reparatur nur an Stationen:** Unterwegs repariert sich das Schiff nicht mehr. „Nanostruktur“ gibt stattdessen +2 maximale Hülle je Punkt, „Munitionsraub“ (früher Energieraub) und der Vampirkern bringen bei Treffern Munition statt Hülle, und das Herz des Mutterschiffs gibt bei niedriger Hülle 4 s Notschild.
 - **🚀 Nur Raumschiffe als Gegner:** Keine Satelliten, Aliens, Meteor-, Kristall- oder Minen-Gegner mehr – alle Gegner und Bosse sind Raumschiffe aus dem Baukasten in Fraktionsfarben.
+- **⚙️ Karteneinstellungen:** In der Sternenkarte unter „Was soll die Karte zeigen?“ lassen sich Sektorraster, Namen, Stationen, Piratenlager, Planeten, Signale, Handelsrouten, Frachter, Händler, Wurmlöcher, Anomalien, Ereignisse, Gegner, Erze, Fundstücke und Mitspieler einzeln ausblenden – gilt auch für die Minikarte und bleibt gespeichert.
 - **⛏️ Abbaulaser:** Meteore werden nur noch mit dem Abbaulaser abgebaut – Waffen treffen keine Meteore mehr (und verbrauchen keine Munition dafür). Der Laser zielt automatisch auf den nächsten Meteor in Reichweite und braucht keine Munition. In der Werft lässt er sich aufrüsten: Grundwert 6 Schaden pro Sekunde und 150 Reichweite, jede Stufe +70 % Schaden und +25 Reichweite. Der frühere Notabbau entfällt.
 - **Stärkere Gegner:** Leben pro Sektor ×1,85 (vorher ×1,6), Schaden ×1,45 (vorher ×1,32), Bosse ×1,75 Leben und ×1,4 Schaden. Meteore werden pro Sektor nur ×1,3 zäher.
 - **Kostenanzeige „Habe/Brauche“:** Überall, wo Kosten stehen (Werft, Waffen, Stationsausbau, Besiedeln, Raffinerie), steht jetzt z. B. „123/7 Erz“ – grün, wenn es reicht, rot, wenn nicht.
@@ -212,5 +213,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v41`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v42`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
