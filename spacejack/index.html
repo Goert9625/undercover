@@ -258,7 +258,7 @@ const cqDirty=()=>{CQ=null};
 const nConq=()=>conqSecs().size-1;
 /* Giftiger Nebel: ringweise. Ring 1 ist immer frei; Ring r+1 wird frei, wenn in Ring r jede Station erobert ist
    (befreit, besiedelt oder Piratenlager geplündert). Sektoren ohne Station zählen als erledigt. */
-function ringProg(rg){let d=0,n=0;const M=Math.ceil(RB[rg]+1);for(let x=-M;x<=M;x++)for(let y=-M;y<=M;y++){const c=secRing(x,y);if(c<rg-1||c>rg+1)continue;for(const p of sector(x,y).P){if(p.k!=="st"||p.t==="home"||posRing(p.x,p.y)!==rg)continue;n++;if(/^(open|set|looted)$/.test(PSr(p.id).st))d++}}return [d,rg===1?n:Math.min(n,3*rg)]}
+function ringProg(rg){let d=0,n=0;const M=Math.ceil(RB[rg]+1);for(let x=-M;x<=M;x++)for(let y=-M;y<=M;y++){const c=secRing(x,y);if(c<rg-1||c>rg+1)continue;for(const p of sector(x,y).P){if(p.k!=="st"||p.t==="home"||posRing(p.x,p.y)!==rg)continue;n++;if(/^(open|set|looted)$/.test(PSr(p.id).st))d++}}return [d,Math.min(n,1)]}
 let ORc=null;
 function openRing(){if(ORc&&CQ&&ORc.q===CQ)return ORc.v;const q=(conqSecs(),CQ);let rg=1;while(rg<80){const [d,n]=ringProg(rg);if(d<n)break;rg++}ORc={q,v:rg};return rg}
 const fogR=()=>ringR(openRing()),fogAtP=(x,y)=>Math.hypot(x,y)>fogR();
@@ -1214,7 +1214,7 @@ function render(){
     cx.fillStyle="#fff";cx.beginPath();cx.arc(joy.sx+dx*m,joy.sy+dy*m,22,0,7);cx.fill();cx.globalAlpha=1}
   if(state==="play"&&R.hp<R.st.hp*.3){const g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.35,CW/2,CH/2,Math.max(CW,CH)*.7);g.addColorStop(0,"#0000");g.addColorStop(1,`rgba(200,30,58,${.35+.15*Math.sin(performance.now()/160)})`);cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
   else if(state==="play"&&(R.playT||0)<5&&!R.kills&&!joy&&!T.inp){cx.globalAlpha=.5+.3*Math.sin(performance.now()/250);cx.fillStyle="#fff";cx.font="700 15px system-ui,sans-serif";cx.textAlign="center";cx.fillText("👆 Finger aufsetzen und ziehen, um zu fliegen",CW/2,CH-100);cx.globalAlpha=1}
-  if(state==="play"&&R.fog){const t=performance.now()/1000,g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.25,CW/2,CH/2,Math.max(CW,CH)*.75);cx.fillStyle="#D9F99D";cx.font="800 13px system-ui,sans-serif";cx.textAlign="center";cx.fillText("☠️ Giftiger Nebel – zersetzt die Hülle",CW/2,CH-132);cx.font="600 11px system-ui,sans-serif";{const o=openRing(),[d,n]=ringProg(o);cx.fillText(`Erobere ${n} Stationen in Sektor ${o} (${d}/${n}), dann lichtet sich Sektor ${o+1}`,CW/2,CH-116)}}
+  if(state==="play"&&R.fog){const t=performance.now()/1000,g=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.25,CW/2,CH/2,Math.max(CW,CH)*.75);cx.fillStyle="#D9F99D";cx.font="800 13px system-ui,sans-serif";cx.textAlign="center";cx.fillText("☠️ Giftiger Nebel – zersetzt die Hülle",CW/2,CH-132);cx.font="600 11px system-ui,sans-serif";{const o=openRing(),[d,n]=ringProg(o);cx.fillText(`Erobere eine Station in Sektor ${o}, dann lichtet sich Sektor ${o+1}`,CW/2,CH-116)}}
   if(state==="play"){netArrows();supArrows();evArrow(performance.now()/1000)}
   if(state==="play")drawMini();
 }
@@ -1293,7 +1293,7 @@ function unlHTML(){const n=nOwn(),seen=R.unlN||0;let h="";
   if(nu.length){h+=`<div class="panel" style="border-color:#86EFAC"><div class="ptitle" style="margin:2px 0 4px;color:#86EFAC">🔓 Neu freigeschaltet</div>${nu.map(k=>`<div style="font-size:.8rem;margin:3px 0"><b>${UNL[k][1]}</b> – <span class="muted">${UNL[k][2]}</span></div>`).join("")}</div>`;R.unlN=n}
   const nx=Object.keys(UNL).filter(k=>UNL[k][0]>n).sort((a,b)=>UNL[a][0]-UNL[b][0]);
   if(nx.length){const m=UNL[nx[0]][0],ks=nx.filter(k=>UNL[k][0]===m);h+=`<p class="fnote" style="margin:2px 0 6px">🛰️ Eigene Stationen: <b>${n}</b> · bei ${m}: ${ks.map(k=>UNL[k][1]).join(", ")}</p>`}
-  {const o=openRing(),[d,n]=ringProg(o);h+=`<p class="fnote" style="margin:0 0 6px">☠️ Nebelfrei bis Sektor <b>${o}</b> · Sektor ${o+1} wird frei bei <b>${d}/${n}</b> eroberten Stationen in Sektor ${o}</p>`}
+  {const o=openRing(),[d,n]=ringProg(o);h+=`<p class="fnote" style="margin:0 0 6px">☠️ Nebelfrei bis Sektor <b>${o}</b> · Sektor ${o+1} wird frei, sobald du in Sektor ${o} <b>eine Station</b> eroberst</p>`}
   {const nx=Object.keys(WSEC).find(k=>!wAvail().includes(k));h+=`<p class="fnote" style="margin:0 0 6px">⚔️ Freigeschaltete Waffen: <b>${wAvail().length}</b>/${Object.keys(WSEC).length}${nx?` · nächste nach ${WEVERY-(nConq()%WEVERY)} weiteren eroberten Sektoren (bisher ${nConq()})`:""} · Stufen bis <b style="color:${TCOL[tierCap(R.maxL)]}">${TN[tierCap(R.maxL)]}</b></p>`}
   return h}
 const canBuyW=(k,t)=>R.weapons.length<wMax()||R.weapons.some(w=>w.k===k&&w.t===t&&t<Math.min(WTOP,tierCap(R.maxL)));
@@ -1620,7 +1620,7 @@ function worldTick(dt){
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120+scanR()&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
     if(isSafe(p)&&d<SAFE+60)safe=true;if(p.k==="st"&&d<SAFE+60&&/^(home|set|open)$/.test(pState(p)))hs=p}
   {R.inNb=inNeb()}
-  {const fg=fogAtP(Hr.x,Hr.y);if(fg&&!R.fog){const o=openRing(),[d,n]=ringProg(o);note(`☠️ Giftiger Nebel! Sektor ${o+1} wird erst frei, wenn ${n} Stationen in Sektor ${o} erobert sind (${d}/${n})`,"#BEF264");sfx("hurt")}R.fog=fg;
+  {const fg=fogAtP(Hr.x,Hr.y);if(fg&&!R.fog){const o=openRing(),[d,n]=ringProg(o);note(`☠️ Giftiger Nebel! Sektor ${o+1} wird erst frei, wenn du in Sektor ${o} eine Station eroberst`,"#BEF264");sfx("hurt")}R.fog=fg;
     if(fg&&Hr&&R.hp>0){R.hp-=R.st.hp*.018*dt;R.fogT=(R.fogT||0)-dt;if(R.fogT<=0){R.fogT=1;addTxt(Hr.x,Hr.y-30,"☠️ -"+Math.max(1,Math.round(R.st.hp*.018)),"#BEF264",14)}
       if(R.hp<=0){R.hp=.01;Hr.inv=0;R.killer="Giftiger Nebel";hurtHero(1e6,"Giftiger Nebel")}}}
   R.healP=null;if(hs&&R.hp>0&&R.hp<R.st.hp){const rt=Math.max(1.5,R.st.hp*.1);R.hp=Math.min(R.st.hp,R.hp+rt*dt);R.healP=hs;R.hlT=(R.hlT||0)-dt;if(R.hlT<=0){R.hlT=.7;addTxt(Hr.x,Hr.y-34,"+"+Math.max(1,Math.round(rt*.7)),"#4ADE80",15);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:Hr.r*2.6,c:"#4ADE80",t:0,life:.5})}
@@ -1738,7 +1738,7 @@ function openMap(){if(state!=="play")return;state="pause";MAPV=null;const S=Math
     <div class="panel" style="font-size:.76rem;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px">${MAPLEG()}</div>
 
     <details class="panel fold" id="bm-set"><summary>Was soll die Karte zeigen?</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${MAPL.map(([k,t])=>`<button class="chip${mh(k)?"":" good"}" data-mh="${k}" style="cursor:pointer;${mh(k)?"opacity:.45;text-decoration:line-through":""}">${t}</button>`).join("")}</div><p class="fnote" style="margin:6px 0 0">Antippen blendet ein oder aus · gilt auch für die kleine Karte oben rechts · <a href="#" id="bm-all" style="color:#93C5FD">alles zeigen</a></p></details>
-    <p class="fnote">${(()=>{const o=openRing(),[d,n]=ringProg(o);return `<b style="color:#BEF264">☠️ Nebelfrei bis Sektor ${o}</b> – Sektor ${o+1} lichtet sich bei ${d}/${n} eroberten Stationen in Sektor ${o}<br>`})()}Der Sektor steigt mit der Entfernung zur Heimatstation · Zuletzt gespeichert: ${esc(R.save&&R.save.n||"–")}</p><button class="btn" id="bm-x">Weiter fliegen</button>`);
+    <p class="fnote">${(()=>{const o=openRing(),[d,n]=ringProg(o);return `<b style="color:#BEF264">☠️ Nebelfrei bis Sektor ${o}</b> – Sektor ${o+1} lichtet sich, sobald du in Sektor ${o} eine Station eroberst<br>`})()}Der Sektor steigt mit der Entfernung zur Heimatstation · Zuletzt gespeichert: ${esc(R.save&&R.save.n||"–")}</p><button class="btn" id="bm-x">Weiter fliegen</button>`);
   const c=$("#bm"),d=Math.min(2,devicePixelRatio||1);c.width=c.height=S*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);
   const v=MAPV||(MAPV={x:Hr.x,y:Hr.y,r:5000});let pend=0;const draw=()=>{if(pend)return;pend=1;requestAnimationFrame(()=>{pend=0;drawMap(g,S,v.r,true,v)})};draw();
   const zoom=f=>{v.r=clamp(v.r*f,1500,14000);draw()},pts=new Map();let pd=0;
