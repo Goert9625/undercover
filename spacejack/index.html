@@ -417,12 +417,12 @@ const stTxt=st=>Object.keys(st||{}).map(k=>fmtS(k,st[k])).join(", ");
 const FIRST=["Kunibert","Elsa","Bruno","Greta","Ansgar","Hilde","Volker","Frieda","Gunther","Ida","Ludwig","Mathilde","Otto","Brunhild","Rufus","Wanda","Siegfried","Lotte","Eberhard","Klara","Hagen","Runa","Bertram","Svea","Detlef","Irmgard","Wolfram","Edda"];
 const FATE_TXT=["Vom Pech verfolgt","Ein schwerer Start","Ein ganz normales Leben","Unter einem guten Stern","Vom Schicksal gesegnet"];
 const EN={
-  rat:{n:"Späherdrohne",e:"🛸",hp:4,spd:95,dmg:1,r:17,ai:"chase",w0:1,wt:10},
-  bat:{n:"Alien-Jäger",e:"👽",hp:3,spd:135,dmg:1,r:15,ai:"zig",w0:1,wt:7,ship:"alien"},
-  alien:{n:"Tentakelalien",e:"👾",hp:7,spd:88,dmg:2,r:19,ai:"chase",w0:2,wt:5},
+  rat:{n:"Späherschiff",e:"🚀",hp:4,spd:95,dmg:1,r:17,ai:"chase",w0:1,wt:10},
+  bat:{n:"Abfangjäger",e:"✈️",hp:3,spd:135,dmg:1,r:15,ai:"zig",w0:1,wt:7,ship:"alien"},
+  alien:{n:"Sturmjäger",e:"🚀",hp:7,spd:88,dmg:2,r:19,ai:"chase",w0:2,wt:5},
   snail:{n:"Meteor",e:"☄️",hp:11,spd:48,dmg:2,r:21,ai:"chase",w0:2,wt:5,gold:2},
   comet:{n:"Komet",e:"☄️",hp:6,spd:100,dmg:3,r:15,ai:"comet",w0:3,wt:3,gold:1},
-  gob:{n:"Kampfsatellit",e:"🛰️",hp:6,spd:80,dmg:2,r:18,ai:"shoot",w0:3,wt:5,proj:{c:"#F87171",spd:240,cd:2.6}},
+  gob:{n:"Kanonenschiff",e:"🚀",hp:6,spd:80,dmg:2,r:18,ai:"shoot",w0:3,wt:5,proj:{c:"#F87171",spd:240,cd:2.6}},
   boar:{n:"Rammer",e:"🔺",hp:13,spd:70,dmg:3,r:22,ai:"charge",w0:4,wt:5,gold:2},
   spider:{n:"Kristallasteroid",e:"💎",hp:10,spd:85,dmg:2,r:20,ai:"chase",w0:4,wt:4,split:"mini"},
   mini:{n:"Kristallsplitter",e:"🔹",hp:2,spd:150,dmg:1,r:11,ai:"chase",gold:0},
@@ -430,7 +430,7 @@ const EN={
   wolf:{n:"Kopfgeldjäger",e:"🚀",hp:9,spd:165,dmg:2,r:19,ai:"chase",w0:5,wt:5,ship:"pirate"},
   witch:{n:"Psi-Kreuzer",e:"👁️",hp:14,spd:70,dmg:3,r:20,ai:"shoot",w0:5,wt:3,proj:{c:"#C084FC",spd:180,cd:2.3,home:1},gold:2},
   troll:{n:"Panzerkreuzer",e:"🚢",hp:45,spd:52,dmg:4,r:32,ai:"chase",w0:6,wt:2,gold:5},
-  wisp:{n:"Reparatursatellit",e:"🛰️",hp:8,spd:85,dmg:1,r:16,ai:"heal",w0:5,wt:2,gold:2},
+  wisp:{n:"Versorgungsschiff",e:"🚀",hp:8,spd:85,dmg:1,r:16,ai:"heal",w0:5,wt:2,gold:2},
   ghost:{n:"Phantomschiff",e:"👻",hp:9,spd:95,dmg:2,r:19,ai:"zig",w0:6,wt:3},
   sdrone:{n:"Schwarmdrohne",e:"🐝",hp:2,spd:175,dmg:1,r:12,ai:"zig",w0:2,wt:5,ship:"swarm"},
   sniper:{n:"Scharfschütze",e:"🎯",hp:7,spd:70,dmg:3,r:18,ai:"shoot",w0:3,wt:4,ship:"merc",proj:{c:"#FDE047",spd:430,cd:3.2},gold:2},
@@ -447,14 +447,14 @@ const EN={
   mag:{n:"Silberader",e:"🪨",hp:28,spd:0,dmg:0,r:28,ai:"rock",gold:0},mau:{n:"Goldader",e:"🪨",hp:34,spd:0,dmg:0,r:29,ai:"rock",gold:0},mpd:{n:"Palladiumader",e:"🪨",hp:42,spd:0,dmg:0,r:30,ai:"rock",gold:0},
 };
 const BOSSES=[
-  {k:"mother",n:"Alien-Mutterschiff",e:"🛸",hp:520,spd:72,dmg:5,r:54,moves:["charge","summon","ring","spiral"],min:"rat"},
-  {k:"queen",n:"Piraten-Flaggschiff",e:"🏴‍☠️",hp:470,spd:80,dmg:4,r:50,moves:["ring","summon","charge","laser"],min:"wolf"},
-  {k:"colossus",n:"Kristallkoloss",e:"💎",hp:560,spd:62,dmg:5,r:54,moves:["ring","summon","spit","mines"],min:"mini"},
-  {k:"kraken",n:"Weltraumkrake",e:"🐙",hp:620,spd:65,dmg:6,r:54,moves:["fire","charge","ring","nova"],min:"rat"},
-  {k:"warden",dk:"colossus",aura:"rgba(250,204,21,.22)",n:"Stahlwächter",e:"🛡️",hp:640,spd:55,dmg:5,r:56,moves:["mines","laser","nova"],min:"mini"},
-  {k:"hydra",dk:"kraken",aura:"rgba(244,114,182,.22)",n:"Plasmahydra",e:"🐉",hp:560,spd:78,dmg:5,r:52,moves:["spiral","spit","blink"],min:"bat"},
-  {k:"admiral",dk:"queen",aura:"rgba(96,165,250,.22)",n:"Kopfgeld-Admiral",e:"🎯",hp:500,spd:90,dmg:5,r:48,moves:["laser","blink","fire","mines"],min:"wolf"},
-  {k:"brood",dk:"mother",aura:"rgba(163,230,53,.22)",n:"Schwarmmutter",e:"🪲",hp:600,spd:68,dmg:4,r:56,moves:["spiral","summon","nova"],min:"bat"},
+  {k:"mother",n:"Trägerschiff",e:"🚀",pal:"alien",hp:520,spd:72,dmg:5,r:54,moves:["charge","summon","ring","spiral"],min:"rat"},
+  {k:"queen",pal:"pirate",n:"Piraten-Flaggschiff",e:"🏴‍☠️",hp:470,spd:80,dmg:4,r:50,moves:["ring","summon","charge","laser"],min:"wolf"},
+  {k:"colossus",n:"Kristallfregatte",e:"🚀",pal:"merc",hp:560,spd:62,dmg:5,r:54,moves:["ring","summon","spit","mines"],min:"tank"},
+  {k:"kraken",n:"Schlachtkreuzer",e:"⚓",pal:"steel",hp:620,spd:65,dmg:6,r:54,moves:["fire","charge","ring","nova"],min:"rat"},
+  {k:"warden",dk:"colossus",aura:"rgba(250,204,21,.22)",n:"Stahlwächter",e:"🛡️",pal:"steel",hp:640,spd:55,dmg:5,r:56,moves:["mines","laser","nova"],min:"tank"},
+  {k:"hydra",dk:"kraken",aura:"rgba(244,114,182,.22)",n:"Plasma-Zerstörer",e:"🚀",pal:"alien",hp:560,spd:78,dmg:5,r:52,moves:["spiral","spit","blink"],min:"bat"},
+  {k:"admiral",dk:"queen",aura:"rgba(96,165,250,.22)",n:"Kopfgeld-Admiral",e:"🎯",pal:"merc",hp:500,spd:90,dmg:5,r:48,moves:["laser","blink","fire","mines"],min:"wolf"},
+  {k:"brood",dk:"mother",aura:"rgba(163,230,53,.22)",n:"Schwarm-Träger",e:"🐝",pal:"swarm",hp:600,spd:68,dmg:4,r:56,moves:["spiral","summon","nova"],min:"bat"},
 ];
 const LV={hp:[3,6,9,12],regen:[2,3,4,5],ls:[1,2,3,4],dmg:[5,8,12,16],melee:[2,3,4,5],ranged:[1,2,3,4],magic:[1,2,3,4],aspd:[5,10,15,20],crit:[3,5,7,9],
   range:[15,30,45,60],armor:[1,2,3,4],dodge:[3,6,9,12],speed:[3,6,9,12],luck:[5,10,15,20],harvest:[5,8,10,12]};
@@ -780,7 +780,7 @@ function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?
   if(k==="sling"){g.strokeStyle="#CCFBF1";g.lineWidth=1.5;g.beginPath();g.arc(p.x,p.y,r*.75,0,7);g.stroke()}
 }
 function drawEnemy(g,e,t){
-  const r=e.r,k=e.boss?(e.b.dk||e.b.k):e.cs?"cship":e.k,fa=Math.atan2(Hr.y-e.y,Hr.x-e.x);
+  const r=e.r,k=e.boss?"queen":e.cs?"cship":e.k,fa=Math.atan2(Hr.y-e.y,Hr.x-e.x);
   g.save();g.translate(e.x,e.y);g.lineJoin="round";g.lineCap="round";g.lineWidth=2;g.strokeStyle="#07060C";
   const P=()=>{g.fill();g.stroke()},lin=(y0,y1,c0,c1)=>{const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,c0);gr.addColorStop(1,c1);return gr};
   const glowC=(x,y,rad,c)=>{const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,c);gr.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,rad,0,7);g.fill()};
@@ -875,7 +875,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="p
 /* ---------- Gegner ---------- */
 function eStats(d,elite,L){const w=L||1,hm=d.ai==="rock"?Math.pow(1.3,w-1):1.4*Math.pow(1.85,w-1),dm=1.3*Math.pow(1.45,w-1);
   return {hp:d.hp*hm*(elite?5:1),dmg:d.dmg?Math.max(1,Math.round(d.dmg*dm*(elite?1.5:1))):0,spd:d.spd*(elite?.9:1)*(1+Math.min(.4,(w-1)*.03))}}
-const FAC={kor:{n:"Rote Korsaren",e:"🏴‍☠️",pal:"pirate",foe:"gil",c:"#F87171",ty:["wolf","raider"]},gil:{n:"Söldnergilde",e:"⚔️",pal:"merc",foe:"kor",c:"#38BDF8",ty:["sniper","phant"]},eis:{n:"Eisenbund",e:"⚙️",pal:"steel",foe:"xen",c:"#F59E0B",ty:["tank","gunb"]},xen:{n:"Xeno-Kollektiv",e:"👽",pal:"alien",foe:"eis",c:"#A3E635",ty:["bat","alien"]},swm:{n:"Schwarm",e:"🐝",pal:"swarm",foe:"",c:"#FACC15",ty:["sdrone","hive"]}},FACK=["kor","gil","eis","xen"],FACI=["","kor","gil","eis","xen","swm"],PAL2F={pirate:"kor",merc:"gil",steel:"eis",alien:"xen",swarm:"swm"};
+const FAC={kor:{n:"Rote Korsaren",e:"🏴‍☠️",pal:"pirate",foe:"gil",c:"#F87171",ty:["wolf","raider"]},gil:{n:"Söldnergilde",e:"⚔️",pal:"merc",foe:"kor",c:"#38BDF8",ty:["sniper","phant"]},eis:{n:"Eisenbund",e:"⚙️",pal:"steel",foe:"xen",c:"#F59E0B",ty:["tank","gunb"]},xen:{n:"Smaragd-Kartell",e:"💠",pal:"alien",foe:"eis",c:"#A3E635",ty:["bat","alien"]},swm:{n:"Schwarm",e:"🐝",pal:"swarm",foe:"",c:"#FACC15",ty:["sdrone","hive"]}},FACK=["kor","gil","eis","xen"],FACI=["","kor","gil","eis","xen","swm"],PAL2F={pirate:"kor",merc:"gil",steel:"eis",alien:"xen",swarm:"swm"};
 const secFac=(sx,sy)=>FACK[hsh(sx,sy,(R.seed|0)+313)%4];
 const stFac=p=>!p||p.id==="home"?"":p.t==="loot"?"kor":secFac(p.sx,p.sy);
 const facOf=gs=>FACI[(gs||0)%8]||"";
@@ -883,16 +883,16 @@ const rep=f=>(R&&R.rep||{})[f]||0,repLv=f=>!f||f==="swm"?(f==="swm"?-1:0):rep(f)
 const REPN=["Feindlich","Neutral","Verbündet"],REPC=["#F87171","#CBD5E1","#86EFAC"];
 function repAdd(f,v){if(!f||f==="swm"||NET.cli)return;R.rep=R.rep||{};const a=repLv(f);R.rep[f]=Math.max(-50,Math.min(50,(R.rep[f]||0)+v));const b=repLv(f);if(a!==b){const F=FAC[f];note(`${F.e} ${F.n}: ${REPN[b+1]}`,REPC[b+1]);if(b===-1)toast(`${F.e} <b>${F.n}</b> jagen dich jetzt!`,1);if(b===1)toast(`${F.e} <b>${F.n}</b> sind jetzt Verbündete – ihre Schiffe greifen dich nicht mehr an`,1)}}
 const repHTML=()=>`<div class="panel" style="padding:6px 12px;font-size:.84rem"><div class="ptitle" style="margin:2px 0 4px">Ruf bei den Fraktionen</div>${FACK.map(f=>{const v=rep(f),l=repLv(f),w=Math.min(100,Math.abs(v)*2);return `<div class="upr"><div><b>${FAC[f].e} ${FAC[f].n}</b><span style="color:${REPC[l+1]}">${REPN[l+1]} · ${v>0?"+":""}${Math.round(v)}</span></div><div style="flex:none;width:90px;height:8px;border-radius:4px;background:#ffffff18;position:relative;overflow:hidden"><i style="position:absolute;top:0;bottom:0;${v>=0?"left:50%":"right:50%"};width:${w/2}%;background:${REPC[l+1]}"></i></div></div>`}).join("")}<p class="fnote" style="margin:4px 0 0">Abschüsse senken den Ruf (Rivalen freuen sich). Handel an ihren Stationen und Schwarm-Abschüsse steigern ihn. Ab +12 verbündet, ab −12 wirst du gejagt.</p></div>`;
-const CSOK=new Set(["rat","alien","gob","boar","witch","troll","wisp","ghost"]);
+const CSOK=new Set(["rat","alien","gob","boar","witch","troll","wisp","ghost"]),NOSH={snail:"boar",comet:"raider",spider:"tank",mini:"sdrone",pump:"phant"};
 const hx=(h,S,l)=>{S/=100;l/=100;const f=n=>{const k=(n+h/30)%12,c=l-S*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(c*255).toString(16).padStart(2,"0")};return "#"+f(0)+f(8)+f(4)};
 function grpLook(gs,k){const q=srng(gs),d=EN[k]||{},L={};[...SPARTS,...SCOLS].forEach(([z,,a])=>L[z]=Math.floor(q()*a.length));const fc=facOf(gs),ks=Object.keys(SHIPPAL),key=fc?FAC[fc].pal:d.ship||ks[Math.floor(q()*ks.length)];let col;
   if(fc||q()<.45){const P=SHIPPAL[key];col=P[Math.floor(q()*P.length)]}else{const h=Math.floor(q()*360),h2=(h+140+Math.floor(q()*80))%360;col={h:hx(h,30+q()*30,20+q()*16),a:hx(h2,80,52+q()*10),f:hx(h2,90,64),g:[hx(h,90,88),hx(h,70,26)]}}return {look:L,col}}
 const gNew=f=>(1+Math.floor(Math.random()*2e8))*8+Math.max(0,FACI.indexOf(f||""));
 function eBuff(e,hm,dm){e.hp*=hm;e.max=e.hp;if(e.dmg)e.dmg=Math.max(1,Math.round(e.dmg*dm))}
-function spawnEnemy(k,x,y,elite,ex){const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,qy),s=eStats(d,elite,L);
-  const e={k,d,x,y,v:null,spin:rnd(-1,1),r:d.r*(elite?1.35:1),hp:s.hp,max:s.hp,dmg:s.dmg,spd:s.spd,elite,flash:0,cd:rnd(.6,2),st:0,wt:0,t:0,slow:0,kx:0,ky:0,ph:Math.random()*6,fl:false};e.L=L;if(ex)for(const q in ex)if(ex[q]!==undefined)e[q]=ex[q];e.v=rockV(e.r);if(e.gs){const G=grpLook(e.gs,k);e.look=G.look;e.col=G.col;if(!d.ship&&CSOK.has(k))e.cs=1}else if(d.ship){e.look=randLook();e.col=pick(SHIPPAL[d.ship])}e.id=++NET.eid;E.push(e);return e}
+function spawnEnemy(k,x,y,elite,ex){k=NOSH[k]||k;const d=EN[k],[qx,qy]=secOf(x,y),L=secLv(qx,qy),s=eStats(d,elite,L);
+  const e={k,d,x,y,v:null,spin:rnd(-1,1),r:d.r*(elite?1.35:1),hp:s.hp,max:s.hp,dmg:s.dmg,spd:s.spd,elite,flash:0,cd:rnd(.6,2),st:0,wt:0,t:0,slow:0,kx:0,ky:0,ph:Math.random()*6,fl:false};e.L=L;if(ex)for(const q in ex)if(ex[q]!==undefined)e[q]=ex[q];e.v=rockV(e.r);if(e.gs){const G=grpLook(e.gs,k);e.look=G.look;e.col=G.col;if(!d.ship&&CSOK.has(k))e.cs=1}else if(d.ship||CSOK.has(k)){e.look=randLook();e.col=pick(SHIPPAL[d.ship||pick(["pirate","merc","steel"])]);if(!d.ship)e.cs=1}e.id=++NET.eid;E.push(e);return e}
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
-function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*.6*Math.pow(1.75,L-1);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*.8*Math.pow(1.4,L-1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}
+function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*.6*Math.pow(1.75,L-1);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*.8*Math.pow(1.4,L-1)),spd:b.spd,boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}else{boss.look=randLook();boss.col=pick(SHIPPAL[b.pal||"steel"])}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
 function bossEsc(x,y,def,L,ng){L=L||R.L||1;const [sx,sy]=secOf(x,y),pool=secTypes(sx,sy).filter(k=>EN[k]&&EN[k].ai!=="bomb"&&EN[k].ai!=="comet"),P=pool.length?pool:["rat","bat"];
   for(let j=0;j<ng;j++){const k=pick(P),gs=gNew(EN[k].ship?PAL2F[EN[k].ship]:secFac(sx,sy)),n=ri(2,Math.min(5,2+Math.floor(L/2))),a0=rnd(0,6.283);for(let i=0;i<n;i++)TG.push({x:x+Math.cos(a0)*170+rnd(-60,60),y:y+Math.sin(a0)*170+rnd(-60,60),k,elite:0,t:.8+j*.6+i*.15,def,gs,hm:1.3,dm:1.1})}}
@@ -901,7 +901,7 @@ const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
 function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
   const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((6+L*1.6)*1.5*(1-cf*.6)))return;
-  const n=Math.min(L===1?3:5,wpick([1,2,3,4,5],q=>[0,34,26,19,13,8][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||(CSOK.has(k)&&Math.random()<.6),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
+  const n=Math.min(L===1?3:5,wpick([1,2,3,4,5],q=>[0,34,26,19,13,8][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
   for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(MMR+60,MMR+260),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
     if(aceTry(ax,ay,L))return;
@@ -1331,7 +1331,7 @@ const PL_T=[{k:"des",n:"Wüstenwelt",c:["#FBBF24","#92400E"],res:{ore:3,cry:1}},
   {k:"ali",n:"Alienwelt",c:["#E879F9","#4A044E"],res:{tec:1,pla:2}},{k:"lav",n:"Lavawelt",c:["#FB923C","#7F1D1D"],res:{ore:2,pla:2}}];
 const POICOL={hint:"#FDE68A",home:"#86EFAC",set:"#86EFAC",open:"#FFD86B",locked:"#FCA5A5",sealed:"#F87171",looted:"#9CA3AF",planet:"#C4B5FD"};
 let SECS={},invCtx="station",curP=null,afterRew=null,actP=null,rockT=0,mmT=0;
-function secTypes(sx,sy){const L=Math.min(6,secLv(sx,sy));if(L===1)return ["rat","bat"];const r=srng(hsh(sx,sy,(R.seed|0)+77)),av=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=L),out=[];
+function secTypes(sx,sy){const L=Math.min(6,secLv(sx,sy));if(L===1)return ["rat","bat"];const r=srng(hsh(sx,sy,(R.seed|0)+77)),av=Object.keys(EN).filter(k=>EN[k].w0&&EN[k].w0<=L&&!NOSH[k]),out=[];
   while(out.length<2&&av.length){const w=av.map(k=>EN[k].w0>=L-1?3:1),tot=w.reduce((a,b)=>a+b,0);let x=r()*tot,i=0;while(i<av.length-1&&(x-=w[i])>=0)i++;out.push(av.splice(i,1)[0])}return out}
 const PLA=["Ve","Tor","Kal","Mi","Sa","Or","Ny","Ze","Ar","Ul","Bel","Cas","Dra","Eli","Fen","Gor","Hal","Ira","Jun","Kor","Lys","Mor","Nar","Oph","Pra","Quin","Ral","Sel","Tav","Vor","Xan","Yr"],PLB=["ra","dor","nis","thea","mar","lon","vex","dris","ria","kos","nea","tar","wen","zul","phis","ron","lia","gant","sar","mira"],PLC=["","","","","","n","s","th","x"," Prime"," Minor"," Nova"];
 function plName(sx,sy,q){const g=srng(hsh(sx,sy,(R.seed|0)^8191)),pk=a=>a[Math.floor(g()*a.length)];const b1=pk(PLB);let n=pk(PLA)+b1;if(g()<.3){const b2=pk(PLB);if(b2!==b1)n+=b2}{const c=pk(PLC);if(c[0]===" "||/[aeiou]$/.test(n))n+=c}return n.charAt(0).toUpperCase()+n.slice(1)}
