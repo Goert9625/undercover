@@ -665,8 +665,6 @@ function rFate(anim){
   F.sw="knife";const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
   $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left;display:flex;align-items:center;gap:8px">${esc(F.name)}<button class="btn alt sm" id="f-nm" style="padding:4px 10px;font-size:.8rem;flex:none" aria-label="Namen ändern">✏️</button></h2><div class="stars">${"★".repeat(F.stars+1)}${"☆".repeat(4-F.stars)}</div><div class="muted" style="font-size:.8rem">${FATE_TXT[F.stars]}</div><button class="btn alt sm" id="f-ship" style="margin-top:6px;padding:6px 12px">🛠️ Schiff anpassen</button></div></div>
     ${F.fresh?`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">✨ Dein Schicksal wurde bestimmt!</b><div class="muted" style="font-size:.78rem;margin-top:3px">Es begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom Konto.</div></div>`:`<p class="fnote">🔒 Dein Schicksal begleitet dich auf jedem Flug · Konto: ${fmt(META.bank||0)} ${CRI}</p>`}
-    <div class="panel"><div class="ptitle">Startwaffe</div><div class="clsg">${START_W.filter(([k,f])=>META.fame>=f||f===(START_W.find(x=>x[1]>META.fame)||[0,-1])[1]).map(([k,f])=>{const lk=META.fame<f,D=WP[k];return `<button class="cls ${F.sw===k?"on":""} ${lk?"lock":""}" data-sw="${k}"><span class="ce">${lk?"🔒":D.e}</span><b>${lk?"???":D.n}</b><span>${lk?`${f} Ruhm`:`<i class="wdot" style="background:${WCOL[k]};color:${WCOL[k]}"></i>${WTN[D.t]}`}</span></button>`}).join("")}</div>
-      <p class="fnote" style="margin-top:8px">🧬 Eine feste Klasse gibt es nicht – sie entwickelt sich im Flug aus deinen Waffen und Werten.</p></div>
     <div class="panel"><div class="ptitle">Herkunft</div><div class="row" style="gap:12px"><div class="fo ${anim?"roll":""}" id="f-o">${F.O.e}</div><div><b class="serif" style="font-size:1.12rem">${F.O.n}</b><div class="muted" style="font-size:.78rem">„${esc(F.O.d)}“</div><div class="tsub" style="margin-top:2px">${stTxt(F.O.st)}</div></div></div>
       <div class="chips">${F.O.gold?`<span class="chip good">${CRI} ${F.O.gold} Start-Credits</span>`:`<span class="chip bad">${CRI} keine Start-Credits</span>`}${F.O.item?`<span class="chip good">🎁 ${RN[F.O.item]}er Gegenstand</span>`:""}</div>
       <div class="trow ${S.rare?"mix":"good"}" style="margin-top:8px"><span class="te">${S.e}</span><div><b>Sternbild: ${S.n}${S.rare?" ✨ selten":""}</b><span>${[stTxt(S.st),S.d].filter(Boolean).join(" · ")}</span></div></div></div>
@@ -678,7 +676,7 @@ function rFate(anim){
     <button class="btn alt sm" id="f-back" style="align-self:center">‹ Zurück</button>`;
   drawPortrait();
   if(anim)setTimeout(()=>{const o=$("#f-o");if(o)o.classList.remove("roll")},500);
-  document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw,f=START_W.find(x=>x[0]===k)[1];if(META.fame<f)return toast(`🔒 Braucht ${f} Ruhm`);F.sw=k;rFate(false);sfx("tick")});
+  if(0)document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw,f=START_W.find(x=>x[0]===k)[1];if(META.fame<f)return toast(`🔒 Braucht ${f} Ruhm`);F.sw=k;rFate(false);sfx("tick")});
   document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{F.gift=b.dataset.gift;if(META.fate)saveFate();rFate(false);sfx("buy")});
   $("#f-re").onclick=()=>{const c=rrCost(),b=META.bank||0;if(b<c)return toast(`🔒 Dir fehlen noch ${fmt(c-b)} ${CRI} auf dem Konto`);
     ask(`Schicksal für ${fmt(c)} ${CRI} neu würfeln?`,()=>{META.bank=b-c;META.rr=(META.rr||0)+1;rollFateData();F.name=META.ownName||pick(FIRST);F.fresh=false;saveFate();rFate(true);sfx("legend")},null,"🎲 Neu würfeln")};
@@ -928,8 +926,8 @@ const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
 function spawnGroup(near){const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
-  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((6+L*1.6)*1.5*(1-cf*.6)))return;
-  const n=Math.min(L===1?3:5,wpick([1,2,3,4,5],q=>[0,34,26,19,13,8][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
+  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((L===1?((R.playT||0)<120?2:4):3+L*2.2)*(1-cf*.6)))return;
+  const n=Math.min(L===1?((R.playT||0)<120?1:2):Math.min(5,L+1),wpick([1,2,3,4,5],q=>[0,34,26,19,13,8][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
   for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(MMR+60,MMR+260),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
     if(aceTry(ax,ay,L))return;
@@ -1178,6 +1176,9 @@ function render(){
     for(const c of C){if(!c.field)continue;const px=clamp(c.x,L0,R0),py=clamp(c.y,T0,B0);if(px===c.x&&py===c.y)continue;const a=Math.atan2(c.y-py,c.x-px),col=c.pod?"#86EFAC":c.frag?"#FDE68A":c.box?"#FFD86B":"#4ADE80";
       cx.save();cx.translate(px,py);cx.globalAlpha=.85;cx.fillStyle="#0B0E1Acc";cx.strokeStyle=col;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();cx.stroke();
       cx.rotate(a);cx.fillStyle=col;poly(cx,[[22,0],[15,-6],[15,6]]);cx.fill();cx.restore();cx.save();cx.translate(px-7,py-7);cx.scale(14/24,14/24);cx.strokeStyle=col;cx.lineWidth=2.4;cx.lineCap="round";cx.lineJoin="round";cx.stroke(new Path2D(c.frag?"M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zM9 3v16M15 5v16":c.pod?"M12 3c5 0 8 3 8 7 0 5-5 11-8 11S4 15 4 10c0-4 3-7 8-7zM7.5 10.5l3.5 2M16.5 10.5l-3.5 2":c.box?"M3.5 8h17v11h-17zM3.5 12h17M12 8v11":"M15 4.5a4.5 4.5 0 0 0-5.6 5.8L3.5 16.2l4.3 4.3 5.9-5.9A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3.2-.8-.8-3.2z"));cx.restore()}}
+  if(state==="play"){const L0=CAM.x-W/2+30,R0=CAM.x+W/2-30,T0=CAM.y-(H-TOP)/2+30,B0=CAM.y+(H-TOP)/2-30,lim=viewR()+1100,t=performance.now()/1000;
+    for(const e of E){if(e.dead||e.d.ai==="rock")continue;const px=clamp(e.x,L0,R0),py=clamp(e.y,T0,B0);if(px===e.x&&py===e.y)continue;const dd=Math.hypot(e.x-Hr.x,e.y-Hr.y);if(dd>lim)continue;
+      const a=Math.atan2(e.y-py,e.x-px),al=.75+.25*Math.max(0,1-(dd-viewR())/1100),z=(e.boss?18:13)/Math.min(1,SC);cx.save();cx.translate(px,py);cx.rotate(a);cx.globalAlpha=al*(.85+.15*Math.sin(t*6));cx.fillStyle=e.boss?"#E879F9":"#FF3B3B";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.moveTo(z,0);cx.lineTo(-z*.8,-z*.75);cx.lineTo(-z*.4,0);cx.lineTo(-z*.8,z*.75);cx.closePath();cx.fill();cx.stroke();cx.restore()}}
   for(const p of P)drawProj(cx,p);
   for(const q of Q){const gr=cx.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*2.2);gr.addColorStop(0,"#fff");gr.addColorStop(.35,q.c||"#F472B6");gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(q.x,q.y,q.r*2.2,0,7);cx.fill()}
   const tnow=performance.now()/1000;
@@ -1618,7 +1619,7 @@ function worldTick(dt){
       if(up||first){banner(`Sektor ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false,hs=null;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120+scanR()&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
-    if(isSafe(p)&&d<SAFE+60)safe=true;if(p.k==="st"&&d<SAFE+60&&/^(home|set|open)$/.test(pState(p)))hs=p}
+    if(isSafe(p)&&d<SAFE+60)safe=true;if(p.k==="st"&&d<SAFE+60&&/^(set|open)$/.test(pState(p)))hs=p}
   {R.inNb=inNeb()}
   {const fg=fogAtP(Hr.x,Hr.y);if(fg&&!R.fog){const o=openRing(),[d,n]=ringProg(o);note(`☠️ Giftiger Nebel! Sektor ${o+1} wird erst frei, wenn du in Sektor ${o} eine Station eroberst`,"#BEF264");sfx("hurt")}R.fog=fg;
     if(fg&&Hr&&R.hp>0){R.hp-=R.st.hp*.018*dt;R.fogT=(R.fogT||0)-dt;if(R.fogT<=0){R.fogT=1;addTxt(Hr.x,Hr.y-30,"☠️ -"+Math.max(1,Math.round(R.st.hp*.018)),"#BEF264",14)}
