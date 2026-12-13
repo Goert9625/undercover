@@ -243,7 +243,12 @@ const fmtS=(k,v)=>`${v>0?"+":""}${v}${STAT[k][2]?" %":""} ${STAT[k][0]}`;
 const stLines=st=>Object.keys(st).map(k=>`<div class="${st[k]<0?"n":"p"}">${fmtS(k,st[k])}</div>`).join("");
 
 const CLASSES={pilot:{n:"Pilot",e:"🧑‍🚀",st:{},d:""}};
-const START_W=[["knife",0],["dagger",0],["wand",0],["bow",25],["sword",25],["sling",25],["mine",25],["shot",25],["fire",70],["frost",70],["boom",70],["gat",70],["spear",140],["hammer",140],["bolt",140],["rocket",140],["nova",140],["saw",25],["flak",70],["beam",70],["lance",140],["grav",140],["swarm",200],["storm",200]].sort((a,b)=>a[1]-b[1]);
+const START_W=[["knife",0],["dagger",0],["wand",0],["sling",25]];
+// Ab welchem Sektor eine Waffe im Handel und in Lootboxen auftaucht
+const WSEC={knife:1,dagger:1,wand:1,sling:1,bow:2,sword:2,shot:2,mine:2,frost:2,boom:3,gat:3,saw:3,fire:3,flak:4,beam:4,spear:4,bolt:4,rocket:5,hammer:5,nova:5,lance:5,grav:6,swarm:6,storm:7};
+const wPool=L=>Object.keys(WSEC).filter(k=>WSEC[k]<=Math.max(1,L||1));
+const tierCap=L=>(L||1)<=2?1:(L||1)<=4?2:3;
+const TCOL=["#E2E8F0","#60A5FA","#C084FC","#FB923C"];
 const WP={
   dagger:{n:"Plasmaschneider",e:"✂️",t:"melee",dmg:6,cd:.5,rng:115,sc:{melee:1},crit:10,price:16},
   sword:{n:"Energieklinge",e:"🌙",t:"melee",dmg:9,cd:.85,rng:125,sc:{melee:1},arc:60,price:20},
@@ -330,6 +335,7 @@ const ORIGINS=[
   {k:"noble",n:"Konzernerbe",e:"🏢",q:3,w:4,gold:60,st:{luck:5,dmg:5},item:2,d:"Mit dem goldenen Raumanzug geboren."},
   {k:"royal",n:"Thronerbe",e:"👑",q:4,w:2,gold:100,st:{luck:10,dmg:10,hp:5},item:3,d:"Ein ganzes Sternenreich setzt auf dich."},
 ];
+ORIGINS.forEach(o=>{delete o.item;o.gold=Math.min(o.gold,30);if(o.q>=3)o.w=Math.max(1,o.w/3)});
 // g: 1 = gut, 2 = zweischneidig, 0 = schlecht
 const TRAITS={
   lucky:{n:"Glückskind",e:"🍀",g:1,w:8,st:{luck:10}},tough:{n:"Zäh",e:"🪨",g:1,w:10,st:{hp:6}},quick:{n:"Flink",e:"💨",g:1,w:10,st:{speed:8}},
@@ -353,11 +359,11 @@ const SIGNS={
   fox:{n:"Fuchs",e:"🦊",w:10,st:{dodge:5,speed:5}},bear:{n:"Bär",e:"🐻",w:10,st:{hp:6,armor:1}},owl:{n:"Eule",e:"🦉",w:10,st:{magic:2,range:20}},
   falcon:{n:"Falke",e:"🦅",w:10,st:{crit:4,ranged:1}},magpie:{n:"Elster",e:"🐦",w:10,st:{harvest:5,luck:5}},wolf:{n:"Wolf",e:"🐺",w:10,st:{melee:2,ls:2}},
   turtle:{n:"Schildkröte",e:"🐢",w:10,st:{armor:2,regen:1}},stag:{n:"Hirsch",e:"🦌",w:10,st:{speed:6,range:15}},
-  dragon:{n:"Drache",e:"🐉",w:2,rare:1,st:{dmg:12,hp:3}},comet:{n:"Sternschnuppe",e:"🌠",w:2,rare:1,st:{luck:5},d:"Startet mit einem einzigartigen Gegenstand"},
+  dragon:{n:"Drache",e:"🐉",w:.7,rare:1,st:{dmg:12,hp:3}},comet:{n:"Sternschnuppe",e:"🌠",w:.7,rare:1,st:{luck:8},d:"Etwas mehr Glück"},
 };
 const GIFTS={
-  heir:{n:"Erbstück",e:"🎁",d:"Ein epischer Gegenstand"},arms:{n:"Zweitwaffe",e:"🔫",d:"Eine zusätzliche Waffe"},purse:{n:"Credit-Chip",e:"💳",d:"+40 Start-Credits"},
-  tutor:{n:"Flugschule",e:"🎓",d:"2 Extra-Stufen zum Start"},angel:{n:"Rettungskapsel",e:"🪂",fx:"angel",d:"Rettet dich einmal vor dem Absturz"},
+  heir:{n:"Erbstück",e:"🎁",d:"Ein seltener Gegenstand"},arms:{n:"Zweitwaffe",e:"🔫",d:"Eine zusätzliche Waffe"},purse:{n:"Credit-Chip",e:"💳",d:"+40 Start-Credits"},
+  tutor:{n:"Flugschule",e:"🎓",d:"1 Extra-Stufe zum Start"},angel:{n:"Rettungskapsel",e:"🪂",fx:"angel",d:"Rettet dich einmal vor dem Absturz"},
   penny:{n:"Glückspfennig",e:"🍀",st:{luck:15},d:"+15 Glück"},map:{n:"Sternenkarte",e:"🗺️",d:"Eine Lootbox zum Start"},
   whet:{n:"Übertaktung",e:"✨",d:"Startwaffe auf Stufe II"},potion:{n:"Nanobots",e:"🧪",st:{regen:3,hp:3},d:"+3 Nanostruktur, +3 Hülle"},
   friends:{n:"Gute Freunde",e:"🍻",fx:"friends",d:"Im Laden 10 % billiger"},mail:{n:"Panzerplatten",e:"🦺",st:{armor:3},d:"+3 Panzerung"},
@@ -598,7 +604,7 @@ function startFate(){
   else{F.name=f.name;F.O=O;F.tr=(f.tr||[]).filter(k=>TRAITS[k]);F.sign=SIGNS[f.sign]?f.sign:Object.keys(SIGNS)[0];F.stars=f.stars||0;F.look=META.ship;if(Array.isArray(f.gifts)&&f.gifts.length===3&&f.gifts.every(k=>GIFTS[k])){F.gifts=f.gifts;F.gift=GIFTS[f.gift]&&f.gifts.includes(f.gift)?f.gift:null}else{rollGifts();saveFate()}}
   show("s-fate");rFate(fresh);sfx(fresh?"legend":"tick")}
 function wpick(list,wf){const t=list.reduce((s,x)=>s+wf(x),0);let r=Math.random()*t;for(const x of list){if((r-=wf(x))<0)return x}return list[0]}
-function rollTraits(){const n=Math.random()<.4?3:2,tr=[];
+function rollTraits(){const n=2,tr=[];
   for(let i=0;i<n;i++){const r=Math.random(),g=i===0?1:r<.5?1:r<.75?2:0,ks=Object.keys(TRAITS).filter(k=>TRAITS[k].g===g&&!tr.includes(k));tr.push(wpick(ks,k=>TRAITS[k].w))}return tr}
 function rollFateData(){
   F.O=wpick(ORIGINS,o=>o.w);F.tr=rollTraits();F.sign=wpick(Object.keys(SIGNS),k=>SIGNS[k].w);
@@ -687,9 +693,9 @@ function newRun(){
     stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0,h2:8,pb:8},sup:null,ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
   R.weapons.push({k:F.sw||"knife",t:0});
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
-  if(F.sign==="comet"){const it=rollItem(4);if(it)addItem(it.id)}
-  ({heir:()=>{const it=rollItem(2);if(it)addItem(it.id)},arms:()=>R.weapons.push({k:pick(WK.filter(k=>k!==R.weapons[0].k)),t:0}),purse:()=>R.gold+=40,
-    tutor:()=>R.pend+=2,map:()=>R.chests++,whet:()=>R.weapons[0].t=1}[G]||(()=>{}))();
+  
+  ({heir:()=>{const it=rollItem(1);if(it)addItem(it.id)},arms:()=>R.weapons.push({k:pick(wPool(1).filter(k=>k!==R.weapons[0].k)),t:0}),purse:()=>R.gold+=40,
+    tutor:()=>R.pend+=1,map:()=>R.chests++,whet:()=>R.weapons[0].t=1}[G]||(()=>{}))();
   SECS={};R.st=calcStats();R.hp=R.st.hp;enterGame();placeAt(R.save);stationMenu(findPOI("home"));
 }
 function addItem(id){R.items[id]=(R.items[id]||0)+1;META.seen[id]=(META.seen[id]||0)+1;saveMeta();R.st=calcStats()}
@@ -762,7 +768,7 @@ function drawHero(g,x,y,o){
   }
   g.restore();
 }
-function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?p.w.t:0,z=(1+tier*.22)*(p.big?1.35:1),c=WCOL[k]||"#FFF3C4",cr=rgbOf(c);
+function drawProj(g,p){const a=Math.atan2(p.vy,p.vx),k=p.k,tr=p.tr||[],tier=p.w?p.w.t:0,z=(1+tier*.22)*(p.big?1.35:1),c=p.w?TCOL[tier]||WCOL[k]:WCOL[k]||"#FFF3C4",cr=rgbOf(c);
   const glowLine=(len,w,core)=>{g.save();g.translate(p.x,p.y);g.rotate(a);g.shadowColor=c;g.shadowBlur=12;g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.beginPath();g.moveTo(-len,0);g.lineTo(0,0);g.stroke();g.strokeStyle=core;g.lineWidth=w*.4;g.stroke();g.restore()};
   const n=tr.length/2,line=k==="bow"||k==="knife"||k==="gat"||k==="beam";g.save();g.globalCompositeOperation="lighter";
   for(let i=0;i<n;i++){const al=(i+1)/n;g.fillStyle=`rgba(${cr},${al*(line?.18:.35)})`;g.beginPath();g.arc(tr[i*2],tr[i*2+1],((k==="fire"?8:line?2.5:5)*al+1)*z,0,7);g.fill()}
@@ -800,7 +806,7 @@ function drawEnemy(g,e,t){
       g.fillStyle="#14532D";g.beginPath();g.ellipse(0,-r*.27,r*.12,r*.1,0,0,7);g.fill();
       const n=big?12:6;for(let i=0;i<n;i++){const a=i/n*6.283+t*2,ly=Math.sin(a)*r*.25;if(Math.sin(a)<-.1)continue;g.fillStyle=(i+Math.floor(t*6))%2?"#FDE68A":"#F87171";g.beginPath();g.arc(Math.cos(a)*r*.78,ly+r*.05,r*.07,0,7);g.fill()}
       break}
-    case "cship":case "bat":case "wolf":case "queen":case "jail":case "sdrone":case "sniper":case "raider":case "tank":case "hive":case "phant":case "gunb":{g.restore();if(k==="phant")g.globalAlpha=.35+.45*(.5+.5*Math.sin(t*3+e.ph));if(k==="tank"){g.save();g.strokeStyle=`rgba(147,197,253,${.35+.2*Math.sin(t*4)})`;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+6,0,7);g.stroke();g.restore()}if(k==="jail"){g.save();g.strokeStyle=`rgba(134,239,172,${.4+.3*Math.sin(t*5)})`;g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();g.arc(e.x,e.y,e.r+8,0,7);g.stroke();g.setLineDash([]);g.restore()}if(e.ace!==undefined){g.save();g.strokeStyle="#FDE68A";g.globalAlpha=.6+.3*Math.sin(t*5);g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+10,0,7);g.stroke();g.restore();g.save();lbl(`💀 ${ACES[e.ace][0]}`,e.x,e.y-e.r-20,"#FDE68A");g.restore()}else if(e.lead&&e.col){g.save();g.strokeStyle=e.col.a;g.globalAlpha=.5+.2*Math.sin(t*3);g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.arc(e.x,e.y,e.r+7,0,7);g.stroke();g.restore()}drawHero(g,e.x,e.y,{look:e.look,col:e.col,ang:k==="queen"?fa:Math.atan2(e.my||Math.sin(fa),e.mx||Math.cos(fa)),t,move:1,s:e.r/(k==="queen"?24:k==="jail"||k==="hive"||k==="tank"||k==="gunb"?19:21)});g.globalAlpha=1;return}
+    case "cship":case "bat":case "wolf":case "queen":case "jail":case "sdrone":case "sniper":case "raider":case "tank":case "hive":case "phant":case "gunb":{g.restore();if(k==="phant")g.globalAlpha=.35+.45*(.5+.5*Math.sin(t*3+e.ph));if(k==="tank"){g.save();g.strokeStyle=`rgba(147,197,253,${.35+.2*Math.sin(t*4)})`;g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+6,0,7);g.stroke();g.restore()}if(k==="jail"){g.save();g.strokeStyle=`rgba(134,239,172,${.4+.3*Math.sin(t*5)})`;g.lineWidth=3;g.setLineDash([6,6]);g.beginPath();g.arc(e.x,e.y,e.r+8,0,7);g.stroke();g.setLineDash([]);g.restore()}if(e.ace!==undefined){g.save();g.strokeStyle="#FDE68A";g.globalAlpha=.6+.3*Math.sin(t*5);g.lineWidth=3;g.beginPath();g.arc(e.x,e.y,e.r+10,0,7);g.stroke();g.restore();g.save();lbl(`💀 ${ACES[e.ace][0]}`,e.x,e.y-e.r-20,"#FDE68A");g.restore()}else if(e.lead&&e.col){g.save();g.strokeStyle=e.col.a;g.globalAlpha=.5+.2*Math.sin(t*3);g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.arc(e.x,e.y,e.r+7,0,7);g.stroke();g.restore()}{const sc=Math.max(.9,e.r/(k==="queen"?24:k==="jail"||k==="hive"||k==="tank"||k==="gunb"?19:21));drawHero(g,e.x,e.y,{look:e.look,col:e.col,ang:k==="queen"?fa:Math.atan2(e.my||Math.sin(fa),e.mx||Math.cos(fa)),t,move:1,s:sc});g.globalAlpha=1;const ff=e.gs?facOf(e.gs):e.boss&&e.b.pal?PAL2F[e.b.pal]:"";if(ff)facBadge(g,e.x+sc*17,e.y-sc*17,ff,e.boss?9:6)}return}
     case "rock":rock("#8B6B4E","#2E2118");g.fillStyle="#F59E0B";for(const q of [[.3,-.2,.13],[-.35,.25,.1],[-.1,-.45,.08],[.1,.35,.09]]){g.beginPath();g.arc(r*q[0],r*q[1],r*q[2],0,7);g.fill()}break;
     case "msil":case "mpb":case "mice":case "mleg":case "mhe":case "mpla":case "mcr":case "mag":case "mau":case "mpd":{const M=MET[k];if(k==="mleg"){g.save();g.rotate(-t*(e.spin||.5));glowC(0,0,r*2,`rgba(253,186,116,${.35+.15*Math.sin(t*4)})`);g.restore()}rock(M[0],M[1]);g.fillStyle=M[2];for(const q of [[.3,-.2,.14],[-.35,.25,.11],[-.1,-.45,.09],[.12,.35,.1],[-.42,-.12,.07]]){g.beginPath();g.arc(r*q[0],r*q[1],r*q[2],0,7);g.fill()}if(k==="mice"||k==="mcr"||k==="mpd"||k==="mag"||k==="mau"){g.fillStyle="#ffffffaa";g.beginPath();g.arc(-r*.2,-r*.25,r*.07,0,7);g.fill()}break}
     case "crys":rock("#475569","#1E293B");for(const q of [[-.3,-.1,0],[.15,-.3,.5],[.25,.2,-.4],[-.1,.3,2.6]]){g.save();g.translate(r*q[0],r*q[1]);g.rotate(q[2]);g.fillStyle=lin(-r*.4,r*.1,"#E0F2FE","#22D3EE");poly(g,[[0,-r*.45],[r*.14,0],[0,r*.12],[-r*.14,0]]);P();g.restore()}break;
@@ -1005,7 +1011,7 @@ function attack(w,i){
   VISF=1;const tg=D.nova?nearest(Hr.x,Hr.y,rg+10):nearestCone(Hr.x,Hr.y,rg+20,ca,AIMT[D.t]);VISF=0;if(!tg)return false;
   const dm=wDmg(w),ang=Math.atan2(tg.y-wy,tg.x-wx);w.ang=ang;
   const hit=e=>{const c=critRoll(w);dmgEnemy(e,dm*(c?critM():1),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
-  const wc=WCOL[w.k],tz=(1+w.t*.2)*(M.big?1.3:1);
+  const wc=TCOL[w.t]||WCOL[w.k],tz=(1+w.t*.2)*(M.big?1.3:1);
   if(D.nova){const r=rg+10;for(const e of E)if(!e.dead&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<r+e.r)hit(e);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:r,c:wc,t:0,life:.35,w:5*tz},{flash:1,x:Hr.x,y:Hr.y,c:wc,t:0,life:.15,r:30});sfx("zap")}
   else if(D.t==="melee"){w.an=.22;w.tx=tg.x;w.ty=tg.y;sfx("hit");
     if(D.aoe){for(const e of E)if(!e.dead&&Math.hypot(e.x-tg.x,e.y-tg.y)<D.aoe+e.r)hit(e);FX.push({zap:1,x1:wx,y1:wy,x2:tg.x,y2:tg.y,c:wc,r:10*tz,t:0,life:.1},{ring:1,x:tg.x,y:tg.y,rr:D.aoe,c:wc,t:0,life:.28,w:4*tz})}
@@ -1087,7 +1093,7 @@ function update(dt){
   for(const c of C){c.t+=dt;const dx=Hr.x-c.x,dy=Hr.y-c.y,d=Math.hypot(dx,dy)||1;
     if(d<mag&&c.t>.25&&!c.pod){const s=Math.max(420,1000-d);c.x+=dx/d*s*dt;c.y+=dy/d*s*dt}else{c.x+=c.vx*dt;c.y+=c.vy*dt;const k=Math.pow(.02,dt);c.vx*=k;c.vy*=k}
     if(!c.pod&&d>(c.field?1500:2000)){c.dead=1;continue}if(d<Hr.r+10&&c.t>.15&&c.sup){c.dead=1;supAdd(c.sup,c.v);continue}
-    if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
+    if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;R.cnt=R.cnt||{};R.cnt[c.res]=(R.cnt[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"📦 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v*(hasFx("xp")?1.25:1));sfx("coin")}}}
   C=C.filter(c=>!c.dead);
   // Effekte
   for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.txt)f.y-=40*dt}FX=FX.filter(f=>f.t<f.life);
@@ -1202,7 +1208,7 @@ function levelUp(){
 function shopRar(L){const w=Math.min(10,1+(L||R.maxL||1)),lf=Math.max(.4,1+R.st.luck/100),star=hasFx("star")?3:1;
   return wpick([0,1,2,3,4],i=>[100,(w-1)*11*lf,Math.max(0,(w-2)*5)*lf,Math.max(0,(w-3)*2.2)*lf,w>=2?.9*lf*star:0][i])}
 function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;
-  if(!leg&&Math.random()<.22){R.chests--;const t=clamp(shopRar()-1+(hasFx("chestup")?1:0),0,3),k=pick(WK),o={w:k,t,m:rollMod(k,t+1)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t);
+  if(!leg&&Math.random()<.22){R.chests--;const t=clamp(shopRar()-1+(hasFx("chestup")?1:0),0,tierCap(R.maxL)),k=pick(wPool(R.maxL)),o={w:k,t,m:rollMod(k,t+1)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t);
     openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div class="re">${D.e}</div><h2 style="color:${RC[t]}">${D.n} ${TN[t]}</h2><p style="color:${RC[t]};font-weight:800;font-size:.8rem">WAFFE · ${WTN[D.t].toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m)}</div></div>
       <button class="btn" id="c-ok" ${ok?"":"disabled"}>${ok?"🔧 Einbauen":"Alle 4 Waffenplätze belegt"}</button><button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);
@@ -1227,13 +1233,13 @@ const wPrice=(k,t)=>Math.round(WP[k].price*TP[t]*priceMul());
 const wOfferP=o=>Math.round(wPrice(o.w,o.t)*(o.m?1.15:1));
 const wInfo=(k,t,m)=>{const D=WP[k],M=WMOD[m]||WMOD[""];return `⚔️ ${Math.round(D.dmg*TM[t]*(M.dm||1))} Schaden${D.pel?" ×"+D.pel:""} · alle ${(D.cd*TC[t]*(M.cd||1)).toFixed(2).replace(".",",")} s${D.d?`<br><span class="muted">${D.d}</span>`:""}${m?`<br><span class="mod">+ ${M.n}</span> <span class="muted">${M.d}</span>`:""}`};
 function addWeapon(o){const same=R.weapons.findIndex(w=>w.k===o.w&&w.t===o.t);
-  if(same>=0&&o.t<3){const W=R.weapons[same];W.t++;if(!W.m&&o.m)W.m=o.m;toast(`♻️ ${WP[o.w].n} verschmolzen zu ${TN[o.t+1]}!`);sfx("legend");sparks(30,[RC[o.t+1],"#fff"]);return true}
-  if(R.weapons.length>=WMAX){toast("Alle 4 Waffenplätze belegt");return false}
+  if(same>=0&&o.t<Math.min(3,tierCap(R.maxL))){const W=R.weapons[same];W.t++;if(!W.m&&o.m)W.m=o.m;toast(`♻️ ${WP[o.w].n} verschmolzen zu ${TN[o.t+1]}!`);sfx("legend");sparks(30,[RC[o.t+1],"#fff"]);return true}
+  if(R.weapons.length>=wMax()){toast(`Alle ${wMax()} Waffenplätze belegt`);return false}
   R.weapons.push({k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0});return true}
 const SHOPSPEC=[["Waffenhändler","⚔️",.18,.6],["Schiffsausrüster","🔩",.5,.25],["Kuriositätenladen","🧿",.15,.2]];
 function genOffer(L,sp){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0];
-  if(Math.random()<S[2])return rollPart(Math.min(3,r));
-  if(Math.random()<S[3]||(r===4&&!rollItem(4))){const t=Math.min(3,r),k=Math.random()<.35&&R.weapons.length?pick(R.weapons).k:pick(WK);return {w:k,t,m:rollMod(k,t)}}
+  if(unl("parts")&&Math.random()<S[2])return rollPart(Math.min(3,r));
+  if(Math.random()<S[3]||(r===4&&!rollItem(4))){const t=Math.min(3,r,tierCap(L)),own=R.weapons.map(w=>w.k).filter(k=>WSEC[k]<=L),k=Math.random()<.35&&own.length?pick(own):pick(wPool(L));return {w:k,t,m:rollMod(k,t)}}
   const it=rollItem(r)||rollItem(Math.max(0,r-1));return {i:it.id}}
 function openShop(){
   const id=curP?curP.id:"x",L=shopLv()+(curP&&stFeat(curP)==="black"?1:0),n=hasFx("freeroll")?5:4;R.shops=R.shops||{};let sh=R.shops[id];
@@ -1244,8 +1250,26 @@ function openShop(){
 }
 const shopLv=()=>{if(!curP||curP.id==="home")return 1;const [a,b]=secOf(curP.x,curP.y);return secLv(a,b)};
 const rerollCost=()=>0;
-const WMAX=4;
-const canBuyW=(k,t)=>R.weapons.length<WMAX||R.weapons.some(w=>w.k===k&&w.t===t&&t<3);
+const wMax=()=>2+(unl("w3")?1:0);
+const UNL={mk:[1,"Rohstoffbörse","Rohstoffe an jeder Station zu wechselnden Preisen verkaufen und kaufen"],job:[1,"Aufträge","Liefer- und Kopfgeldaufträge gegen Credits"],wu1:[1,"Werft: Zielcomputer, Kühlsystem, Nanostruktur","Neue Ausbauten für Kampf und Überleben"],
+  w3:[2,"3. Waffenplatz","Eine dritte Waffe gleichzeitig ausrüsten"],paint:[2,"Lackiererei","Farben und Look deines Schiffs ändern"],parts:[2,"Bauteile im Handel","Rumpf, Flügel, Cockpit und Triebwerk mit eigenen Werten kaufen"],wu2:[2,"Werft: Sensorphalanx, Traktorstrahl, Fernscanner","Neue Ausbauten zum Erkunden"],
+  up:[3,"Stationsausbau","Raffinerie, Geschütz, Lager und mehr für eigene Stationen"],ft:[3,"Schnellreise","Zwischen eigenen Stationen über Handelsrouten reisen"],fl:[4,"Flotte","Mehrere Schiffe halten und wechseln"]};
+const nOwn=()=>R&&R.ps?Object.values(R.ps).filter(q=>q.st==="set").length:0;
+const unl=k=>!UNL[k]||nOwn()>=UNL[k][0];
+const lockTxt=k=>`🔒 ${UNL[k][1]} · ab ${UNL[k][0]} eigene${UNL[k][0]>1?"n Stationen":"r Station"}`;
+const lockB=k=>`<button class="btn alt" disabled style="opacity:.5;font-size:.8rem">${lockTxt(k)}</button>`;
+const GOALS=[["Baue 10 Erz ab (fliege nah an Erzbrocken)",()=>(R.cnt&&R.cnt.ore||0)>=10||(R.res.ore||0)>=10,30],["Kaufe einen Ausbau in der Werft",()=>Object.values(R.up||{}).some(v=>v>0),40],["Zerstöre 10 Gegner",()=>(R.kills||0)>=10,50],
+  ["Befreie eine gesperrte Station (Wächter besiegen)",()=>Object.values(R.ps||{}).some(q=>q.st==="open"||q.st==="set"),80],["Besiedle deine erste Station mit Aliens",()=>nOwn()>=1,150],["Verkaufe Rohstoffe an der Rohstoffbörse",()=>!!R.sold,60],["Erreiche Sektor 3",()=>(R.maxL||1)>=3,120]];
+function goalTick(){if(!R)return;let g=R.gi||0;while(g<GOALS.length&&GOALS[g][1]()){R.gold+=GOALS[g][2];const done=GOALS[g][0];g++;R.gi=g;sfx("legend");toast(`🎯 Ziel erreicht: ${done} · +${GOALS[g-1][2]} Credits`);if(g<GOALS.length)setTimeout(()=>toast(`🎯 Nächstes Ziel: ${GOALS[g][0]}`),1600);else setTimeout(()=>toast("🏁 Alle Einstiegsziele geschafft!"),1600)}}
+const goalHTML=()=>{const g=R.gi||0;if(g>=GOALS.length)return "";return `<div class="panel" style="border-color:#FDE68A;padding:8px 12px"><div class="row" style="justify-content:space-between"><b style="font-size:.84rem">🎯 Ziel ${g+1}/${GOALS.length}: ${GOALS[g][0]}</b><span class="chip good" style="flex:none">+${GOALS[g][2]} ${CRI}</span></div><div style="height:5px;border-radius:3px;background:#ffffff14;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.round(g/GOALS.length*100)}%;background:#FDE68A"></div></div></div>`};
+setInterval(()=>{try{if(R&&state==="play")goalTick()}catch(e){}},1000);
+function unlHTML(){const n=nOwn(),seen=R.unlN||0;let h="";
+  const nu=Object.keys(UNL).filter(k=>UNL[k][0]>seen&&UNL[k][0]<=n);
+  if(nu.length){h+=`<div class="panel" style="border-color:#86EFAC"><div class="ptitle" style="margin:2px 0 4px;color:#86EFAC">🔓 Neu freigeschaltet</div>${nu.map(k=>`<div style="font-size:.8rem;margin:3px 0"><b>${UNL[k][1]}</b> – <span class="muted">${UNL[k][2]}</span></div>`).join("")}</div>`;R.unlN=n}
+  const nx=Object.keys(UNL).filter(k=>UNL[k][0]>n).sort((a,b)=>UNL[a][0]-UNL[b][0]);
+  if(nx.length){const m=UNL[nx[0]][0],ks=nx.filter(k=>UNL[k][0]===m);h+=`<p class="fnote" style="margin:2px 0 6px">🛰️ Eigene Stationen: <b>${n}</b> · bei ${m}: ${ks.map(k=>UNL[k][1]).join(", ")}</p>`}
+  return h}
+const canBuyW=(k,t)=>R.weapons.length<wMax()||R.weapons.some(w=>w.k===k&&w.t===t&&t<Math.min(3,tierCap(R.maxL)));
 function offerHTML(o,i){
   if(o.w){const D=WP[o.w],p=wOfferP(o),ok=R.gold>=p&&canBuyW(o.w,o.t),own=R.weapons.some(w=>w.k===o.w&&w.t===o.t)&&o.t<3;
     return `<button class="off ${o.lock?"locked":""} ${o.sold?"sold":""}" style="--rc:${RC[o.t]}" data-of="${i}"><span class="ot">Waffe ${TN[o.t]} · ${WTN[D.t]}</span><span class="oe">${D.e}</span><b><i class="wdot" style="background:${WCOL[o.w]};color:${WCOL[o.w]}"></i>${D.n} ${TN[o.t]}</b>
@@ -1261,9 +1285,9 @@ function offerHTML(o,i){
 function invHTML(){
   const ids=Object.keys(R.items);
   const L=normLook(R.look);
-  return `<div class="panel" style="padding:8px"><div class="row" style="justify-content:space-between;margin-bottom:5px"><b style="font-size:.76rem">Bauteile · Waffen ${R.weapons.length}/${WMAX}</b><span class="muted" style="font-size:.66rem">Antippen für Details</span></div>
+  return `<div class="panel" style="padding:8px"><div class="row" style="justify-content:space-between;margin-bottom:5px"><b style="font-size:.76rem">Bauteile · Waffen ${R.weapons.length}/${wMax()}</b><span class="muted" style="font-size:.66rem">Antippen für Details</span></div>
     <div class="pslots">${["h","w","c","e"].map(sl=>{const pt=R.parts[sl];return `<button class="ps" style="--rc:${PTC[pt.t]}" data-ps="${sl}">${partSVG(sl,pt.s,L)}<span><b>${PSLOT[sl]}</b>${PTN[pt.t]}</span></button>`}).join("")}</div>
-    <div class="wslots">${Array.from({length:Math.max(WMAX,R.weapons.length)},(_,i)=>{const w=R.weapons[i];return w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
+    <div class="wslots">${Array.from({length:Math.max(3,R.weapons.length)},(_,i)=>{const w=R.weapons[i];return i>=wMax()&&!w?`<div class="ws empty" title="3. Waffenplatz ab ${UNL.w3[0]} eigenen Stationen" style="display:flex;align-items:center;justify-content:center;opacity:.55;font-size:.9rem">🔒</div>`:w?`<button class="ws" style="--rc:${RC[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>
     ${ids.length?`<div class="itemsrow" style="margin-top:6px">${ids.map(id=>`<div class="it" style="--rc:${RC[IT[id].r]}" title="${esc(IT[id].n)}">${IT[id].e}${R.items[id]>1?`<i>${R.items[id]}</i>`:""}</div>`).join("")}</div>`:""}</div>`;
 }
 function rShop(){
@@ -1329,7 +1353,7 @@ const resTxt=o=>RK4.filter(k=>o[k]).map(k=>`<span style="white-space:nowrap">${r
 function hsh(a,b,c){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(c|0,1442695041))|0;h=Math.imul(h^(h>>>13),1274126177);return (h^(h>>>16))>>>0}
 function srng(s){s=s>>>0;return ()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^(s>>>15),1|s);t=t+Math.imul(t^(t>>>7),61|t)^t;return ((t^(t>>>14))>>>0)/4294967296}}
 const secOf=(x,y)=>[Math.floor(x/SEC+.5),Math.floor(y/SEC+.5)];
-const LVR=2,lvStart=L=>(L-1)*(L+2)/2,secRing=(sx,sy)=>Math.max(Math.abs(sx),Math.abs(sy)),secLv=(sx,sy)=>{const g=secRing(sx,sy);let L=1;while(lvStart(L+1)<=g)L++;return L},secEdge=(sx,sy)=>{const g=secRing(sx,sy);return g===lvStart(secLv(sx,sy)+1)-1};
+const LVR=2,lvStart=L=>(L-1)*(L+2)/2,secRing=(sx,sy)=>Math.round(Math.hypot(sx,sy)),secLv=(sx,sy)=>{const g=secRing(sx,sy);let L=1;while(lvStart(L+1)<=g)L++;return L},secEdge=(sx,sy)=>{const g=secRing(sx,sy);return g===lvStart(secLv(sx,sy)+1)-1};
 const STN_N=["Nova","Aurora","Kepler","Vega","Orion","Lyra","Helios","Tycho","Sirius","Atlas","Cassini","Hubble","Zenit","Polaris","Mira","Rigel","Deneb","Halley","Juno","Ceres","Kassandra","Perseus"];
 const PL_T=[{k:"des",n:"Wüstenwelt",c:["#FBBF24","#92400E"],res:{ore:3,cry:1}},{k:"ice",n:"Eiswelt",c:["#BAE6FD","#1E3A8A"],res:{cry:3,ore:1}},{k:"jun",n:"Dschungelwelt",c:["#86EFAC","#14532D"],res:{pla:3,ore:1}},
   {k:"ali",n:"Alienwelt",c:["#E879F9","#4A044E"],res:{tec:1,pla:2}},{k:"lav",n:"Lavawelt",c:["#FB923C","#7F1D1D"],res:{ore:2,pla:2}}];
@@ -1554,7 +1578,7 @@ const dgCol=v=>`hsl(${Math.round(120*(1-v))},90%,55%)`;
 function worldTick(dt){
   const [sx,sy]=secOf(Hr.x,Hr.y),key=sx+","+sy,L=secLv(sx,sy);
   if(R.curSec!==key){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;
-        if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);if(L>(META.best||0)){META.best=L;saveMeta()}}
+        if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);{const nw=Object.keys(WSEC).filter(k=>WSEC[k]===L);if(nw.length)setTimeout(()=>toast(`🔓 Neu im Handel: ${nw.map(k=>WP[k].n).join(", ")}`),1700);if(L===3||L===5)setTimeout(()=>toast(`🔓 Waffen jetzt bis Stufe ${TN[tierCap(L)]} aufrüstbar`),3400)}if(L>(META.best||0)){META.best=L;saveMeta()}}
       if(up||first){banner(`Sektor ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false;
   const vr=viewR();for(const p of near){const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);if(d<vr+p.r+120+scanR()&&!isKnown(p)){(R.disc||(R.disc={}))[p.id]=1;if(R.hint)delete R.hint[p.id];toast(`🔭 Entdeckt: ${esc(p.n)}`);addFame(1)}
@@ -1753,26 +1777,26 @@ function featMenu(p){const f=stFeat(p),F=STF[f],L=stLv(p),back=()=>featMenu(p);l
 function stationMenu(p){if(!p)return leaveDock();curP=p;invCtx="station";enterDock();R.docked=1;R.save={id:p.id,x:p.x,y:p.y,n:p.n};R.st=calcStats();R.hp=R.st.hp;R.motherUsed=0;R.willUsed=0;
   const d=(R.earned||0)-(R.bankE||0);if(d>0){META.bank=(META.bank||0)+Math.round(d*BANK_RATE);R.bankE=R.earned;saveMeta()}saveRun();
   const rw=R.pend||R.chests,tip=p.t==="home"&&!R.kills;
-  const own=p.t==="home"||pState(p)==="set",dm=(own?stCollect(p):[]).concat(jobsDone(p));if(dm.length)saveRun();openOv(`<div class="shead"><h2>${PSr(p.id).mk||"🛰️"} ${esc(p.n)}</h2>${own?`<button class="btn alt" id="d-nm" style="width:auto;padding:6px 10px;font-size:.85rem">${ui("nm")}</button>`:""}<span class="chip good">Gespeichert</span></div>
+  goalTick();const own=p.t==="home"||pState(p)==="set",dm=(own?stCollect(p):[]).concat(jobsDone(p));if(dm.length)saveRun();openOv(`<div class="shead"><h2>${PSr(p.id).mk||"🛰️"} ${esc(p.n)}</h2>${own?`<button class="btn alt" id="d-nm" style="width:auto;padding:6px 10px;font-size:.85rem">${ui("nm")}</button>`:""}<span class="chip good">Gespeichert</span></div>
     <p class="fnote">${stFac(p)?`<span style="color:${FAC[stFac(p)].c}">${FAC[stFac(p)].e} ${FAC[stFac(p)].n} · ${REPN[repLv(stFac(p))+1]}</span> · `:""}${stFeat(p)?STF[stFeat(p)][0]+" "+STF[stFeat(p)][1]+" · ":""}Speicherpunkt · Schutzzone · Stufe ${stLv(p)}</p>
     ${tip?`<details class="panel fold" style="border-color:var(--gold)"><summary>Willkommen, ${esc(R.name)}! Erste Schritte</summary><div>Die <b>Minikarte</b> oben rechts zeigt Stationen (Quadrate) und Planeten (Kreise). Die Karte zeigt nur, was du selbst entdeckt hast. Ein <b>?</b> ist ein unbekanntes Signal. Rote Stationen bewacht ein Boss oder es sind Piratenlager – flieg hin! Je weiter du dich von hier entfernst, desto höher der Sektor. Gespeichert wird nur an Stationen wie dieser.</div></details>`:""}
     ${dm.length?`<div class="panel" style="border-color:#86EFAC;font-size:.84rem">${dm.map(x=>`<div>${x}</div>`).join("")}</div>`:""}${own?prodHTML(p):""}
-    ${resPanel()}
+    ${goalHTML()}${unlHTML()}${resPanel()}
     ${supHTML()}
     ${rw?`<button class="btn" id="d-rew" style="background:linear-gradient(180deg,#B9B0FF,#7C6CFF);color:#140F2A">${R.pend?`${ui("rew")} ${R.pend} Stufenaufstieg${R.pend>1?"e":""}`:""}${R.pend&&R.chests?" · ":""}${R.chests?`${R.chests} Lootbox${R.chests>1?"en":""} öffnen`:""}</button>`:""}
     <div class="g2">${stHas(p,"shop")?`<button class="btn" id="d-shop">${ui("shop")} ${stFeat(p)==="black"?"Schwarzhändler":"Handel"}</button>`:""}${stHas(p,"werft")?`<button class="btn" id="d-werft">${ui("werft")} ${stFeat(p)==="dock"?"Großwerft −20 %":"Werft"}</button>`:""}${stFeat(p)&&STSV[stFeat(p)].includes("feat")?`<button class="btn" id="d-feat" style="background:linear-gradient(180deg,#7DD3FC,#3B82F6);color:#06142A">${ui(stFeat(p))} ${STF[stFeat(p)][1]}</button>`:""}</div>${stFeat(p)?`<p class="fnote">${stHas(p,"werft")?"Kein Laden hier":"Keine Werft hier"} – andere Stationen bieten andere Dienste.</p>`:""}${R.bounty&&R.bounty.n>=R.bounty.need&&stFeat(p)!=="bounty"?`<p class="fnote">🎯 Auftrag erfüllt – abholen in einem Kopfgeldbüro</p>`:""}
-    ${own&&ownSt().length>1?`<button class="btn alt" id="d-ft" style="border-color:#93C5FD">${ui("ft")} Schnellreise über Handelsrouten</button>`:""}<button class="btn alt" id="d-mk" style="border-color:#FACC15">${ui("mk")} Rohstoffbörse</button>${trophHTML()}<div class="g2">${own?`<button class="btn alt" id="d-up">${ui("up")} Ausbau</button>`:""}<button class="btn alt" id="d-job">${ui("job")} Aufträge${(R.jobs||[]).length?` · ${R.jobs.length}`:""}</button></div>${own?`<button class="btn alt" id="d-fl">${ui("fl")} Flotte${R.fleet&&R.fleet.length>1?` · ${R.fleet.length} Schiffe`:""}</button>`:""}<div class="g2"><button class="btn alt" id="d-paint">${ui("paint")} Lackiererei</button><button class="btn alt" id="d-mp">${ui("mp")} Mehrspieler${NET.on?` · ${netN()}`:""}</button></div>
+    ${own&&ownSt().length>1&&unl("ft")?`<button class="btn alt" id="d-ft" style="border-color:#93C5FD">${ui("ft")} Schnellreise über Handelsrouten</button>`:""}${unl("mk")?`<button class="btn alt" id="d-mk" style="border-color:#FACC15">${ui("mk")} Rohstoffbörse</button>`:lockB("mk")}${trophHTML()}<div class="g2">${own?unl("up")?`<button class="btn alt" id="d-up">${ui("up")} Ausbau</button>`:lockB("up"):""}${unl("job")?`<button class="btn alt" id="d-job">${ui("job")} Aufträge${(R.jobs||[]).length?` · ${R.jobs.length}`:""}</button>`:lockB("job")}</div>${own?unl("fl")?`<button class="btn alt" id="d-fl">${ui("fl")} Flotte${R.fleet&&R.fleet.length>1?` · ${R.fleet.length} Schiffe`:""}</button>`:lockB("fl"):""}<div class="g2">${unl("paint")?`<button class="btn alt" id="d-paint">${ui("paint")} Lackiererei</button>`:lockB("paint")}<button class="btn alt" id="d-mp">${ui("mp")} Mehrspieler${NET.on?` · ${netN()}`:""}</button></div>
     <details class="panel fold"><summary>🤝 Ruf bei den Fraktionen</summary><div>${repHTML()}</div></details>
     ${invHTML()}
     <div class="g2"><button class="btn alt" id="d-menu">${ui("menu")} Hauptmenü</button><button class="btn alt" id="d-all">${ui("all")} Spiel beenden</button></div>
     <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>
     <button class="btn stick" id="d-go">${ui("go")} Abflug</button>`);
   const b=$("#d-rew");if(b)b.onclick=()=>{afterRew=()=>stationMenu(p);nextStep()};
-  {const sb=$("#d-shop");if(sb)sb.onclick=openShop;const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p);const wb=$("#d-werft");if(wb)wb.onclick=()=>werft()}$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};$("#d-paint").onclick=()=>hangar(0,1);
+  {const sb=$("#d-shop");if(sb)sb.onclick=openShop;const fb=$("#d-feat");if(fb)fb.onclick=()=>featMenu(p);const wb=$("#d-werft");if(wb)wb.onclick=()=>werft()}$("#d-mp").onclick=()=>mpMenu(()=>stationMenu(p));$("#d-menu").onclick=()=>{saveRun();quitGame()};$("#d-all").onclick=()=>{saveRun();quitGame(1)};{const pb=$("#d-paint");if(pb)pb.onclick=()=>hangar(0,1)}
   document.querySelectorAll("[data-ws]").forEach(x=>x.onclick=()=>weaponMenu(+x.dataset.ws));document.querySelectorAll("[data-ps]").forEach(x=>x.onclick=()=>partMenu(x.dataset.ps));
   document.querySelectorAll("[data-supb]").forEach(b=>b.onclick=()=>{const k=b.dataset.supb,q=supQ(k);if(q.use<=0)return;R.res[q.r]-=q.use;R.sup[k]=Math.min(supMax(k),R.sup[k]+q.use*q.per);sfx("buy");saveRun();stationMenu(p)});
-  $("#d-go").onclick=leaveDock;{const nb=$("#d-nm");if(nb)nb.onclick=()=>stNameMenu(p,()=>stationMenu(p));const ub=$("#d-up");if(ub)ub.onclick=()=>upMenu(p,()=>stationMenu(p));const fb=$("#d-ft");if(fb)fb.onclick=()=>travelMenu(p,()=>stationMenu(p));$("#d-job").onclick=()=>jobMenu(p,()=>stationMenu(p))}
-  $("#d-mk").onclick=()=>market(p);{const fb=$("#d-fl");if(fb)fb.onclick=()=>fleetMenu(p,()=>stationMenu(p))}document.querySelectorAll("[data-tre]").forEach(b=>b.onclick=()=>{const o=R.troph.splice(+b.dataset.tre,1)[0];equipPart(o);saveRun();stationMenu(p)});document.querySelectorAll("[data-trs]").forEach(b=>b.onclick=()=>{const o=R.troph.splice(+b.dataset.trs,1)[0],g=Math.round(partPrice(o)*.5);R.gold+=g;sfx("coin");saveRun();stationMenu(p)})}
+  $("#d-go").onclick=leaveDock;{const nb=$("#d-nm");if(nb)nb.onclick=()=>stNameMenu(p,()=>stationMenu(p));const ub=$("#d-up");if(ub)ub.onclick=()=>upMenu(p,()=>stationMenu(p));const fb=$("#d-ft");if(fb)fb.onclick=()=>travelMenu(p,()=>stationMenu(p));{const jb=$("#d-job");if(jb)jb.onclick=()=>jobMenu(p,()=>stationMenu(p))}}
+  {const mb=$("#d-mk");if(mb)mb.onclick=()=>market(p)}{const fb=$("#d-fl");if(fb)fb.onclick=()=>fleetMenu(p,()=>stationMenu(p))}document.querySelectorAll("[data-tre]").forEach(b=>b.onclick=()=>{const o=R.troph.splice(+b.dataset.tre,1)[0];equipPart(o);saveRun();stationMenu(p)});document.querySelectorAll("[data-trs]").forEach(b=>b.onclick=()=>{const o=R.troph.splice(+b.dataset.trs,1)[0],g=Math.round(partPrice(o)*.5);R.gold+=g;sfx("coin");saveRun();stationMenu(p)})}
 const STMK=["🛰️","⭐","🏠","⚔️","💎","🔧","🛒","❤️","🚩","🌙","🔥","👑","⛽","🔹","🧪","🛡️"];
 function stNameMenu(p,back){const o=PS(p.id);let mk=o.mk||"🛰️";
   openOv(`<h2>✏️ Station benennen</h2><p class="fnote">Diese Station gehört jetzt dir. Gib ihr einen Namen und wähle eine Markierung für die Karte.</p>
@@ -1802,13 +1826,18 @@ const upCost=u=>{const l=(R.up||{})[u.k]||0,f=Math.pow(1+l,1.5)*(curP&&stFeat(cu
 const RGUIDE=()=>`<details class="panel fold"><summary>Wofür brauche ich was?</summary><div>${RK4.map(k=>`<div>${resI(k)} <b>${RES[k][0]}</b> → ${{ore:"Hülle, Panzerung, Nanoreparatur, Munitionsmagazin, Abbaulaser, Stationsausbau, Stationen aufbauen",cry:"Waffenschaden, Zielcomputer, Sensoren, Fernscanner, Abbaulaser, Waffen-Aufrüstung, Stations-Geschütz",pla:"Triebwerk, Kühlsystem, Traktorstrahl, Treibstofftank, Fernscanner, Stations-Raffinerie",tec:"Waffen-Aufrüstung ab Stufe 2 und Werft ab Stufe 4 (selten!)",sil:"jede Werft-Stufe ab 1, Waffen-Aufrüstung, Stationsausbau, Stationen aufbauen",agg:"Werft ab Stufe 3, Waffen auf Stufe 2, Stationsausbau ab Stufe 2, Stationen aufbauen ab Sektor 3",au:"Werft ab Stufe 5, Waffen auf Stufe 3, Stationsausbau Stufe 3, Stationen aufbauen ab Sektor 5",pd:"Werft ab Stufe 7, Waffen auf Stufe 3",h2:"Treibstoff (1 Wasserstoff = 6 Treibstoff)",pb:"Munition (1 Blei = 8 Munition)"}[k]||""}</div>`).join("")}<div style="margin-top:4px">${resI("ali")} <b>Aliens</b> (nur auf Planeten) → Stationen besiedeln</div><div>${CRI} <b>Credits</b> → Handel, Kolonisten, Stationsausbau</div><div>⚛️ <b>Warpzellen</b> → Schnellreise zwischen eigenen Stationen (herstellen in der Warpfabrik einer Station aus Silber, Wasserstoff und Plasma)</div><div>${supI("fuel")} <b>Treibstoff &amp; Munition</b> → an Stationen oder unterwegs auffüllen: Wasserstoff (Eis-/Gasmeteore) → Treibstoff, Blei (Bleimeteore) → Munition</div><div class="muted" style="margin-top:4px">Meteore baust du automatisch mit dem <b>⛏️ Abbaulaser</b> ab, sobald du nah genug bist (Waffen treffen keine Meteore) – in der Werft wird er schneller und reicht weiter. Je weiter draußen, desto wertvoller die Meteore: Silizium ab Sektor 2, Silber ab 3, Gold ab 4, Palladium ab 6. Seltene Erze brauchst du für die höheren Werft-Stufen.</div></div></details>`;
 const canPay=c=>RK4.every(k=>(R.res[k]||0)>=(c[k]||0)),pay=c=>RK4.forEach(k=>{R.res[k]=(R.res[k]||0)-(c[k]||0)});
 const wUpCost=w=>[{cry:10,sil:4},{cry:20,agg:4,tec:1},{cry:30,au:4,pd:2,tec:2},{}][w.t];
+const WGRP=[["Kampf",["dmg","aspd","crit","range"],"⚔️"],["Überleben",["hp","armor","regen","tank","mag"],"🛡️"],["Erkunden & Abbau",["mine","speed","cab","harvest","scan"],"🧭"]];
+const UGATE={regen:"wu1",crit:"wu1",aspd:"wu1",range:"wu2",harvest:"wu2",scan:"wu2"};
+const UDESC={hp:"mehr Treffer aushalten",armor:"jeder Treffer macht weniger Schaden",regen:"+2 maximale Hülle pro Stufe",dmg:"alle Waffen machen mehr Schaden",crit:"öfter kritische Treffer mit Extraschaden",aspd:"alle Waffen feuern schneller",range:"Waffen erfassen Gegner früher",speed:"dein Schiff fliegt schneller",harvest:"Beute aus größerer Entfernung einsammeln"};
+const udesc=k=>UDESC[k]||(SPU[k]?SPU[k][1]():"");
+function recU(){const lv=k=>(R.up||{})[k]||0,ok=k=>!UGATE[k]||unl(UGATE[k]);const order=["hp","mine","dmg","armor","tank","aspd","mag","speed","regen","crit"];let best=null,bl=1e9;for(const k of order){if(!ok(k))continue;if(lv(k)<bl){bl=lv(k);best=k}}return best}
 function werft(keep){invCtx="station";const sc=keep?$("#sheet").scrollTop:0;
   openOv(`<div class="shead"><h2>🔧 Werft</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div>${resPanel()}
-    <div class="ugrid">${UPG.map((u,i)=>{const l=(R.up||{})[u.k]||0,c=upCost(u),ok=canPay(c);return `<button class="ut ${ok?"ok":""}" data-up="${i}" ${ok?"":"disabled"}><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.s||u.n} <span class="muted">${l}</span></b><span>${resProg(c)}</span></button>`}).join("")}
-    ${R.weapons.length?`<div class="ptitle">Waffen aufrüsten</div>`+R.weapons.map((w,i)=>{const c=wUpCost(w),ok=w.t<3&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-wu="${i}" ${ok?"":"disabled"}><b>${WP[w.k].e} ${TN[w.t]}${w.t<3?` → ${TN[w.t+1]}`:" max"}</b><span>${w.t<3?resProg(c):""}</span></button>`}).join(""):""}</div>${RGUIDE()}
+    <div class="ugrid">${(()=>{const rc=recU();return WGRP.map(([gn,ks,gi])=>`<div class="ptitle" style="grid-column:1/-1;margin:6px 0 0">${gi} ${gn}</div>`+ks.map(k=>{const i=UPG.findIndex(u=>u.k===k),u=UPG[i],l=(R.up||{})[u.k]||0,c=upCost(u),lk=UGATE[k]&&!unl(UGATE[k]),ok=!lk&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-up="${i}" ${ok?"":"disabled"} style="${lk?"opacity:.5":rc===k?"border-color:#86EFAC":""}"><b>${SPU[u.k]?SPU[u.k][0]():STAT[u.k][1]} ${u.n} <span class="muted">${l?"Stufe "+l:""}</span></b>${rc===k&&!lk?'<span style="color:#86EFAC;font-weight:800">★ Empfohlen</span>':""}<span style="color:#C9C3D6">${u.s} · ${udesc(u.k)}</span><span>${lk?lockTxt(UGATE[k]):resProg(c)}</span></button>`}).join("")).join("")})()}
+    ${R.weapons.length?`<div class="ptitle">Waffen aufrüsten</div>`+R.weapons.map((w,i)=>{const c=wUpCost(w),cap=Math.min(3,tierCap(R.maxL)),ok=w.t<cap&&canPay(c);return `<button class="ut ${ok?"ok":""}" data-wu="${i}" ${ok?"":"disabled"}><b>${WP[w.k].e} <span style="color:${TCOL[w.t]}">${TN[w.t]}</span>${w.t<3?` → <span style="color:${TCOL[w.t+1]}">${TN[w.t+1]}</span>`:" max"}</b><span>${w.t>=3?"":w.t>=cap?`Stufe ${TN[w.t+1]} ab Sektor ${w.t+1<=2?3:5}`:resProg(c)}</span></button>`}).join(""):""}</div>${RGUIDE()}
     <button class="btn alt stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
-  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
-  document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=3||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();werft(1)});
+  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(UGATE[u.k]&&!unl(UGATE[u.k]))return;if(!canPay(c))return;pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
+  document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=Math.min(3,tierCap(R.maxL))||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[RC[w.t],"#fff"]);saveRun();werft(1)});
   $("#w-back").onclick=()=>stationMenu(curP)}
 const RPRICE={h2:3,pb:3,ore:3,cry:4,pla:4,tec:16,sil:6,agg:10,au:16,pd:24};
 const sH=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return h>>>0};
@@ -1820,7 +1849,7 @@ const mkBuyP=(p,k)=>Math.max(1,Math.round(mkPrice(p,k)/(mkBoom(p,k)?1.8:1)*2.1*(
 const fP=v=>v<10?v.toFixed(1):String(Math.round(v));
 function mkSellVal(p,k,n){n=Math.min(n,R.res[k]||0);if(n<=0)return 0;R.mk=R.mk||{};const m=R.mk[p.id]=R.mk[p.id]||{},o=m[k];let g=0;for(let i=0;i<n;i++){g+=mkPrice(p,k);m[k]=[mkSat(p.id,k)+1,R.playT||0]}if(o)m[k]=o;else delete m[k];return Math.max(1,Math.round(g))}
 let MKM="s";
-function mkSell(p,k,n){n=Math.min(n,R.res[k]||0);if(n<=0)return 0;let g=0;R.mk=R.mk||{};const m=R.mk[p.id]=R.mk[p.id]||{};for(let i=0;i<n;i++){g+=mkPrice(p,k);m[k]=[mkSat(p.id,k)+1,R.playT||0]}g=Math.max(1,Math.round(g));R.res[k]-=n;R.gold+=g;R.earned=(R.earned||0)+g;repAdd(stFac(p),n*.03);return g}
+function mkSell(p,k,n){n=Math.min(n,R.res[k]||0);if(n<=0)return 0;R.sold=1;let g=0;R.mk=R.mk||{};const m=R.mk[p.id]=R.mk[p.id]||{};for(let i=0;i<n;i++){g+=mkPrice(p,k);m[k]=[mkSat(p.id,k)+1,R.playT||0]}g=Math.max(1,Math.round(g));R.res[k]-=n;R.gold+=g;R.earned=(R.earned||0)+g;repAdd(stFac(p),n*.03);return g}
 function market(p,keep){const sc=keep?$("#sheet").scrollTop:0,f=stFac(p),T=R.playT||0;R.mkS=R.mkS||{};
   const ks=RK4.filter(k=>(R.res[k]||0)>0||RBASE.includes(k)||(R.maxL||1)>=({sil:2,agg:3,au:4,pd:6}[k]||1));
   for(const k of ks){const v=mkPrice(p,k),o=R.mkS[k];if(!o||o.id===p.id||v>o.v||T-o.t>900)R.mkS[k]={id:p.id,n:p.n,v,t:T}}
@@ -1858,7 +1887,14 @@ function trfTick(dt){trfT-=dt;if(trfT<=0){trfT=3;const [sx,sy]=secOf(Hr.x,Hr.y);
     if(tg){m.cd-=dt;if(m.cd<=0){m.cd=rnd(1,1.6);FX.push({bolt:1,x1:m.x,y1:m.y,x2:tg.x,y2:tg.y,c:FAC[m.fac].c,t:0,life:.15});if(!NET.cli){NOREP=1;dmgEnemy(tg,tg.max*.06+3+m.L*2,false);NOREP=0}}}
     if(Math.abs(m.x-Hr.x)>MMR+900||Math.abs(m.y-Hr.y)>MMR+900)m.dead=1}
   TRF=TRF.filter(m=>!m.dead)}
-function drawTrf(t){const vr=viewR()+150;for(const m of TRF){if(Math.abs(m.x-Hr.x)>vr||Math.abs(m.y-Hr.y)>vr)continue;drawHero(cx,m.x,m.y,{look:m.look,col:m.col,ang:m.ang,t,move:1,s:m.s});if(!m.ld||m.ld.dead)lbl(`${FAC[m.fac].e} ${m.kind==="trd"?"Händler":"Patrouille"}`,m.x,m.y-m.s*26-14,FAC[m.fac].c)}}
+function facBadge(g,x,y,f,z){const F=FAC[f];if(!F)return;z=z||6;g.save();g.translate(x,y);g.fillStyle="#0B0E1A";g.strokeStyle=F.c;g.lineWidth=2;g.beginPath();g.arc(0,0,z,0,7);g.fill();g.stroke();g.fillStyle=F.c;g.strokeStyle=F.c;g.lineWidth=1.6;g.beginPath();const q=z*.55;
+  if(f==="kor"){g.moveTo(-q,-q);g.lineTo(q,q);g.moveTo(q,-q);g.lineTo(-q,q);g.stroke()}
+  else if(f==="gil"){for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?q*.45:q*1.05;g.lineTo(Math.cos(a-Math.PI/2)*rr,Math.sin(a-Math.PI/2)*rr)}g.closePath();g.fill()}
+  else if(f==="eis"){g.rect(-q*.8,-q*.8,q*1.6,q*1.6);g.fill()}
+  else if(f==="xen"){g.moveTo(0,-q*1.1);g.lineTo(q*.8,0);g.lineTo(0,q*1.1);g.lineTo(-q*.8,0);g.closePath();g.fill()}
+  else{g.moveTo(0,-q);g.lineTo(q,q*.8);g.lineTo(-q,q*.8);g.closePath();g.fill()}
+  g.restore()}
+function drawTrf(t){const vr=viewR()+150;for(const m of TRF){if(Math.abs(m.x-Hr.x)>vr||Math.abs(m.y-Hr.y)>vr)continue;drawHero(cx,m.x,m.y,{look:m.look,col:m.col,ang:m.ang,t,move:1,s:Math.max(.9,m.s)});facBadge(cx,m.x+Math.max(.9,m.s)*16,m.y-Math.max(.9,m.s)*16,m.fac,6);if(!m.ld||m.ld.dead)lbl(`${FAC[m.fac].e} ${m.kind==="trd"?"Händler":"Patrouille"}`,m.x,m.y-m.s*26-14,FAC[m.fac].c)}}
 const FLP=[0,600,1800,4000],FLN=["Pfeil","Komet","Bussard","Nachtfalke","Sturmvogel","Orion","Kranich","Donner"];
 function fleetInit(){if(!R.fleet){R.fleet=[{n:"Erstes Schiff",parts:null,look:null}];R.fi=0}}
 const fleetSt=f=>{const P=f.parts||R.parts,o={};for(const sl in P)for(const [k,v] of Object.entries(partStats(sl,P[sl])))o[k]=(o[k]||0)+v;return o};
@@ -2023,7 +2059,7 @@ function respawn(){if(!R)return;const lost={};for(const k of RK4){const l=Math.f
   openOv(`<div class="reveal"><div class="re">💥</div><h2>Schiff zerstört!</h2><p class="muted" style="font-size:.86rem">Die Rettungskapsel bringt dich zurück: ${esc(sv.n)}.</p></div>
     <div class="panel" style="text-align:center;font-size:.88rem;line-height:1.7"><b style="color:#FCA5A5">Verloren (30 %):</b><br>${resTxt(lost)||"keine Rohstoffe"}${lg?` · ${CRI} ${lg}`:""}</div><button class="btn" id="rs-ok">Weiter</button>`);
   $("#rs-ok").onclick=()=>stationMenu(findPOI(sv.id))}
-function resumeRun(r){R=r;SECS={};if(R.weapons&&R.weapons.length>WMAX){R.weapons.sort((a,b)=>b.t-a.t);const x=R.weapons.splice(WMAX);R.gold+=x.reduce((s,w)=>s+Math.round(wPrice(w.k,w.t)*.4),0);setTimeout(()=>toast(`Nur noch ${WMAX} Waffenplätze – ${x.length} Waffe(n) verschrottet`),800)}if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
+function resumeRun(r){R=r;SECS={};if(R.weapons&&R.weapons.length>wMax()){R.weapons.sort((a,b)=>b.t-a.t);const x=R.weapons.splice(wMax());R.gold+=x.reduce((s,w)=>s+Math.round(wPrice(w.k,w.t)*.4),0);setTimeout(()=>toast(`Nur noch ${wMax()} Waffenplätze – ${x.length} Waffe(n) verschrottet`),800)}if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
 function nextStep(){if(R.pend>0)return levelUp();if(R.chests>0)return openChest();(afterRew||leaveDock)()}
 
 /* =================== START =================== */
