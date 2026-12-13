@@ -267,7 +267,7 @@ const fogR=()=>ringR(openRing()),fogAtP=(x,y)=>Math.hypot(x,y)>fogR();
 function wSync(){if(!R)return;const n=nConq();if(R.wCq===undefined)R.wCq=Math.floor(n/WEVERY);const left=()=>Object.keys(WSEC).some(k=>!wAvail().includes(k));
   while(R.wCq<Math.floor(n/WEVERY)){R.wCq++;wUnlockNext()}
   if(n%WEVERY===WEVERY-3&&R.wHn!==n&&left()){R.wHn=n;note("⚔️ Noch 3 besiedelte Sektoren bis zur nächsten Waffe","#FDE68A")}}
-const tierCap=L=>(L||1)<=2?1:(L||1)<=4?2:(L||1)<=6?3:4,WTOP=4,tierNeed={2:3,3:5,4:7};
+const tierCap=L=>(L||1)<=2?0:(L||1)<=4?1:(L||1)<=7?2:(L||1)<=10?3:4,WTOP=4,tierNeed={1:3,2:5,3:8,4:11};
 const TCOL=["#4ADE80","#60A5FA","#F87171","#FACC15","#C084FC"];
 const WP={
   dagger:{n:"Plasmaschneider",e:"✂️",t:"melee",dmg:6,cd:.5,rng:115,sc:{melee:1},crit:10,price:16},
@@ -312,7 +312,7 @@ const rollMod=(k,t)=>Math.random()<.3+.15*t?pick(Object.keys(WMOD).filter(m=>mod
 const MT=[{n:"Bug",a:0,d:"schießt nach vorn"},{n:"Steuerbord",a:Math.PI/2,d:"schießt nach rechts"},{n:"Heck",a:Math.PI,d:"schießt nach hinten"},{n:"Backbord",a:-Math.PI/2,d:"schießt nach links"}];
 const wMt=w=>w.mt>=0&&w.mt<4?w.mt:(WP[w.k].mt||0);
 const mtIcon=(m,c)=>`<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7.5l3.6 9-3.6-2-3.6 2z" fill="#3A4256" stroke="#9AA4B8" stroke-width="1.1"/><g transform="rotate(${m*90} 12 12)" stroke="${c||"#FFD86B"}" stroke-width="2.2"><path d="M12 6V1.8M9.6 4.2L12 1.8l2.4 2.4"/></g></svg>`;
-const WK=Object.keys(WP),TM=[1,2.2,4.2,7.6,12.5],TC=[1,.92,.84,.75,.68],TP=[1,2,3.6,6,9.5];
+const WK=Object.keys(WP),TM=[1,1.6,2.4,3.5,5],TC=[1,.92,.84,.75,.68],TP=[1,2,3.6,6,9.5];
 const WTN={melee:"Nahbereich",ranged:"Ballistik",magic:"Energie"};
 const ITEMS=[
  ["socks","Wackel-Alien","👽",0,{luck:6}],["bread","Notration","🥫",0,{hp:4}],["gloves","Servogreifer","🦾",0,{aspd:6}],["whet","Klingenkalibrator","🪛",0,{melee:2}],
@@ -902,7 +902,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&state==="p
 /* ---------- Gegner ---------- */
 /* Schwierigkeitskurve: bis Sektor 8 wie gewohnt steil, danach gleichmäßig weiter (Sektor 100 ≈ 24× Hülle, 12× Schaden von Sektor 8) */
 const SMAX=100,KNEE=8,grow=(L,r,lin)=>{L=Math.max(1,Math.min(SMAX,L||1));return L<=KNEE?Math.pow(r,L-1):Math.pow(r,KNEE-1)*(1+(L-KNEE)*lin)};
-function eStats(d,elite,L){const w=L||1,hm=d.ai==="rock"?grow(w,1.3,.12):2*grow(w,1.85,.25),dm=1.65*grow(w,1.45,.12);
+function eStats(d,elite,L){const w=L||1,hm=d.ai==="rock"?grow(w,1.3,.12):3*grow(w,1.85,.25),dm=1.65*grow(w,1.45,.12);
   return {hp:d.hp*hm*(elite?5:1),dmg:d.dmg?Math.max(1,Math.round(d.dmg*dm*(elite?1.5:1))):0,spd:d.spd*.7*(elite?.9:1)*(1+Math.min(.3,(w-1)*.02))}}
 const FAC={kor:{n:"Rote Korsaren",e:"🏴‍☠️",pal:"pirate",foe:"gil",c:"#F87171",ty:["wolf","raider"]},gil:{n:"Söldnergilde",e:"⚔️",pal:"merc",foe:"kor",c:"#38BDF8",ty:["sniper","phant"]},eis:{n:"Eisenbund",e:"⚙️",pal:"steel",foe:"xen",c:"#F59E0B",ty:["tank","gunb"]},xen:{n:"Smaragd-Kartell",e:"💠",pal:"alien",foe:"eis",c:"#A3E635",ty:["bat","alien"]},swm:{n:"Schwarm",e:"🐝",pal:"swarm",foe:"",c:"#FACC15",ty:["sdrone","hive"]}},FACK=["kor","gil","eis","xen"],FACI=["","kor","gil","eis","xen","swm"],PAL2F={pirate:"kor",merc:"gil",steel:"eis",alien:"xen",swarm:"swm"};
 const secFac=(sx,sy)=>FACK[hsh(sx,sy,(R.seed|0)+313)%4];
