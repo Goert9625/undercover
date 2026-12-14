@@ -185,6 +185,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **📜 Fraktionsaufträge:** Stationen jeder nicht feindlichen Fraktion bieten einen eigenen Auftrag mit eigenem Spruch: Zieltrupp des Rivalen ausschalten (Pfeil zum Treffpunkt; kostet Ruf beim Rivalen), Gesetzlose in ihren Sektoren säubern oder ihren Lieblingsrohstoff liefern (Korsaren Blei, Gilde Kristall, Eisenbund Eisen, Kartell Plasma). Belohnung: Credits, Ruf und ein Fraktionsbonus (Korsaren +40 % Credits, Gilde Erfahrung, Eisenbund Eisen & Silizium, Kartell Alien-Tech); im Pakt mehr Belohnung und Rangpunkte. Ein Auftrag gleichzeitig.
 - **🐞 Fraktions-Feinschliff:** Eigene Stationen und Piratenlager gehören keiner Fraktion (keine Preisaufschläge an der eigenen Station im Feindgebiet; Lager-Verteidiger sind Gesetzlose, Plündern kostet keinen Ruf). Kopfgeld-Asse neutraler Fraktionen sind Abtrünnige. Abschüsse durch fremde Patrouillen zählen nicht mehr für Ruf, Eroberung und Aufträge (Begleitschiffe schon). Verbündete Patrouillen sind begrenzt, und der Gesandte unterbricht keine offenen Menüs.
 - **🔭 Ansicht rauszoomen:** In den Einstellungen (Hauptmenü und Pause) stellt „Ansicht“ die Zoomstufe ein: Normal, Weit, Sehr weit, Maximal (Schiff 100/85/72/60 %). Man sieht dann mehr vom All. Die Wahl wird gespeichert.
+- **🛸 Begleiter wegschicken:** Im Pakt lassen sich die Begleitschiffe im Pausemenü (Einstellungen) wegschicken und später wieder zurückrufen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt mit Begleitschiff; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -269,5 +270,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v87`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v88`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
