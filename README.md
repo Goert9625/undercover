@@ -177,6 +177,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Minikarte aufgeräumt:** Eigene Stationen werden auf der kleinen Karte nur noch angezeigt, wenn sie in Reichweite sind. Nur die Heimatbasis bleibt immer als Pfeil am Rand sichtbar. Die große Sternenkarte zeigt weiterhin alles.
 - **Abwechslung beim Landen:** Jeder Landeanflug ist eines von drei Spielen: der bisherige 🪐 Landeanflug (etwa die Hälfte), ☄️ Trümmerfeld (beim Abstieg mit ◀ ▶ Brocken ausweichen, je nach Planet Eisbrocken, Ascheregen, Sturmwolken oder Kristallsplitter; 2 Treffer = Absturz) oder 🔥 Wiedereintritt (mit „Bremsen“ die Hitze im wandernden grünen Bereich halten, bis der Abstieg geschafft ist). Absturz kostet wie bisher 15 % Hülle, dann neuer Anflug.
 - **Mehr Spiele beim Aliens-Befreien:** Neu sind 🧩 Zeichen-Paare (Karten aufdecken und alle Paare finden, gegen die Zeit) und 💨 Sauerstoff (3–4 Kapseln verlieren Luft, durch Antippen auffüllen, bis das Rettungsschiff da ist). Welches der fünf Spiele kommt (mit Funkpeilung, Vertrauens-Code und Kapselfang), wird pro Landung ausgewürfelt statt fest nach Planetentyp.
+- **Ruhigeres Bild und etwas schneller:** Die roten Ringe mit Schimmer um jedes feindliche Schiff, der blaue Ring um das eigene Schiff und die grünen Ringe um friedliche Schiffe sind weg (besondere Markierungen wie Schild des Panzers, Ass oder Anführer bleiben). Die Spielerschüsse leuchten jetzt ohne teuren Weichzeichner. Im großen Kampf braucht ein Bild dadurch rund 15 % weniger Rechenzeit. Der Hinweis „Finger aufsetzen…“ überdeckt nicht mehr die Nebelwarnung.
 - **Eigene Stationen:** Nach dem Besiedeln (oder später per ✏️ im Stationsmenü) gibt man der Station einen Namen und wählt eine Markierung, die auf Karte und Minikarte erscheint. Beim Besiedeln zeigt das Menü den Fortschritt, z. B. „Aliens: 3/4 · es fehlen 1“, auch für Material und Credits.
 - **Planeten** tragen eigene Namen (z. B. Elimar, Saria Minor).
 - **🪐 Planeten mit Profil:** Neun Planetentypen – Wüste, Eis, Dschungel, Alien, Lava, Gasriese (Wasserstoff), Metallwelt (Blei), Kristallwelt (Kristall, Silizium, später Palladium) und Ozeanwelt (Plasma, Wasserstoff). Jeder Planet hat einen **Hauptrohstoff** (doppelte Ausbeute) und manchmal eine Besonderheit: 🟡 Goldader, 🏛️ Alien-Ruinen (Alien-Tech bei jedem Abbau), 🌋 Instabil (doppelte Ausbeute, kostet 15 % Hülle) oder sehr selten 💎 Juwelwelt (Gold und Palladium).
@@ -258,5 +259,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v77`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v78`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
