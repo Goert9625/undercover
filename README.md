@@ -186,6 +186,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🐞 Fraktions-Feinschliff:** Eigene Stationen und Piratenlager gehören keiner Fraktion (keine Preisaufschläge an der eigenen Station im Feindgebiet; Lager-Verteidiger sind Gesetzlose, Plündern kostet keinen Ruf). Kopfgeld-Asse neutraler Fraktionen sind Abtrünnige. Abschüsse durch fremde Patrouillen zählen nicht mehr für Ruf, Eroberung und Aufträge (Begleitschiffe schon). Verbündete Patrouillen sind begrenzt, und der Gesandte unterbricht keine offenen Menüs.
 - **🔭 Ansicht rauszoomen:** In den Einstellungen (Hauptmenü und Pause) stellt „Ansicht“ die Zoomstufe ein: Normal, Weit, Sehr weit, Maximal (Schiff 100/85/72/60 %). Man sieht dann mehr vom All. Die Wahl wird gespeichert.
 - **🛸 Begleiter wegschicken:** Im Pakt lassen sich die Begleitschiffe im Pausemenü (Einstellungen) wegschicken und später wieder zurückrufen.
+- **⚙️ Einstellungen & Pause neu:** Einstellungen als kompakte Liste mit Schaltern, gruppiert in Spiel, Anzeige und Schiff bzw. Profil. Die Ansicht wählt man per Segment (Normal/Weit/Sehr weit/Max), Änderungen wirken sofort ohne Neuaufbau. Das Pausemenü zeigt Rohstoffe kompakt in einem Raster, Karte/Mehrspieler/Tanken/Laden als vier Kacheln und Hauptmenü/Beenden als dezente Knöpfe.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt mit Begleitschiff; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -270,5 +271,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v88`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v89`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
