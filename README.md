@@ -187,6 +187,8 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🔭 Ansicht rauszoomen:** In den Einstellungen (Hauptmenü und Pause) stellt „Ansicht“ die Zoomstufe ein: Normal, Weit, Sehr weit, Maximal (Schiff 100/85/72/60 %). Man sieht dann mehr vom All. Die Wahl wird gespeichert.
 - **⚙️ Einstellungen & Pause neu:** Einstellungen als kompakte Liste mit Schaltern, gruppiert in Spiel, Anzeige und Schiff bzw. Profil. Die Ansicht wählt man per Segment (Normal/Weit/Sehr weit/Max), Änderungen wirken sofort ohne Neuaufbau. Das Pausemenü zeigt Rohstoffe kompakt in einem Raster, Karte/Mehrspieler/Tanken/Laden als vier Kacheln und Hauptmenü/Beenden als dezente Knöpfe.
 - **🧭 Stationsmenü kompakter, keine Begleitschiffe:** Stationsdienste als kleine Kacheln in Viererreihen; gesperrte Dienste sind ausgeblendet (was als Nächstes freigeschaltet wird, steht im einklappbaren „Fortschritt“). Im Schiff-Reiter kompaktes Rohstoffraster, schmale Versorgung und eingeklappte Schiffswerte. Fraktionsliste einzeilig, im Reiter „Mehr“ Kacheln für Mehrspieler und Einstellungen sowie dezente Beenden-Knöpfe. Pakt-Begleitschiffe gibt es nicht mehr – stattdessen steigt der Preisvorteil mit dem Rang.
+- **🏷️ Stationstypen überarbeitet:** Vor dem Befreien bzw. Besiedeln zeigt jede Station ihren Typ mit allen Diensten und Spezialgütern; der Typ steht auch an der Station im All. 🎯 Kopfgeldbüro: Jagd auf ein bestimmtes Kopfgeld-Ass mit Pfeil zum Versteck (Ass plus zwei Flügelmänner, Prämie zusätzlich zur Ass-Beute). 🔬 Forschungslabor: drei Modifikationen zur Wahl statt Zufall. 🕶️ Schwarzmarkt: gekaufte Lootboxen sind eine Seltenheit besser. Eigene Stationen haben immer Laden und Werft, egal welcher Typ.
+- **📐 Menüs entschlackt:** Werft mit kompaktem Rohstoffraster, gesperrte Ausbauten nur noch als eine Zeile; Rohstoffbörse zeigt beim Verkaufen nur, was man hat, Erklärungen eingeklappt; Sternenkarte mit einklappbarer Legende und kurzem Hinweis; Schicksal-Bildschirm mit zusammengefasster Herkunft und eingeklappten Startwerten.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -271,5 +273,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v90`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v91`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
