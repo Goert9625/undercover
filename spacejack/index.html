@@ -1518,21 +1518,30 @@ function drUnit(key,p,tg,dt,mine){let d=DRN[key];if(!d)d=DRN[key]={x:p.x+rnd(-40
     if(mine){const ms=PSr(mine);if(!ms||(ms.fq||0)<4){d.st="wait";return}}
     if(!tg.length){d.st="none";return}if(stoN(p)>=stLagCap(p)){d.st="full";return}
     const t=tg[d.ti%tg.length];d.ti++;d.t=t;if(t[0]==="p"){const q=findPOI(t.slice(2));if(!q){d.w=3;return}const a=Math.atan2(p.y-q.y,p.x-q.x)+rnd(-.5,.5);d.tx=q.x+Math.cos(a)*(q.r+25);d.ty=q.y+Math.sin(a)*(q.r+25);d.ox=q.x;d.oy=q.y}
-    else{const a=rnd(0,6.283),r=rnd(700,1300);d.tx=p.x+Math.cos(a)*r;d.ty=p.y+Math.sin(a)*r;d.ox=d.tx+Math.cos(a)*30;d.oy=d.ty+Math.sin(a)*30}d.ph="out";d.st="out";return}
-  if(d.ph==="out"){if(drMove(d,d.tx,d.ty,dt)){d.ph="work";{const k=d.t[0]==="m"?d.t.slice(2):"ore";d.w=(d.t[0]==="p"?9:6)+RPRICE[k]/2}d.st="work"}return}
-  if(d.ph==="work"){d.w-=dt;if(d.w<=0){if(mine){const ms=PS(mine),n=Math.floor(Math.min(ms.fq||0,30));if(n>0){const m=R.mines[mine];ms.fq-=n;ms.fdl=(ms.fdl||0)+n;d.cg={[m.main]:n}}}else{const q=d.t[0]==="p"?findPOI(d.t.slice(2)):null;d.cg=drYld(d.t,q)}d.ph="back";d.st="back"}return}
+    else{const e=drRock(p,t.slice(2));if(!e){d.st="seek";d.w=4;d.ti--;return}e.drc=key;d.e=e;d.tx=e.x;d.ty=e.y}d.ph="out";d.st="out";return}
+  if(d.ph==="out"){if(d.e){if(d.e.dead){d.e=null;d.ph="idle";d.w=1;return}const a=Math.atan2(d.y-d.e.y,d.x-d.e.x),rr=d.e.r+28;d.ox=d.e.x;d.oy=d.e.y;if(drMove(d,d.e.x+Math.cos(a)*rr,d.e.y+Math.sin(a)*rr,dt)){d.ph="work";d.st="work"}return}
+    if(drMove(d,d.tx,d.ty,dt)){d.ph="work";d.w=9+RPRICE[plProf(findPOI(d.t.slice(2))||{}).main||"ore"]/2;d.st="work"}return}
+  if(d.ph==="work"&&d.e){const e=d.e;if(e.dead){d.e=null;d.ph=d.cg?"back":"idle";d.w=1;return}e.hp-=DRDPS*dt;e.flash=.05;if(Math.random()<dt*6)FX.push({p:1,x:e.x+rnd(-10,10),y:e.y+rnd(-10,10),vx:rnd(-60,60),vy:rnd(-60,60),c:RES[ROCKR[e.k]||"ore"][1],t:0,life:.3,r:rnd(1.5,3)});
+    if(e.hp<=0){e.dead=1;const L=e.L||1,rk=ROCKR[e.k]||"ore",n=Math.round((e.sz===undefined?ri(2,4):[1,ri(2,4),ri(5,7)][e.sz])*(1+(L-1)*.1));d.cg={[rk]:n};for(let i=0;i<14;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-160,160),vy:rnd(-160,160),c:pick([RES[rk][1],"#fff"]),t:0,life:.5,r:rnd(2,4)});d.e=null;d.ph="back";d.st="back"}return}
+  if(d.ph==="work"){d.w-=dt;if(d.w<=0){if(mine){const ms=PS(mine),n=Math.floor(Math.min(ms.fq||0,30));if(n>0){const m=R.mines[mine];ms.fq-=n;ms.fdl=(ms.fdl||0)+n;d.cg={[m.main]:n}}}else{const q=findPOI(d.t.slice(2));d.cg=q?drYld(d.t,q):null}d.ph="back";d.st="back"}return}
   if(d.ph==="back"){const a=Math.atan2(d.y-p.y,d.x-p.x);if(drMove(d,p.x+Math.cos(a)*(p.r+30),p.y+Math.sin(a)*(p.r+30),dt)){d.ph="idle";d.w=2;drDep(d,p)}}}
-function drTick(dt){const os=ownSt();for(const k in DRN)DRN[k].live=0;
+const DRDPS=5,RKOF={};for(const k in ROCKR)(RKOF[ROCKR[k]]=RKOF[ROCKR[k]]||[]).push(k);
+function drRock(p,res){let b=null,bd=1500;for(const e of E){if(e.dead||e.d.ai!=="rock"||ROCKR[e.k]!==res||(e.drc&&DRN[e.drc]&&DRN[e.drc].e===e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;b=e}}return b}
+function drField(p,dt){const s=PS(p.id);s.fT=(s.fT||0)-dt;if(s.fT>0)return;s.fT=20;const want=[...new Set(drCfg(p).flat().filter(t=>t&&t[0]==="m").map(t=>t.slice(2)))];if(!want.length)return;
+  const near=E.filter(e=>!e.dead&&e.d.ai==="rock"&&Math.hypot(e.x-p.x,e.y-p.y)<1500);if(near.length>=10)return;
+  const miss=want.filter(k=>!near.some(e=>ROCKR[e.k]===k)),k=pick(miss.length?miss:want),kinds=RKOF[k]||["rock"],a=rnd(0,6.283),r=rnd(650,1300),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;
+  if(!offView(x,y,80)||poisNear(1,x,y).some(q=>Math.hypot(q.x-x,q.y-y)<q.r+90))return;spawnEnemy(pick(kinds),x,y,0)}
+function drTick(dt){const os=ownSt();for(const p of os)drField(p,dt);for(const k in DRN)DRN[k].live=0;
   for(const p of os){const cf=drCfg(p);for(let i=0;i<drN(p);i++)drUnit(p.id+"#"+i,p,(cf[i]||[]).filter(t=>drOk(p,t)),dt)}
   if(R.mines)for(const id in R.mines){const p=drMineSt(id);if(p)drUnit("m#"+id,p,["p:"+id],dt,id)}
   for(const k in DRN)if(!DRN[k].live)delete DRN[k]}
 function drawDrn(t){const vr=viewR()+150;for(const k in DRN){const d=DRN[k];if(Math.abs(d.x-Hr.x)>vr||Math.abs(d.y-Hr.y)>vr)continue;
   const c=d.cg?RES[Object.keys(d.cg)[0]][1]:d.mine?"#FDBA74":"#A5F3FC";
   if(d.ph==="work"){cx.strokeStyle=d.t&&d.t[0]==="m"?RES[d.t.slice(2)][1]:"#FDE68A";cx.globalAlpha=.5+.3*Math.sin(t*12);cx.lineWidth=3;cx.beginPath();cx.moveTo(d.x,d.y);cx.lineTo(d.ox,d.oy);cx.stroke();cx.globalAlpha=1;
-    if(d.t&&d.t[0]==="m"){cx.fillStyle=RES[d.t.slice(2)][1];cx.strokeStyle="#07060C";cx.lineWidth=2;cx.beginPath();for(let i=0;i<7;i++){const a=i/7*6.283,rr=12+(i%2)*4;cx.lineTo(d.ox+Math.cos(a)*rr,d.oy+Math.sin(a)*rr)}cx.closePath();cx.fill();cx.stroke()}}
+}
   drawHero(cx,d.x,d.y,{look:DRLOOK,col:d.mine?DRCOLM:DRCOL,ang:d.ang||0,t,move:d.ph==="out"||d.ph==="back",s:.75});
   const n=d.cg?Object.values(d.cg).reduce((a,b)=>a+b,0):0;cx.globalAlpha=1;cx.font="800 10px system-ui,sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#000c";const lb=(d.mine?"Förderdrohne":"Drohne")+(n?` · ${n}`:"");cx.strokeText(lb,d.x,d.y-34);cx.fillStyle=c;cx.fillText(lb,d.x,d.y-34)}}
-const DRST={idle:"am Hangar",rest:"lädt kurz auf",none:"kein Ziel – tippe unten auf ein Feld",full:"wartet: Stationslager voll",wait:"wartet auf Förderung",out:"fliegt hin",work:"baut ab",back:"fliegt zurück"};
+const DRST={seek:"sucht einen passenden Meteoriten",idle:"am Hangar",rest:"lädt kurz auf",none:"kein Ziel – tippe unten auf ein Feld",full:"wartet: Stationslager voll",wait:"wartet auf Förderung",out:"fliegt hin",work:"baut ab",back:"fliegt zurück"};
 function drMenu(p,back){const cf=drCfg(p),n=drN(p),sto=stoN(p),cap=stLagCap(p);
   const ms=R.mines?Object.keys(R.mines).filter(id=>{const q=drMineSt(id);return q&&q.id===p.id}):[];
   const row=i=>{const d=DRN[p.id+"#"+i],tg=cf[i]||[],st=d?DRST[d.st]||"":"startet";return `<div class="panel" style="padding:8px 12px"><b>🤖 Drohne ${i+1}</b> <span class="muted" style="font-size:.8rem">· ${d&&d.t&&d.st!=="none"&&d.st!=="full"?drTN(d.t)+" · ":""}${st}${d&&d.cg?` · trägt ${resTxt(d.cg)}`:""}</span>
@@ -1541,13 +1550,13 @@ function drMenu(p,back){const cf=drCfg(p),n=drN(p),sto=stoN(p),cap=stLagCap(p);
     <p class="fnote">${esc(p.n)} · Lager ${sto}/${cap}${sto>=cap?` · <b style="color:#FCA5A5">voll</b>`:""}</p>
     ${Array.from({length:n},(_,i)=>row(i)).join("")}
     ${ms.length?`<div class="panel" style="padding:8px 12px;font-size:.82rem"><b>⛏️ Förderdrohnen</b>${ms.map(id=>{const d=DRN["m#"+id],q=findPOI(id);return `<div>${q?esc(q.n):"?"} · ${d?DRST[d.st]||"":""}</div>`}).join("")}<p class="fnote" style="margin:4px 0 0">Jede Förderstation schickt ihre Ausbeute automatisch mit einer eigenen Drohne zur nächsten eigenen Station.</p></div>`:""}
-    <details class="panel fold"><summary>So arbeiten Drohnen</summary><div>Jede eigene Station hat eine Drohne, der Ausbau „Drohnenhangar“ bringt bis zu drei weitere. Gib jeder Drohne bis zu zwei Ziele: eine Meteoritenart (sie sucht sich in der Nähe der Station einen passenden Meteoriten) oder einen entdeckten Planeten in der Nähe. Die Drohne fliegt die Ziele abwechselnd an und bringt jedes Mal eine kleine Menge ins Stationslager – Planeten liefern pro Flug mehr, sind aber weiter weg. Ist das Lager voll, wartet sie. Gehören dir mehrere Stationen, bringen die Frachter das Lager zu deiner ⭐ Basis; sonst holst du es beim Andocken ab. Drohnen arbeiten nur, während du spielst.</div></details>
+    <details class="panel fold"><summary>So arbeiten Drohnen</summary><div>Jede eigene Station hat eine Drohne, der Ausbau „Drohnenhangar“ bringt bis zu drei weitere. Gib jeder Drohne bis zu zwei Ziele: eine Meteoritenart oder einen entdeckten Planeten in der Nähe. Bei einer Meteoritenart fliegt die Drohne zu einem echten Meteoriten dieser Sorte (bis 1,5k um die Station), zerlegt ihn mit ihrem Laser und bringt die Ausbeute ins Stationslager. Um Stationen mit Drohnen treiben mit der Zeit passende Meteoriten heran. Auf Planeten baut sie eine kleine Menge ab. Ist das Lager voll, wartet sie. Gehören dir mehrere Stationen, bringen die Frachter das Lager zu deiner ⭐ Basis; sonst holst du es beim Andocken ab. Drohnen arbeiten nur, während du spielst.</div></details>
     <button class="btn alt stick" id="dr-x">‹ Zurück</button>`);
   document.querySelectorAll("[data-drs]").forEach(b=>b.onclick=()=>{const [i,j]=b.dataset.drs.split(",").map(Number);drPick(p,i,j,()=>drMenu(p,back))});
   $("#dr-x").onclick=()=>back()}
 function drPick(p,i,j,back){const cf=drCfg(p),cur=(cf[i]||[])[j],pls=drPl(p);
   openOv(`<div class="shead"><h2>🤖 Drohne ${i+1} · Ziel ${j+1}</h2></div>
-    <div class="panel" style="padding:4px 12px"><div class="ptitle">Meteoriten in der Nähe der Station</div>${drRes(p).map(k=>`<div class="upr"><div><b>${resI(k)} ${RES[k][0]}</b><span>+${DRY[k]} pro Flug · kurzer Weg</span></div><button class="btn sm ${cur==="m:"+k?"":"alt"}" data-drt="m:${k}">${cur==="m:"+k?"Gewählt":"Wählen"}</button></div>`).join("")}</div>
+    <div class="panel" style="padding:4px 12px"><div class="ptitle">Meteoriten in der Nähe der Station</div>${drRes(p).map(k=>`<div class="upr"><div><b>${resI(k)} ${RES[k][0]}</b><span>fliegt echte ${RES[k][0]}-Meteoriten an und zerlegt sie</span></div><button class="btn sm ${cur==="m:"+k?"":"alt"}" data-drt="m:${k}">${cur==="m:"+k?"Gewählt":"Wählen"}</button></div>`).join("")}</div>
     <div class="panel" style="padding:4px 12px"><div class="ptitle">Entdeckte Planeten in Reichweite</div>${pls.length?pls.map(q=>{const y=drYld("p:"+q.id,q),k=Object.keys(y)[0];return `<div class="upr"><div><b>🪐 ${esc(q.n)}</b><span>+${y[k]} ${resI(k)} ${RES[k][0]} pro Flug · ${(Math.hypot(q.x-p.x,q.y-p.y)/1000).toFixed(1)}k entfernt</span></div><button class="btn sm ${cur==="p:"+q.id?"":"alt"}" data-drt="p:${q.id}">${cur==="p:"+q.id?"Gewählt":"Wählen"}</button></div>`}).join(""):`<p class="fnote">Noch kein entdeckter Planet in Reichweite (${DRR/1000}k). Erkunde die Umgebung der Station.</p>`}</div>
     ${cur?`<button class="btn alt" id="dr-rm">Ziel entfernen</button>`:""}<button class="btn alt stick" id="dr-b">‹ Zurück</button>`);
   const set=v=>{const c=drCfg(p);c[i]=c[i]||[];c[i][j]=v;c[i]=c[i].filter(Boolean);saveRun();back()};
