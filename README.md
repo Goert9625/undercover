@@ -16,7 +16,7 @@ Läuft komplett offline als installierbare App (PWA).
 ## Updates
 Undercover liegt in `undercover/` (eigene App, eigener Service Worker). Nach Änderungen in `undercover/sw.js` die Versionsnummer (derzeit `uc-undercover-v27`) und in `undercover/index.html` `APP_VERSION` erhöhen.
 
-Die Hauptadresse (`index.html`) ist nur eine Startseite mit Links zu allen Apps. `sw.js` auf der Hauptadresse entfernt den alten Undercover-Service-Worker, der früher alle Unterordner übernommen hat.
+Die Hauptadresse (`index.html`) ist die Startseite **BSmart** mit Links zu allen Apps. Sie lässt sich selbst als App „BSmart“ installieren und hat ein eigenes Icon (`icons/`, vier Spielfarben mit „B“). Ihr Manifest hat `launch_handler: navigate-existing`, damit ein Tipp auf das BSmart-Icon immer die Übersicht öffnet und nicht das zuletzt gespielte Spiel (wirkt, wo der Browser das unterstützt). `sw.js` auf der Hauptadresse entfernt den alten Undercover-Service-Worker, der früher alle Unterordner übernommen hat.
 
 ---
 

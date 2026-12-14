@@ -1,13 +1,14 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Spiele</title>
+<title>BSmart</title>
 <meta name="theme-color" content="#0F151C">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spiele">
-<link rel="apple-touch-icon" href="undercover/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="BSmart">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <script>
 // Alte Undercover-Einladungslinks (…/#join=CODE) an die neue Adresse weiterleiten
 if(location.hash&&/join=/.test(location.hash))location.replace('undercover/'+location.hash);
@@ -38,7 +39,7 @@ document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&
 var mm=function(q){return !!(window.matchMedia&&matchMedia(q).matches)};if(mm("(display-mode: fullscreen)")||!mm("(pointer: coarse)"))return;var d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;if(!rf)return;
 var go=function(){if(document.fullscreenElement||document.webkitFullscreenElement)return;try{var p=rf.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}};addEventListener("pointerup",go,true);addEventListener("touchend",go,true)})();</script>
 </head><body>
-<h1>Spiele</h1>
+<h1>BSmart</h1>
 <p class="sub">Jedes Spiel ist eine eigene App.<br>Antippen, dann zum Home-Bildschirm hinzufügen.</p>
 <a class="app" href="undercover/"><img src="undercover/icons/icon-192.png" alt=""><div><b>Undercover</b><span>Partyspiel zum Weitergeben</span></div></a>
 <a class="app" href="quiz/"><img src="quiz/icons/quiz-192.png" alt=""><div><b>BSmart Quiz</b><span>Quizabend, jeder am eigenen Handy</span></div></a>
@@ -47,6 +48,6 @@ var go=function(){if(document.fullscreenElement||document.webkitFullscreenElemen
 <div class="hint">
 <b>Android (Chrome):</b> Spiel öffnen → Menü ⋮ → „App installieren“.<br>
 <b>iPhone (Safari):</b> Spiel öffnen → Teilen → „Zum Home-Bildschirm“.<br><br>
-Hattest du Undercover schon installiert und es öffnet sich bei jedem Spiel? Dann die alte Undercover-App einmal löschen und neu installieren.
+Diese Übersicht lässt sich auch selbst als App „BSmart“ installieren (hier im Browser: Menü ⋮ → „App installieren“). Öffnet eine ältere installierte App immer ein bestimmtes Spiel statt dieser Übersicht? Dann die alte App einmal löschen und „BSmart“ von dieser Seite neu installieren.
 </div>
 </body></html>
