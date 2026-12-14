@@ -578,9 +578,9 @@ function codexModal(){
 }
 function settings(){
   openOv(`<h2>⚙️ Einstellungen</h2><div class="panel" style="display:flex;flex-direction:column;gap:8px">
-    <button class="btn alt" id="s-snd">${META.snd?"🔊 Ton an":"🔇 Ton aus"}</button><button class="btn alt" id="s-vib">${META.vib?"📳 Vibration an":"📴 Vibration aus"}</button><button class="btn alt" id="s-auto">🔄 Auto-Nachladen (Treibstoff/Munition): ${META.autoSup!==0?"an":"aus"}</button><button class="btn alt" id="s-cone">${META.cone!==0?"🎯 Zielkegel & Reichweite: an":"🎯 Zielkegel & Reichweite: aus"}</button>
+    <button class="btn alt" id="s-snd">${META.snd?"🔊 Ton an":"🔇 Ton aus"}</button><button class="btn alt" id="s-vib">${META.vib?"📳 Vibration an":"📴 Vibration aus"}</button><button class="btn alt" id="s-auto">🔄 Auto-Nachladen (Treibstoff/Munition): ${META.autoSup!==0?"an":"aus"}</button><button class="btn alt" id="s-zm">${zmLab()}</button><button class="btn alt" id="s-cone">${META.cone!==0?"🎯 Zielkegel & Reichweite: an":"🎯 Zielkegel & Reichweite: aus"}</button>
     <button class="btn alt" id="s-name">✏️ Pilotenname: ${esc(META.ownName||(META.fate&&META.fate.name)||"–")}</button><button class="btn red" id="s-del">Alles löschen (Ruhm, Gedenkwand, Sammlung)</button></div><button class="btn alt" id="ov-x">Schließen</button>`);
-  $("#s-snd").onclick=()=>{META.snd=META.snd?0:1;saveMeta();settings()};$("#s-vib").onclick=()=>{META.vib=META.vib?0:1;saveMeta();settings()};$("#s-auto").onclick=()=>{META.autoSup=META.autoSup!==0?0:1;saveMeta();settings()};$("#s-cone").onclick=()=>{META.cone=META.cone!==0?0:1;saveMeta();settings()};$("#s-name").onclick=()=>nameEdit(settings);
+  $("#s-snd").onclick=()=>{META.snd=META.snd?0:1;saveMeta();settings()};$("#s-vib").onclick=()=>{META.vib=META.vib?0:1;saveMeta();settings()};$("#s-auto").onclick=()=>{META.autoSup=META.autoSup!==0?0:1;saveMeta();settings()};$("#s-zm").onclick=()=>{zmNext();settings()};$("#s-cone").onclick=()=>{META.cone=META.cone!==0?0:1;saveMeta();settings()};$("#s-name").onclick=()=>nameEdit(settings);
   $("#s-del").onclick=()=>ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);localStorage.removeItem(RK);location.reload()},null,"Löschen");
   $("#ov-x").onclick=()=>{closeOv();rMenu()};
 }
@@ -745,8 +745,10 @@ function rollItem(r){const pool=ITEMS.filter(i=>i.r===r&&!(i.r===4&&R.items[i.id
 
 /* =================== SPIELFELD =================== */
 const cv=$("#cv"),cx=cv.getContext("2d");let CW=0,CH=0,DPR=1,SC=1,W=640,H=1100,TOP=90,floorC=null;
+const ZMS=[1,.85,.72,.6],ZMN=["Normal","Weit","Sehr weit","Maximal"],zmI=()=>{const i=(typeof META!=="undefined"&&META&&META.zoom)|0;return i>=0&&i<ZMS.length?i:0},zmLab=()=>`🔭 Ansicht: ${ZMN[zmI()]} (Schiff ${Math.round(ZMS[zmI()]*100)} %)`;
+function zmNext(){META.zoom=(zmI()+1)%ZMS.length;saveMeta();resize()}
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
-  SC=Math.min(CW,CH)/500;W=CW/SC;H=CH/SC;const xb=$("#hud .xbar").getBoundingClientRect();TOP=(xb.bottom||60)/SC+6;floorC=null;
+  SC=Math.min(CW,CH)/500*ZMS[zmI()];W=CW/SC;H=CH/SC;const xb=$("#hud .xbar").getBoundingClientRect();TOP=(xb.bottom||60)/SC+6;floorC=null;
 }
 addEventListener("resize",resize);
 function buildFloor(){floorC=document.createElement("canvas");floorC.width=cv.width;floorC.height=cv.height;const g=floorC.getContext("2d"),Wd=cv.width,Hd=cv.height,u=SC*DPR;
@@ -919,12 +921,12 @@ let POPEN={};function rPause(){
     ${fo("st","🧬 Schiffswerte",`${statMini()}<div class="stx" style="margin-top:6px">${SKEYS.map(k=>`<div><b>${STAT[k][1]} ${STAT[k][0]}</b><span>${statX(k)}</span></div>`).join("")}</div>`)}
     ${fo("inv","🎒 Ausrüstung",invHTML())}
     ${fo("res","📦 Wofür brauche ich welchen Rohstoff?",RGUIDE().replace(/^<details[^>]*><summary>[^<]*<\/summary>/,"").replace(/<\/details>$/,""))}
-    ${fo("set","⚙️ Einstellungen",`<button class="btn alt" id="p-auto">🔄 Automatisch tanken/laden: ${META.autoSup!==0?"an":"aus"}</button><button class="btn alt" id="p-cone">🎯 Zielkegel: ${META.cone!==0?"an":"aus"}</button><button class="btn alt" id="p-msg">💬 Meldungen im Flug: ${META.msg?"an":"aus"}</button><button class="btn alt" id="p-name">✏️ Pilotenname: ${esc(R.name)}</button><button class="btn alt" id="p-paint">🎨 Lackieren</button>`)}
+    ${fo("set","⚙️ Einstellungen",`<button class="btn alt" id="p-auto">🔄 Automatisch tanken/laden: ${META.autoSup!==0?"an":"aus"}</button><button class="btn alt" id="p-zm">${zmLab()}</button><button class="btn alt" id="p-cone">🎯 Zielkegel: ${META.cone!==0?"an":"aus"}</button><button class="btn alt" id="p-msg">💬 Meldungen im Flug: ${META.msg?"an":"aus"}</button><button class="btn alt" id="p-name">✏️ Pilotenname: ${esc(R.name)}</button><button class="btn alt" id="p-paint">🎨 Lackieren</button>`)}
     <div class="g2"><button class="btn red" id="p-quit">🏠 Hauptmenü</button><button class="btn red" id="p-all">🎮 Spiel beenden</button></div>`);
   document.querySelectorAll("[data-pf]").forEach(d=>d.ontoggle=()=>{POPEN[d.dataset.pf]=d.open});
   document.querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>weaponMenu(+b.dataset.ws,1));
   document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>partMenu(b.dataset.ps));
-  $("#p-paint").onclick=()=>hangar(0,1);$("#p-fuel").onclick=()=>{supUse("fuel");rPause()};$("#p-ammo").onclick=()=>{supUse("ammo");rPause()};$("#p-auto").onclick=()=>{META.autoSup=META.autoSup!==0?0:1;saveMeta();rPause()};$("#p-cone").onclick=()=>{META.cone=META.cone!==0?0:1;saveMeta();rPause()};$("#p-msg").onclick=()=>{META.msg=META.msg?0:1;saveMeta();rPause()};$("#p-mp").onclick=()=>mpMenu(rPause);$("#p-name").onclick=()=>nameEdit(rPause);$("#p-map").onclick=()=>{closeOv();state="play";openMap()};
+  $("#p-paint").onclick=()=>hangar(0,1);$("#p-fuel").onclick=()=>{supUse("fuel");rPause()};$("#p-ammo").onclick=()=>{supUse("ammo");rPause()};$("#p-auto").onclick=()=>{META.autoSup=META.autoSup!==0?0:1;saveMeta();rPause()};$("#p-zm").onclick=()=>{zmNext();rPause()};$("#p-cone").onclick=()=>{META.cone=META.cone!==0?0:1;saveMeta();rPause()};$("#p-msg").onclick=()=>{META.msg=META.msg?0:1;saveMeta();rPause()};$("#p-mp").onclick=()=>mpMenu(rPause);$("#p-name").onclick=()=>nameEdit(rPause);$("#p-map").onclick=()=>{closeOv();state="play";openMap()};
   $("#p-go").onclick=()=>{closeOv();state="play";last=performance.now()};const qm="Gespeichert wurde beim letzten Andocken – was du seitdem gesammelt hast, geht verloren.";$("#p-quit").onclick=()=>ask("Zum Hauptmenü? "+qm,()=>quitGame(),()=>rPause(),"Zum Menü");$("#p-all").onclick=()=>ask("Spiel beenden und zurück zu allen Spielen? "+qm,()=>quitGame(1),()=>rPause(),"Beenden");
 }
 $("#pause").onclick=pauseGame;
