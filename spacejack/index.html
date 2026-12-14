@@ -954,8 +954,8 @@ const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
 function spawnGroup(near){if(boss&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.y)<2600)return;const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
-  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((L===1?((R.playT||0)<120?1:2):Math.min(12,2+L*1.1))*(1-cf*.6)))return;
-  const n=Math.min(L===1?((R.playT||0)<120?1:2):Math.min(5,L+1),wpick([1,2,3,4,5],q=>[0,34,26,19,13,8][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
+  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((L===1?((R.playT||0)<120?1:2):Math.min(8,2+L*.8))*(1-cf*.6)))return;
+  const n=Math.min(L===1?((R.playT||0)<120?1:2):Math.min(4,L),wpick([1,2,3,4],q=>[0,40,30,20,10][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secFac(cs,ct):""),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
   for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(MMR+60,MMR+260),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
     if(Math.hypot(ax,ay)>RB[100]*SEC-150)continue;
@@ -964,10 +964,11 @@ function spawnGroup(near){if(boss&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.
     let ld=null;for(let i=0;i<n;i++){const e=spawnEnemy(k,ax+rnd(-70,70),ay+rnd(-70,70),0,gs?{gs}:undefined);if(gs){eBuff(e,hm,dm);if(i===0){ld=e;if(n>=3){eBuff(e,1.35,1.15);e.r*=1.15;e.lead=1}}else{e.ldr=ld;e.fs=i}}}
     if(L>=3&&Math.random()<.07){const f=pool.filter(x=>x!=="pump");spawnEnemy(pick(f.length?f:pool),ax,ay,1)}
     return}}
+const EW1={};
 /* Sektor-typische Gegnerwaffen: je weiter draußen, desto gefährlicher */
 const EW=[{n:"Pulsblaster",c:"#FB923C",spd:210,cd:2.8},{n:"Doppelblaster",c:"#FDBA74",spd:230,cd:3,k:2,sp:.14,dm:.7},{n:"Lenkraketen",c:"#F472B6",spd:170,cd:3.4,home:1,dm:1.2,r:11},{n:"Streukanonen",c:"#FACC15",spd:240,cd:3.4,k:3,sp:.22,dm:.6},{n:"Ionenlanzen",c:"#22D3EE",spd:430,cd:3.2,dm:1.2},{n:"Plasmawerfer",c:"#E879F9",spd:165,cd:3.6,dm:1.8,r:15},{n:"Salvenwerfer",c:"#F87171",spd:270,cd:3.8,k:4,sp:.3,dm:.55}];
 const eWpn=e=>e.d.proj?e.d.proj:EW[Math.min(EW.length-1,(e.L||1)-1)];
-function fireE(e){const w=eWpn(e),k=w.k||1;e.cd=(w.cd||2.6)*rnd(.85,1.2)*Math.max(.55,Math.pow(.92,(e.L||1)-1));for(let i=0;i<k;i++)shootAt(e,eTX,eTY,1,k>1?(i-(k-1)/2)*(w.sp||.15):0,w)}
+function fireE(e){let w=eWpn(e);if((w.k||1)>1&&!(e.boss||e.elite||e.lead||e.ace!==undefined))w=EW1[w.n]||(EW1[w.n]={...w,k:1,dm:(w.dm||1)*1.5});const k=w.k||1;e.cd=(w.cd||2.6)*rnd(.85,1.2)*Math.max(.55,Math.pow(.92,(e.L||1)-1));for(let i=0;i<k;i++)shootAt(e,eTX,eTY,1,k>1?(i-(k-1)/2)*(w.sp||.15):0,w)}
 function shootAt(e,tx,ty,spdM,off,pr){const p=pr||e.d.proj||{c:"#F472B6",spd:220};const a=Math.atan2(ty-e.y,tx-e.x)+(off||0),s=p.spd*(spdM||1);
   const q={x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,dmg:Math.max(1,Math.round(e.dmg*(p.dm||1))),c:p.c||"#F472B6",home:p.home?1.6:0,life:5,r:p.r||9,src:e.d.n};Q.push(q);if(NET.host&&NET.conns.length)NET.qs.push([nr(q.x),nr(q.y),nr(q.vx),nr(q.vy),q.dmg,q.c,q.home,q.src])}
 function qPush(q){Q.push(q);if(NET.host&&NET.conns.length)NET.qs.push([nr(q.x),nr(q.y),nr(q.vx),nr(q.vy),q.dmg,q.c,q.home,q.src])}
@@ -2147,7 +2148,7 @@ function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
   $("#t-back").onclick=()=>stationMenu(curP)}
 
 /* ---------- Piratenlager ---------- */
-function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fight",id:p.id});leaveDock();banner(`Alarm!<small>Zerstört alle Verteidiger</small>`,1600);sfx("boss");return}const s=PS(p.id);s.fight=1;if(!rem)leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),n=4+Math.min(8,L),f=pool.filter(x=>x!=="pump");
+function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fight",id:p.id});leaveDock();banner(`Alarm!<small>Zerstört alle Verteidiger</small>`,1600);sfx("boss");return}const s=PS(p.id);s.fight=1;if(!rem)leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),n=Math.min(6,2+Math.ceil(L/2)),f=pool.filter(x=>x!=="pump");
   const fgs=(1+hsh(p.sx,p.sy,(R.seed|0)+991)%2e8)*8+1;let ck="gob",cl=0;for(let i=0;i<n;i++){if(cl<=0){ck=i===0?"gob":pick(pool);cl=ri(2,4)}cl--;const a=rnd(0,6.283),d=rnd(10,40);TG.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,k:ck,elite:0,t:.3+i*.35,def:p.id,gs:fgs,hm:1.2,dm:1.1})}
   if(L>=3)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
   if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id})}
