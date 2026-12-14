@@ -948,8 +948,11 @@ function spawnEnemy(k,x,y,elite,ex){k=NOSH[k]||k;const d=EN[k],L=lvAt(x,y),s=eSt
 function rockV(r){return Array.from({length:9},(_,i)=>{const a=i/9*6.283,q=r*rnd(.78,1.05);return [Math.cos(a)*q,Math.sin(a)*q]})}
 function spawnBoss(b,x,y,def,L){L=L||R.L||1;const hp=b.hp*.9*grow(L,1.5,.2);boss={k:"boss",d:{n:b.n,e:b.e,gold:30,ai:"boss"},b,x:x===undefined?Hr.x:x,y:y===undefined?Hr.y-300:y,def,L,r:b.r,hp,max:hp,dmg:Math.round(b.dmg*.8*grow(L,1.25,.05)),spd:b.spd*Math.min(1.5,1+.06*(L-1)),boss:1,flash:0,mt:2,mv:null,wt:0,t:0,slow:0,kx:0,ky:0,fl:false,dash:0,ph:0,st:0,cd:0,spin:.25};boss.v=rockV(b.r);if((b.dk||b.k)==="queen"){boss.look={h:6,w:8,c:4,e:4,d:3,hc:0,ac:0,fc:0,gc:0};boss.col=SHIPPAL.pirate[0]}else{boss.look=randLook();boss.col=pick(SHIPPAL[b.pal||"steel"])}
   boss.id=++NET.eid;E.push(boss);$("#bossbar").style.display="block";for(let i=0;i<30;i++)FX.push({p:1,x:boss.x,y:boss.y,vx:rnd(-300,300),vy:rnd(-300,300),c:"#D946EF",t:0,life:.7,r:rnd(3,7)});shake=.5;vib(120);return boss}
-function bossEsc(x,y,def,L,ng){L=L||R.L||1;const [sx,sy]=secOf(x,y),pool=secTypes(sx,sy).filter(k=>EN[k]&&EN[k].ai!=="bomb"&&EN[k].ai!=="comet"),P=pool.length?pool:["rat","bat"];
-  ng=L<=1?Math.min(ng,1):ng;for(let j=0;j<ng;j++){const k=pick(P),gs=gNew(EN[k].ship?PAL2F[EN[k].ship]:secFac(sx,sy)),n=L<=1?1:ri(1,Math.min(3,1+Math.floor(L/4))),a0=rnd(0,6.283);for(let i=0;i<n;i++)TG.push({x:x+Math.cos(a0)*170+rnd(-60,60),y:y+Math.sin(a0)*170+rnd(-60,60),k,elite:0,t:.8+j*.6+i*.15,def,gs,hm:1.3,dm:1.1})}}
+const mpPl=()=>1+(NET.host&&NET.conns?NET.conns.length:0);
+/* Begleitschiffe eines Bosses: allein selten und höchstens 3, im Mehrspieler häufiger und pro Mitspieler mehr */
+function escN(L){const m=mpPl()-1;if(Math.random()>Math.min(.9,.3+.2*m))return 0;return ri(1,Math.min(3+2*m,1+Math.floor((L||1)/3)+m))}
+function bossEsc(x,y,def,L,n){L=L||R.L||1;n=n===undefined?escN(L):n;if(n<=0)return;const [sx,sy]=secOf(x,y),pool=secTypes(sx,sy).filter(k=>EN[k]&&EN[k].ai!=="bomb"&&EN[k].ai!=="comet"),P=pool.length?pool:["rat","bat"];
+  const k=pick(P),gs=gNew(EN[k].ship?PAL2F[EN[k].ship]:secFac(sx,sy)),a0=rnd(0,6.283);for(let i=0;i<n;i++)TG.push({x:x+Math.cos(a0)*170+rnd(-60,60),y:y+Math.sin(a0)*170+rnd(-60,60),k,elite:0,t:.8+i*.15,def,gs,hm:1.3,dm:1.1})}
 const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=(sx,sy)=>Math.min(1,((R&&R.clr||{})[sx+","+sy]||0)/clrNeed(sx,sy));
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
@@ -981,7 +984,7 @@ function bossAI(e,dt,ux,uy){
       if(B.i>=B.n){e.burst=null;next()}}
     return B.m==="spiral"?[ux*.25,uy*.25]:[0,0]}
   if(e.dash>0){e.dash-=dt;if(e.dash<=0)next();return [e.tx*5.2,e.ty*5.2]}
-  if(!e.rf&&e.hp<e.max*.5){e.rf=1;if((e.L||1)>=5){bossEsc(e.x,e.y,e.def,e.L,1);if(Math.hypot(e.x-Hr.x,e.y-Hr.y)<1400)note("⚠️ Verstärkung!","#F87171")}}if(!e.mv){e.mt-=dt;if(e.mt<=0){let m=pick(b.moves);if(m===e.lastMv)m=pick(b.moves);e.mv=e.lastMv=m;e.wt=m==="charge"?.85:m==="laser"?1.05:.65;e.la=Math.atan2(eTY-e.y,eTX-e.x)}return [ux*.7,uy*.7]}
+  if(!e.rf&&e.hp<e.max*.5){e.rf=1;if(mpPl()>1&&(e.L||1)>=3){bossEsc(e.x,e.y,e.def,e.L,ri(1,mpPl()));if(Math.hypot(e.x-Hr.x,e.y-Hr.y)<1400)note("⚠️ Verstärkung!","#F87171")}}if(!e.mv){e.mt-=dt;if(e.mt<=0){let m=pick(b.moves);if(m===e.lastMv)m=pick(b.moves);e.mv=e.lastMv=m;e.wt=m==="charge"?.85:m==="laser"?1.05:.65;e.la=Math.atan2(eTY-e.y,eTX-e.x)}return [ux*.7,uy*.7]}
   e.wt-=dt;if(e.mv==="charge"){e.tx=ux;e.ty=uy}if(e.mv==="laser"&&e.wt>.35)e.la=Math.atan2(eTY-e.y,eTX-e.x);
   if(e.wt<=0){const m=e.mv;
     if(m==="charge"){e.dash=.55;return [0,0]}
@@ -1099,7 +1102,7 @@ function update(dt){
     if(MLT){MLt-=dt;if(MLt<=0){MLt=.25;MINE=1;dmgEnemy(MLT,mlDps()*.25,false);MINE=0;for(let i=0;i<3;i++)FX.push({p:1,x:MLT.x+rnd(-10,10),y:MLT.y+rnd(-10,10),vx:rnd(-80,80),vy:rnd(-80,80),c:pick(["#FDE68A","#5EEAD4","#fff"]),t:0,life:.3,r:rnd(1.5,3)})}}else MLt=0}
  if(live&&hasFx("storm")){stormT-=dt;if(stormT<=0){stormT=1.5;const lv=E.filter(e=>!e.dead&&e.d.ai!=="rock");if(lv.length){const e=pick(lv);FX.push({bolt:1,x1:e.x+rnd(-30,30),y1:e.y-400,x2:e.x,y2:e.y,t:0,life:.22});dmgEnemy(e,10+2*Math.max(0,st.magic),false);sfx("zap")}}}
   // Ankündigungen
-  if(live||NET.host){for(const t of TG){t.t-=dt;if(t.t<=0){if(t.boss){const b=spawnBoss(t.boss,t.x,t.y,t.def,t.L);if(t.guard&&b){b.guard=t.guard;b.mini=1;b.hp*=.5;b.max=b.hp;b.dmg=Math.max(1,Math.round(b.dmg*.8));b.r*=.8;b.d.n="Wächter "+b.d.n}}else{const e=spawnEnemy(t.k,t.x,t.y,t.elite,{mis:t.mis,ctr:t.ctr,def:t.def,gs:t.gs});if(t.hm)eBuff(e,t.hm,t.dm||1)}if(t.boss)bossEsc(t.x,t.y,t.def,t.L,1);t.done=1}}TG=TG.filter(t=>!t.done)}
+  if(live||NET.host){for(const t of TG){t.t-=dt;if(t.t<=0){if(t.boss){const b=spawnBoss(t.boss,t.x,t.y,t.def,t.L);if(t.guard&&b){b.guard=t.guard;b.mini=1;b.hp*=.5;b.max=b.hp;b.dmg=Math.max(1,Math.round(b.dmg*.8));b.r*=.8;b.d.n="Wächter "+b.d.n}}else{const e=spawnEnemy(t.k,t.x,t.y,t.elite,{mis:t.mis,ctr:t.ctr,def:t.def,gs:t.gs});if(t.hm)eBuff(e,t.hm,t.dm||1)}if(t.boss&&!t.noEsc)bossEsc(t.x,t.y,t.def,t.L);t.done=1}}TG=TG.filter(t=>!t.done)}
   // Gegner
   const TGS=NET.cli?null:netTargets();
   for(const e of E){if(e.dead)continue;e.t+=dt;if(e.flash>0)e.flash-=dt;let sl=1;if(e.slow>0){e.slow-=dt;sl=.55}
@@ -2148,10 +2151,10 @@ function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
   $("#t-back").onclick=()=>stationMenu(curP)}
 
 /* ---------- Piratenlager ---------- */
-function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fight",id:p.id});leaveDock();banner(`Alarm!<small>Zerstört alle Verteidiger</small>`,1600);sfx("boss");return}const s=PS(p.id);s.fight=1;if(!rem)leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),n=Math.min(6,2+Math.ceil(L/2)),f=pool.filter(x=>x!=="pump");
+function startFight(p,rem){if(NET.cli){PS(p.id).fight=1;netSend(NET.conn,{t:"fight",id:p.id});leaveDock();banner(`Alarm!<small>Zerstört alle Verteidiger</small>`,1600);sfx("boss");return}const s=PS(p.id);s.fight=1;if(!rem)leaveDock();const L=p.L,pool=secTypes(p.sx,p.sy),hb=L>=4&&hsh(p.sx,p.sy,R.seed|0)%2,n=hb?escN(L):Math.min(6,2+Math.ceil(L/2)),f=pool.filter(x=>x!=="pump");
   const fgs=(1+hsh(p.sx,p.sy,(R.seed|0)+991)%2e8)*8+1;let ck="gob",cl=0;for(let i=0;i<n;i++){if(cl<=0){ck=i===0?"gob":pick(pool);cl=ri(2,4)}cl--;const a=rnd(0,6.283),d=rnd(10,40);TG.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,k:ck,elite:0,t:.3+i*.35,def:p.id,gs:fgs,hm:1.2,dm:1.1})}
-  if(L>=3)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
-  if(L>=4&&hsh(p.sx,p.sy,R.seed|0)%2){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id})}
+  if(L>=3&&!hb)TG.push({x:p.x,y:p.y-200,k:pick(f.length?f:pool),elite:1,t:1.6,def:p.id});
+  if(hb){const b=BOSSES[hsh(p.sx,p.sy,3)%BOSSES.length];TG.push({x:p.x,y:p.y-260,boss:b,L,t:1.8,def:p.id,noEsc:1})}
   else banner(`Alarm!<small>Zerstöre alle Verteidiger</small>`,1600);sfx("boss")}
 function lootStation(p,how){const s=PS(p.id);if(s.st==="looted")return;s.st="looted";s.fight=0;const L=p.L,f=how==="fight",rw={ore:ri(4,8)+L*2,cry:ri(3,6)+L*2,pla:ri(3,6)+L*2,tec:(f?1:0)+(L>=4&&Math.random()<.5?1:0)},cr=15+L*12,ch=f&&Math.random()<.2?1:0;
   for(const k in rw)R.res[k]=(R.res[k]||0)+rw[k];fragGet({});R.gold+=cr;R.earned=(R.earned||0)+cr;R.chests+=ch;addFame(3);curP=p;enterDock();
