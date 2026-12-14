@@ -169,6 +169,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Keine Waffen-Meldung mehr** beim Einflug in einen neuen Sektor.
 - **Weniger Chaos im Kampf:** Normale Gegner schießen nur noch Einzelschüsse, auch wenn die Sektorwaffe eigentlich mehrere Kugeln verschießt (Doppelblaster, Streukanonen, Salvenwerfer); dafür trifft der Einzelschuss 50 % stärker. Mehrfachschüsse haben nur noch Anführer, Elite-Schiffe, Kopfgeld-Asse und Bosse. Gegnergruppen sind kleiner (höchstens 4 statt 5 Schiffe), insgesamt sind höchstens 2 + 0,8 × Level Gegner gleichzeitig in der Nähe (max. 8 statt 12). Piratenlager haben weniger Verteidiger (2 + Level/2, höchstens 6, statt 4 + Level, bis 12).
 - **Bosse mit höchstens 3 Begleitern, und das selten:** Allein spielend bringt ein Boss nur in etwa 30 % der Fälle Begleiter mit, dann 1 bis höchstens 3 Schiffe (je höher das Level, desto eher 3). Die Verstärkung bei halber Lebensenergie gibt es allein nicht mehr. Bewacht ein Boss ein Piratenlager, sind seine Begleiter die einzigen Verteidiger (kein zusätzliches Elite-Schiff). Im Mehrspieler kommen Begleiter häufiger (+20 % pro Mitspieler, bis 90 %) und pro Mitspieler bis zu 2 Schiffe mehr; dort gibt es auch die Verstärkung bei halber Lebensenergie (1 Schiff pro Spieler).
+- **Beschwörung zählt mit:** Auch Schiffe, die ein Boss im Kampf herbeiruft (z. B. die Kristallfregatte), zählen jetzt zu den höchstens 3 Begleitern (im Mehrspieler +2 pro Mitspieler). Pro Beschwörung kommen nur noch 1–3 Schiffe statt 3–5, und ist die Grenze erreicht, greift der Boss anders an.
 - **Eigene Stationen:** Nach dem Besiedeln (oder später per ✏️ im Stationsmenü) gibt man der Station einen Namen und wählt eine Markierung, die auf Karte und Minikarte erscheint. Beim Besiedeln zeigt das Menü den Fortschritt, z. B. „Aliens: 3/4 · es fehlen 1“, auch für Material und Credits.
 - **Planeten** tragen eigene Namen (z. B. Elimar, Saria Minor).
 - **🪐 Planeten mit Profil:** Neun Planetentypen – Wüste, Eis, Dschungel, Alien, Lava, Gasriese (Wasserstoff), Metallwelt (Blei), Kristallwelt (Kristall, Silizium, später Palladium) und Ozeanwelt (Plasma, Wasserstoff). Jeder Planet hat einen **Hauptrohstoff** (doppelte Ausbeute) und manchmal eine Besonderheit: 🟡 Goldader, 🏛️ Alien-Ruinen (Alien-Tech bei jedem Abbau), 🌋 Instabil (doppelte Ausbeute, kostet 15 % Hülle) oder sehr selten 💎 Juwelwelt (Gold und Palladium).
@@ -250,5 +251,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v73`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v74`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
