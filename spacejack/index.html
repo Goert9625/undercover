@@ -663,8 +663,9 @@ function hangar(keep,run){hgRun=!!run;myShip();const L=run?R.look:myShip(),sc=ke
   $("#hg-rnd").onclick=()=>{if(run){const r=randLook();for(const k of PAINTK)L[k]=r[k];upd();return}META.ship=randLook();myShip();saveMeta();hangar(1);sfx("tick")};
   $("#hg-ok").onclick=()=>{hgRun=false;if(run){if(state==="pause")rPause();else stationMenu(curP);return}closeOv();if($("#s-fate").classList.contains("on")&&F)rFate(false);else rMenu()};drawHangarCv();
 }
+const STFAC=[["kor","🏴‍☠️","Rote Korsaren","Piraten · Plünderer · Rivale: Gilde"],["gil","⚔️","Söldnergilde","Söldner · Scharfschützen · Rivale: Korsaren"],["eis","⚙️","Eisenbund","Industrie · Schildträger · Rivale: Kartell"],["xen","💠","Smaragd-Kartell","Händler · Abfangjäger · Rivale: Eisenbund"],["free","🕊️","Frei bleiben","alle neutral · später entscheiden"],["fate","🎲","Schicksal","zufällige Fraktion · +60 Credits"]];
 function rFate(anim){
-  F.sw="knife";const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
+  F.sw="knife";if(!F.fac)F.fac=META.sfac||"free";const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
   $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left;display:flex;align-items:center;gap:8px">${esc(F.name)}<button class="btn alt sm" id="f-nm" style="padding:4px 10px;font-size:.8rem;flex:none" aria-label="Namen ändern">✏️</button></h2><div class="stars">${"★".repeat(F.stars+1)}${"☆".repeat(4-F.stars)}</div><div class="muted" style="font-size:.8rem">${FATE_TXT[F.stars]}</div><button class="btn alt sm" id="f-ship" style="margin-top:6px;padding:6px 12px">🛠️ Schiff anpassen</button></div></div>
     ${F.fresh?`<div class="panel" style="text-align:center;border-color:var(--gold)"><b style="color:var(--gold2)">✨ Dein Schicksal wurde bestimmt!</b><div class="muted" style="font-size:.78rem;margin-top:3px">Es begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom Konto.</div></div>`:`<p class="fnote">🔒 Dein Schicksal begleitet dich auf jedem Flug · Konto: ${fmt(META.bank||0)} ${CRI}</p>`}
     <div class="panel"><div class="ptitle">Herkunft</div><div class="row" style="gap:12px"><div class="fo ${anim?"roll":""}" id="f-o">${F.O.e}</div><div><b class="serif" style="font-size:1.12rem">${F.O.n}</b><div class="muted" style="font-size:.78rem">„${esc(F.O.d)}“</div><div class="tsub" style="margin-top:2px">${stTxt(F.O.st)}</div></div></div>
@@ -672,6 +673,7 @@ function rFate(anim){
       <div class="trow ${S.rare?"mix":"good"}" style="margin-top:8px"><span class="te">${S.e}</span><div><b>Sternbild: ${S.n}${S.rare?" ✨ selten":""}</b><span>${[stTxt(S.st),S.d].filter(Boolean).join(" · ")}</span></div></div></div>
     <div class="panel"><div class="ptitle">Eigenschaften</div>${F.tr.map(k=>{const t=TRAITS[k];return `<div class="trow ${tcls(t.g)}"><span class="te">${t.e}</span><div><b>${t.n}</b><span>${[stTxt(t.st),t.d].filter(Boolean).join(" · ")}</span></div></div>`}).join("")}</div>
     <div class="panel"><div class="ptitle">Wähle eine Gabe für diesen Flug</div><div class="gifts">${F.gifts.map(k=>{const g=GIFTS[k];return `<button class="gift ${F.gift===k?"on":""}" data-gift="${k}"><span>${g.e}</span><b>${g.n}</b><small>${g.d}</small></button>`}).join("")}</div></div>
+    <div class="panel"><div class="ptitle">Fraktion für diesen Flug</div><div class="gifts">${STFAC.map(([k,e,n,d])=>`<button class="gift ${(F.fac||"free")===k?"on":""}" data-sfac="${k}"><span>${e}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div><p class="fnote" style="margin:6px 0 0">${(F.fac||"free")==="free"?"Alle Fraktionen sind neutral. Einen Pakt kannst du später schließen – oder ein Gesandter bietet ihn dir an.":(F.fac==="fate"?"Das Schicksal wählt beim Abflug eine Fraktion für dich. Dafür gibt es +60 Start-Credits.":`Du startest im Pakt: ein Begleitschiff fliegt mit dir, ihre Stationen geben bessere Preise. Aber ${FAC[FAC[F.fac].foe].e} ${FAC[FAC[F.fac].foe].n} jagen dich vom ersten Moment an.`)}</p></div>
     <div class="panel"><div class="ptitle">Startwerte</div><div class="statl">${SKEYS.filter(k=>st[k]).map(k=>`<div><span>${STAT[k][1]} ${STAT[k][0]}</span><b class="${st[k]>0?"p":"n"}">${st[k]>0?"+":""}${st[k]}</b></div>`).join("")}</div>
       <p class="muted" style="font-size:.76rem;margin-top:6px">Startwaffe: ${WP[sw].e} ${WP[sw].n}</p></div>
     <div class="g2 stick" style="margin-top:auto"><button class="btn alt" id="f-re">${(META.bank||0)>=rrCost()?"🎲":"🔒"} Schicksal neu<small>${fmt(rrCost())} ${CRI} · Konto ${fmt(META.bank||0)}</small></button><button class="btn" id="f-go" ${F.gift?"":"disabled"}>${F.gift?"🚀 Abflug!":"Erst eine Gabe wählen"}</button></div>
@@ -679,6 +681,7 @@ function rFate(anim){
   drawPortrait();
   if(anim)setTimeout(()=>{const o=$("#f-o");if(o)o.classList.remove("roll")},500);
   if(0)document.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{const k=b.dataset.sw,f=START_W.find(x=>x[0]===k)[1];if(META.fame<f)return toast(`🔒 Braucht ${f} Ruhm`);F.sw=k;rFate(false);sfx("tick")});
+  document.querySelectorAll("[data-sfac]").forEach(b=>b.onclick=()=>{F.fac=META.sfac=b.dataset.sfac;saveMeta();rFate(false);sfx("tick")});
   document.querySelectorAll("[data-gift]").forEach(b=>b.onclick=()=>{F.gift=b.dataset.gift;if(META.fate)saveFate();rFate(false);sfx("buy")});
   $("#f-re").onclick=()=>{const c=rrCost(),b=META.bank||0;if(b<c)return toast(`🔒 Dir fehlen noch ${fmt(c-b)} ${CRI} auf dem Konto`);
     ask(`Schicksal für ${fmt(c)} ${CRI} neu würfeln?`,()=>{META.bank=b-c;META.rr=(META.rr||0)+1;rollFateData();F.name=META.ownName||pick(FIRST);F.fresh=false;saveFate();rFate(true);sfx("legend")},null,"🎲 Neu würfeln")};
@@ -714,7 +717,10 @@ function newRun(){
   
   ({heir:()=>{const it=rollItem(1);if(it)addItem(it.id)},arms:()=>{const k=Object.keys(WSEC).find(k=>!R.wun.includes(k));R.wun.push(k);R.weapons.push({k,t:0})},purse:()=>R.gold+=40,
     tutor:()=>R.pend+=1,map:()=>R.chests++,whet:()=>R.weapons[0].t=1}[G]||(()=>{}))();
-  SECS={};R.st=calcStats();R.hp=R.st.hp;enterGame();placeAt(R.save);stationMenu(findPOI("home"));
+  SECS={};R.st=calcStats();R.hp=R.st.hp;
+  {let f=F.fac||"free";if(f==="fate"){f=pick(FACK);R.gold+=60}if(FACK.includes(f)){R.fav=f;R.pakt=f;R.pxp=0;R.rep={[f]:25,[FAC[f].foe]:-25};R.paktNew=F.fac==="fate"?2:1}}
+  enterGame();placeAt(R.save);stationMenu(findPOI("home"));
+  if(R.paktNew){const f=R.pakt,G=FAC[FAC[f].foe];setTimeout(()=>toast(`${R.paktNew===2?"🎲 Das Schicksal hat gewählt: ":""}${FAC[f].e} Pakt mit <b>${FAC[f].n}</b> · ${G.e} ${G.n} jagen dich`,1),400);delete R.paktNew}
 }
 function addItem(id){R.items[id]=(R.items[id]||0)+1;META.seen[id]=(META.seen[id]||0)+1;saveMeta();R.st=calcStats()}
 const MODMAX=6,modN=()=>Object.values(R.items||{}).reduce((a,b)=>a+b,0),modList=()=>{const o=[];for(const id in R.items)for(let i=0;i<R.items[id];i++)o.push(id);return o},modSellP=id=>Math.round(itemPrice(IT[id])*.4);

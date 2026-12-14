@@ -182,6 +182,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🤝 Fraktionen: Wahl statt Kampf gegen alle:** Neutrale Fraktionen greifen nicht mehr an. Feinde sind Gesetzlose (Schiffe ohne Abzeichen), der Schwarm und wer dich jagt. Gesetzlose in den Sektoren einer Fraktion abzuschießen steigert deinen Ruf bei ihr.
 - **🚩 Pakt und Eroberung:** Ab +12 Ruf schließt man an einer Station der Fraktion einen Pakt (Reiter „Mehr“). Der Pakt bringt Begleitschiffe (1–3 je nach Rang Rekrut → Admiral) und bessere Preise. Ihr Rivale wird zum Feind. Wer in Sektoren des Rivalen genug feindliche Schiffe zerstört, erobert den Sektor für den Pakt: Seine Stationen wechseln die Fraktion, und dort patrouillieren Verbündete. Die Karte zeigt keine Fraktionsfarben; eroberte Sektoren stehen im Pakt-Menü. Unter der Minikarte steht, welche Fraktion im aktuellen Sektor ansässig ist und wie sie zu dir steht. Ein Pakt kann gebrochen werden.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
+- **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt mit Begleitschiff; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
 - **Eigene Stationen:** Nach dem Besiedeln (oder später per ✏️ im Stationsmenü) gibt man der Station einen Namen und wählt eine Markierung, die auf Karte und Minikarte erscheint. Beim Besiedeln zeigt das Menü den Fortschritt, z. B. „Aliens: 3/4 · es fehlen 1“, auch für Material und Credits.
 - **Planeten** tragen eigene Namen (z. B. Elimar, Saria Minor).
@@ -264,5 +265,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v82`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v83`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
