@@ -546,7 +546,7 @@ const slotPeek=i=>{try{const r=JSON.parse(localStorage.getItem(rkOf(i)));return 
 const saveMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
 const NET={on:0,host:0,cli:0,busy:0,peer:null,conn:null,conns:[],pl:{},ro:{},code:"",eid:0,pc:0,ev:[],qs:[],tm:{},gone:{},rh:0,sT:0,psT:0,psJ:"",shadow:null,status:"",panel:0};
 const saveRun=()=>{try{if(R&&R.alive){if(R.docked)localStorage.setItem(RK,JSON.stringify(R.solo?Object.assign({},R,R.solo,{solo:undefined}):R))}else localStorage.removeItem(RK)}catch(e){}};
-const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&!r.parts&&r.look){const L=normLook(r.look);r.look=L;r.parts={h:{s:L.h,t:0},w:{s:L.w,t:0},c:{s:L.c,t:0},e:{s:L.e,t:0}}}if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.seed!==undefined&&r.res)return r}catch(e){}localStorage.removeItem(RK);return null};
+const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&!r.parts&&r.look){const L=normLook(r.look);r.look=L;r.parts={h:{s:L.h,t:0},w:{s:L.w,t:0},c:{s:L.c,t:0},e:{s:L.e,t:0}}}if(r&&!r.lk1){r.lk1=1;const M=META.ship;if(M&&r.look&&typeof M.h==="number"){r.look={...r.look,h:M.h,w:M.w,c:M.c,e:M.e};(r.fleet||[]).forEach(f=>{if(f.look)f.look={...f.look,h:M.h,w:M.w,c:M.c,e:M.e}})}}if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.seed!==undefined&&r.res)return r}catch(e){}localStorage.removeItem(RK);return null};
 
 /* =================== TÖNE =================== */
 let ac=null,lastCoin=0;
@@ -614,12 +614,12 @@ function codexModal(){
 function setRows(ctx){const sw=(k,on,ic,t,d)=>`<div class="sr" data-sw="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="tsw${on?" on":""}"></span></div>`,row=(k,ic,t,d,c)=>`<div class="sr${c?" "+c:""}" data-sa="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="chev">›</span></div>`;
   const zm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">🔭</span><span class="st"><b>Ansicht</b><small>Kleineres Schiff, mehr Sicht</small><div class="seg">${ZMS.map((z,i)=>`<button data-zm="${i}" class="${zmI()===i?"on":""}">${["Normal","Weit","Sehr weit","Max"][i]}</button>`).join("")}</div></span></div>`;
   let h=`<div class="slh">Spiel</div><div class="panel sl">${sw("snd",META.snd,"🔊","Ton")}${sw("vib",META.vib,"📳","Vibration")}${sw("auto",META.autoSup!==0,"🔄","Auto-Nachladen","Treibstoff & Munition an Stationen auffüllen")}</div>
-  <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen im Flug","Kurze Hinweise am Bildschirm")}</div>`;
+  <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen im Flug","Kurze Hinweise am Bildschirm")}${sw("eco",!!META.eco,"🔋","Energiesparmodus","30 Bilder/s und geringere Auflösung – Handy bleibt kühler, Akku hält länger")}</div>`;
   if(ctx==="pause"){h+=`<div class="slh">Schiff</div><div class="panel sl">${row("paint","🎨","Lackieren")}${row("name","✏️","Pilotenname",esc(R.name))}</div>`}
   else h+=`<div class="slh">Profil</div><div class="panel sl">${row("name","✏️","Pilotenname",esc(META.ownName||(META.fate&&META.fate.name)||"–"))}${row("del","🗑️","Alles löschen","Ruhm, Gedenkwand und Sammlung","dng")}</div>`;
   return h}
 function setBind(ctx,back){document.querySelectorAll("[data-sw]").forEach(r=>r.onclick=()=>{const k=r.dataset.sw,t=r.querySelector(".tsw");let on;
-    if(k==="snd"){META.snd=META.snd?0:1;on=META.snd}else if(k==="vib"){META.vib=META.vib?0:1;on=META.vib;if(on)vib(30)}else if(k==="auto"){META.autoSup=META.autoSup!==0?0:1;on=META.autoSup}else if(k==="cone"){META.cone=META.cone!==0?0:1;on=META.cone}else if(k==="msg"){META.msg=META.msg?0:1;on=META.msg}
+    if(k==="snd"){META.snd=META.snd?0:1;on=META.snd}else if(k==="vib"){META.vib=META.vib?0:1;on=META.vib;if(on)vib(30)}else if(k==="auto"){META.autoSup=META.autoSup!==0?0:1;on=META.autoSup}else if(k==="cone"){META.cone=META.cone!==0?0:1;on=META.cone}else if(k==="msg"){META.msg=META.msg?0:1;on=META.msg}else if(k==="eco"){META.eco=META.eco?0:1;on=META.eco;resize()}
     t.classList.toggle("on",!!on);saveMeta();sfx("tick")});
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{META.zoom=+b.dataset.zm;saveMeta();resize();document.querySelectorAll("[data-zm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
   document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);[0,1].forEach(i=>localStorage.removeItem(rkOf(i)));location.reload()},back,"Löschen")})}
@@ -756,7 +756,7 @@ function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0
   return (ad[0][1]>=1?ad[0][0]+" ":"")+base}
 function newRun(){
   const O=F.O,G=F.gift||F.gifts[0];META.sw=F.sw;if(META.fate&&F.O){const g0=F.gift;rollGifts();saveFate();F.gift=g0}saveMeta();
-  if(!dMeta().l.length&&!dMeta().cap)dCap(1,0);R={m93:1,alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
+  if(!dMeta().l.length&&!dMeta().cap)dCap(1,0);R={m93:1,lk1:1,alive:1,name:F.name,av:"🧑‍🚀",title:"Rekrut",look:{...F.look},parts:{h:{s:F.look.h,t:0},w:{s:F.look.w,t:0},c:{s:F.look.c,t:0},e:{s:F.look.e,t:0}},cls:"pilot",origin:{k:O.k,n:O.n,e:O.e,st:O.st},traits:F.tr.slice(),sign:F.sign,gift:G,fx:[SIGNS[F.sign].fx,GIFTS[G].fx].filter(Boolean),
     stars:F.stars,danger:0,seed:(Math.random()*2147483647)|0,res:{ore:0,cry:0,pla:0,tec:0,h2:8,pb:8},sup:null,ps:{},aliens:0,settled:0,up:{},L:1,maxL:1,curSec:null,save:{id:"home",x:0,y:0,n:"Heimatstation Berta"},docked:1,disc:{home:1},hint:{"1,0s":1},playT:0,gold:O.gold,xp:0,lvl:0,pend:0,chests:0,items:{},lv:{},weapons:[],kills:0,earned:0,rerolls:0,usedRev:0,hits:0,killer:"",shop:null};
   R.weapons.push({k:"knife",t:0});R.wun=[R.weapons[0].k];R.vis={};R.visN=0;R.wCq=0;R.wHn=-1;
   if(O.item){const it=rollItem(O.item);if(it)addItem(it.id)}
@@ -793,7 +793,7 @@ function rollItem(r){const pool=ITEMS.filter(i=>i.r===r&&!(i.r===4&&R.items[i.id
 const cv=$("#cv"),cx=cv.getContext("2d");let CW=0,CH=0,DPR=1,SC=1,W=640,H=1100,TOP=90,floorC=null;
 const ZMS=[1,.85,.72,.6],ZMN=["Normal","Weit","Sehr weit","Maximal"],zmI=()=>{const i=(typeof META!=="undefined"&&META&&META.zoom)|0;return i>=0&&i<ZMS.length?i:0},zmLab=()=>`🔭 Ansicht: ${ZMN[zmI()]} (Schiff ${Math.round(ZMS[zmI()]*100)} %)`;
 function zmNext(){META.zoom=(zmI()+1)%ZMS.length;saveMeta();resize()}
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
+function resize(){DPR=Math.min(META.eco?1:2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
   SC=Math.min(CW,CH)/500*ZMS[zmI()];W=CW/SC;H=CH/SC;const xb=$("#hud .xbar").getBoundingClientRect();TOP=(xb.bottom||60)/SC+6;floorC=null;
 }
 addEventListener("resize",resize);
@@ -1165,7 +1165,7 @@ const dLook=D=>({b:D.b!==undefined?D.b:dH(D.sd,1)%8,p:D.pal!==undefined?D.pal:dH
 const dName=D=>`${DRSY[dH(D.sd,5)%20]}${DRSY[dH(D.sd,6)%20].toLowerCase()}-${1+dH(D.sd,7)%99}`;
 const dKey=D=>{const L=dLook(D);return `${L.b}.${L.p}.${L.e}.${L.a}.${D.ro}`};
 const dPow=D=>DRAR[D.r][2]*(1+.06*((D.lv||1)-1)),dNeed=lv=>Math.round(15*Math.pow(lv,1.5)),DMAXL=30;
-const dMeta=()=>META.drd||(META.drd={l:[],act:null,cap:0,xp:0,seen:{}});
+const dMeta=()=>{const k=(META.slot|0)?"drd"+((META.slot|0)+1):"drd";return META[k]||(META[k]={l:[],act:null,cap:0,xp:0,seen:{}})};
 const dAct=()=>{const M=dMeta();return M.l.find(d=>d.id===M.act)||null};
 const dRoles=D=>D.r2?[D.ro,D.r2]:[D.ro];const dHas=(k)=>{const D=dAct();return !!D&&dRoles(D).includes(k)};
 function dRoll(src){const w=[62,25,9,3.4,.12].map((v,i)=>v*(i?Math.pow(1+(src||0)*.6+((R&&R.st&&R.st.luck)||0)/40,i):1));let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;while(r<4&&x>w[r]){x-=w[r];r++}
@@ -1244,7 +1244,7 @@ function drdRender(t){const D=dAct();if(!D||!DRD||R.docked)return;const d=DRD;
 function dPortrait(D,sz){const c=document.createElement("canvas");c.width=c.height=sz*2;const g=c.getContext("2d");g.scale(2,2);drdDraw(g,D,sz/2,sz/2+(D.r>=4?0:2),sz/(D.r>=4?50:34),performance.now()/1000);return c.toDataURL()}
 const dRow=D=>{const M=dMeta(),a=M.act===D.id;return `<div class="upr"><img src="${dPortrait(D,44)}" width="44" height="44" style="flex:none"><div style="flex:1;min-width:0"><b>${dName(D)} <span style="color:${DRAR[D.r][1]}">${DRAR[D.r][0]}</span>${a?' <span class="chip good" style="font-size:.62rem;padding:1px 6px">aktiv</span>':""}</b><span>${dRoles(D).map(k=>DROL[k][0]+" "+DROL[k][1]).join(" + ")} · Stufe ${D.lv}${D.lv<DMAXL?` · ${Math.floor(D.xp)}/${dNeed(D.lv)} EP`:" (max)"}</span></div>${a?"":`<div class="row" style="gap:5px;flex:none"><button class="btn sm" data-da="${D.id}">Aktiv</button><button class="btn sm alt" data-dz="${D.id}">♻️</button></div>`}</div>`};
 const seatBtn=()=>{const M=dMeta();return `<div class="row" style="gap:8px;margin-top:6px;align-items:center"><button class="btn sm ${M.seat?"":"alt"}" data-seat="1" style="width:auto;flex:none">${M.seat?"🤖 Frei fliegen lassen":"🚀 Im Schiff mitfahren"}</button><span class="fnote" style="margin:0;text-align:left">${M.seat?"Sitzt im Schiff und schaut sich um. Schütze, Wächter und Mechaniker arbeiten weiter, Sammeln und Schürfen ruhen.":"Fliegt frei um dein Schiff."}</span></div>`};
-const dpPrice=i=>Math.round((i>=DRPX?900:200)*priceMul()/10)*10,dpOwn=()=>META.pals||(META.pals=[]);
+const dpPrice=i=>Math.round((i>=DRPX?900:200)*priceMul()/10)*10,dpOwn=()=>{const k=(META.slot|0)?"pals"+((META.slot|0)+1):"pals";return META[k]||(META[k]=[])};
 function drdPaint(back){const D=dAct();if(!D)return back();const L=[-1,...dpOwn()],cur=D.pal===undefined?-1:D.pal;
   openOv(`<div class="shead"><h2>🎨 Droiden-Lackierung</h2></div><p class="fnote">Wähle einen deiner Lacke für ${dName(D)} – Umlackieren ist kostenlos. Neue Lacke tauchen ab und zu als Angebot im Laden auf, seltene ★-Lacke nur selten.</p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${L.map(i=>{const P={...D,pal:i<0?undefined:i},here=i===cur;return `<button class="btn alt" data-dp="${i}" style="padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;${i>=DRPX?"border-color:#FBBF2488;":""}${here?"outline:2px solid var(--gold)":""}" ${here?"disabled":""}><img src="${dPortrait(P,54)}" width="54" height="54"><b style="font-size:.74rem">${i<0?"Original":DRPN[i]}${i>=DRPX?" ★":""}</b><span style="font-size:.7rem;color:var(--gold2)">${here?"aktuell":"wählen"}</span></button>`}).join("")}</div>
@@ -1329,7 +1329,7 @@ function attack(w,i){
 
 /* ---------- Spielschleife ---------- */
 let last=performance.now();
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+let lastF=0;function frame(now){const ovOn=$("#ov").classList.contains("on"),cap=state==="play"||NET.on?(META.eco?30:60):ovOn?8:(META.eco?20:30);if(now-lastF<1000/cap-2){requestAnimationFrame(frame);return}lastF=now;const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!window.__frz)for(let i=0;i<T.fast;i++){if(state==="play"||state==="dead"||NET.host&&NET.conns.length&&R)update(dt*slowmo)}netTick(dt);
   if($("#game").classList.contains("on")){try{render()}catch(e){console.error(e)}if(hgRun)drawHangarCv()}else{if(F&&$("#s-fate").classList.contains("on"))drawPortrait();else{drawHangarCv();drawHangarCv("#m-ship")}}requestAnimationFrame(frame)}
 function update(dt){
@@ -1652,7 +1652,7 @@ function buy(i){
   o.sold=1;o.lock=false;sfx("buy");saveRun();rShop();return true;
 }
 const canRefit=()=>state==="dock"&&invCtx!=="trader"&&!!curP&&stHas(curP,"werft"),NOREFIT=`<p class="fnote">🔧 Umbauen geht nur an einer Station mit Werft.</p>`;
-function equipPart(o){{const c=R.parts[o.p];if(c&&c.t)(R.store=R.store||[]).push({p:o.p,s:c.s,t:c.t})}R.parts[o.p]={s:o.s,t:o.t};R.look={...normLook(R.look),[o.p]:o.s};R.st=calcStats();sfx("legend");sparks(30,[PTC[o.t],"#fff"]);toast(`${stIcon("regen","#FFD86B")} ${PSLOT[o.p]} eingebaut: ${partArr(o.p)[o.s].n}`)}
+function equipPart(o){{const c=R.parts[o.p];if(c&&c.t)(R.store=R.store||[]).push({p:o.p,s:c.s,t:c.t})}R.parts[o.p]={s:o.s,t:o.t};R.st=calcStats();sfx("legend");sparks(30,[PTC[o.t],"#fff"]);toast(`${stIcon("regen","#FFD86B")} ${PSLOT[o.p]} eingebaut: ${partArr(o.p)[o.s].n}`)}
 function partMenu(sl){const pt=R.parts[sl];openOv(`<div class="reveal"><div style="height:110px">${partSVG(sl,pt.s,normLook(R.look)).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[pt.t]}">${PSLOT[sl]}: ${partArr(sl)[pt.s].n}</h2><p style="color:${PTC[pt.t]};font-weight:800;font-size:.8rem">${PTN[pt.t].toUpperCase()}</p>
     <div class="ol" style="text-align:center;margin-top:6px">${pt.t?stLines(partStats(sl,pt)):'<span class="muted">Grundausstattung ohne Werte. Bessere Bauteile gibt es im Laden und in Lootboxen.</span>'}</div></div>${canRefit()&&stoMig().some(o=>o.p===sl)?`<div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin:4px 0">🔁 Austauschen gegen</div>${R.store.map((o,j)=>o.p===sl?`<div class="upr"><div><b>${stoName(o)}</b><span>${stoInfo(o)}</span></div><button class="btn sm" data-px="${j}">Einbauen</button></div>`:"").join("")}</div><p class="fnote">Das alte Bauteil kommt ins Lager${pt.t?"":" (Grundausstattung entfällt)"}.</p>`:canRefit()?`<p class="fnote">Im Lager liegt kein anderes ${PSLOT[sl]}-Bauteil. Neue gibt es im Laden, in Lootboxen und von Assen.</p>`:NOREFIT}<button class="btn alt" id="pm-x">Zurück</button>`);
     document.querySelectorAll("[data-px]").forEach(b=>b.onclick=()=>{const S=stoMig(),o=S.splice(+b.dataset.px,1)[0];if(!o)return;equipPart(o);saveRun();partMenu(sl)});$("#pm-x").onclick=invBack}
@@ -2482,7 +2482,7 @@ function drawAn(t){for(const a of anNear()){if(Math.abs(a.x-CAM.x)>W/2+600||Math
     for(let i=0;i<6;i++){const on=!dn&&Math.sin(t*7+i*2.3)>.3;cx.fillStyle=on?"#86EFAC":"#1F2937";cx.beginPath();cx.arc(-100+i*40,0,4,0,7);cx.fill()}
     }
   cx.restore()}}
-const ACES=[["Rote Viper","kor"],["Kapitän Knochenhand","kor"],["Silberfalke","gil"],["Kaltblut Kira","gil"],["Eisenfaust Bruno","eis"],["Graf Zahnrad","eis"],["Nova-Hexe","xen"],["Der Grüne Schatten","xen"]];
+const ACES=[["Rote Viper","kor"],["Kapitän Knochenhand","kor"],["Silberfalke","gil"],["Kaltblut Kira","gil"],["Eisenfaust Bruno","eis"],["Graf Zahnrad","eis"],["Nova-Hexe","xen"],["Der Grüne Schatten","xen"],["Blutmond Rhea","kor"],["Schwarzzahn Olek","kor"],["Die Lachende Möwe","kor"],["Säbel-Sandro","kor"],["Kapitänin Ascheglut","kor"],["Messing-Mara","gil"],["Der Stille Vertrag","gil"],["Goldfinger Lux","gil"],["Söldner Krähe","gil"],["Zwei-Klingen Tamsin","gil"],["Stahlherz Gunnar","eis"],["Kommandantin Rost","eis"],["Der Ambossmann","eis"],["Bolzen-Berit","eis"],["Major Kettenhund","eis"],["Jadeschlange","xen"],["Doktor Sporenkuss","xen"],["Smaragd-Sybille","xen"],["Der Leise Pilz","xen"],["Giftnebel Noa","xen"]];
 function aceTry(ax,ay,L){if(L<2||E.some(e=>e.ace!==undefined&&!e.dead)||(R.aceCd||0)>(R.playT||0)||Math.random()>.035)return false;const i=Math.floor(Math.random()*ACES.length),[n,f]=ACES[i];if(repLv(f)>0)return false;
   const ty=FAC[f].ty.filter(x=>(EN[x].w0||1)<=L+1),k=ty.length?pick(ty):"rat",gs=(1+(sH(n+(R.seed|0))%2e8))*8+Math.max(0,FACI.indexOf(hostF(f))),e=spawnEnemy(k,ax,ay,0,{gs,ace:i});eBuff(e,7,1.8);e.r*=1.3;e.lead=1;e.spd*=1.1;R.aceCd=(R.playT||0)+240;
   toast(`💀 Kopfgeld-Ass <b>${n}</b> (${hostF(f)?`${FAC[f].e} ${FAC[f].n}`:`Abtrünniger der ${FAC[f].n}`}) ist in deinem Sektor!`,1);sfx("boss");return true}
