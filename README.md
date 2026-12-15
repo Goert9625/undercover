@@ -211,6 +211,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Laden aufgewertet (v111):** Neue Angebotsarten unter den 4 Plätzen: 🔧 Aufrüstsatz (hebt eine eigene Waffe gegen Credits sofort eine Stufe höher), 🧬 Alien-Tech-Paket, 📦 Lootbox und selten eine 🥚 Droidenkapsel. Im Kuriositätenladen kommen Spezialangebote am häufigsten. Bauteile werden mit dem Sektor besser (ab Sektor 3 mindestens Selten, ab Sektor 6 mindestens Episch), und neue Waffen gibt es weiter draußen gleich in höherer Stufe.
 - **Werft überarbeitet (v112):** Oben zeigt die Werft dein Schiff als animierte Vorschau mit Schiffsklasse, den wichtigsten Werten, allen vier Bauteilen und deinen Waffen. Jede Ausbau-Kachel zeigt direkt die Änderung (z. B. „Hülle 35 → 41“). Nach dem Kauf leuchtet der gestiegene Wert in der Übersicht grün auf, und eine Meldung fasst die Änderung zusammen.
 - **Werft: Bauteile neben dem Schiff (v113):** Rechts neben der Schiffsvorschau stehen die vier eingebauten Bauteile mit Bild, Name und Seltenheitsfarbe, dazu 📦 und die Anzahl passender Teile im Lager. Ein Tipp darauf zeigt das eingebaute Teil und alle Lagerteile für diesen Platz mit Vergleich (▲ grün = besser, ▼ rot = schlechter) und einem Knopf zum Einbauen.
+- **Schiffsvorschau im Reiter „Schiff“ (v114):** Auch der Stationsreiter „🚀 Schiff“ zeigt jetzt oben das animierte Schiff mit den vier Bauteilen daneben. Ein Tipp auf ein Bauteil öffnet den Vergleich mit den Lagerteilen. Einbauen geht dort, wo die Station eine Werft hat.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -295,5 +296,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v113`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v114`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
