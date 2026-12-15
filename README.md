@@ -199,6 +199,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **✏️ Eigene Icons:** Alle bunten Emojis sind durch selbst gezeichnete Linien-Icons im einheitlichen Stil ersetzt – in Menüs, Meldungen, auf der Karte und im Spielbild. Mythische Droiden sind fünfmal seltener (etwa 1 von 900 Kapseln). Im Droidenmenü zeigt „Bauformen & Seltenheiten ansehen“ alle 8 Bauformen in jeder Seltenheit.
 - **📈 Stationen werden teurer:** Jede eigene Station verteuert die nächste – Aliens, Material und Kolonisten gleichermaßen und ohne Obergrenze (z. B. 3 → 10 → 21 → 50 Aliens für die 1., 5., 10. und 20. Station). Das Menü zeigt, die wievielte Station es wird.
 - **🤫 Sammelalbum geheim:** Im Droiden-Sammelalbum (8 Bauformen × 5 Seltenheiten) sind nur Droiden zu sehen, die du schon aus einer Kapsel geholt hast; alle anderen bleiben „?“.
+- **Entdecken ohne Aufploppen (v101):** Neu gefundene Stationen blenden auf der Karte sanft ein und bekommen kurz einen goldenen Sechseck-Ring. Händler, Wracks und Notrufe erscheinen erst auf der Karte, wenn du in der Nähe bist (Sichtweite + Scanner); die Meldung nennt nur die Himmelsrichtung. Stations-Icons sitzen jetzt genau mittig.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -283,5 +284,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v100`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v101`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
