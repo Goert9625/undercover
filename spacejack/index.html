@@ -530,7 +530,7 @@ const BERTA={first:["Na, Neuling? Draußen im All wartet das Abenteuer – und m
   any:["Man sagt, Thronerben haben's leichter. Man sagt viel.","Die Weltraumkrake soll wieder gesichtet worden sein …","Glück ist eine Entscheidung. Und Pech auch, manchmal."]};
 
 /* =================== SPEICHER =================== */
-const MK="gr2-meta",RK="gr2-run";
+const MK="gr2-meta";let RK="gr2-run";const rkOf=i=>i?"gr2-run-"+(i+1):"gr2-run";
 (function initIcons(){
   for(const k in WP){WP[k].em=WP[k].e;WP[k].e=wIcon(k)}
   ITEMS.forEach(i=>{i.em=i.e;const k=mainStat(i.st,i.fx);i.e=badge(GL[k],RC[i.r],SCOL[k])});
@@ -541,6 +541,8 @@ const MK="gr2-meta",RK="gr2-run";
   for(const k in STAT)STAT[k][1]=stIcon(k);
 })();
 let META=(()=>{try{return JSON.parse(localStorage.getItem(MK))}catch(e){return null}})()||{fame:0,dmax:0,dsel:0,runs:[],seen:{},wins:0,best:0,last:null,snd:1,vib:1};
+RK=rkOf(META.slot|0);
+const slotPeek=i=>{try{const r=JSON.parse(localStorage.getItem(rkOf(i)));return r&&r.name?r:null}catch(e){return null}};
 const saveMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
 const NET={on:0,host:0,cli:0,busy:0,peer:null,conn:null,conns:[],pl:{},ro:{},code:"",eid:0,pc:0,ev:[],qs:[],tm:{},gone:{},rh:0,sT:0,psT:0,psJ:"",shadow:null,status:"",panel:0};
 const saveRun=()=>{try{if(R&&R.alive){if(R.docked)localStorage.setItem(RK,JSON.stringify(R.solo?Object.assign({},R,R.solo,{solo:undefined}):R))}else localStorage.removeItem(RK)}catch(e){}};
@@ -578,6 +580,7 @@ function rMenu(){
     <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 6px;box-shadow:0 6px 22px #0009"><h1>Space Jack</h1>
       <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
+    <div class="g2" id="m-slots">${[0,1].map(i=>{const v=i===(META.slot|0)?saved:slotPeek(i);return `<button class="btn sm ${i===(META.slot|0)?"":"alt"}" data-slot="${i}">💾 Spielstand ${i+1}<small>${v?`${esc(v.name)} · Sektor ${v.maxL||1}`:"leer"}</small></button>`}).join("")}</div>
     ${saved?`<button class="btn" id="m-cont">▶ Weiterspielen: ${esc(saved.name)}<small>${esc(saved.save&&saved.save.n||"Heimatstation")} · Rekord Sektor ${saved.maxL||1} · ${esc(saved.title||"Rekrut")}</small></button>`:""}
     <button class="btn ${saved?"alt":""}" id="m-new">🚀 Neuer Flug<small>${META.fate?`${esc(META.fate.name)} · ${esc((ORIGINS.find(o=>o.k===META.fate.o)||{n:""}).n)}`:"Dein Schicksal wird bestimmt"}</small></button>
     <div class="panel"><div class="row" style="justify-content:space-around;text-align:center">
@@ -589,7 +592,8 @@ function rMenu(){
     <div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>`;
   const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
-  $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask("Dein laufender Flug geht dabei verloren. Neu starten?",go,null,"🚀 Neu starten");else go()};
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;if(i===(META.slot|0))return;META.slot=i;RK=rkOf(i);saveMeta();sfx("tick");rMenu()});
+  $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask(`Dein laufender Flug in Spielstand ${(META.slot|0)+1} geht dabei verloren. Neu starten?`,go,null,"🚀 Neu starten");else go()};
   $("#m-all").onclick=()=>{location.href=window.SPIELE_HOME||"../"};$("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
   if(META.last===null&&!META.helped){META.helped=1;saveMeta();help()}
 }
@@ -618,7 +622,7 @@ function setBind(ctx,back){document.querySelectorAll("[data-sw]").forEach(r=>r.o
     if(k==="snd"){META.snd=META.snd?0:1;on=META.snd}else if(k==="vib"){META.vib=META.vib?0:1;on=META.vib;if(on)vib(30)}else if(k==="auto"){META.autoSup=META.autoSup!==0?0:1;on=META.autoSup}else if(k==="cone"){META.cone=META.cone!==0?0:1;on=META.cone}else if(k==="msg"){META.msg=META.msg?0:1;on=META.msg}
     t.classList.toggle("on",!!on);saveMeta();sfx("tick")});
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{META.zoom=+b.dataset.zm;saveMeta();resize();document.querySelectorAll("[data-zm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
-  document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);localStorage.removeItem(RK);location.reload()},back,"Löschen")})}
+  document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);[0,1].forEach(i=>localStorage.removeItem(rkOf(i)));location.reload()},back,"Löschen")})}
 function settings(){
   openOv(`<h2>⚙️ Einstellungen</h2>${setRows("menu")}<button class="btn alt" id="ov-x" style="margin-top:4px">Fertig</button>`);
   setBind("menu",settings);$("#ov-x").onclick=()=>{closeOv();rMenu()};
