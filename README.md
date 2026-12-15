@@ -217,6 +217,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **💾 Zwei Spielstände (v117):** Im Hauptmenü wählt man zwischen Spielstand 1 und 2; jeder hat seinen eigenen laufenden Flug. Ruhm, Hangar und Sammlung gelten für beide, Droiden und Droiden-Lackierungen sind pro Spielstand getrennt.
 - **🔋 Kühler & sparsamer (v118):** Bildrate auf 60/s begrenzt (auch auf 120-Hz-Handys), hinter Menüs wird das Spiel nur noch selten neu gezeichnet. Neuer Energiesparmodus in den Einstellungen (30 Bilder/s, geringere Auflösung). Eingebaute Bauteile ändern nur noch die Werte, das Schiff behält sein Aussehen aus dem Hangar. 20 neue Kopfgeld-Asse.
 - **💀 Kopfgeld begrenzt (v119):** Ein Kopfgeld pro Schicht; jedes Ass wird erst wieder gesucht, wenn alle anderen erwischt wurden.
+- **🧭 Einsteigerfreundlicher (v120):** Neuer Flug startet vor der Heimatstation mit dem ersten Ziel. Werft-Ausbauten in Reitern (Kampf/Überleben/Erkunden/Waffen), eine Zeile pro Ausbau mit Stufenbalken (max. 10), Wirkung vorher→nachher und Kosten; Stationsausbau mit Stufenbalken. Nanostruktur heißt jetzt Nanoreparatur und repariert die Hülle von selbst, wenn man 4 s nicht getroffen wird (statt doppelt Hülle zu geben).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -301,5 +302,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v119`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v120`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
