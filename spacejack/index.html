@@ -621,7 +621,7 @@ function setRows(ctx){const sw=(k,on,ic,t,d)=>`<div class="sr" data-sw="${k}"><s
   const zm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">🔭</span><span class="st"><b>Ansicht</b><small>Kleineres Schiff, mehr Sicht</small><div class="seg">${ZMS.map((z,i)=>`<button data-zm="${i}" class="${zmI()===i?"on":""}">${["Normal","Weit","Sehr weit","Max"][i]}</button>`).join("")}</div></span></div>`;
   let h=`<div class="slh">Spiel</div><div class="panel sl">${sw("snd",META.snd,"🔊","Ton")}${sw("vib",META.vib,"📳","Vibration")}${sw("auto",META.autoSup!==0,"🔄","Auto-Nachladen","Treibstoff & Munition an Stationen auffüllen")}</div>
   <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen im Flug","Kurze Hinweise am Bildschirm")}${sw("eco",!!META.eco,"🔋","Energiesparmodus","30 Bilder/s und geringere Auflösung – Handy bleibt kühler, Akku hält länger")}</div>`;
-  const cx0=`<div class="slh">Test</div><div class="panel sl">${row("code","🔑","Code eingeben","Testmöglichkeiten freischalten")}</div>`;
+  const cx0=`<div class="slh">Sonstiges</div><div class="panel sl">${row("code","🔑","Code eingeben")}</div>`;
   if(ctx==="pause"){h+=`<div class="slh">Schiff</div><div class="panel sl">${row("paint","🎨","Lackieren")}${row("name","✏️","Pilotenname",esc(R.name))}</div>`}
   else h+=`<div class="slh">Profil</div><div class="panel sl">${row("name","✏️","Pilotenname",esc(META.ownName||(META.fate&&META.fate.name)||"–"))}${row("del","🗑️","Alles löschen","Ruhm, Gedenkwand und Sammlung","dng")}</div>`;
   return h+cx0}
@@ -630,7 +630,6 @@ function setBind(ctx,back){document.querySelectorAll("[data-sw]").forEach(r=>r.o
     t.classList.toggle("on",!!on);saveMeta();sfx("tick")});
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{META.zoom=+b.dataset.zm;saveMeta();resize();document.querySelectorAll("[data-zm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
   document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="code")codeMenu(back);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);[0,1].forEach(i=>localStorage.removeItem(rkOf(i)));location.reload()},back,"Löschen")})}
-const CODES=[["KISTE 5","Öffnet sofort 5 Lootboxen (1–20)",1],["LEGENDE","Öffnet eine legendäre Lootbox",1],["SEKTOR 5","Giftnebel bis Sektor 5 lichten (1–60)",1],["SPRUNG 5","Springt direkt in Sektor 5 (öffnet den Nebel bis dorthin)",1],["GELD 10000","Credits dazu (Standard 10000)",1],["ROHSTOFFE","+100 von jedem Rohstoff",1],["HEILEN","Hülle, Treibstoff und Munition voll",1],["FREI","Alle Freischaltungen sofort (Droiden, Flotte, Schnellreise …)",1],["KAPSEL","Eine Droidenkapsel ins Lager",0],["WRACK","Das Kapselwrack erscheint in deiner Nähe",1],["AUS","Test-Freischaltungen (FREI, SEKTOR) wieder abschalten",1]];
 function codeRun(raw,back){const t=String(raw||"").trim().toUpperCase().replace(/\s+/g," ");const [c,a]=t.split(" "),n=parseInt(a,10);const need=()=>{if(!R){toast("Dafür musst du in einem laufenden Flug sein");return 0}return 1};
   const fly=()=>{if(R.docked&&state!=="play"){closeOv();leaveDock()}};
   if(c==="KISTE"||c==="LOOTBOX"){if(!need())return;const k=clamp(isNaN(n)?1:n,1,20);R.chests=(R.chests||0)+k;afterRew=back;return openChest()}
@@ -644,12 +643,10 @@ function codeRun(raw,back){const t=String(raw||"").trim().toUpperCase().replace(
   if(c==="WRACK"){if(!need())return;fly();const a0=rnd(0,6.283);DCW={x:Hr.x+Math.cos(a0)*500,y:Hr.y+Math.sin(a0)*500,vx:0,vy:0,a:0,t:0};closeOv();state="play";last=performance.now();return toast("🥚 Kapselwrack in der Nähe")}
   if(c==="AUS"){if(!need())return;delete R.cxU;delete R.cxR;ORc=null;saveRun();toast("Test-Freischaltungen aus");return back()}
   toast("Unbekannter Code")}
-function codeMenu(back){openOv(`<h2>🔑 Test-Code</h2><p class="fnote">Zum Ausprobieren. Groß- und Kleinschreibung ist egal, Zahlen sind optional.</p>
-  <div class="row" style="gap:6px"><input id="cd-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. KISTE 5" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:var(--ink);font:inherit;font-weight:700"><button class="btn sm" id="cd-go" style="width:auto">OK</button></div>
-  <div class="panel" style="padding:4px 12px;margin-top:8px">${CODES.filter(x=>R||!x[2]).map(([c,d])=>`<div class="upr" data-cd="${c}" style="cursor:pointer"><div><b>${c}</b><span>${d}</span></div></div>`).join("")}</div>${R?"":`<p class="fnote">Die meisten Codes gehen nur während eines Flugs – im Pausenmenü oder an einer Station unter ⚙️ Einstellungen.</p>`}
+function codeMenu(back){openOv(`<h2>🔑 Code</h2>
+  <div class="row" style="gap:6px"><input id="cd-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:var(--ink);font:inherit;font-weight:700"><button class="btn sm" id="cd-go" style="width:auto">OK</button></div>
   <button class="btn alt" id="cd-x">Zurück</button>`);
-  const i=$("#cd-in");i.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")codeRun(i.value,back)});$("#cd-go").onclick=()=>codeRun(i.value,back);$("#cd-x").onclick=()=>back();
-  document.querySelectorAll("[data-cd]").forEach(r=>r.onclick=()=>{i.value=r.dataset.cd;i.focus()})}
+  const i=$("#cd-in");i.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter")codeRun(i.value,back)});$("#cd-go").onclick=()=>codeRun(i.value,back);$("#cd-x").onclick=()=>back();}
 function settings(){
   openOv(`<h2>⚙️ Einstellungen</h2>${setRows("menu")}<button class="btn alt" id="ov-x" style="margin-top:4px">Fertig</button>`);
   setBind("menu",settings);$("#ov-x").onclick=()=>{closeOv();rMenu()};
