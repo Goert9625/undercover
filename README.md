@@ -220,6 +220,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🧭 Einsteigerfreundlicher (v120):** Neuer Flug startet vor der Heimatstation mit dem ersten Ziel. Werft-Ausbauten in Reitern (Kampf/Überleben/Erkunden/Waffen), eine Zeile pro Ausbau mit Stufe, Wirkung vorher→nachher und Kosten; Stationsausbau mit Stufenbalken.
 - **🌱 Weniger auf einmal (v121):** Keine „Ziel erreicht“-Meldungen mehr (Ziele stehen still in der Aufgabenliste). Droiden erst ab 2 eigenen Stationen. Keine Selbstreparatur – repariert wird an Stationen; Nanostruktur-Werte zählen jetzt direkt als Hülle, der doppelte Werft-Ausbau ist weg. Werft-Ausbauten ohne Stufenobergrenze. Vor dem Abflug fällt „Schiff gestalten“ und „Pilotenname“ deutlich ins Auge.
 - **🥚 Lootbox-Flackern & seltene Funde (v122):** Lootboxen und Droidenkapseln flackern beim Öffnen durch die Seltenheitsfarben und landen auf dem Ergebnis. Lootboxen deutlich knausriger (Episch ~3 %, Legendär ~0,5 %, Einzigartig fast nie). Fraktionsschiffe klar in Fraktionsfarbe (Korsaren rot, Gilde blau, Eisenbund orange, Kartell grün), fraktionslose Schiffe grau.
+- **🛠️ Hangar mit Reitern (v123):** Schiffsvorschau bleibt oben stehen, darunter Reiter Schema/Form/Farben/Muster/Effekt (Form mit Unterreitern Rumpf/Flügel/Cockpit/Triebwerk) – immer nur eine Auswahl offen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -304,5 +305,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v122`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v123`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
