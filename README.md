@@ -195,6 +195,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🏗️ Stationen ausbauen:** Helferdrohnen gibt es erst mit dem Drohnenhangar, Frachter erst mit einem Frachthafen an beiden Stationen. Die Drohnen-Ladebucht (×1,5 · ×2 · ×3) und die Hafenstufen (Tragkraft 40 · 90 · 160) lassen beide mehr tragen.
 - **⬡ Stationen als Sechseck:** Auf Minikarte und Sternenkarte sind Stationen jetzt Sechsecke (Farbe = Zustand, Rand = Fraktion) und heben sich so klar von Planeten und Meteoriten ab.
 - **📝 Stationstexte stimmig:** Die Aufgabe unter einer Station (z. B. „Gesperrt · Sicherheitscode“) steht schon vor dem ersten Anflug fest und heißt genauso wie im Stationsmenü. Markierte Stationen bleiben auf der Karte Sechsecke.
+- **🎨 Icons abgestimmt:** Jedes Icon steht nur noch für eine Sache: 🛸 Helferdrohnen, 🤖 Droiden, ☣️ Giftnebel (☠️ bleibt bei Piraten), 🏠 Basis, 🚪 Hauptmenü, 🎁 Lootbox, 📦 Lager, 📤 Verschenken, 🚚 Frachter, 🛤️ Handelsrouten, ⚓ Großwerft (🏗️ bleibt beim Ausbau), 🔭 Späher. Die Kacheln im Stations- und Pausenmenü nutzen durchgehend die gleichen Linien-Icons. Die Anleitung beschreibt Stationen jetzt als Sechsecke und die aktuellen Befreiungsaufgaben.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -279,5 +280,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v97`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v98`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
