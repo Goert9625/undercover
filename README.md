@@ -213,6 +213,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Werft: Bauteile neben dem Schiff (v113):** Rechts neben der Schiffsvorschau stehen die vier eingebauten Bauteile mit Bild, Name und Seltenheitsfarbe, dazu 📦 und die Anzahl passender Teile im Lager. Ein Tipp darauf zeigt das eingebaute Teil und alle Lagerteile für diesen Platz mit Vergleich (▲ grün = besser, ▼ rot = schlechter) und einem Knopf zum Einbauen.
 - **Schiffsvorschau im Reiter „Schiff“ (v114):** Auch der Stationsreiter „🚀 Schiff“ zeigt jetzt oben das animierte Schiff mit den vier Bauteilen daneben. Ein Tipp auf ein Bauteil öffnet den Vergleich mit den Lagerteilen. Einbauen geht dort, wo die Station eine Werft hat.
 - **Schiff zieht in die Werft (v115):** Den Stationsreiter „Schiff“ gibt es nicht mehr. Alles rund ums Schiff steht jetzt in der Werft: Vorschau mit Bauteilen, Werte, Tanken & Munition, Ausbau, Waffen und Module, Droide, Lager und Schiffswerte. An Stationen ohne Werft heißt der Knopf „🚀 Schiff“ und öffnet dieselbe Seite ohne Ausbau.
+- **🔧 Werft kompakter (v116):** Waffen und Module stehen direkt unter der Schiffsanimation, die separate Ausrüstungsliste entfällt. Der Mechaniker-Droide repariert nur noch alle 2 Minuten bis zu 10 % der Hülle.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -297,5 +298,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v115`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v116`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
