@@ -1535,10 +1535,13 @@ const wInfo=(k,t,m)=>{const D=WP[k],M=WMOD[m]||WMOD[""];return `⚔️ ${Math.ro
 function addWeapon(o){if(R.weapons.some(w=>w.k===o.w)){toast(`${WP[o.w].n} hast du schon – Stufen gibt es nur per Upgrade in der Werft`);return false}
   if(R.weapons.length>=wMax()){toast(`Alle ${wMax()} Waffenplätze belegt`);return false}
   R.weapons.push({k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0});return true}
-const SHOPSPEC=[["Waffenhändler","⚔️",.3,.6],["Schiffsausrüster","🔩",.65,.25],["Kuriositätenladen","🧿",.3,.2]];
-function genOffer(L,sp){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0];
-  if(unl("parts")&&Math.random()<S[2])return rollPart(Math.min(3,r));
-  const nw=wNew();if(nw.length&&(Math.random()<S[3]||(r===4&&!rollItem(4)))){const k=pick(nw);return {w:k,t:0,m:rollMod(k,r)}}
+const SHOPSPEC=[["Waffenhändler","⚔️",.3,.6,.08],["Schiffsausrüster","🔩",.65,.25,.1],["Kuriositätenladen","🧿",.3,.2,.32]];
+const XOFF={tec:["🧬","Alien-Tech-Paket","Seltenes Alien-Tech für Werft und Waffen-Upgrades.",55],box:["📦","Lootbox","Öffne sie über den violetten Knopf – Bauteil, Waffe, Modul oder sogar eine Droidenkapsel.",70],cap:["🥚","Droidenkapsel","Enthält einen zufälligen Droiden-Begleiter.",320]},xPrice=o=>Math.round(XOFF[o.x][3]*(o.n||1)*priceMul()/5)*5,wuW=o=>R.weapons.find(w=>w.k===o.wu),wuPrice=o=>{const w=wuW(o);return w&&w.t<WTOP?Math.round(wPrice(w.k,w.t+1)*1.6):0};
+function genOffer(L,sp,plain){const r=shopRar(L),S=SHOPSPEC[sp||0]||SHOPSPEC[0],Lv=L||1;
+  if(!plain&&Math.random()<S[4]){const y=Math.random();return y<.45?{x:"tec",n:1+Math.floor(Lv/3)}:y<.88?{x:"box"}:{x:"cap"}}
+  if(!plain){const up=R.weapons.filter(w=>w.t<WTOP);if(up.length&&Math.random()<S[3]*.45)return {wu:pick(up).k}}
+  if(unl("parts")&&Math.random()<S[2])return rollPart(Math.min(3,Math.max(r,Math.floor(Lv/3))));
+  const nw=wNew();if(nw.length&&(Math.random()<S[3]||(r===4&&!rollItem(4)))){const k=pick(nw);return {w:k,t:clamp(Math.floor((Lv-1)/3),0,2),m:rollMod(k,r)}}
   const it=rollItem(r)||rollItem(Math.max(0,r-1))||rollItem(0);return {i:it.id}}
 const SHIFT=420,shiftK=()=>Math.floor((R.playT||0)/SHIFT),shiftLeft=()=>Math.max(0,SHIFT-((R.playT||0)%SHIFT));
 const shiftHTML=()=>{const n=shiftK()%2;return `<div class="shift" id="sh-rf"><span>${n?"🌙 Nachtschicht":"☀️ Tagschicht"}</span><span>Neue Ware in <b>${mmss(shiftLeft())}</b> Flugzeit</span></div>`};
@@ -1584,6 +1587,8 @@ function unlHTML(){const n=nOwn(),seen=R.unlN||0;let h="";
   return h+`<details class="panel fold"><summary>🔓 Fortschritt · ${n} Station${n===1?"":"en"} · Waffen ${wAvail().length}/${Object.keys(WSEC).length}</summary><div>${g}</div></details>`}
 const canBuyW=(k,t)=>R.weapons.length<wMax()&&!R.weapons.some(w=>w.k===k),wNew=()=>wAvail().filter(k=>!R.weapons.some(w=>w.k===k));
 function offerHTML(o,i){
+  if(o.x){const X=XOFF[o.x],p=xPrice(o),ok=R.gold>=p;return `<button class="off ${o.sold?"sold":""}" style="--rc:${o.x==="cap"?"#C084FC":o.x==="tec"?"#4ADE80":"#FBBF24"}" data-of="${i}"><span class="ot">Spezialangebot</span><span class="oe">${o.x==="tec"?resI("tec"):X[0]}</span><b>${X[1]}${o.n>1?` · ${o.n}×`:""}</b><div class="ol">${X[2]}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`}
+  if(o.wu){const w=wuW(o),p=wuPrice(o),D=WP[o.wu],ok=p&&R.gold>=p;return `<button class="off ${o.sold||!p?"sold":""}" style="--rc:${w&&w.t<WTOP?TCOL[w.t+1]:"#64748B"}" data-of="${i}"><span class="ot">Aufrüstsatz · Waffe</span><span class="oe">${D.e}</span><b>${D.n}${w&&w.t<WTOP?` ${TN[w.t]} → ${TN[w.t+1]}`:""}</b><div class="ol">${p?"Hebt deine Waffe sofort eine Stufe höher – ganz ohne Rohstoffe.":"Passt gerade zu keiner deiner Waffen."}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p?p+" "+CRI:"–"}</span></div></button>`}
   if(o.dp!==undefined){const p=dpPrice(o.dp),own=dpOwn().includes(o.dp),ok=R.gold>=p&&!own,D=dAct()||{sd:4242,b:0,r:0};
     return `<button class="off ${o.sold?"sold":""}" style="--rc:${o.dp>=DRPX?"#FBBF24":DRPAL[o.dp][1]}" data-of="${i}"><span class="ot">Droiden-Lack${o.dp>=DRPX?" · selten ★":""}</span><span class="oe" style="height:42px;display:block"><img src="${dPortrait({...D,pal:o.dp},42)}" width="42" height="42"></span><b>${DRPN[o.dp]}</b>
       <div class="ol">Neue Farbe für deine Droiden – einmal kaufen, jederzeit umlackieren.</div><div class="opr"><span class="muted" style="font-size:.66rem">${own?"hast du":""}</span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`}
@@ -1632,6 +1637,8 @@ function storeAsk(o,price,done,back){const nm=o.w?`${WP[o.w].e} ${WP[o.w].n} ${T
   $("#sa-x").onclick=back}
 function buy(i){
   const o=R.shop.offers[i];if(o.sold)return false;
+  if(o.x){const p=xPrice(o);if(R.gold<p){toast("Nicht genug Credits");return false}R.gold-=p;o.sold=1;if(o.x==="tec"){R.res.tec=(R.res.tec||0)+o.n;toast(`${resI("tec")} +${o.n} Alien-Tech`)}else if(o.x==="box"){R.chests=(R.chests||0)+1;toast("📦 Lootbox gekauft – öffne sie über den violetten Knopf")}else{dCap(1,0);toast("🥚 Droidenkapsel gekauft – öffne sie im Droiden-Menü")}sfx("buy");saveRun();rShop();return true}
+  if(o.wu){const w=wuW(o),p=wuPrice(o);if(!p)return false;if(R.gold<p){toast("Nicht genug Credits");return false}R.gold-=p;w.t++;o.sold=1;R.st=calcStats();sfx("legend");sparks(30,[TCOL[w.t],"#fff"]);toast(`${WP[w.k].e} ${WP[w.k].n} ist jetzt Stufe ${TN[w.t]}`);saveRun();rShop();return true}
   if(o.dp!==undefined){const p=dpPrice(o.dp);if(dpOwn().includes(o.dp)){toast("Diesen Lack hast du schon");return false}if(R.gold<p){toast("Nicht genug Credits");return false}R.gold-=p;dpOwn().push(o.dp);const D=dAct();if(D)D.pal=o.dp;saveMeta();o.sold=1;sfx("legend");sparks(25,[DRPAL[o.dp][0],DRPAL[o.dp][1],"#fff"]);toast(`🎨 Lack ${DRPN[o.dp]} gekauft${D?" und aufgetragen":""}`);saveRun();rShop();return true}
   if(o.w||o.p){const p=o.w?wOfferP(o):partPrice(o);if(R.gold<p){toast("Nicht genug Credits");return false}storeAsk(o,p,()=>{o.sold=1;o.lock=false;saveRun();rShop()},rShop);return false}
   else{const it=IT[o.i],p=itemPrice(it);if(R.gold<p){toast("Nicht genug Credits");return false}if(modN()>=MODMAX){modSwap(it.id,()=>{R.gold-=p;o.sold=1;o.lock=false;saveRun();rShop()},rShop);return false}R.gold-=p;addItem(it.id);if(it.r>=3){sparks(50,[RC[it.r],"#fff"]);sfx("legend");vib([30,30,60]);toast(pick(LINES.great))}}
@@ -1732,7 +1739,7 @@ function traderTick(dt){if(NET.cli)return;
 const trStk=k=>{const S=TRD.stk||(TRD.stk={});if(S[k]==null)S[k]=Math.round((8+Math.random()*22)*(RPRICE[k]>=10?.5:1));return S[k]};
 const TRBUY=L=>["h2","pb","ore","cry","pla"].concat(L>=2?["sil"]:[],L>=3?["agg"]:[],L>=4?["au"]:[],L>=6?["pd"]:[]);
 let TRM="s";const trF=k=>{if(!TRD)return 1;const P=TRD.pf||(TRD.pf={});if(P[k]==null)P[k]=[.55+Math.random()*1.05,Math.random()*6.3];const [f,ph]=P[k];return f*(1+.15*Math.sin((R.playT||0)/25+ph))},trSP=k=>RPRICE[k]*.8*trF(k),trBP=k=>Math.max(1,Math.round(RPRICE[k]*2.4*(.55+.45*trF(k)))),trTr=k=>{const f=trF(k),s=TRM==="s",g=c=>`<span style="color:${c?"#86EFAC":"#F87171"}">`;return f>1.15?g(s)+"▲</span>":f<.85?g(!s)+"▼</span>":""};
-function traderMenu(keep){if(!TRD)return;invCtx="trader";const sc=keep?$("#sheet").scrollTop:0;enterDock();const L=TRD.L;if(!TRD.offer)TRD.offer=genOffer(L+1,Math.floor(Math.random()*3));const o=TRD.offer,op=Math.round(offerPrice(o)*1.1);
+function traderMenu(keep){if(!TRD)return;invCtx="trader";const sc=keep?$("#sheet").scrollTop:0;enterDock();const L=TRD.L;if(!TRD.offer)TRD.offer=genOffer(L+1,Math.floor(Math.random()*3),1);const o=TRD.offer,op=Math.round(offerPrice(o)*1.1);
   const ks=TRM==="s"?RK4.filter(k=>(R.res[k]||0)>0&&k!=="tec"):TRBUY(L);
   const rows=ks.map(k=>{const have=R.res[k]||0,mx=TRM==="s"?have:Math.min(trStk(k),Math.floor(R.gold/trBP(k)));return `<div class="mkr"><b>${resI(k)} ${RES[k][0]} <span class="muted">${fmt(have)}</span></b><span>${trTr(k)} ${TRM==="s"?`${fP(trSP(k))} ${CRI}/Stück`:`${trBP(k)} ${CRI}/Stück · Vorrat ${trStk(k)}`}</span>
       <div class="mkc"><input type="range" min="0" max="${mx}" value="0" step="1" data-mr="${k}" ${mx>0?"":"disabled"} aria-label="Menge ${RES[k][0]}"><input type="number" min="0" max="${mx}" value="0" inputmode="numeric" data-mi="${k}" ${mx>0?"":"disabled"} aria-label="Menge ${RES[k][0]}"><button class="btn sm${TRM==="s"?" alt":""}" data-mg="${k}" disabled>${TRM==="s"?"Verkaufen":"Kaufen"}</button></div></div>`}).join("");
