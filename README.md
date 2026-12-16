@@ -241,6 +241,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **💥 Gesammelte Schadenszahlen (v142):** Treffer auf denselben Gegner werden zu einer wachsenden Zahl zusammengezählt statt viele Einzelzahlen. Golden mit 💥, sobald ein kritischer Treffer dabei war. In den Einstellungen lassen sich Schadenszahlen ganz ausschalten. Dazu gibt es ein Wiki unter `spacejack/wiki.html`.
 - **📖 Wiki im Hauptmenü, keine Schadenszahlen mehr (v143):** Über Gegnern erscheinen keine Schadenszahlen mehr. Im Hauptmenü gibt es einen Knopf zum Wiki (`spacejack/wiki.html`). Das Wiki zeigt jetzt die echten Spielgrafiken (Gegner, Bosse, Meteore, Planeten, Droiden, Schiffsteile), Spiel-Icons statt Emojis und für jede Waffe ein kurzes Video, wie sie schießt.
 - **⛏️ Meteoriten-Beute wächst mit dem Sektor (v144):** Die Ausbeute pro Meteor steigt jetzt fast so schnell wie seine Härte (Sektor 10 etwa ×5, Sektor 20 etwa ×9, Sektor 50 etwa ×21). Das gilt auch für Drohnen. Abbauen lohnt sich so auch weit draußen, ein besserer Abbaulaser bleibt trotzdem sinnvoll.
+- **🎨 Eindeutige Meteoritenfarben (v145):** Jede Meteoritensorte hat eine eigene Farbe: Gold leuchtet gelb, der legendäre Meteor ist schwarz mit goldenen Punkten und schimmert in wechselnden Farben, Silber ist hell, Blei dunkelgrau, der Credit-Meteor königsblau, Palladium dunkeltürkis und Eis hellblau.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -325,5 +326,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v144`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v145`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
