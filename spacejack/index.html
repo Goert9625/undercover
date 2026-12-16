@@ -639,10 +639,12 @@ function codexModal(){
   $("#ov-x").onclick=closeOv;
   document.querySelectorAll("[data-ci]").forEach(d=>d.onclick=()=>{const i=IT[d.dataset.ci];$("#ci").innerHTML=META.seen[i.id]?`<b style="color:${RC[i.r]}">${i.e} ${esc(i.n)}</b> · <span class="muted">${RN[i.r]}</span><div class="ol" style="margin:6px 0">${stLines(i.st)}${i.d?`<div>${esc(i.d)}</div>`:""}</div><span class="muted">${META.seen[i.id]}× gefunden</span>`:`<span class="muted">??? – noch nicht entdeckt (${RN[i.r]})</span>`});
 }
+const dmM=()=>clamp(META.dmgm|0,0,2);
 function setRows(ctx){const sw=(k,on,ic,t,d)=>`<div class="sr" data-sw="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="tsw${on?" on":""}"></span></div>`,row=(k,ic,t,d,c)=>`<div class="sr${c?" "+c:""}" data-sa="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="chev">›</span></div>`;
   const zm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">🔭</span><span class="st"><b>Ansicht</b><small>Kleineres Schiff, mehr Sicht</small><div class="seg">${ZMS.map((z,i)=>`<button data-zm="${i}" class="${zmI()===i?"on":""}">${["Normal","Weit","Sehr weit","Max"][i]}</button>`).join("")}</div></span></div>`;
+  const dm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">💥</span><span class="st"><b>Schadenszahlen</b><small>${["Keine Zahlen über den Gegnern","Jeder Treffer zeigt seine eigene Zahl","Treffer auf denselben Gegner werden zusammengezählt"][dmM()]}</small><div class="seg">${["Aus","Einzeln","Gesamt"].map((z,i)=>`<button data-dm="${i}" class="${dmM()===i?"on":""}">${z}</button>`).join("")}</div></span></div>`;
   let h=`<div class="slh">Spiel</div><div class="panel sl">${sw("snd",META.snd,"🔊","Ton")}${sw("vib",META.vib,"📳","Vibration")}${sw("auto",META.autoSup!==0,"🔄","Auto-Nachladen","Treibstoff & Munition an Stationen auffüllen")}</div>
-  <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen","Kurze Hinweise am Bildschirm (im Flug und in Menüs)")}${sw("eco",!!META.eco,"🔋","Energiesparmodus","30 Bilder/s und geringere Auflösung – Handy bleibt kühler, Akku hält länger")}</div>`;
+  <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen","Kurze Hinweise am Bildschirm (im Flug und in Menüs)")}${dm}${sw("eco",!!META.eco,"🔋","Energiesparmodus","30 Bilder/s und geringere Auflösung – Handy bleibt kühler, Akku hält länger")}</div>`;
   const cx0=`<div class="slh">Sonstiges</div><div class="panel sl">${row("code","🔑","Code eingeben")}</div>`;
   if(ctx==="pause"){h+=`<div class="slh">Schiff</div><div class="panel sl">${row("paint","🎨","Lackieren")}${row("name","✏️","Pilotenname",esc(R.name))}</div>`}
   else h+=`<div class="slh">Profil</div><div class="panel sl">${row("name","✏️","Pilotenname",esc(META.ownName||(META.fate&&META.fate.name)||"–"))}${row("del","🗑️","Alles löschen","Ruhm, Gedenkwand und Sammlung","dng")}</div>`;
@@ -650,6 +652,7 @@ function setRows(ctx){const sw=(k,on,ic,t,d)=>`<div class="sr" data-sw="${k}"><s
 function setBind(ctx,back){document.querySelectorAll("[data-sw]").forEach(r=>r.onclick=()=>{const k=r.dataset.sw,t=r.querySelector(".tsw");let on;
     if(k==="snd"){META.snd=META.snd?0:1;on=META.snd}else if(k==="vib"){META.vib=META.vib?0:1;on=META.vib;if(on)vib(30)}else if(k==="auto"){META.autoSup=META.autoSup!==0?0:1;on=META.autoSup}else if(k==="cone"){META.cone=META.cone!==0?0:1;on=META.cone}else if(k==="msg"){META.msg=META.msg?0:1;on=META.msg}else if(k==="eco"){META.eco=META.eco?0:1;on=META.eco;resize()}
     t.classList.toggle("on",!!on);saveMeta();sfx("tick")});
+  document.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{META.dmgm=+b.dataset.dm;saveMeta();const sm=b.closest(".st").querySelector("small");if(sm)sm.textContent=["Keine Zahlen über den Gegnern","Jeder Treffer zeigt seine eigene Zahl","Treffer auf denselben Gegner werden zusammengezählt"][META.dmgm];document.querySelectorAll("[data-dm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{META.zoom=+b.dataset.zm;saveMeta();resize();document.querySelectorAll("[data-zm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
   document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="code")codeMenu(back);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);[0,1].forEach(i=>localStorage.removeItem(rkOf(i)));location.reload()},back,"Löschen")})}
 const cH=s=>{let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
@@ -1257,9 +1260,13 @@ function hurtHero(dmg,src){
     die()}
 }
 let MINE=0,MLT=null,MLt=0;const mlRng=()=>Math.min(150+10*((R.up||{}).mine||0),Math.max(120,Math.min(W/2,(H-TOP)/2)-25)),mlDps=()=>6*(1+.7*((R.up||{}).mine||0));
+const DNM=new WeakMap();function dmgNum(e,d,crit){const m=dmM();if(!m||!(d>0)||FX.length>420)return;
+  if(m===1){const v=Math.round(d);if(v<1&&!crit)return;FX.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y-e.r-10+rnd(-6,6),txt:(crit?"💥":"")+Math.max(1,v),c:crit?"#FFD86B":"#fff",s:crit?16:12,t:0,life:.6});return}
+  let f=DNM.get(e);if(!f||f.t>=f.life||!FX.includes(f)){f={x:e.x,y:e.y-e.r-16,txt:"",c:"#fff",s:13,t:0,life:.75,v:0,n:0,cr:0,ag:1};FX.push(f);DNM.set(e,f)}
+  f.v+=d;f.n++;if(crit)f.cr=1;f.t=Math.min(f.t,.12);f.x=e.x;f.y=e.y-e.r-16;f.txt=(f.cr?"💥":"")+Math.max(1,Math.round(f.v));f.c=f.cr?"#FFD86B":"#fff";f.s=Math.min(24,(f.cr?16:13)+Math.log2(f.n)*1.6)}
 function dmgEnemy(e,d,crit,kx,ky){
   if(e.dead||e.d.ai==="rock"&&!MINE&&!NET.rh)return;e.hp-=d;e.flash=.08;
-  
+  dmgNum(e,d,crit);
   if(kx&&!e.boss){e.kx+=kx;e.ky+=ky}
   if(!NET.rh&&R.st.ls>0&&Math.random()*100<eLs(R.st.ls))ammoSteal(1)
   if(NET.cli){netHit(e,d,crit,kx,ky);return}
@@ -1512,7 +1519,7 @@ function update(dt){
     if(d<Hr.r+10&&c.t>.15&&!c.pod){c.dead=1;if(c.pod)podGet(c);else if(c.frag)fragGet(c);else if(c.res){R.res[c.res]=(R.res[c.res]||0)+c.v;R.cnt=R.cnt||{};R.cnt[c.res]=(R.cnt[c.res]||0)+c.v;addTxt(Hr.x,Hr.y-34,`+${c.v} ${RES[c.res][0]}`,RES[c.res][1],14);sfx("coin")}else if(c.box){R.chests++;addTxt(Hr.x,Hr.y-40,"🎁 Lootbox!","#FFD86B",17);sfx("legend");vib(30)}else if(c.heal){sfx("coin")}else{R.gold+=c.v;R.earned=(R.earned||0)+c.v;gainXp(c.v/(c.sc||1)*(hasFx("xp")?1.25:1));sfx("coin")}}}
   C=C.filter(c=>!c.dead);
   // Effekte
-  for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.txt)f.y-=40*dt}FX=FX.filter(f=>f.t<f.life);
+  for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92}else if(f.txt)f.y-=(f.ag&&f.t<.12?0:40)*dt}FX=FX.filter(f=>f.t<f.life);
   if(shake>0)shake-=dt;
   if(boss){$("#h-boss").style.width=Math.max(0,boss.hp/boss.max*100)+"%";$("#h-bosst").textContent=`${boss.d.e} ${boss.d.n}`}
   hudT-=dt;if(hudT<=0){hudT=.1;updHud()}

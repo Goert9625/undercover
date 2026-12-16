@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="hero"><div>
 <h1>Space Jack Wiki</h1>
-<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v155).</p>
+<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v156).</p>
 <div class="kpi" id="kpi"></div></div>
 <svg viewBox="0 0 520 330" role="img" aria-label="Raumschiff vor Planeten und Meteoriten">
 <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb199"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#7a1f2b"/></radialGradient><radialGradient id="p2" cx=".35" cy=".35"><stop offset="0" stop-color="#c7bfff"/><stop offset="1" stop-color="#3b2d99"/></radialGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></linearGradient></defs>
@@ -107,7 +107,7 @@ out.push(sec("start","So funktioniert Space Jack","Du fliegst durch Sektoren, di
 <li><b>Stationen befreien:</b> Gesperrte Stationen öffnest du mit einem Minispiel. Mit Aliens an Bord besiedelst du sie, dann gehören sie dir.</li>
 <li><b>Netzwerk aufbauen:</b> Eigene Stationen bekommen Geschütz, Lager, Drohnen und Frachthafen. Handelsrouten bringen dauerhaft Credits.</li></ol></div><div>
 <h4>Treibstoff und Munition</h4><p>${esc(D.SUP.fuel[0])} verbraucht dein Antrieb, ${esc(D.SUP.ammo[0])} deine Waffen. Beides füllst du an Stationen auf: Treibstoff wird aus Wasserstoff gemacht, Munition aus Blei. Ein größerer Tank und ein größeres Magazin gibt es in der Werft.</p>
-<h4>Treffer erkennen</h4><p>Über Gegnern stehen keine Schadenszahlen. Einen Treffer siehst du daran, dass der Gegner kurz aufblitzt und sein Lebensbalken schrumpft.</p>
+<h4>Treffer erkennen</h4><p>Ein Treffer lässt den Gegner kurz aufblitzen, und sein Lebensbalken schrumpft. Unter ⚙️ Einstellungen → Schadenszahlen wählst du, ob zusätzlich Zahlen erscheinen: <b>Aus</b> (Standard, keine Zahlen), <b>Einzeln</b> (jeder Treffer zeigt seine eigene Zahl, kritische Treffer gelb mit 💥) oder <b>Gesamt</b> (schnelle Treffer auf denselben Gegner werden zu einer wachsenden Zahl zusammengezählt).</p>
 <h4>Fraktionen</h4><p>Am Anfang bist du neutral. Deine Taten verändern deinen Ruf bei den Fraktionen: Mit der Zeit bieten dir Gesandte einen Pakt an. Neutrale Schiffe sind friedlich, solange du sie nicht angreifst.</p>
 <h4>Erste Ziele</h4><table><tbody>${D.GOALS.map(g=>`<tr><td>${esc(g[0])}</td><td style="white-space:nowrap">+${g[2]} Credits</td></tr>`).join("")}</tbody></table></div></div>`));
 
