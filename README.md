@@ -226,6 +226,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🎰 Lootbox-Band & Neustart bei null (v127):** Lootboxen öffnen sich mit einem waagerechten Band, das unter einer Markierung abbremst und auf dem Gewinn stehen bleibt. Codes werden nur noch als Prüfsumme gespeichert. Ein neuer Flug übernimmt weder Konto-Credits noch Droiden.
 - **🎰 Echte Gegenstände im Lootbox-Band (v128):** Das Band zeigt echte Module, Bauteile, Waffen und Droiden mit Namen. Jedes Feld ist zufällig, auch das Feld neben dem Gewinn.
 - **🎬 Einführung & Komfort (v129):** Beim allerersten Flug zeigt eine kurze Animation in fünf Szenen, wie man fliegt, Meteoriten abbaut und kämpft, wozu die Station da ist und was Sektoren und Nebel bedeuten. Sie lässt sich in der Anleitung erneut ansehen. Das Frequenz-Minispiel ist leichter: 2 statt 3 Runden, mehr Zeit, größerer Trefferbereich und ein Richtungshinweis. In der Werft bleibt die Liste nach dem Verkauf an ihrer Stelle. Lootboxen enthalten nur noch selten (0,5–1 %) eine Droidenkapsel.
+- **🎬 Längere Einführung (v130):** Acht Szenen: Fliegen, Meteoriten, Rohstoffe und wofür man sie braucht, Kampf, Station, Stationen befreien und besiedeln, Sektoren und Nebel, Speichern und Abschuss.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -310,5 +311,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v129`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v130`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
