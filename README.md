@@ -246,6 +246,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🪐 Planeten und Karte (v147):** Förderstationen fördern wie die Meteoriten-Beute in weiteren Sektoren deutlich mehr (Sektor 10 etwa ×5, Sektor 20 etwa ×9). Eiswelten liefern jetzt auch Wasserstoff. Die Sternenkarte lässt sich bis über den weitesten erreichten Sektor hinaus herauszoomen, Sektor-Beschriftungen, die zu eng stehen, werden dabei ausgeblendet.
 - **🛒 Ladenpreise (v148):** Preise richten sich nach dem Sektor, in dem du gerade einkaufst, statt nach dem weitesten erreichten Sektor (vorher war Ware in inneren Sektoren überteuert). Seltene Ware wird weiter draußen häufiger (Sektor 20: etwa die Hälfte gewöhnlich statt drei Viertel). Der Schwarzmarkt bietet Ware wie fünf Sektoren weiter außen.
 - **🛸 Händlerpreise (v149):** Fliegende Händler orientieren sich an den Börsenpreisen: Sie zahlen beim Ankauf im Schnitt etwa 80 % einer Börse und verkaufen etwas günstiger. Grün markiert heißt jetzt wirklich besser als an einer durchschnittlichen Börse. Das Sonderangebot ist bessere Ware und 10 % billiger als im Laden (vorher normale Ware mit 10 % Aufschlag). Der Händler bietet zum Kauf dieselben Rohstoffe an wie die Börse.
+- **💱 Rohstoffbörse (v150):** Schlechter Ruf macht den Einkauf jetzt teurer (vorher war er an feindlichen Stationen sogar billiger als an neutralen). Auch beim Einkaufen zeigt die Börse grün/rot, ob der Preis gut ist. Die Rufanzeige nennt den Einfluss auf Verkauf und Einkauf. Das Alien-Tech-Paket im Laden kostet in jedem Sektor 40 Credits pro Stück, statt weiter draußen ein Vielfaches des Börsenpreises. Eine alte, nicht mehr erreichbare Börse wurde entfernt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -330,5 +331,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v149`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v150`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
