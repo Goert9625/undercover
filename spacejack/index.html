@@ -1842,6 +1842,7 @@ function plProf(p){if(p._pf)return p._pf;const q=srng(((p.sd||1)*7+13)|0);q();co
   const y=q(),sp=y<.04?"jewel":y<.14?"gold":y<.24?"ruin":y<.34?"inst":null;return p._pf={main,sp}}
 function plFill(p){const s=PSr(p.id);if(!s||s.dt===undefined)return 1;return Math.min(1,(s.dp||0)+((R.playT||0)-s.dt)/PL_REG)}
 const MINE_C=[null,{c:{ore:20,pb:10,sil:5},cr:80},{c:{ore:40,sil:15,agg:5},cr:200},{c:{ore:80,agg:15,au:5,tec:2},cr:400}];
+const mCost=(lv,L)=>{const C=MINE_C[lv],y=rockY(L||1),c={};for(const k in C.c)c[k]=Math.round(C.c[k]*y);return {c,cr:Math.round(C.cr*priceAt(L||1)/5)*5}};
 const mRate=(lv,L)=>[0,3,6,10][lv]*rockY(L||1),mCap=(lv,L)=>Math.round(mRate(lv,L)*[0,10,15,20][lv]);
 function mineUpd(id){const m=(R.mines||{})[id],s=PS(id),now=R.playT||0;if(!m||!s.fs){return}if(s.fqt===undefined)s.fqt=now;s.fq=Math.min(mCap(s.fs,m.L),(s.fq||0)+mRate(s.fs,m.L)*(now-s.fqt)/60);s.fqt=now}
 function mineTick(){if(!R||!R.mines)return;for(const id in R.mines)mineUpd(id)}
@@ -2860,12 +2861,12 @@ function minePanel(p){const el=$("#sf-f");if(!el)return;const s=PS(p.id),pf=plPr
   if(lv)mineUpd(p.id);
   const head=`<b>⛏️ Förderstation${lv?" · Stufe "+TN[lv-1]:""}</b>`;let body="",btn="";
   if(!lv){if((s.lc||0)<3)body=`Ab 3 Landungen kannst du hier eine Förderstation bauen (${s.lc||0}/3).`;else if(!set)body=`Besiedle zuerst eine Station in Sektor ${p.L}, dann kannst du hier fördern.`;
-    else{const C=MINE_C[1],cr=Math.round(C.cr*priceMul()),ok=canPay(C.c)&&R.gold>=cr;body=`Fördert ${resI(pf.main)} ${RES[pf.main][0]} von selbst in ein Lager (${mRate(1,p.L).toFixed(1).replace(".",",")}/min).<br>${resProg(C.c)} · ${CRI} ${fmt(R.gold)}/${cr}`;btn=`<button class="btn sm" id="mn-b" ${ok?"":"disabled"}>Bauen</button>`}}
+    else{const C=mCost(1,p.L),cr=C.cr,ok=canPay(C.c)&&R.gold>=cr;body=`Fördert ${resI(pf.main)} ${RES[pf.main][0]} von selbst in ein Lager (${mRate(1,p.L).toFixed(1).replace(".",",")}/min).<br>${resProg(C.c)} · ${CRI} ${fmt(R.gold)}/${cr}`;btn=`<button class="btn sm" id="mn-b" ${ok?"":"disabled"}>Bauen</button>`}}
   else{const q=Math.floor(s.fq||0),cap=mCap(lv,p.L);body=`Fördert ${resI(pf.main)} ${mRate(lv,p.L).toFixed(1).replace(".",",")}/min · Lager ${q}/${cap}${routes().length?"<br>Frachter bringen das Lager zu deiner Basis-Station.":"<br>Mit Handelsrouten (ab 2 Stationen) holen Frachter das Lager ab."}`;
     btn=`${q?`<button class="btn sm" id="mn-c">Lager abholen · +${q}</button>`:""}`;
-    if(lv<3){const C=MINE_C[lv+1],cr=Math.round(C.cr*priceMul()),ok=canPay(C.c)&&R.gold>=cr;body+=`<br>Ausbau auf Stufe ${TN[lv]}: ${mRate(lv+1,p.L).toFixed(1).replace(".",",")}/min, Lager ${mCap(lv+1,p.L)}<br>${resProg(C.c)} · ${CRI} ${fmt(R.gold)}/${cr}`;btn+=`<button class="btn sm ${ok?"":"alt"}" id="mn-u" ${ok?"":"disabled"}>Ausbauen</button>`}}
+    if(lv<3){const C=mCost(lv+1,p.L),cr=C.cr,ok=canPay(C.c)&&R.gold>=cr;body+=`<br>Ausbau auf Stufe ${TN[lv]}: ${mRate(lv+1,p.L).toFixed(1).replace(".",",")}/min, Lager ${mCap(lv+1,p.L)}<br>${resProg(C.c)} · ${CRI} ${fmt(R.gold)}/${cr}`;btn+=`<button class="btn sm ${ok?"":"alt"}" id="mn-u" ${ok?"":"disabled"}>Ausbauen</button>`}}
   el.innerHTML=`<div class="panel" style="border-color:${lv?"#FBBF24":"#334155"}">${head}<div class="muted" style="font-size:.8rem;margin:4px 0 8px;line-height:1.5">${body}</div>${btn?`<div class="g2">${btn}</div>`:""}</div>`;
-  const up=()=>{const C=MINE_C[(s.fs||0)+1],cr=Math.round(C.cr*priceMul());if(!canPay(C.c)||R.gold<cr)return;pay(C.c);R.gold-=cr;s.fs=(s.fs||0)+1;s.fqt=R.playT||0;(R.mines||(R.mines={}))[p.id]={x:p.x,y:p.y,L:p.L,main:pf.main,n:p.n};sfx("legend");sparks(25,["#FBBF24","#fff"]);saveRun();minePanel(p)};
+  const up=()=>{const C=mCost((s.fs||0)+1,p.L),cr=C.cr;if(!canPay(C.c)||R.gold<cr)return;pay(C.c);R.gold-=cr;s.fs=(s.fs||0)+1;s.fqt=R.playT||0;(R.mines||(R.mines={}))[p.id]={x:p.x,y:p.y,L:p.L,main:pf.main,n:p.n};sfx("legend");sparks(25,["#FBBF24","#fff"]);saveRun();minePanel(p)};
   const b=$("#mn-b");if(b)b.onclick=up;const u=$("#mn-u");if(u)u.onclick=up;
   const c=$("#mn-c");if(c)c.onclick=()=>{mineUpd(p.id);const n=Math.floor(s.fq||0);if(!n)return;R.res[pf.main]=(R.res[pf.main]||0)+n;s.fq-=n;sfx("coin");toast(`+${n} ${RES[pf.main][0]}`);saveRun();minePanel(p)}}
 function aliPanel(p){const el=$("#sf-a");if(!el)return;const s=PS(p.id),av=plAvail(p),free=Math.max(0,alienCap()-(R.aliens||0)),m=p.miss;
