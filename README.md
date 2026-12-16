@@ -245,6 +245,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🧊 Kein Gasmeteor mehr (v146):** Der grüne Gasmeteor erscheint nicht mehr, Wasserstoff kommt jetzt nur noch aus dem blauen Eismeteor. Der taucht dafür doppelt so oft auf, es gibt also gleich viel Wasserstoff wie vorher.
 - **🪐 Planeten und Karte (v147):** Förderstationen fördern wie die Meteoriten-Beute in weiteren Sektoren deutlich mehr (Sektor 10 etwa ×5, Sektor 20 etwa ×9). Eiswelten liefern jetzt auch Wasserstoff. Die Sternenkarte lässt sich bis über den weitesten erreichten Sektor hinaus herauszoomen, Sektor-Beschriftungen, die zu eng stehen, werden dabei ausgeblendet.
 - **🛒 Ladenpreise (v148):** Preise richten sich nach dem Sektor, in dem du gerade einkaufst, statt nach dem weitesten erreichten Sektor (vorher war Ware in inneren Sektoren überteuert). Seltene Ware wird weiter draußen häufiger (Sektor 20: etwa die Hälfte gewöhnlich statt drei Viertel). Der Schwarzmarkt bietet Ware wie fünf Sektoren weiter außen.
+- **🛸 Händlerpreise (v149):** Fliegende Händler orientieren sich an den Börsenpreisen: Sie zahlen beim Ankauf im Schnitt etwa 80 % einer Börse und verkaufen etwas günstiger. Grün markiert heißt jetzt wirklich besser als an einer durchschnittlichen Börse. Das Sonderangebot ist bessere Ware und 10 % billiger als im Laden (vorher normale Ware mit 10 % Aufschlag). Der Händler bietet zum Kauf dieselben Rohstoffe an wie die Börse.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -329,5 +330,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v148`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v149`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
