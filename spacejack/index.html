@@ -1232,7 +1232,7 @@ function bossAI(e,dt,ux,uy){
 }
 function hurtHero(dmg,src){
   if(Hr.inv>0||state!=="play"||R.cxG)return;
-  if(Math.random()*100<Math.min(60,R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;return}
+  if(Math.random()*100<eDodge(R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;return}
   if(hasFx("cat")){R.hits++;if(R.hits%9===0){addTxt(Hr.x,Hr.y-30,"🐈 Neun Leben!","#FFD86B",15);Hr.inv=.4;return}}
   const a=R.st.armor,f=a>=0?1/(1+a/15):1+(-a)/15,d=Math.max(1,Math.round(dmg*f));R.hp-=d;Hr.hitT=0;window.__dmgIn=(window.__dmgIn||0)+d;Hr.inv=.45;shake=Math.max(shake,.22);sfx("hurt");vib(40);addTxt(Hr.x,Hr.y-30,"-"+d,"#FF5D6C",17);if(src)R.killer=src;
   if(R.hp<R.st.hp*.3&&R.hp>0){if(!lowSaid){lowSaid=true;say("low")}if(hasFx("mother")&&!R.motherUsed){R.motherUsed=1;Hr.inv=Math.max(Hr.inv||0,4);addTxt(Hr.x,Hr.y-50,"💗 Notschild!","#FF9AD5",16)}}
@@ -1247,7 +1247,7 @@ function dmgEnemy(e,d,crit,kx,ky){
   if(e.dead||e.d.ai==="rock"&&!MINE&&!NET.rh)return;e.hp-=d;e.flash=.08;
   addTxt(e.x+rnd(-8,8),e.y-e.r-6,(crit?"💥":"")+Math.round(d),crit?"#FFD86B":"#fff",crit?18:13);
   if(kx&&!e.boss){e.kx+=kx;e.ky+=ky}
-  if(!NET.rh&&R.st.ls>0&&Math.random()*100<R.st.ls)ammoSteal(1)
+  if(!NET.rh&&R.st.ls>0&&Math.random()*100<eLs(R.st.ls))ammoSteal(1)
   if(NET.cli){netHit(e,d,crit,kx,ky);return}
   if(e.hp<=0)killEnemy(e);
 }
@@ -1395,9 +1395,9 @@ function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,
 
 /* ---------- Waffen ---------- */
 const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*TM[w.t]+f)*(1+st.dmg/100)*(wM(w).dm||1)*(EVT&&EVT.k==="storm"?.7:1))};
-const wCd=w=>WP[w.k].cd*TC[w.t]*(wM(w).cd||1)/Math.max(.3,1+R.st.aspd/100);
+const wCd=w=>WP[w.k].cd*TC[w.t]*(wM(w).cd||1)/mAspd(R.st.aspd);
 const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1));
-const critRoll=w=>Math.random()*100<R.st.crit+(WP[w.k].crit||0);
+const critRoll=w=>Math.random()*100<Math.min(95,eCrit(R.st.crit)+(WP[w.k].crit||0));
 const critM=()=>hasFx("dice")?3:2;
 const AIMT={melee:1.05,ranged:.72,magic:.72};
 function nearestCone(x,y,maxD,a,tol){let b=null,bd=maxD*maxD;for(const e of E){if(e.dead||e.d.ai==="rock"||VISF&&!onScr(e))continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d>=bd)continue;let da=Math.atan2(dy,dx)-a;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;if(Math.abs(da)<=tol+Math.asin(Math.min(1,e.r/Math.sqrt(d||1)))){bd=d;b=e}}return b}
@@ -1437,7 +1437,7 @@ function update(dt){
   if(state==="dead"&&!(NET.host&&NET.conns.length)){for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.t<f.life);return}
   if(live){R.playT=(R.playT||0)+dt;worldTick(dt);if(state!=="play")return}else if(NET.host)authTick(dt);
   // Held
-  if(!R.sup)supFill();const sp=230*Math.max(.35,1+st.speed/100)*(R.sup.fuel<=0?.4:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
+  if(!R.sup)supFill();const sp=230*mSpd(st.speed)*(R.sup.fuel<=0?.4:1);if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
   if(Hr.inv>0)Hr.inv-=dt;if(Hr.sayT>0)Hr.sayT-=dt;
   if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*dt);
     if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;0}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
@@ -1600,13 +1600,16 @@ function render(){
 
 /* =================== BELOHNUNGEN & HANDEL =================== */
 function lvRoll(){const l=R.st.luck,w=[100,25+l*.6,6+l*.35,1+l*.15].map(x=>Math.max(0,x));return wpick([0,1,2,3],i=>w[i])}
-const SXC={dodge:60,crit:100,ls:100},fX=v=>(Math.round(v*10)/10).toString().replace(".",",");
+/* Weiche Obergrenzen: jeder Punkt bringt etwas, aber immer weniger – so lohnt sich Aufrüsten auch spät noch */
+const soft=(p,cap,k)=>p>0?cap*(1-Math.exp(-p/k)):p,eDodge=p=>Math.max(0,soft(p,70,70)),eCrit=p=>Math.max(0,soft(p,90,90)),eLs=p=>Math.max(0,soft(p,80,80)),
+  mAspd=p=>p>0?1+soft(p,2,200):Math.max(.3,1+p/100),mSpd=p=>p>0?1+soft(p,1.5,150):Math.max(.35,1+p/100);
+const SXC={},fX=v=>(Math.round(v*10)/10).toString().replace(".",",");
 function sEff(k,v){v=Math.round(v*10)/10;const cap=SXC[k],over=cap&&v>cap?` <b style="display:inline;color:#FACC15">Maximum erreicht – mehr als ${cap} Punkte bringen nichts.</b>`:"";
-  const t={hp:`Dein Schiff hält ${v} Schaden aus.`,regen:`Repariert ${fX(v*.15)} Hülle pro Sekunde.`,ls:`Bei ${Math.max(0,Math.min(100,v))} von 100 Treffern erbeutest du 1 Munition.`,
-    dmg:`Alle Waffen machen ${fX(Math.max(0,1+v/100))}× so viel Schaden wie ohne Bonus.`,aspd:`Deine Waffen feuern ${fX(Math.max(.3,1+v/100))}× so schnell wie ohne Bonus.`,
-    crit:`${Math.max(0,Math.min(100,v))} von 100 Treffern sind kritisch und machen ${critM()}× Schaden (manche Waffen haben noch einen eigenen Bonus).`,range:`Deine Waffen erfassen Gegner ${v>=0?v+" weiter":(-v)+" weniger weit"}.`,
-    armor:`Treffer machen bei dir nur noch ${Math.round((v>=0?1/(1+v/15):1+(-v)/15)*100)} von 100 Schaden.`,dodge:`Du weichst ${Math.max(0,Math.min(60,v))} von 100 Treffern ganz aus.`,
-    speed:`Du fliegst ${fX(Math.max(.35,1+v/100))}× so schnell wie ohne Bonus.`}[k];return (t?t+over+" ":"")+statX(k).replace(/ Mehr als \d+ Punkte bringen nichts\./,"")}
+  const t0={hp:`Dein Schiff hält ${v} Schaden aus.`,regen:`Repariert ${fX(v*.15)} Hülle pro Sekunde.`,ls:`Bei ${fX(eLs(v))} von 100 Treffern erbeutest du 1 Munition.`,
+    dmg:`Alle Waffen machen ${fX(Math.max(0,1+v/100))}× so viel Schaden wie ohne Bonus.`,aspd:`Deine Waffen feuern ${fX(mAspd(v))}× so schnell wie ohne Bonus.`,
+    crit:`${fX(eCrit(v))} von 100 Treffern sind kritisch und machen ${critM()}× Schaden (manche Waffen haben noch einen eigenen Bonus).`,range:`Deine Waffen erfassen Gegner ${v>=0?v+" weiter":(-v)+" weniger weit"}.`,
+    armor:`Treffer machen bei dir nur noch ${Math.round((v>=0?1/(1+v/15):1+(-v)/15)*100)} von 100 Schaden.`,dodge:`Du weichst ${fX(eDodge(v))} von 100 Treffern ganz aus.`,
+    speed:`Du fliegst ${fX(mSpd(v))}× so schnell wie ohne Bonus.`}[k],soft0={dodge:"Jeder weitere Punkt hilft, aber immer etwas weniger (nie mehr als 70 von 100).",crit:"Jeder weitere Punkt hilft, aber immer etwas weniger (nie mehr als 90 von 100).",ls:"Jeder weitere Punkt hilft, aber immer etwas weniger.",aspd:"Jeder weitere Punkt hilft, aber immer etwas weniger (höchstens 3× so schnell).",speed:"Jeder weitere Punkt hilft, aber immer etwas weniger (höchstens 2,5× so schnell).",armor:"Jeder weitere Punkt hilft, aber immer etwas weniger."}[k],t=t0&&soft0?t0+" "+soft0:t0;return (t?t+over+" ":"")+statX(k).replace(/ Mehr als \d+ Punkte bringen nichts\./,"")}
 function statMini(){const st=R.st;return `<div class="statw"><p style="text-align:center;margin-bottom:6px">🧬 <b>${esc(clsTitle())}</b></p><div class="statl">${SKEYS.filter(k=>k!=="regen").map(k=>`<button data-sx="${k}"><span>${STAT[k][1]} ${STAT[k][0]}</span><b class="${st[k]>0?"p":st[k]<0?"n":""}">${Math.round(st[k]*10)/10}${SXC[k]&&st[k]>SXC[k]?" <small>max</small>":""}</b></button>`).join("")}</div><p class="fnote sxi" style="margin:6px 0 0;text-align:center">Tippe einen Wert an, um zu sehen, was er bewirkt.</p></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sx]");if(!b||!R)return;const w=b.closest(".statw"),i=w&&w.querySelector(".sxi");if(!i)return;const k=b.dataset.sx;w.querySelectorAll("[data-sx]").forEach(x=>x.classList.toggle("on",x===b));i.style.textAlign="left";i.innerHTML=`<b style="color:var(--ink)">${STAT[k][1]} ${STAT[k][0]}: ${Math.round(R.st[k]*10)/10} Punkte</b><br>${sEff(k,R.st[k])}`;sfx("tick")});
 function levelUp(){
@@ -2394,7 +2397,7 @@ let STAB="st";
 const tile=(id,ic,n,sub,hl)=>`<button class="btn alt stt${hl?" hl":""}" id="${id}">${UIG[ic]?ui(ic):`<span style="font-size:20px;line-height:22px">${ic}</span>`}<b>${n}</b><small>${sub||""}</small></button>`;
 const lockT=k=>"",lockT0=k=>`<button class="btn alt stt" disabled style="opacity:.45">${ui(k)}<b>🔒 ${UNL[k][1]}</b><small>ab ${UNL[k][0]} Station${UNL[k][0]>1?"en":""}</small></button>`;
 const stTabs=()=>`<div class="stabs">${[["st","🛰️ Station"],["all","🗂️ Übersicht"],["more","⋯ Mehr"]].map(([k,n])=>`<button class="${STAB===k?"on":""}" data-stab="${k}">${n}</button>`).join("")}</div>`;
-const STATX={hp:"Lebenspunkte deines Schiffs. Bei 0 ist der Flug vorbei.",regen:"Jeder Punkt gibt +2 Hülle.",ls:"Chance pro Treffer, Munition zu erbeuten.",dmg:"Jeder Punkt macht alle Waffen stärker.",melee:"Grundwert für Nahbereichswaffen (kurze Reichweite, z. B. Plasmaschneider, Energieklinge, Schockramme). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",ranged:"Grundwert für Geschützwaffen (z. B. Pulslaser, Railgun, Streukanone, Raketenwerfer). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",magic:"Grundwert für Energiewaffen (z. B. Ionensucher, Teslaspule, Plasmawerfer, Kettenblitz). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",aspd:"Waffen feuern schneller.",crit:"Chance auf kritische Treffer mit extra Schaden. Mehr als 100 Punkte bringen nichts.",range:"Waffen treffen weiter (Nahbereich nur halb).",armor:"Senkt erlittenen Schaden: 15 Panzerung = halber Schaden.",dodge:"Chance, einem Treffer ganz auszuweichen. Mehr als 60 Punkte bringen nichts.",speed:"Fluggeschwindigkeit.",luck:"Bessere Seltenheit bei Lootboxen, im Laden und bei Stufenaufstiegen.",harvest:"Größerer Sammelradius und mehr Ausbeute auf Planeten."};
+const STATX={hp:"Lebenspunkte deines Schiffs. Bei 0 ist der Flug vorbei.",regen:"Jeder Punkt gibt +2 Hülle.",ls:"Chance pro Treffer, Munition zu erbeuten.",dmg:"Jeder Punkt macht alle Waffen stärker.",melee:"Grundwert für Nahbereichswaffen (kurze Reichweite, z. B. Plasmaschneider, Energieklinge, Schockramme). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",ranged:"Grundwert für Geschützwaffen (z. B. Pulslaser, Railgun, Streukanone, Raketenwerfer). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",magic:"Grundwert für Energiewaffen (z. B. Ionensucher, Teslaspule, Plasmawerfer, Kettenblitz). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",aspd:"Waffen feuern schneller.",crit:"Chance auf kritische Treffer mit extra Schaden.",range:"Waffen treffen weiter (Nahbereich nur halb).",armor:"Senkt erlittenen Schaden: 15 Panzerung = halber Schaden.",dodge:"Chance, einem Treffer ganz auszuweichen.",speed:"Fluggeschwindigkeit.",luck:"Bessere Seltenheit bei Lootboxen, im Laden und bei Stufenaufstiegen.",harvest:"Größerer Sammelradius und mehr Ausbeute auf Planeten."};
 const statX=k=>{let t=STATX[k]||"";if(WTN[k]&&R&&R.weapons){const ws=R.weapons.filter(w=>(WP[w.k].sc||{})[k]);t+=ws.length?`<br><b style="display:inline;color:#86EFAC">Deine Waffen:</b> ${ws.map(w=>`${WP[w.k].e} ${WP[w.k].n} +${fP(WP[w.k].sc[k])} je Punkt`).join(", ")}.`:`<br><i style="font-style:normal;color:#FCA5A5">Keine deiner Waffen nutzt diesen Wert.</i>`;t+=" Steigt durch Herkunft, Eigenschaften, Gegenstände und Stufenaufstiege."}return t};
 const statHelp=()=>`<details class="panel fold"><summary>❓ Was bedeuten die Werte?</summary><div class="stx">${SKEYS.map(k=>`<div><b>${STAT[k][1]} ${STAT[k][0]}</b><span>${statX(k)}</span></div>`).join("")}<p class="fnote" style="margin:6px 0 0">Bei welcher Waffe welcher Zusatzwert zählt, steht in der Waffenbeschreibung.</p></div></details>`;
 function stOverview(cur){const bi=baseId(),os=ownSt().sort((a,b)=>(b.id===bi)-(a.id===bi)),ms=Object.entries(R.mines||{});

@@ -233,6 +233,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🔑 Codes mit Menge (v134):** Der Rohstoff-Code nimmt jetzt wie der Credit-Code eine Zahl an. Ohne Zahl gibt es weiterhin 100 von jedem Rohstoff.
 - **🔢 Klarere Werte (v135):** Schaden wird als Punkte statt in Prozent angezeigt, Waffen-Umbauten beschreiben ihre Wirkung ohne Prozentzahlen. Bauteile und Module zeigen kein Sektor-Schild mehr – die Sektor-Stärke steckt direkt in den angezeigten Punkten.
 - **👆 Werte zum Antippen (v136):** Alle Schiffswerte werden als Punkte angezeigt, auch Feuerrate, Krit-Chance, Ausweichen, Antrieb und Munitionsraub. Tippt man einen Wert in der Übersicht an, steht darunter, was er gerade bewirkt (z. B. „Du weichst 60 von 100 Treffern aus“). Werte über der Obergrenze (Ausweichen 60, Krit 100) sind mit „max“ markiert.
+- **📈 Weiche Obergrenzen (v137):** Ausweichen, Krit-Chance, Munitionsraub, Feuerrate und Antrieb haben keine harte Grenze mehr. Jeder Punkt bringt etwas, aber immer etwas weniger (Ausweichen nähert sich 70 von 100, Krit 90 von 100, Feuerrate 3×, Antrieb 2,5×). Am Anfang wirken Punkte fast wie vorher, Aufrüsten lohnt sich aber auch spät noch.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -317,5 +318,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v136`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v137`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
