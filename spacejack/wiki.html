@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="hero"><div>
 <h1>Space Jack Wiki</h1>
-<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v152).</p>
+<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v153).</p>
 <div class="kpi" id="kpi"></div></div>
 <svg viewBox="0 0 520 330" role="img" aria-label="Raumschiff vor Planeten und Meteoriten">
 <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb199"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#7a1f2b"/></radialGradient><radialGradient id="p2" cx=".35" cy=".35"><stop offset="0" stop-color="#c7bfff"/><stop offset="1" stop-color="#3b2d99"/></radialGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></linearGradient></defs>
@@ -181,7 +181,7 @@ out.push(sec("fraktionen","Fraktionen","Du wählst keine Fraktion am Anfang. Dei
 `<div class="g">${Object.entries(D.FAC).map(([k,f])=>`<div class="c" data-s style="border-top:5px solid ${f.c}"><div class="t"><div class="ic">${f.e}</div><div><h3>${esc(f.n)}</h3><small>${f.foe&&D.FAC[f.foe]?"Rivale: "+esc(D.FAC[f.foe].n):"Gegen alle"}</small></div></div><div class="pics">${f.ty.map(t=>`<figure>${IMG("en_"+t,"").replace('class="sp"','')}${esc(D.EN[t]?D.EN[t].n:t)}</figure>`).join("")}</div><div class="rows"><div>Asse<b>${D.ACES.filter(a=>a[1]===k).length}</b></div></div></div>`).join("")}</div>`));
 
 /* Stationen */
-out.push(sec("stationen","Stationen","Stationen sind am Anfang gesperrt. Du befreist sie mit einer Aufgabe oder einem Minispiel und besiedelst sie mit Aliens. Eigene Stationen schalten nach und nach neue Funktionen frei.",
+out.push(sec("stationen","Stationen","Stationen sind am Anfang gesperrt. Du befreist sie mit einer Aufgabe oder einem Minispiel und besiedelst sie mit Aliens. Eigene Stationen schalten nach und nach neue Funktionen frei. Stationsausbauten (Geschütz, Lager, Drohnenhangar, Ladebucht, Frachthafen, Warpfabrik) kosten Rohstoffe und Credits; der Credit-Anteil steigt mit dem Sektor der Station (Stufe 1: 120 Credits in Sektor 1, etwa 300 in Sektor 10, etwa 500 in Sektor 20), weil äußere Stationen auch mehr einbringen.",
 `<h4>Stationstypen</h4><div class="g">${Object.entries(D.STTX).map(([k,s])=>`<div class="c" data-s><div class="t"><div class="ic">${s[0]}</div><h3>${esc(s[1])}</h3></div><p>${esc(s[2])}</p></div>`).join("")}</div>
 <h4>Ausbauten für eigene Stationen</h4><div class="g">${Object.entries(D.SUPG2).map(([k,s])=>`<div class="c" data-s><div class="t"><div class="ic">${s[0]}</div><h3>${esc(s[1])}</h3></div><p>${esc(s[2])}</p></div>`).join("")}</div>
 <h4>Freischaltungen</h4><table class="stack"><thead><tr><th>Eigene Stationen</th><th>Funktion</th><th>Was sie bringt</th></tr></thead><tbody>${Object.values(D.UNL).sort((a,b)=>a[0]-b[0]).map(u=>`<tr data-s><td>${u[0]||"sofort"}</td><td><b>${esc(u[1])}</b></td><td>${esc(u[2])}</td></tr>`).join("")}</tbody></table>
