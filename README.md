@@ -229,6 +229,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🎬 Längere Einführung (v130):** Acht Szenen: Fliegen, Meteoriten, Rohstoffe und wofür man sie braucht, Kampf, Station, Stationen befreien und besiedeln, Sektoren und Nebel, Speichern und Abschuss.
 - **🪐 Planeten & Aliens in der Einführung (v131):** Eine neue Szene zeigt Landen, Abbau auf der Oberfläche und Aliens an Bord nehmen. Die Stations-Szene erklärt, dass Aliens befreite Stationen besiedeln und jede eigene Station Neues freischaltet.
 - **🧩 Minispiele mit Obergrenze (v132):** Alle Minispiele an Stationen und auf Planeten werden nur bis Sektor 8 schwerer und bleiben ab dort gleich. Das gilt auch für den Landeanflug.
+- **🎮 Neue Stationsaufgaben alle 5 Sektoren (v133):** Ab Sektor 5 kommt „Reaktor kühlen“ dazu, ab Sektor 10 „Schaltfeld“, ab Sektor 15 „Fracht sortieren“ und ab Sektor 20 „Zielerfassung“. Eine Station wählt ihre Aufgabe nur aus den Spielen, die in ihrem Sektor schon freigeschaltet sind.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -313,5 +314,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v132`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v133`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
