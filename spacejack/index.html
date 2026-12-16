@@ -278,7 +278,7 @@ const FXK={revive:"hp",mother:"regen",twin:"aspd",storm:"magic",thorns:"armor",g
 function mainStat(st,fx){let b=null,bv=0;for(const k in st||{}){const v=st[k]/(k==="range"?8:1);if(v>bv){bv=v;b=k}}return b||FXK[fx]||"luck"}
 const constIcon=(n,rare)=>{let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;const pts=[];for(let i=0;i<5;i++){h=(h*1103515245+12345)>>>0;const x=3+(h%1800)/100;h=(h*1103515245+12345)>>>0;pts.push([x,3+(h%1800)/100])}
   const c=rare?"#FFD86B":"#A5B4FC";return `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.2" stroke-opacity=".7"><path d="M${pts.map(q=>q.join(" ")).join("L")}"/>${pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i%2?1.4:2}" fill="${c}" stroke="none"/>`).join("")}</svg>`};
-const STAT={hp:["Hülle","❤️",""],regen:["Nanostruktur","🔧",""],ls:["Munitionsraub","🔋","%"],dmg:["Schaden","💥","%"],melee:["Nahbereich","✴️",""],ranged:["Ballistik","☄️",""],
+const STAT={hp:["Hülle","❤️",""],regen:["Nanostruktur","🔧",""],ls:["Munitionsraub","🔋","%"],dmg:["Schaden","💥",""],melee:["Nahbereich","✴️",""],ranged:["Ballistik","☄️",""],
   magic:["Energie","🔆",""],aspd:["Feuerrate","⚡","%"],crit:["Krit-Chance","🎯","%"],range:["Reichweite","📡",""],armor:["Panzerung","🛡️",""],dodge:["Ausweichen","💨","%"],
   speed:["Antrieb","🚀","%"],luck:["Glück","🍀",""],harvest:["Bergung","🧲",""]};
 const SKEYS=Object.keys(STAT);
@@ -339,10 +339,10 @@ const WP={
   storm:{n:"Kettenblitz",e:"🌩️",t:"magic",dmg:5,cd:1.25,rng:320,sc:{magic:.8},chain:5,price:28,d:"Springt auf bis zu 5 Gegner über"},
 };
 const WMOD={"":{n:"",d:""},
-  zw:{n:"Zwillingslauf",d:"2 parallele Schüsse, je −30 % Schaden",dm:.7,par:2,p:1},
-  st:{n:"Streufeuer",d:"3 Schüsse im Fächer, je −45 % Schaden",dm:.55,shots:3,spread:.38,p:1},
-  sw:{n:"Schwerkaliber",d:"+50 % Schaden, −25 % Feuerrate",dm:1.5,cd:1.35,big:1},
-  sn:{n:"Schnellfeuer",d:"+33 % Feuerrate, −15 % Schaden",dm:.85,cd:.75},
+  zw:{n:"Zwillingslauf",d:"2 parallele Schüsse, dafür je etwas weniger Schaden",dm:.7,par:2,p:1},
+  st:{n:"Streufeuer",d:"3 Schüsse im Fächer, dafür je weniger Schaden",dm:.55,shots:3,spread:.38,p:1},
+  sw:{n:"Schwerkaliber",d:"viel mehr Schaden, feuert aber langsamer",dm:1.5,cd:1.35,big:1},
+  sn:{n:"Schnellfeuer",d:"feuert schneller, dafür etwas weniger Schaden",dm:.85,cd:.75},
   ex:{n:"Sprengkopf",d:"Treffer explodieren",dm:.9,aoe:45,p:1},
   kr:{n:"Kryokern",d:"Treffer verlangsamen",slow:1},
   dr:{n:"Durchschlag",d:"durchdringt 2 weitere Gegner",pierce:2,p:1},
@@ -463,7 +463,7 @@ const PST={h:[{dmg:3,speed:2},{range:20,crit:2},{armor:1,melee:1},{hp:4,regen:1}
   c:[{luck:5},{crit:3},{range:20},{aspd:3,harvest:2},{crit:2,dmg:2},{range:25,luck:3},{crit:4},{range:15,ranged:2},{aspd:2,luck:4}],e:[{speed:5},{speed:4,dodge:2},{speed:6,aspd:1},{speed:3,armor:1},{speed:9,dodge:-1},{speed:7,hp:2},{speed:5,armor:1,hp:1},{speed:8,aspd:1},{speed:4,dodge:4}]};
 const PSLOT={h:"Rumpf",w:"Flügel",c:"Cockpit",e:"Triebwerk"},PMUL=[0,1,1.8,2.8,4],PTN=["Standard","Gewöhnlich","Selten","Episch","Legendär"],PTC=["#6B7280","#A8B0BD","#60A5FA","#C084FC","#FB923C"];
 const partArr=sl=>({h:HULLS,w:WINGS,c:COCKS,e:ENGS})[sl];
-const SECB=.12,secMul=L=>1+SECB*Math.max(0,(L||1)-1),secTag=L=>(L||1)>1?` <span class="sect">S${L} +${Math.round(SECB*((L||1)-1)*100)} %</span>`:"",scaleSt=(st,L)=>{const m=secMul(L),o={};for(const k in st||{}){const v=st[k];o[k]=v>0?Math.max(1,Math.round(v*m)):v}return o};
+const SECB=.12,secMul=L=>1+SECB*Math.max(0,(L||1)-1),secTag=L=>"",scaleSt=(st,L)=>{const m=secMul(L),o={};for(const k in st||{}){const v=st[k];o[k]=v>0?Math.max(1,Math.round(v*m)):v}return o};
 function partStats(sl,pt){const b=PST[sl][pt.s]||{},o={};for(const k in b){const v=b[k]*PMUL[pt.t]*(b[k]>0?secMul(pt.L):1);o[k]=v>0?Math.max(1,Math.round(v)):Math.min(-1,Math.round(v*.6))}return pt.t?o:{}}
 function partSVG(sl,sh,L){const hull=HULLC[L.hc]||HULLC[0],acc=ACCC[L.ac]||ACCC[0],fc=FLC[L.fc]||FLC[0],K='stroke="#07060C" stroke-width="1.6" stroke-linejoin="round"',pt=a=>a.map(q=>q.join(",")).join(" ");
   if(sl==="w"){const W=WINGS[sh];let o=W.p.map(a=>`<polygon points="${pt(a)}" fill="${acc}" ${K}/><polygon points="${pt(a.map(q=>[-q[0],q[1]]))}" fill="${acc}" ${K}/>`).join("");if(W.pod)o+=`<ellipse cx="${W.pod[0]}" cy="${W.pod[1]}" rx="${W.pod[2]}" ry="${W.pod[3]}" fill="${hull}" ${K}/><ellipse cx="${-W.pod[0]}" cy="${W.pod[1]}" rx="${W.pod[2]}" ry="${W.pod[3]}" fill="${hull}" ${K}/>`;
@@ -2386,7 +2386,7 @@ let STAB="st";
 const tile=(id,ic,n,sub,hl)=>`<button class="btn alt stt${hl?" hl":""}" id="${id}">${UIG[ic]?ui(ic):`<span style="font-size:20px;line-height:22px">${ic}</span>`}<b>${n}</b><small>${sub||""}</small></button>`;
 const lockT=k=>"",lockT0=k=>`<button class="btn alt stt" disabled style="opacity:.45">${ui(k)}<b>🔒 ${UNL[k][1]}</b><small>ab ${UNL[k][0]} Station${UNL[k][0]>1?"en":""}</small></button>`;
 const stTabs=()=>`<div class="stabs">${[["st","🛰️ Station"],["all","🗂️ Übersicht"],["more","⋯ Mehr"]].map(([k,n])=>`<button class="${STAB===k?"on":""}" data-stab="${k}">${n}</button>`).join("")}</div>`;
-const STATX={hp:"Lebenspunkte deines Schiffs. Bei 0 ist der Flug vorbei.",regen:"Jeder Punkt gibt +2 Hülle.",ls:"Chance pro Treffer, Munition zu erbeuten.",dmg:"Mehr Schaden für alle Waffen.",melee:"Grundwert für Nahbereichswaffen (kurze Reichweite, z. B. Plasmaschneider, Energieklinge, Schockramme). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",ranged:"Grundwert für Geschützwaffen (z. B. Pulslaser, Railgun, Streukanone, Raketenwerfer). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",magic:"Grundwert für Energiewaffen (z. B. Ionensucher, Teslaspule, Plasmawerfer, Kettenblitz). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",aspd:"Waffen feuern schneller.",crit:"Chance auf kritische Treffer mit extra Schaden.",range:"Waffen treffen weiter (Nahbereich nur halb).",armor:"Senkt erlittenen Schaden: 15 Panzerung = halber Schaden.",dodge:"Chance, einem Treffer ganz auszuweichen (höchstens 60 %).",speed:"Fluggeschwindigkeit.",luck:"Bessere Seltenheit bei Lootboxen, im Laden und bei Stufenaufstiegen.",harvest:"Größerer Sammelradius und mehr Ausbeute auf Planeten."};
+const STATX={hp:"Lebenspunkte deines Schiffs. Bei 0 ist der Flug vorbei.",regen:"Jeder Punkt gibt +2 Hülle.",ls:"Chance pro Treffer, Munition zu erbeuten.",dmg:"Jeder Punkt macht alle Waffen stärker.",melee:"Grundwert für Nahbereichswaffen (kurze Reichweite, z. B. Plasmaschneider, Energieklinge, Schockramme). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",ranged:"Grundwert für Geschützwaffen (z. B. Pulslaser, Railgun, Streukanone, Raketenwerfer). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",magic:"Grundwert für Energiewaffen (z. B. Ionensucher, Teslaspule, Plasmawerfer, Kettenblitz). Jeder Punkt gibt diesen Waffen mehr Schaden pro Schuss.",aspd:"Waffen feuern schneller.",crit:"Chance auf kritische Treffer mit extra Schaden.",range:"Waffen treffen weiter (Nahbereich nur halb).",armor:"Senkt erlittenen Schaden: 15 Panzerung = halber Schaden.",dodge:"Chance, einem Treffer ganz auszuweichen (höchstens 60 %).",speed:"Fluggeschwindigkeit.",luck:"Bessere Seltenheit bei Lootboxen, im Laden und bei Stufenaufstiegen.",harvest:"Größerer Sammelradius und mehr Ausbeute auf Planeten."};
 const statX=k=>{let t=STATX[k]||"";if(WTN[k]&&R&&R.weapons){const ws=R.weapons.filter(w=>(WP[w.k].sc||{})[k]);t+=ws.length?`<br><b style="display:inline;color:#86EFAC">Deine Waffen:</b> ${ws.map(w=>`${WP[w.k].e} ${WP[w.k].n} +${fP(WP[w.k].sc[k])} je Punkt`).join(", ")}.`:`<br><i style="font-style:normal;color:#FCA5A5">Keine deiner Waffen nutzt diesen Wert.</i>`;t+=" Steigt durch Herkunft, Eigenschaften, Gegenstände und Stufenaufstiege."}return t};
 const statHelp=()=>`<details class="panel fold"><summary>❓ Was bedeuten die Werte?</summary><div class="stx">${SKEYS.map(k=>`<div><b>${STAT[k][1]} ${STAT[k][0]}</b><span>${statX(k)}</span></div>`).join("")}<p class="fnote" style="margin:6px 0 0">Bei welcher Waffe welcher Zusatzwert zählt, steht in der Waffenbeschreibung.</p></div></details>`;
 function stOverview(cur){const bi=baseId(),os=ownSt().sort((a,b)=>(b.id===bi)-(a.id===bi)),ms=Object.entries(R.mines||{});
@@ -2456,7 +2456,7 @@ function supHTML(){if(!R.sup)supFill();let em="";if(curP&&curP.id==="home"&&R.su
 
 /* ---------- Werft & Börse ---------- */
 const UPG=[{k:"hp",s:"Hülle +6",n:"Hüllenverstärkung",st:{hp:6},c:{ore:7}},{k:"armor",s:"Panzer +1",n:"Panzerplatten",st:{armor:1},c:{ore:9}},{k:"regen",s:"Reparatur +0,15/s",n:"Nanoreparatur",st:{regen:1},c:{ore:8}},{k:"cab",s:"Alien-Plätze +2",n:"Passagierdeck",st:{},c:{ore:8}},
-  {k:"dmg",s:"Schaden +6 %",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",s:"Krit +3 %",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",s:"Reichweite",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
+  {k:"dmg",s:"Schaden +6",n:"Waffenkalibrierung",st:{dmg:6},c:{cry:7}},{k:"crit",s:"Krit +3 %",n:"Zielcomputer",st:{crit:3},c:{cry:8}},{k:"range",s:"Reichweite",n:"Sensorphalanx",st:{range:20},c:{cry:6}},
   {k:"speed",s:"Antrieb +5 %",n:"Triebwerkstuning",st:{speed:5},c:{pla:7}},{k:"aspd",s:"Feuerrate +6 %",n:"Kühlsystem",st:{aspd:6},c:{pla:7}},{k:"harvest",s:"Traktor",n:"Traktorstrahl",st:{harvest:5},c:{pla:5}},
   {k:"tank",s:"Tank +50",n:"Treibstofftank",st:{},c:{pla:6}},{k:"mag",s:"Magazin +60",n:"Munitionsmagazin",st:{},c:{ore:5,cry:2}},{k:"scan",s:"Scanner",n:"Fernscanner",st:{},c:{cry:6,pla:4}},{k:"mine",s:"Abbaulaser",n:"Abbaulaser",st:{},c:{ore:5,cry:4}}];
 const SPU={mine:[()=>"⛏️",()=>`Baut Meteore schneller und aus größerer Entfernung ab (jetzt ${Math.round(mlDps())} pro Sekunde, Reichweite ${mlRng()})`],scan:[()=>"📡",()=>`Entdeckt Stationen und Wurmlöcher aus größerer Entfernung (+${scanR()} jetzt) · Planeten erst, wenn du sie siehst`],cab:[()=>resI("ali"),()=>`+2 Plätze für Aliens (jetzt ${alienCap()})`],tank:[()=>supI("fuel"),()=>`+50 Treibstoff (jetzt ${supMax("fuel")})`],mag:[()=>supI("ammo"),()=>`+60 Munition (jetzt ${supMax("ammo")})`]};
