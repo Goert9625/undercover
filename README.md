@@ -257,6 +257,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **📦 Lieferaufträge (v158):** Lieferziele sind nur noch besiedelte Stationen (Heimat und mit Aliens besiedelte), nicht mehr bloß befreite. Ist die Ware komplett an Bord, wird die Zielstation fest türkis markiert (Randpfeil, Ring mit „Hier abgeben“, Karte, Aufgaben-Liste), bis der Auftrag abgegeben oder abgebrochen ist.
 - **🌐 Sprungtor & Phasenquarz (v159):** Neuer seltener Rohstoff Phasenquarz – aus flackernden Meteoren ab Sektor 3 (zeitweise phasenverschoben und dann nicht abbaubar), von Bossen, Kopfgeld-Assen und Wracks oder teuer am Schwarzmarkt. Neuer Stationsausbau Sprungtor in 3 Stufen (Reichweite 2 · 3 · 5 Sektoren), sehr teuer im Bau – Stufe III braucht zusätzlich einen Bauplan aus 3 Fragmenten (Bosse ab Sektor 4, Kopfgeld-Asse, seltene Wracks). Jeder Sprung ist kostenlos, mit eigener Sprung-Animation; Stufe III springt auch zur Markierung. Eigene Icons für Phasenquarz, Sprungtor und Bauplan.
 - **🚩 Eroberung entfernt (v160):** Sektor-Eroberung im Pakt und die Gegenangriffe auf eroberte Sektoren sind entfernt. Der Pakt bringt weiter bessere Preise und Pakt-Rang durch Abschüsse, der Rivale bleibt Feind. Bereits eroberte Sektoren fallen in alten Spielständen an ihre ursprüngliche Fraktion zurück.
+- **🔯 Phasenquarz seltener (v161):** Phasenquarz-Meteore erscheinen etwa fünfmal seltener (Sektor 3 rund jeder 450. Meteor, weit draußen rund jeder 100.) und bringen 1–2 statt 1–3. Bosse geben nur noch in der Hälfte der Fälle 1–2, Kopfgeld-Asse zu 35 % und Wracks zu 20 % je 1 Phasenquarz.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -341,5 +342,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v160`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v161`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
