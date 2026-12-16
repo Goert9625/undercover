@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="hero"><div>
 <h1>Space Jack Wiki</h1>
-<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v150).</p>
+<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v151).</p>
 <div class="kpi" id="kpi"></div></div>
 <svg viewBox="0 0 520 330" role="img" aria-label="Raumschiff vor Planeten und Meteoriten">
 <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb199"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#7a1f2b"/></radialGradient><radialGradient id="p2" cx=".35" cy=".35"><stop offset="0" stop-color="#c7bfff"/><stop offset="1" stop-color="#3b2d99"/></radialGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></linearGradient></defs>
@@ -99,7 +99,7 @@ const MET=["rock","crys","msil","mpb","mice","mpla","mcr","mleg","mag","mau","mp
 const out=[];const IMG=(f,a,c)=>`<img class="sp${c?" "+c:""}" src="wiki/${f}.webp" alt="${esc(a||"")}" loading="lazy">`;
 
 /* Überblick */
-out.push(sec("start","So funktioniert Space Jack","Du fliegst durch Sektoren, die ringförmig um deine Startbasis liegen. Je weiter außen, desto stärker die Gegner, desto teurer die Preise (pro Sektor etwa 17 % mehr) und desto bessere Beute. Im Laden zählt der Sektor, in dem du gerade einkaufst: Weiter draußen ist die Ware teurer, aber stärker und öfter selten. Ein Schwarzmarkt bietet Ware wie fünf Sektoren weiter außen.",`<div class="two"><div>
+out.push(sec("start","So funktioniert Space Jack","Du fliegst durch Sektoren, die ringförmig um deine Startbasis liegen. Je weiter außen, desto stärker die Gegner, desto teurer die Preise (pro Sektor etwa 17 % mehr) und desto bessere Beute. Im Laden zählt der Sektor, in dem du gerade einkaufst: Weiter draußen ist die Ware teurer, aber stärker und öfter selten. Ein Schwarzmarkt bietet Ware wie fünf Sektoren weiter außen. Stärkere Waffen kosten mehr als schwache, und eine Waffe kostet nie weniger als in dem Sektor, in dem sie freigeschaltet wird. Beim Verkauf zählt der Sektor, aus dem Ware stammt, nicht der Ort, an dem du verkaufst. Eine Großwerft macht alle Werft-Ausbauten und Waffen-Aufrüstungen komplett 20 % günstiger.",`<div class="two"><div>
 <h4>Der Kreislauf</h4><ol>
 <li><b>Abbauen:</b> Fliege an Meteoriten heran, der Abbaulaser holt Rohstoffe heraus. Der Laser reicht nie über den Bildschirmrand.</li>
 <li><b>Kämpfen:</b> Deine Waffen feuern automatisch auf Gegner in Reichweite. Gegner lassen Credits, Rohstoffe und manchmal Lootboxen fallen.</li>
