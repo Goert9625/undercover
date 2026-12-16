@@ -239,6 +239,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🐛 Stufenaufstieg repariert, Gesandter ohne Fenster (v140):** Der Stufenaufstieg konnte das Spiel anhalten, wenn ein nicht mehr vorhandener Wert ausgelost wurde – behoben. Der Gesandte hält das Spiel nicht mehr an: Sein Pakt-Angebot erscheint in der Aufgabenliste und lässt sich etwa 15 Minuten lang an jeder Station unter „Mehr“ annehmen oder ablehnen.
 - **📨 Gesandter wieder mit Fenster (v141):** Der Gesandte meldet sich wieder direkt mit seinem Angebot. Schließt man das Fenster nicht über „Ablehnen“, bleibt das Angebot 15 Minuten lang an Stationen unter „Mehr“ verfügbar.
 - **💥 Gesammelte Schadenszahlen (v142):** Treffer auf denselben Gegner werden zu einer wachsenden Zahl zusammengezählt statt viele Einzelzahlen. Golden mit 💥, sobald ein kritischer Treffer dabei war. In den Einstellungen lassen sich Schadenszahlen ganz ausschalten. Dazu gibt es ein Wiki unter `spacejack/wiki.html`.
+- **📖 Wiki im Hauptmenü, keine Schadenszahlen mehr (v143):** Über Gegnern erscheinen keine Schadenszahlen mehr. Im Hauptmenü gibt es einen Knopf zum Wiki (`spacejack/wiki.html`). Das Wiki zeigt jetzt die echten Spielgrafiken (Gegner, Bosse, Meteore, Planeten, Droiden, Schiffsteile), Spiel-Icons statt Emojis und für jede Waffe ein kurzes Video, wie sie schießt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -323,5 +324,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v142`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v143`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
