@@ -577,7 +577,7 @@ const vib=p=>{if(META.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}
 
 /* =================== OBERFLÄCHE =================== */
 function show(id){document.querySelectorAll(".screen,#game").forEach(s=>s.classList.toggle("on",s.id===id))}
-function openOv(h){const sh=$("#sheet"),ov=$("#ov"),was=ov.classList.contains("on"),k0=sh.dataset.k||"",st=sh.scrollTop;sh.innerHTML=h;const t=sh.querySelector("h2"),k=t?t.textContent.trim():"";sh.dataset.k=k;ov.classList.add("on");sh.scrollTop=was&&k&&k===k0?st:0}
+let OVH=null;function openOv(h){const sh=$("#sheet"),ov=$("#ov"),was=ov.classList.contains("on"),k0=sh.dataset.k||"",st=sh.scrollTop,pv=OVH;OVH={k:k0,s:st};sh.innerHTML=h;const t=sh.querySelector("h2"),k=t?t.textContent.trim():"";sh.dataset.k=k;ov.classList.add("on");sh.scrollTop=was&&k&&k===k0?st:k&&pv&&pv.k===k?pv.s:0}
 function closeOv(){$("#ov").classList.remove("on")}
 function ask(msg,yes,no,ok){openOv(`<h2>${msg}</h2><button class="btn red" id="ask-y">${ok||"Ja"}</button><button class="btn alt" id="ask-n">Abbrechen</button>`);$("#ask-y").onclick=()=>{closeOv();yes()};$("#ask-n").onclick=()=>{closeOv();if(no)no()}}
 function toast(t,imp){if(!imp&&typeof state!=="undefined"&&state==="play"&&!META.msg)return;const d=document.createElement("div");d.className="toast";d.innerHTML=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -639,7 +639,7 @@ function setBind(ctx,back){document.querySelectorAll("[data-sw]").forEach(r=>r.o
   document.querySelectorAll("[data-zm]").forEach(b=>b.onclick=()=>{META.zoom=+b.dataset.zm;saveMeta();resize();document.querySelectorAll("[data-zm]").forEach(x=>x.classList.toggle("on",x===b));sfx("tick")});
   document.querySelectorAll("[data-sa]").forEach(r=>r.onclick=()=>{const k=r.dataset.sa;if(k==="paint")hangar(0,1);else if(k==="code")codeMenu(back);else if(k==="name")nameEdit(back);else if(k==="del")ask("Wirklich alles löschen?",()=>{localStorage.removeItem(MK);[0,1].forEach(i=>localStorage.removeItem(rkOf(i)));location.reload()},back,"Löschen")})}
 const cH=s=>{let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
-const CDH={"1tjirgalqge":"chest","1810zc7zzu5":"leg","j6jta14016":"fog","dnsmyj3sp2":"jump","1fzofkgcwxb":"gold","1a4i40jrabw":"res","1tyxn9fkfy6":"heal","39wvbd0axa":"unl","1fo4m1en5hn":"cap","1qol7uv8lbv":"wreck","1ygllfn3nlt":"off"};
+const CDH={"1tjirgalqge":"chest","1810zc7zzu5":"leg","j6jta14016":"fog","dnsmyj3sp2":"jump","1fzofkgcwxb":"gold","1a4i40jrabw":"res","1tyxn9fkfy6":"heal","39wvbd0axa":"unl","1fo4m1en5hn":"cap","1qol7uv8lbv":"wreck","1ygllfn3nlt":"off","1lb0d121tjq":"god"};
 function codeRun(raw,back){const t=String(raw||"").trim().toUpperCase().replace(/\s+/g," ");const [c,a]=t.split(" "),n=parseInt(a,10),A=CDH[cH("sj:"+(c||"").replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE"))]||"";const need=()=>{if(!R){toast("Dafür musst du in einem laufenden Flug sein");return 0}return 1};
   const fly=()=>{if(R.docked&&state!=="play"){closeOv();leaveDock()}};
   if(A==="chest"){if(!need())return;const k=clamp(isNaN(n)?1:n,1,20);R.chests=(R.chests||0)+k;afterRew=back;return openChest()}
@@ -651,7 +651,8 @@ function codeRun(raw,back){const t=String(raw||"").trim().toUpperCase().replace(
   if(A==="unl"){if(!need())return;R.cxU=1;saveRun();toast("🔓 Alles freigeschaltet");return back()}
   if(A==="cap"){dCap(1,1);toast("🥚 Droidenkapsel liegt bereit – an einer Station öffnen");return back()}
   if(A==="wreck"){if(!need())return;fly();const a0=rnd(0,6.283);DCW={x:Hr.x+Math.cos(a0)*500,y:Hr.y+Math.sin(a0)*500,vx:0,vy:0,a:0,t:0};closeOv();state="play";last=performance.now();return toast("🥚 Kapselwrack in der Nähe")}
-  if(A==="off"){if(!need())return;delete R.cxU;delete R.cxR;ORc=null;saveRun();toast("Test-Freischaltungen aus");return back()}
+  if(A==="god"){if(!need())return;R.cxG=R.cxG?0:1;saveRun();toast(R.cxG?"😇 Unverwundbar – nichts kann dir schaden":"Unverwundbarkeit aus");return back()}
+  if(A==="off"){if(!need())return;delete R.cxU;delete R.cxR;delete R.cxG;ORc=null;saveRun();toast("Test-Freischaltungen aus");return back()}
   toast("Unbekannter Code")}
 function codeMenu(back){openOv(`<h2>🔑 Code</h2>
   <div class="row" style="gap:6px"><input id="cd-in" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code" style="flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:var(--ink);font:inherit;font-weight:700"><button class="btn sm" id="cd-go" style="width:auto">OK</button></div>
@@ -661,6 +662,40 @@ function settings(){
   openOv(`<h2>⚙️ Einstellungen</h2>${setRows("menu")}<button class="btn alt" id="ov-x" style="margin-top:4px">Fertig</button>`);
   setBind("menu",settings);$("#ov-x").onclick=()=>{closeOv();rMenu()};
 }
+const TUT=[["👋 Willkommen, Pilot!","Setz den Finger irgendwo auf den Bildschirm und zieh – dein Schiff fliegt in diese Richtung. Lässt du los, bleibt es stehen."],
+ ["⛏️ Meteoriten abbauen","Flieg nah an einen Meteoriten – dein Schiff baut ihn von selbst ab. Die Rohstoffe brauchst du für Treibstoff, Munition und Verbesserungen."],
+ ["⚔️ Kämpfen","Deine Waffen feuern automatisch auf Gegner in Reichweite. Du musst nur gut fliegen und ausweichen."],
+ ["🛰️ Deine Station","Die Station ist dein sicherer Hafen. Flieg hinein zum Andocken: Hier wird repariert und gespeichert, du handelst und verbesserst dein Schiff."],
+ ["🌌 Ab ins All","Je weiter du fliegst, desto höher der Sektor: stärkere Gegner, aber bessere Beute. Giftiger Nebel zeigt, wo du noch nicht hinkannst."]];
+function tutorial(fin){let i=0,raf=0,t0=performance.now();const look=(R&&R.look)||META.ship||{};
+  const rock=(g,x,y,r,a)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle="#6B5B4E";g.strokeStyle="#07060C";g.lineWidth=2;g.beginPath();for(let k=0;k<9;k++){const q=k/9*6.283,rr=r*(.78+.22*Math.sin(k*2.7+1));k?g.lineTo(Math.cos(q)*rr,Math.sin(q)*rr):g.moveTo(Math.cos(q)*rr,Math.sin(q)*rr)}g.closePath();g.fill();g.stroke();g.fillStyle="#4A3F37";g.beginPath();g.arc(-r*.25,-r*.15,r*.2,0,7);g.arc(r*.3,r*.25,r*.13,0,7);g.fill();g.fillStyle="#F59E0B";g.beginPath();g.arc(r*.15,-r*.35,r*.1,0,7);g.arc(-r*.35,r*.3,r*.08,0,7);g.fill();g.restore()};
+  const ship=(g,x,y,a,t,col)=>drawHero(g,x,y,{look:col?{}:look,col,ang:a,t,s:.55});
+  const finger=(g,x,y,dn)=>{g.save();g.globalAlpha=.9;g.fillStyle=dn?"rgba(255,255,255,.25)":"rgba(255,255,255,.12)";g.beginPath();g.arc(x,y,dn?16:12,0,7);g.fill();g.font="26px system-ui";g.textAlign="center";g.fillText("👆",x+4,y+22);g.restore()};
+  const txt=(g,x,y,s,c,a)=>{g.save();g.globalAlpha=a==null?1:a;g.fillStyle=c;g.font="800 14px system-ui,sans-serif";g.textAlign="center";g.fillText(s,x,y);g.restore()};
+  const sta=(g,x,y,r,t)=>{g.save();g.translate(x,y);g.fillStyle="rgba(74,222,128,.06)";g.beginPath();g.arc(0,0,r*1.9,0,7);g.fill();g.strokeStyle="rgba(74,222,128,.35)";g.setLineDash([8,7]);g.lineDashOffset=-t*12;g.lineWidth=2;g.beginPath();g.arc(0,0,r*1.9,0,7);g.stroke();g.setLineDash([]);g.rotate(t*.3);g.strokeStyle="#07060C";g.lineWidth=2;g.fillStyle="#1D4ED8";for(let k=0;k<4;k++){g.save();g.rotate(k*1.5708);g.fillRect(r*.55,-r*.18,r*.6,r*.36);g.strokeRect(r*.55,-r*.18,r*.6,r*.36);g.restore()}g.fillStyle="#CBD5E1";g.beginPath();g.arc(0,0,r*.6,0,7);g.fill();g.stroke();g.fillStyle="#FBBF24";g.beginPath();g.arc(0,0,r*.25,0,7);g.fill();g.stroke();g.restore()};
+  const scene=(g,w,h,t)=>{g.fillStyle="#05070F";g.fillRect(0,0,w,h);g.fillStyle="#ffffff55";for(let k=0;k<40;k++){g.fillRect((k*97.3+t*(k%3+1)*4)%w,(k*53.7)%h,1.5,1.5)}
+    const cx=w/2,cy=h/2;
+    if(i===0){const p=(t%6)/6,a=p*6.283,fx=cx+Math.cos(a)*w*.3,fy=cy+Math.sin(a)*h*.28,sx=cx+Math.cos(a-.5)*w*.3,sy=cy+Math.sin(a-.5)*h*.28;ship(g,sx,sy,Math.atan2(fy-sy,fx-sx),t);finger(g,fx,fy,1);g.strokeStyle="rgba(255,255,255,.18)";g.setLineDash([4,6]);g.beginPath();g.moveTo(sx,sy);g.lineTo(fx,fy);g.stroke();g.setLineDash([])}
+    if(i===1){const p=(t%5)/5,rx=cx+w*.18,ry=cy;const sx=p<.3?cx-w*.4+p/.3*w*.3:cx-w*.1,sy=cy+Math.sin(t*2)*4;const mine=p>.3&&p<.85,sz=p<.85?28*(1-Math.max(0,p-.3)*.6):0;
+      if(sz>0)rock(g,rx,ry,sz,t*.4);if(mine){g.strokeStyle="#FDE68A";g.lineWidth=3;g.setLineDash([6,4]);g.lineDashOffset=-t*40;g.beginPath();g.moveTo(sx+16,sy);g.lineTo(rx-sz*.6,ry);g.stroke();g.setLineDash([]);for(let k=0;k<4;k++){const q=((t*1.3+k/4)%1);g.fillStyle="#F59E0B";g.beginPath();g.arc(rx+(sx-rx)*q,ry+(sy-ry)*q+Math.sin(q*9+k)*8,3,0,7);g.fill()}}
+      ship(g,sx,sy,0,t);if(p>.45)txt(g,sx,sy-34-((p-.45)%.2)*60,"+1 Eisen","#FBBF24",1-((p-.45)%.2)*4)}
+    if(i===2){const p=(t%5)/5,ex=cx+w*.25+Math.sin(t*1.6)*10,ey=cy+Math.cos(t*1.3)*h*.2,sx=cx-w*.25,sy=cy+Math.sin(t*1.1)*h*.15;const alive=p<.8;
+      if(alive){ship(g,ex,ey,Math.atan2(sy-ey,sx-ex),t,SHIPPAL.pirate[0]);for(let k=0;k<3;k++){const q=(t*2.2+k/3)%1;g.fillStyle="#FACC15";g.beginPath();g.arc(sx+(ex-sx)*q,sy+(ey-sy)*q,3.2,0,7);g.fill()}g.fillStyle="#7F1D1D";g.fillRect(ex-20,ey-34,40,5);g.fillStyle="#F87171";g.fillRect(ex-20,ey-34,40*(1-p/.8),5)}
+      else{const q=(p-.8)/.2;for(let k=0;k<10;k++){const a=k/10*6.283;g.fillStyle=k%2?"#FB923C":"#FDE68A";g.globalAlpha=1-q;g.beginPath();g.arc(ex+Math.cos(a)*q*40,ey+Math.sin(a)*q*40,4,0,7);g.fill()}g.globalAlpha=1;txt(g,ex,ey-20,"+ Credits","#FBBF24",1-q)}
+      ship(g,sx,sy,Math.atan2(ey-sy,ex-sx),t)}
+    if(i===3){const p=(t%6)/6,stx=cx+w*.15,sty=cy,r=34;sta(g,stx,sty,r,t);const sx=p<.45?cx-w*.42+p/.45*(stx-r*1.5-(cx-w*.42)):stx-r*1.5,sy=cy+12;
+      if(p>.5){g.strokeStyle="rgba(74,222,128,.6)";g.lineWidth=3;g.setLineDash([8,6]);g.lineDashOffset=-t*50;g.beginPath();g.moveTo(stx,sty);g.lineTo(sx,sy);g.stroke();g.setLineDash([]);txt(g,sx,sy-34,"💚 Repariert","#86EFAC")}
+      ship(g,sx,sy,0,t);txt(g,stx,sty+r*1.9+18>h-4?h-8:sty+r*1.9+16,"sicherer Bereich","#86EFAC",.8)}
+    if(i===4){const stx=cx-w*.32,sty=cy+h*.1;g.lineWidth=1.5;[1,2,3].forEach(k=>{const rr=k*w*.22;g.strokeStyle=k===3?"rgba(132,204,22,.6)":"rgba(255,255,255,.2)";g.setLineDash(k===3?[]:[5,6]);g.beginPath();g.arc(stx,sty,rr,-1.3,.9);g.stroke();g.setLineDash([]);txt(g,stx+Math.cos(-.35)*(rr-w*.11),sty+Math.sin(-.35)*(rr-w*.11),"Sektor "+k,k===1?"#86EFAC":k===2?"#FACC15":"#F87171",.9)});
+      const gr=g.createRadialGradient(stx,sty,w*.62,stx,sty,w*.9);gr.addColorStop(0,"rgba(101,163,13,0)");gr.addColorStop(1,"rgba(101,163,13,.4)");g.fillStyle=gr;g.fillRect(0,0,w,h);txt(g,w-46,24,"☣️ Nebel","#BEF264");
+      sta(g,stx,sty,18,t);const p=(t%6)/6,d=w*.08+p*w*.5;ship(g,stx+Math.cos(-.2)*d,sty+Math.sin(-.2)*d,-.2,t)}};
+  const show=()=>{openOv(`<h2>${TUT[i][0]}</h2><canvas id="tut-c" style="width:100%;height:220px;border-radius:14px;display:block;border:1px solid #ffffff1a"></canvas><p style="font-size:.92rem;line-height:1.5;margin:10px 2px;min-height:4.4em">${TUT[i][1]}</p>
+    <div style="display:flex;justify-content:center;gap:6px;margin:2px 0 10px">${TUT.map((_,k)=>`<span style="width:${k===i?18:7}px;height:7px;border-radius:4px;background:${k===i?"var(--gold2)":"#ffffff33"};transition:width .2s"></span>`).join("")}</div>
+    <div class="g2"><button class="btn alt" id="tut-s">${i?"‹ Zurück":"Überspringen"}</button><button class="btn" id="tut-n">${i<TUT.length-1?"Weiter ›":"🚀 Los geht's"}</button></div>`);
+    const c=$("#tut-c"),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth||340,h=220;c.width=w*d;c.height=h*d;const g=c.getContext("2d");t0=performance.now();
+    const loop=now=>{if(!$("#tut-c"))return;g.setTransform(d,0,0,d,0,0);scene(g,w,h,(now-t0)/1000);raf=requestAnimationFrame(loop)};cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+    $("#tut-n").onclick=()=>{sfx("tick");if(i<TUT.length-1){i++;show()}else end()};$("#tut-s").onclick=()=>{sfx("tick");if(i){i--;show()}else end()}};
+  const end=()=>{cancelAnimationFrame(raf);META.tut=1;saveMeta();fin()};show()}
 function help(){
   openOv(`<h2>So geht's</h2><div class="panel" style="font-size:.88rem;line-height:1.5;color:var(--muted);display:flex;flex-direction:column;gap:8px">
     <div>🎲 <b style="color:var(--ink)">Schicksal:</b> Es wird dir einmal zugeteilt – Herkunft (16 verschiedene), Sternbild und Eigenschaften, meist gute, manchmal zweischneidige, selten schlechte – und begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom ${CRI} Konto. Vor jedem Flug wählst du eine von drei Gaben.</div>
@@ -682,7 +717,7 @@ function help(){
     <div>🔫 <b style="color:var(--ink)">Kämpfen:</b> Deine Waffen (2 Plätze, ein dritter lässt sich freischalten) feuern von selbst – aber nur auf Ziele im Zielkegel ihrer Halterung. Rote Linien und blinkende Minen warnen vor Angriffen, violette Wirbel zeigen, wo Gegner auftauchen.</div>
     <div>⭐ <b style="color:var(--ink)">Ruhm:</b> Neue Sektoren, befreite und geplünderte Stationen bringen Ruhm – damit schaltest du neue Startwaffen frei.</div>
     <div>🧬 <b style="color:var(--ink)">Klasse:</b> Feste Klassen gibt es nicht. Je nachdem, welche Waffen und Werte du sammelst, wirst du z. B. zum Gepanzerten Rammjäger, Flinken Scharfschützen oder Plasmaritter.</div></div>
-    <button class="btn" id="ov-x">Verstanden</button>`);$("#ov-x").onclick=closeOv;
+    <button class="btn alt" id="hp-tut">🎬 Einführung ansehen</button><button class="btn" id="ov-x">Verstanden</button>`);$("#ov-x").onclick=closeOv;$("#hp-tut").onclick=()=>{const ps=state;if(ps==="play")state="pause";tutorial(()=>{closeOv();if(ps==="play"){state="play";last=performance.now()}})};
 }
 
 
@@ -739,7 +774,7 @@ let HGT="sch",HGF="h";function hangar(keep,run){hgRun=!!run;myShip();const L=run
     <div class="panel">${body}</div>
     <p class="fnote">${run?"Rumpf, Flügel, Cockpit und Triebwerk ergeben sich aus deinem Hangar-Entwurf.":`Eines von ${mio} Mio. möglichen Schiffen. Bauteile mit Werten findest du später im Flug – das Aussehen bleibt so, wie du es hier gestaltest.`}</p>
     <button class="btn" id="hg-ok">✔ Fertig</button>`);
-  $("#sheet").scrollTop=sc;document.querySelectorAll("#sheet .tiles").forEach(t=>{if(sl[t.id])t.scrollLeft=sl[t.id];else{const on=t.querySelector(".on");if(on)t.scrollLeft=Math.max(0,on.offsetLeft-t.clientWidth/2+37)}});
+  if(sc)$("#sheet").scrollTop=sc;document.querySelectorAll("#sheet .tiles").forEach(t=>{if(sl[t.id])t.scrollLeft=sl[t.id];else{const on=t.querySelector(".on");if(on)t.scrollLeft=Math.max(0,on.offsetLeft-t.clientWidth/2+37)}});
   document.querySelectorAll("#sheet canvas[data-pv]").forEach(c=>{const g=c.getContext("2d");g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,64,64);g.save();g.translate(32,33);g.scale(.62,.62);drawHero(g,0,0,{look:JSON.parse(c.dataset.pv),ang:-Math.PI/2,t:1.2,move:1});g.restore()});
   const upd=()=>{if(run){for(const k of PAINTK)META.ship[k]=L[k];saveRun()}saveMeta();hangar(1,run);sfx("tick")};
   document.querySelectorAll("[data-hgt]").forEach(b=>b.onclick=()=>{HGT=b.dataset.hgt;sfx("tick");hangar(1,run)});document.querySelectorAll("[data-hgf]").forEach(b=>b.onclick=()=>{HGF=b.dataset.hgf;sfx("tick");hangar(1,run)});
@@ -805,7 +840,7 @@ function newRun(){
     tutor:()=>R.pend+=1,map:()=>R.chests++,whet:()=>R.weapons[0].t=1}[G]||(()=>{}))();
   SECS={};R.st=calcStats();R.hp=R.st.hp;
   {let f=F.fac||"free";if(f==="fate"){f=pick(FACK);R.gold+=60}if(FACK.includes(f)){R.fav=f;R.pakt=f;R.pxp=0;R.rep={[f]:25,[FAC[f].foe]:-25};R.paktNew=F.fac==="fate"?2:1}}
-  enterGame();placeAt(R.save);curP=findPOI("home");saveRun();leaveDock();setTimeout(()=>{if(R&&!(R.gi>0))toast(`👋 Die Station über dir ist deine Basis – hier bist du sicher, reparierst und baust aus. Fliege los und baue an Meteoriten Eisen ab.`,1)},1800);
+  enterGame();placeAt(R.save);curP=findPOI("home");saveRun();leaveDock();if(!META.tut&&!window.__notut){state="pause";tutorial(()=>{closeOv();state="play";last=performance.now()})}setTimeout(()=>{if(R&&!(R.gi>0)&&state==="play")toast(`👋 Die Station über dir ist deine Basis – hier bist du sicher, reparierst und baust aus. Fliege los und baue an Meteoriten Eisen ab.`,1)},1800);
   if(R.paktNew){const f=R.pakt,G=FAC[FAC[f].foe];setTimeout(()=>toast(`${R.paktNew===2?"🎲 Das Schicksal hat gewählt: ":""}${FAC[f].e} Pakt mit <b>${FAC[f].n}</b> · ${G.e} ${G.n} jagen dich`,1),400);delete R.paktNew}
 }
 function addItem(id,L){R.items[id]=(R.items[id]||0)+1;{const A=(R.itL||(R.itL={}))[id]||(R.itL[id]=[]);A.push(L||R.L||1);A.sort((a,b)=>b-a)}META.seen[id]=(META.seen[id]||0)+1;saveMeta();R.st=calcStats()}
@@ -1170,7 +1205,7 @@ function bossAI(e,dt,ux,uy){
   return [0,0];
 }
 function hurtHero(dmg,src){
-  if(Hr.inv>0||state!=="play")return;
+  if(Hr.inv>0||state!=="play"||R.cxG)return;
   if(Math.random()*100<Math.min(60,R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;return}
   if(hasFx("cat")){R.hits++;if(R.hits%9===0){addTxt(Hr.x,Hr.y-30,"🐈 Neun Leben!","#FFD86B",15);Hr.inv=.4;return}}
   const a=R.st.armor,f=a>=0?1/(1+a/15):1+(-a)/15,d=Math.max(1,Math.round(dmg*f));R.hp-=d;Hr.hitT=0;window.__dmgIn=(window.__dmgIn||0)+d;Hr.inv=.45;shake=Math.max(shake,.22);sfx("hurt");vib(40);addTxt(Hr.x,Hr.y-30,"-"+d,"#FF5D6C",17);if(src)R.killer=src;
@@ -1561,7 +1596,7 @@ function revealFlick(col,lab,ic,pal,o){const sh=$("#sheet");if(!sh)return;o=o||{
   const fin=()=>{if(done)return;done=true;st.style.transform=`translateX(${-end}px)`;const w=f.querySelector(".cst.w");w.classList.add("win");lb.innerHTML=`${esc(lab.toUpperCase())}${o.w&&o.w.n?`<small>${esc(o.w.n)}</small>`:""}`;lb.style.color=col;lb.classList.add("land");box.style.borderColor=col;box.style.boxShadow=`0 0 24px ${col}66, inset 0 0 30px #000`;vib(wi>=pal.length-2?[40,30,80]:40);if(o.fx)o.fx();
     setTimeout(()=>{f.remove();kids.forEach(k=>k.style.display=k.dataset.fd||"")},1700)};
   const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/D),x=end*ease(t);st.style.transform=`translateX(${-x}px)`;const ti=Math.floor((x+cw/2)/TW);if(ti!==lt){lt=ti;if(now-lastS>45){lastS=now;sfx("tick");if(t<.85)vib(4)}}if(t>=1)return fin();requestAnimationFrame(step)};requestAnimationFrame(step);f.onclick=fin}
-function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;const bx=!leg&&(R.bxc||0)>0?1:0;if(bx)R.bxc--;if(drdOn()&&Math.random()<(leg?.35:bx?.15:.07)){R.chests--;dCap(1,leg?2:bx?1:0);return drdOpen(()=>nextStep())}
+function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;const bx=!leg&&(R.bxc||0)>0?1:0;if(bx)R.bxc--;if(Math.random()<(leg?.01:bx?.0075:.005)){R.chests--;dCap(1,leg?2:bx?1:0);return drdOpen(()=>nextStep())}
   if(!leg&&wNew().length&&Math.random()<.22){R.chests--;const t=0,k=pick(wNew()),wr=clamp(chestRar(bx+(hasFx("chestup")?1:0)),1,4),o={w:k,t,m:rollMod(k,wr)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t)&&canRefit();
     openOv(`<div class="reveal"><p class="muted">Du öffnest eine Lootbox …</p><div class="re">${D.e}</div><h2 style="color:${TCOL[t]}">${D.n} ${TN[t]}</h2><p style="color:${TCOL[t]};font-weight:800;font-size:.8rem">WAFFE · ${WTN[D.t].toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m)}</div></div>
@@ -1803,7 +1838,7 @@ const nm=o.w?`${WP[o.w].e} ${WP[o.w].n} ${TN[o.t]}`:o.p?`${PSLOT[o.p]}: ${partAr
     ${TRD.sold?"":`<div class="panel" style="border-color:var(--gold)"><div class="ptitle">⭐ Sonderangebot</div><div class="upr"><div><b>${nm}</b><span>${o.w?wInfo(o.w,o.t,o.m):o.p?stLines(partStats(o.p,{...o,L:o.L||R.L})):stLines(scaleSt(IT[o.i].st,R.L))}</span></div><button class="btn sm ${R.gold>=op?"":"alt"}" id="tr-off" ${R.gold>=op?"":"disabled"}>${op} ${CRI}</button></div></div>`}
     <div class="mkt"><button class="btn sm${TRM==="s"?"":" alt"}" id="tr-s">💰 Verkaufen</button><button class="btn sm${TRM==="b"?"":" alt"}" id="tr-b">🛒 Kaufen</button></div>
     <div class="panel" style="padding:2px 12px">${rows||`<p class="fnote">Du hast nichts, was der Händler kauft.</p>`}</div>
-    <button class="btn stick" id="tr-x">🚀 Weiterfliegen</button>`);$("#sheet").scrollTop=sc;
+    <button class="btn stick" id="tr-x">🚀 Weiterfliegen</button>`);if(sc)$("#sheet").scrollTop=sc;
   $("#tr-s").onclick=()=>{TRM="s";traderMenu(1)};$("#tr-b").onclick=()=>{TRM="b";traderMenu(1)};
   const q=(a,k)=>document.querySelector(`[${a}="${k}"]`);
   const upd=(k,n,src)=>{const rg=q("data-mr",k),ni=q("data-mi",k),bt=q("data-mg",k),mx=+rg.max;n=clamp(Math.floor(+n||0),0,mx);if(src!==rg)rg.value=n;if(src!==ni||String(n)!==ni.value&&ni.value!=="")ni.value=n;
@@ -2086,7 +2121,7 @@ function worldTick(dt){
   {const ER=RB[100]*SEC,dh=Math.hypot(Hr.x,Hr.y);if(dh>ER-3000)for(const e of E)if(!e.boss&&Math.hypot(e.x,e.y)>ER+60)e.dead=1;if(dh>ER){const f=ER/dh;Hr.x*=f;Hr.y*=f;if(!R.edgeN||performance.now()-R.edgeN>6000){R.edgeN=performance.now();note("🚧 Rand des bekannten Alls – Sektor 100 ist das Ende","#FCA5A5")}}}
   if(L>=100&&!R.s100){R.s100=1;setTimeout(()=>{if(state==="play")banner("Sektor 100<small>Das Ende des bekannten Alls!</small>",2600)},2200)}
   {const fg=!window.__nofog&&fogAtP(Hr.x,Hr.y);if(fg&&!R.fog){const o=openRing(),[d,n]=ringProg(o);note(`☣️ Giftiger Nebel! Sektor ${o+1} wird erst frei, wenn du in Sektor ${o} eine Station besiedelst`,"#BEF264");sfx("hurt")}R.fog=fg;
-    if(fg&&Hr&&R.hp>0){R.hp-=R.st.hp*.018*dt;R.fogT=(R.fogT||0)-dt;if(R.fogT<=0){R.fogT=1;addTxt(Hr.x,Hr.y-30,"☣️ -"+Math.max(1,Math.round(R.st.hp*.018)),"#BEF264",14)}
+    if(fg&&Hr&&R.hp>0&&!R.cxG){R.hp-=R.st.hp*.018*dt;R.fogT=(R.fogT||0)-dt;if(R.fogT<=0){R.fogT=1;addTxt(Hr.x,Hr.y-30,"☣️ -"+Math.max(1,Math.round(R.st.hp*.018)),"#BEF264",14)}
       if(R.hp<=0){R.hp=.01;Hr.inv=0;R.killer="Giftiger Nebel";hurtHero(1e6,"Giftiger Nebel")}}}
   R.healP=null;if(hs&&R.hp>0&&R.hp<R.st.hp){const rt=Math.max(1.5,R.st.hp*.1);R.hp=Math.min(R.st.hp,R.hp+rt*dt);R.healP=hs;R.hlT=(R.hlT||0)-dt;if(R.hlT<=0){R.hlT=.7;addTxt(Hr.x,Hr.y-34,"+"+Math.max(1,Math.round(rt*.7)),"#4ADE80",15);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:Hr.r*2.6,c:"#4ADE80",t:0,life:.5})}
     if(FX.length<400)for(let i=0;i<2;i++){const a=rnd(0,6.283),q=rnd(20,46);FX.push({p:1,x:Hr.x+Math.cos(a)*q,y:Hr.y+Math.sin(a)*q,vx:-Math.cos(a)*40,vy:-Math.sin(a)*40-30,c:pick(["#86EFAC","#4ADE80","#BBF7D0"]),t:0,life:.55,r:rnd(1.8,3.4)})}
@@ -2439,7 +2474,7 @@ function upHTML(){const rc=recU(),tabs=[...WGRP.map(g=>[g[2],g[0].replace(" & Ab
 function werft(keep){invCtx="werft";const sc=keep?$("#sheet").scrollTop:0;if(!keep){WLAST={};const rc=recU();WTAB=Math.max(0,WGRP.findIndex(g=>g[1].includes(rc)))}const hasW=!!curP&&stHas(curP,"werft");
   openOv(`<div class="shead"><h2>${hasW?"🔧 Werft":"🚀 Schiff"}</h2><span class="muted" style="font-size:.78rem">${esc(curP?curP.n:"")}</span></div>${wfTop()}${supFull()?"":supHTML()}
     ${hasW?"":`<p class="fnote">Hier gibt es keine Werft – Ausbauen und Umbauen geht nur an Stationen mit Werft.</p>`}${hasW?upHTML():""}${drdHTML()}${stoHTML()}<details class="panel fold"><summary>🧬 Schiffswerte · ${esc(clsTitle())}</summary><div>${statMini()}${statHelp()}</div></details>${RGUIDE()}
-    <button class="btn stick" id="w-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
+    <button class="btn stick" id="w-back">‹ Zur Station</button>`);if(sc)$("#sheet").scrollTop=sc;
   document.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{WTAB=+b.dataset.wt;sfx("tick");werft(1)});
   document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{const u=UPG[+b.dataset.up],c=upCost(u);if(UGATE[u.k]&&!unl(UGATE[u.k]))return;if(!canPay(c))return;const pv=upPrev(u.k);pay(c);R.up=R.up||{};R.up[u.k]=(R.up[u.k]||0)+1;const o=R.st.hp;R.st=calcStats();WLAST={};for(const x of pv)if(WKEY.includes(x[3]))WLAST[x[3]]=x[4];toast(`🔧 ${u.n}: ${pv.map(x=>`${x[0]} ${x[1]} → ${x[2]}`).join(" · ")||"eingebaut"}`);R.hp=Math.min(R.st.hp,R.hp+Math.max(0,R.st.hp-o));sfx("buy");saveRun();werft(1)});
   document.querySelectorAll("[data-wu]").forEach(b=>b.onclick=()=>{const w=R.weapons[+b.dataset.wu],c=wUpCost(w);if(w.t>=Math.min(WTOP,tierCap(R.maxL))||!canPay(c))return;pay(c);w.t++;sfx("legend");sparks(30,[TCOL[w.t],"#fff"]);saveRun();werft(1)});
@@ -2469,7 +2504,7 @@ function market(p,keep){const sc=keep?$("#sheet").scrollTop:0,f=stFac(p),T=R.pla
       return `<div class="mkr"><b>${resI(k)} ${RES[k][0]} <span class="muted">${fmt(have)}</span></b><span>${MKM==="s"?`${tr} ${fP(v)} ${CRI}/Stück`:`Kauf ${fP(bp/5)} ${CRI}/Stück`}</span>
       <div class="mkc"><input type="range" min="0" max="${mx}" value="0" step="1" data-mr="${k}" ${mx>0?"":"disabled"} aria-label="Menge ${RES[k][0]}"><input type="number" min="0" max="${mx}" value="0" inputmode="numeric" data-mi="${k}" ${mx>0?"":"disabled"} aria-label="Menge ${RES[k][0]}"><button class="btn sm${MKM==="s"?" alt":""}" data-mg="${k}" disabled>${MKM==="s"?"Verkaufen":"Kaufen"}</button></div></div>`}).join("")||`<p class="fnote">Du hast nichts zum Verkaufen dabei.</p>`}</div>
     <details class="panel fold"><summary>So funktionieren die Preise</summary><div>Jede Station hat feste Preise – sie ändern sich nicht. Welche Station mehr zahlt, findest du selbst heraus. ▲ guter Preis · ▼ schlechter Preis. Dein Ruf bei der Fraktion der Station verbessert die Preise. Schwarzmärkte, Labore, Großwerften und Kopfgeldbüros zahlen für ihre Spezialgüter mehr.</div></details>
-    <button class="btn alt stick" id="mk-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
+    <button class="btn alt stick" id="mk-back">‹ Zur Station</button>`);if(sc)$("#sheet").scrollTop=sc;
   $("#mk-s").onclick=()=>{MKM="s";market(p,1)};$("#mk-b").onclick=()=>{MKM="b";market(p,1)};
   const q=(a,k)=>document.querySelector(`[${a}="${k}"]`);
   const upd=(k,n,src)=>{const rg=q("data-mr",k),ni=q("data-mi",k),bt=q("data-mg",k),mx=+rg.max;n=clamp(Math.floor(+n||0),0,mx);if(src!==rg)rg.value=n;if(src!==ni||String(n)!==ni.value&&ni.value!=="")ni.value=n;
@@ -2563,7 +2598,7 @@ function aceTry(ax,ay,L){if(L<2||E.some(e=>e.ace!==undefined&&!e.dead)||(R.aceCd
 function trade(keep){const sc=keep?$("#sheet").scrollTop:0;
   openOv(`<div class="shead"><h2>💱 Rohstoffbörse</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">Verkaufe überschüssige Rohstoffe oder kaufe, was dir für den Ausbau fehlt.</p>${resPanel()}
     <div class="panel" style="padding:6px 12px">${RK4.map(k=>{const sp=RPRICE[k]*5,bp=Math.round(RPRICE[k]*2.5)*5;return `<div class="upr"><div><b>${resI(k)} ${RES[k][0]}</b><span>5 verkaufen: +${sp} · 5 kaufen: −${bp} Credits</span></div><div class="row" style="gap:6px;flex:none"><button class="btn sm alt" data-sell="${k}" ${(R.res[k]||0)>=5?"":"disabled"}>−5</button><button class="btn sm" data-buyr="${k}" ${R.gold>=bp?"":"disabled"}>+5</button></div></div>`}).join("")}</div>
-    <button class="btn alt stick" id="t-back">‹ Zur Station</button>`);$("#sheet").scrollTop=sc;
+    <button class="btn alt stick" id="t-back">‹ Zur Station</button>`);if(sc)$("#sheet").scrollTop=sc;
   document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{const k=b.dataset.sell;if((R.res[k]||0)<5)return;R.res[k]-=5;R.gold+=RPRICE[k]*5;sfx("coin");saveRun();trade(1)});
   document.querySelectorAll("[data-buyr]").forEach(b=>b.onclick=()=>{const k=b.dataset.buyr,bp=Math.round(RPRICE[k]*2.5)*5;if(R.gold<bp)return;R.gold-=bp;R.res[k]=(R.res[k]||0)+5;sfx("buy");saveRun();trade(1)});
   $("#t-back").onclick=()=>stationMenu(curP)}
@@ -2766,18 +2801,18 @@ function plMini(p,want){const s=PS(p.id),L=p.L,kind=["sig","code","catch","pair"
   const bar=(tl,T0)=>{const b=$("#mg-tb");if(!b)return;const f=Math.max(0,tl/T0);b.style.width=f*100+"%";b.style.background=f>.5?"#86EFAC":f>.25?"#FACC15":"#F87171"};
   const st=h=>{const e=$("#cd-p");if(e)e.innerHTML=h};
   const gate=cb=>mgGate("#mgw",()=>{go=1;cb&&cb()});
-  if(kind==="sig"){const R0=3,T0=Math.max(16,28-L*.6),tol=Math.max(2.2,5-L*.18);let rd=0,lock=0,tl=T0,ft=0,fp=50,lt=performance.now(),miss=0;const nt=()=>{do ft=rnd(12,88);while(Math.abs(ft-fp)<18)};nt();
-    open(`Die Aliens senden auf einer unbekannten Frequenz. Schiebe den Regler, bis deine Welle (türkis) genau auf ihrer (grün) liegt, und halte sie dort, bis das Signal einrastet – ${R0} Mal.`,
+  if(kind==="sig"){const R0=2,T0=Math.max(26,38-L*.4),tol=Math.max(4.5,8.5-L*.15);let rd=0,lock=0,tl=T0,ft=0,fp=50,lt=performance.now(),miss=0;const nt=()=>{do ft=rnd(12,88);while(Math.abs(ft-fp)<18)};nt();
+    open(`Die Aliens senden auf einer unbekannten Frequenz. Schiebe den Regler, bis deine Welle (türkis) auf ihrer (grün) liegt, und halte sie kurz dort – ${R0} Mal. Oben links steht, in welche Richtung du schieben musst.`,
       `<canvas id="fq" style="width:100%;height:150px;border-radius:14px;display:block;background:#05070F;border:1px solid #ffffff1a"></canvas><input type="range" class="mgr" id="fq-r" min="0" max="100" step=".5" value="50"><div style="height:8px;border-radius:4px;background:#ffffff14;overflow:hidden"><div id="fq-l" style="height:100%;width:0;background:#22D3EE"></div></div>`,1);
     const c=$("#fq"),d=Math.min(2,devicePixelRatio||1),w=c.clientWidth||340,h=150;c.width=w*d;c.height=h*d;const g=c.getContext("2d");$("#fq-r").oninput=e=>{fp=+e.target.value};
     const prog=()=>st(`<span style="color:#86EFAC">${"●".repeat(rd)}${"○".repeat(R0-rd)}</span>`);prog();
     const wave=(f,col,lw,dash,ph)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.beginPath();const k=.02+f*.0011;for(let x=0;x<=w;x+=3){const y=h/2+Math.sin(x*k+ph)*h*.3*(.75+.25*Math.sin(x*.01));x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.setLineDash([])};
     const loop=now=>{if(done||!$("#fq"))return;const dt=go?Math.min(.05,(now-lt)/1000):0;lt=now;const tt=now/1000;tl-=dt;bar(tl,T0);if(tl<=0)return end(0);
-      const drift=rd>=1?Math.sin(tt*(.6+rd*.25))*(1.2+rd*.8)*dt*10:0;ft=clamp(ft+drift,8,92);const ok=Math.abs(fp-ft)<tol;if(go){lock=ok?lock+dt:Math.max(0,lock-dt*1.5)}
+      const drift=rd>=1?Math.sin(tt*.5)*(.5+rd*.3)*dt*6:0;ft=clamp(ft+drift,8,92);const ok=Math.abs(fp-ft)<tol,near=!ok&&Math.abs(fp-ft)<tol*2.2;if(go){lock=ok?lock+dt:Math.max(0,lock-dt*.5)}
       g.setTransform(d,0,0,d,0,0);g.fillStyle="#05070F";g.fillRect(0,0,w,h);g.strokeStyle="#ffffff0d";g.lineWidth=1;for(let x=20;x<w;x+=20){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
-      wave(ft,"#4ADE80",3,[7,5],tt*2);wave(fp,ok?"#FACC15":"#22D3EE",2.4,null,tt*2);
-      const lf=Math.min(1,lock/1.3),le=$("#fq-l");if(le){le.style.width=lf*100+"%";le.style.background=ok?"#FACC15":"#22D3EE"}
-      if(lock>=1.3){rd++;lock=0;sfx("legend");vib(20);prog();if(rd>=R0)return end(1);nt()}requestAnimationFrame(loop)};requestAnimationFrame(loop);gate()}
+      wave(ft,"#4ADE80",3,[7,5],tt*2);wave(fp,ok?"#FACC15":near?"#FB923C":"#22D3EE",2.4,null,tt*2);g.font="800 12px system-ui,sans-serif";g.textAlign="left";g.fillStyle=ok?"#FACC15":near?"#FB923C":"#94A3B8";g.fillText(ok?"✔ Genau – halten!":near?(fp<ft?"Fast – etwas mehr →":"← Fast – etwas weniger"):(fp<ft?"Weiter nach rechts →":"← Weiter nach links"),8,16);
+      const lf=Math.min(1,lock/1),le=$("#fq-l");if(le){le.style.width=lf*100+"%";le.style.background=ok?"#FACC15":"#22D3EE"}
+      if(lock>=1){rd++;lock=0;sfx("legend");vib(20);prog();if(rd>=R0)return end(1);nt()}requestAnimationFrame(loop)};requestAnimationFrame(loop);gate()}
   else if(kind==="code"){const SY=["👽","🛸","🌙","⭐","🪐","☄️"],n=3+Math.min(3,Math.floor(L/2)),seq=Array.from({length:n},()=>ri(0,5));let at=0,show=1;
     open(`Die Aliens zeigen dir ein Zeichen-Muster. Merke es dir und tippe es danach in der gleichen Reihenfolge nach (${n} Zeichen).`,`<div id="cd-s" style="font-size:64px;text-align:center;min-height:90px;line-height:90px;border-radius:16px;background:#05070F;border:1px solid #ffffff1a;margin-bottom:8px">…</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${SY.map((y,i)=>`<button class="btn alt" data-sy="${i}" style="font-size:30px;padding:14px" disabled>${y}</button>`).join("")}</div>`);
     const pr=()=>st(`<span style="color:#86EFAC">${"●".repeat(at)}${"○".repeat(n-at)}</span>`);pr();
