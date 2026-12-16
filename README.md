@@ -251,6 +251,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🤖 Droidenpreise (v152):** Die Schwarzmarkt-Kapsel und -Lootbox stiegen doppelt mit dem Sektor (Kapsel in Sektor 20 über 15.000 Credits) – jetzt kostet die Kapsel 600 und die Lootbox 160 (mal Sektoraufschlag). Droidenkapseln und Droiden-Lacke richten sich nach dem weitesten Sektor statt nach dem Ort, weil Droiden dauerhaft bleiben. Jede Kapsel behält ihre eigene Chance: Vorher machte eine einzige Boss-Kapsel alle anderen gelagerten Kapseln genauso gut. Beim Einbauen von Ersatzteilen wird nur verbraucht, was bis zur Höchststufe nötig ist.
 - **🏗️ Stationsausbauten (v153):** Der Credit-Anteil eines Ausbaus steigt jetzt mit dem Sektor der Station (wie die Erträge von Geschütz, Drohnen und Handelsrouten) – vorher kostete ein Ausbau in Sektor 20 dasselbe wie in Sektor 1. Die Warpfabrik ab Stufe 2 verlangte durch einen Fehler nur 2 statt 11 Silber und mehr.
 - **⛏️ Förderstationen (v154):** Die Baukosten steigen jetzt im gleichen Maß wie die Förderung: Rohstoffe wie die Meteoriten-Beute, Credits wie die Ladenpreise. Vorher hatte sich eine Förderstation in Sektor 20 nach etwa 4 Minuten bezahlt gemacht, in Sektor 1 erst nach etwa 14. Jetzt dauert es überall etwa gleich lang (Stufe I etwa 12 Minuten, Stufe III etwa 40).
+- **🛰️ Neue Optik (v155):** Jede Stationsart hat eine eigene Form (Handelsposten, Kopfgeldbüro, Labor, Schwarzmarkt, Großwerft) im Stil verwitterter Frachter. Jeder Ausbau hängt ein sichtbares Bauteil an, die Station wächst mit jeder Stufe. Frachter sind je Hafenstufe eigene Schiffe (Kurier, Massengutfrachter, Schwertransporter) mit sichtbar gefüllten Ladebuchten, Drohnen wechseln mit der Ladebucht das Modell.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -335,5 +336,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v154`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v155`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
