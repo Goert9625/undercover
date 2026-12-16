@@ -224,6 +224,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **📈 Sektor-Bonus statt Seltenheits-Inflation (v124):** Die Chancen auf Gewöhnlich/Selten/Episch/Legendär sind in jedem Sektor gleich (Laden und Lootboxen). Dafür bekommen gefundene und gekaufte Bauteile und Module +12 % auf ihre Werte pro Sektor über 1 (Sektor 5: +48 %, Sektor 10: +108 %), angezeigt als „S5 +48 %“.
 - **🎨 Drei Fraktionen & Code-Eingabe (v125):** Nur noch drei Fraktionen mit klaren Farben: 🔴 Rote Korsaren, 🔵 Blaue Söldnergilde, 🟡 Gelber Eisenbund (der Schwarm ist violett). Ausbau und Drohnen sind eine Kachel in der Station, „Drohnen einteilen“ steckt im Ausbau. Die Ausrüstung ist aus dem Pausenmenü verschwunden. Unter ⚙️ Einstellungen gibt es eine Code-Eingabe zum Testen.
 - **🎰 Lootbox-Band & Neustart bei null (v127):** Lootboxen öffnen sich mit einem waagerechten Band, das unter einer Markierung abbremst und auf dem Gewinn stehen bleibt. Codes werden nur noch als Prüfsumme gespeichert. Ein neuer Flug übernimmt weder Konto-Credits noch Droiden.
+- **🎰 Echte Gegenstände im Lootbox-Band (v128):** Das Band zeigt echte Module, Bauteile, Waffen und Droiden mit Namen. Jedes Feld ist zufällig, auch das Feld neben dem Gewinn.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -308,5 +309,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v127`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v128`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
