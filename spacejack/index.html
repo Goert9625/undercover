@@ -1530,7 +1530,7 @@ function gainXp(v){R.xp+=v*.6*spXp();let need=xpNeed();while(R.xp>=need){R.xp-=n
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
   $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);if(R.sup)for(const k of SUPK){const f=clamp(R.sup[k]/supMax(k),0,1),el=$("#hs-"+k);el.style.width=f*100+"%";{const can=f<.97&&supQ(k).use>0,pd=el.parentNode.parentNode;if(pd.classList.contains("can")!==can)pd.classList.toggle("can",can);const lo=f>0&&f<.25,em=f<=0;if(pd.classList.contains("low")!==lo)pd.classList.toggle("low",lo);if(pd.classList.contains("emp")!==em)pd.classList.toggle("emp",em)}el.style.background=f<.25?"#FF5D6C":SUP[k][1]}{const xf=Math.min(100,R.xp/xpNeed()*100);$("#h-xp").style.width=xf+"%";const lt=`Stufe ${(R.lvl||0)+1} · ${Math.floor(xf)} %`;if($("#h-lvl").textContent!==lt)$("#h-lvl").textContent=lt}
-  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const spk=a||b?secProp(a,b):null,ht=(NET.on?"👥"+netN()+" · ":"")+"Sektor "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"")+(spk?"|"+spk:"");if(ht!==hudLv){hudLv=ht;const [h0,h1]=ht.split("|");$("#h-time").innerHTML=esc(h0)+(h1?`<br><span style="color:${SPC[h1]}">${evI("sp_"+h1)} ${SPROP[h1][0]}</span>`:"")}}
+  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const spk=spHere(),ht=(NET.on?"👥"+netN()+" · ":"")+"Sektor "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"")+(spk?"|"+spk:"");if(ht!==hudLv){hudLv=ht;const [h0,h1]=ht.split("|");$("#h-time").innerHTML=esc(h0)+(h1?`<br><span style="color:${SPC[h1]}">${evI("sp_"+h1)} ${SPROP[h1][0]}</span>`:"")}}
   const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0).map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;lkHud();
   updAct()}
@@ -2215,10 +2215,15 @@ Object.assign(EVG,{
 for(const k of SPK)EVC["sp_"+k]=SPC[k];Object.assign(EVC,{luck:"#4ADE80",star:"#FDE68A",chest:"#FBBF24"});
 setTimeout(()=>{for(const k of SPK)evImg("sp_"+k);for(const k of ["luck","star","chest"])evImg(k)},300);
 const SPM=new Map();
-function secProp(sx,sy){if(!R||(!sx&&!sy))return null;const key=(R.seed|0)+":"+sx+","+sy;if(SPM.has(key))return SPM.get(key);let v=null;const L=secLv(sx,sy);
-  if(L>=2){const h=hsh(sx*7+3,sy*13-5,(R.seed|0)+9137);if(h%3===0){const c=SPK.filter(k=>L>=SPROP[k][2]);v=c[(h>>>5)%c.length]}}
-  if(SPM.size>4000)SPM.clear();SPM.set(key,v);return v}
-const spAt=(x,y)=>{const [a,b]=secOf(x,y);return secProp(a,b)},spHere=()=>Hr?spAt(Hr.x,Hr.y):null;
+/* Pro Sektor-Ring zufällig: keine Eigenschaft oder eine, die in 1–4 größeren runden Bereichen des Rings gilt.
+   Die Bereichsgröße wächst mit der Breite des Rings. */
+function ringProp(L){if(!R||L<2)return null;const key=(R.seed|0)+":"+L;if(SPM.has(key))return SPM.get(key);let v=null;const r=srng(hsh(L*977+13,L*31+7,(R.seed|0)+9137));
+  if(r()<.55){const c=SPK.filter(k=>L>=SPROP[k][2]),k=c[Math.floor(r()*c.length)],n=1+Math.floor(r()*4),inn=RB[L-1]*SEC,out=RB[L]*SEC,w=out-inn,a0=r()*6.283,Z=[];
+    for(let i=0;i<n;i++){const rad=w*(.2+r()*.15),d=inn+rad+r()*(w-2*rad),a=a0+i/n*6.283+r()*(6.283/n)*.6;Z.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:rad,id:L+"-"+i})}v={k,Z}}
+  SPM.set(key,v);return v}
+function spZone(x,y){const L=lvAt(x,y),P=ringProp(L);if(!P)return null;for(const z of P.Z)if(Math.hypot(x-z.x,y-z.y)<z.r)return {k:P.k,z};return null}
+function spZonesNear(x,y,pad){const L=lvAt(x,y),o=[];for(let l=Math.max(2,L-1);l<=L+1;l++){const P=ringProp(l);if(P)for(const z of P.Z)if(Math.hypot(x-z.x,y-z.y)<z.r+pad)o.push({k:P.k,z})}return o}
+const spAt=(x,y)=>{const q=spZone(x,y);return q?q.k:null},spHere=()=>Hr?spAt(Hr.x,Hr.y):null;
 const spM=()=>1+Math.min(.6,Math.max(0,((R.L||1)-3)*.05));
 const SPRES={gold:["au"],cry:["cry"],pla:["pla"],sil:["sil","agg"]};
 const spY=(rk,x,y)=>{const p=spAt(x,y);return SPRES[p]&&SPRES[p].includes(rk)?1+.25*spM():1};
@@ -2228,23 +2233,24 @@ const spCr=(x,y)=>{const p=spAt(x,y);return p==="poor"||p==="pir"?1+.3*spM():p==
 const spXp=()=>spHere()==="swm"?1+.5*spM():1;
 const spLb=(x,y)=>spAt(x,y)==="mine"?2:1;
 const spMk=p=>p&&spAt(p.x,p.y)==="trade"?1+.1*spM():1;
-function spBanner(k){const P=SPROP[k];setTimeout(()=>{if(state==="play")banner(`${evI("sp_"+k)} ${P[0]}<small>${P[1]}</small>`,2600)},1700)}
+function spBanner(k){const P=SPROP[k];if(state==="play")banner(`${evI("sp_"+k)} ${P[0]}<small>${P[1]}</small>`,2600)}
 /* Minen: treiben langsam, explodieren bei Berührung, lassen sich abschießen */
-function mnTick(dt){if(NET.cli)return;const L=R.L||1,inM=spHere()==="mine";R._mnT=(R._mnT||0)-dt;
+function mnTick(dt){{const q=spZone(Hr.x,Hr.y),id=q?q.z.id:"";if(id!==(R._spz||"")){R._spz=id;if(q)spBanner(q.k)}}if(NET.cli)return;const L=R.L||1,inM=spHere()==="mine";R._mnT=(R._mnT||0)-dt;
   if(inM&&R._mnT<=0){R._mnT=2.5;const n=E.filter(e=>e.k==="mmine"&&!e.dead&&Math.abs(e.x-Hr.x)<MMR+400&&Math.abs(e.y-Hr.y)<MMR+400).length;
     const VD=Math.hypot(W/2,(H+TOP)/2)+60;for(let q=0;q<6&&n<9;q++){const a=rnd(0,6.283),d=rnd(VD,Math.max(VD+200,MMR)),x=Hr.x+Math.cos(a)*d,y=Hr.y+Math.sin(a)*d;if(spAt(x,y)==="mine"&&offView(x,y,60)&&!poisNear(1).some(p=>Math.hypot(p.x-x,p.y-y)<p.r+120)){const b=rnd(0,6.283);spawnEnemy("mmine",x,y,0,{sz:1,mvx:Math.cos(b)*14,mvy:Math.sin(b)*14});break}}}
   for(const e of E){if(e.k!=="mmine"||e.dead)continue;e.x+=(e.mvx||0)*dt;e.y+=(e.mvy||0)*dt;
     if(state==="play"&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<e.r+(Hr.r||18)+4){e.dead=1;mnBoom(e);hurtHero(Math.round(14+L*4),e)}}}
 function mnBoom(e){shake=Math.max(shake,.35);sfx("boom");FX.push({ring:1,x:e.x,y:e.y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<26;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-240,240),vy:rnd(-240,240),c:pick(["#FB923C","#FDE68A","#F87171"]),t:0,life:.5,r:rnd(2,5)})}
 /* Alter Friedhof: 3 feste Frachterwracks pro Sektor */
-function graves(sx,sy){if(secProp(sx,sy)!=="grave")return [];const o=[];for(let i=0;i<3;i++){const h=hsh(sx+i*31,sy-i*17,(R.seed|0)+5511),h2=hsh(sy+i*7,sx+i*3,(R.seed|0)+771);
-  let x=sx*SEC+((h%1000)/1000-.5)*SEC*.72,y=sy*SEC+((h2%1000)/1000-.5)*SEC*.72;for(const p of sector(sx,sy).P){const d=Math.hypot(p.x-x,p.y-y);if(d<p.r+180){const a=Math.atan2(y-p.y,x-p.x)||1;x=p.x+Math.cos(a)*(p.r+190);y=p.y+Math.sin(a)*(p.r+190)}}
-  o.push({id:`gv${sx},${sy},${i}`,x,y,a:(h>>>11)%628/100,lv:1+(h2>>>13)%3,sd:h})}return o}
+function graves(x,y,pad){const o=[];for(const {k,z} of spZonesNear(x,y,pad)){if(k!=="grave")continue;const n=Math.max(3,Math.min(8,Math.round(z.r/900))),r=srng(hsh(Math.round(z.x),Math.round(z.y),(R.seed|0)+5511));
+  for(let i=0;i<n;i++){const a=r()*6.283,d=Math.sqrt(r())*z.r*.8;let wx=z.x+Math.cos(a)*d,wy=z.y+Math.sin(a)*d;const [sx,sy]=secOf(wx,wy);for(const p of sector(sx,sy).P){if(Math.hypot(p.x-wx,p.y-wy)<p.r+180){const b=Math.atan2(wy-p.y,wx-p.x)||1;wx=p.x+Math.cos(b)*(p.r+190);wy=p.y+Math.sin(b)*(p.r+190)}}
+    o.push({id:`gv${z.id},${i}`,x:wx,y:wy,a:r()*6.283,lv:1+Math.floor(r()*3),sd:Math.floor(r()*1e6)})}}return o}
 const gvP=w=>{const T=R.playT||0,k=w.sd%97/97;return {x:w.x+Math.sin(T*.05+k*6)*90+Math.sin(T*.017+k*3)*60,y:w.y+Math.cos(T*.043+k*5)*90,a:w.a+T*.02*(w.sd%2?1:-1)}};
-function graveTick(){if(NET.cli||state!=="play")return;const [sx,sy]=secOf(Hr.x,Hr.y);for(const w of graves(sx,sy)){if(R.gvd&&R.gvd[w.id])continue;
+function graveTick(){if(NET.cli||state!=="play")return;for(const w of graves(Hr.x,Hr.y,400)){if(R.gvd&&R.gvd[w.id])continue;
   const q=gvP(w);if(Math.hypot(q.x-Hr.x,q.y-Hr.y)<70+w.lv*25){(R.gvd=R.gvd||{})[w.id]=1;const L=R.L||1;evReward(L,.4);if(L>=3&&Math.random()<.25)C.push({x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-40,40),v:1,res:"phq",t:0});if(L>=4&&Math.random()<.1)bpfDrop(q.x,q.y);
     banner(`${evI("wrk")} Frachterwrack durchsucht<small>Beute eingesammelt</small>`,1500);sfx("coin");luckTry("rock")}}}
-function drawGraves(t){const [sx,sy]=secOf(Hr.x,Hr.y),vr=viewR()+260;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const w of graves(sx+i,sy+j)){const q=gvP(w);if(Math.abs(q.x-Hr.x)>vr||Math.abs(q.y-Hr.y)>vr)continue;const dn=R.gvd&&R.gvd[w.id];
+function drawSpEdge(t){const vr=viewR()+120;for(const {k,z} of spZonesNear(Hr.x,Hr.y,vr)){const d=Math.hypot(Hr.x-z.x,Hr.y-z.y);if(Math.abs(d-z.r)>vr*1.5)continue;const c=SPC[k];cx.save();cx.globalAlpha=.07;cx.strokeStyle=c;cx.lineWidth=60;cx.beginPath();cx.arc(z.x,z.y,z.r-30,0,7);cx.stroke();cx.globalAlpha=.45;cx.lineWidth=3;cx.setLineDash([22,18]);cx.lineDashOffset=-t*12;cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.stroke();cx.restore()}}
+function drawGraves(t){drawSpEdge(t);const vr=viewR()+260;for(const w of graves(Hr.x,Hr.y,vr)){const q=gvP(w);if(Math.abs(q.x-Hr.x)>vr||Math.abs(q.y-Hr.y)>vr)continue;const dn=R.gvd&&R.gvd[w.id];
   wreckDraw(cx,q.x,q.y,q.a+Math.sin(t*.15+w.sd%7)*.05,w.lv,t,w.sd,dn);if(!dn)lblI("wrk","Wrack",q.x,q.y-[0,46,64,96][w.lv]+Math.sin(t*1.3+w.sd%9)*3,"#E5E7EB")}}
 /* Kaputtes Frachtschiff: unser Frachter (PV2.frt), grau verbrannt, in zwei Hälften gebrochen */
 const WRKC={},WRKX=[0,-47,-83,-131],WRKW=[0,48,92,138],WRKH=[0,42,44,84],WRKCUT=[0,-4,-6,-14],WRKHH=[0,24,32,46];
@@ -2309,7 +2315,7 @@ function lkHud(){const b=$("#h-lk");if(!b)return;const S=R.lkS,A=R.lkE,O=R.lko,s
 
 function worldTick(dt){
   const [sx,sy]=secOf(Hr.x,Hr.y),key=sx+","+sy,L=lvAt(Hr.x,Hr.y);
-  if(R.curSec!==key||L!==R.L){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;secVisit(key);const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;if(!first){const sp=secProp(sx,sy);if(sp)spBanner(sp);luckTry("sector")}
+  if(R.curSec!==key||L!==R.L){const first=R.curSec===null||R.curSec===undefined;R.curSec=key;secVisit(key);const nt=secTypes(sx,sy),chg=!R.wt||nt.join()!==R.wt.join();R.wt=nt;if(!first)luckTry("sector")
         if(L!==R.L||first){const up=L>(R.maxL||1);R.L=L;if(up){R.maxL=L;addFame(4);if(L>(META.best||0)){META.best=L;saveMeta()}}
       if(up||first){banner(`Sektor ${L}${up?"<small>Neuer Rekord!</small>":""}`,1600);sfx("wave")}}}
   const near=poisNear(1);let safe=false,hs=null;
@@ -3559,7 +3565,7 @@ function netMapDots(g,cm,k,S,full,MX,MY){if(!NET.on)return;const mg=S*.05;for(co
 window.__g={spawn:(k,x,y,f)=>spawnEnemy(k,x,y,0,{gs:gNew(f)}),calcStats:()=>calcStats(),shopRar:L=>shopRar(L),addItem:(i,L)=>addItem(i,L),get DCW(){return DCW},set DCW(v){DCW=v},chestRar:b=>chestRar(b),clrFx(){P.length=0;FX.length=0},kill:e=>killEnemy(e),get C(){return C},surface:(p,re)=>surface(p,re),mineTick:()=>mineTick(),plProf:p=>plProf(p),plFill:p=>plFill(p),PS:id=>PS(id),addWeapon:o=>addWeapon(o),genOffer:(L,sp)=>genOffer(L,sp),get CAM(){return CAM},get NBD(){return NBD},get SCv(){return [W,H,TOP,SC]},calc(){R.st=calcStats()},eSt:(k,L)=>eStats(EN[k],0,L),get P(){return P},get FX(){return FX},attack:(w,i)=>attack(w,i||0),wDmg:w=>wDmg(w),get WP(){return WP},get WSEC(){return WSEC},WB:k=>WB(k),TM,TC,net:{get NET(){return NET},netHost,netJoin,netClose,mpMenu,netTargets},get R(){return R},get E(){return E},get Q(){return Q},get C(){return C},get state(){return state},get W(){return W},get H(){return H},get TOP(){return TOP},T,Hr,
   startTest:(cls)=>{window.__notut=1;F={cls:"pilot",sw:{war:"sword",rng:"bow",mag:"wand",rog:"dagger"}[cls]||(WP[cls]?cls:"knife"),name:"Test"};rollFateData();F.O=ORIGINS[1];F.tr=["tough","sick"];F.sign="bear";F.gift="purse";newRun();if(cls!=="fly")stationMenu(findPOI("home"))},
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
-  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,chStart,stCh,surface,startFight,openMap,respawn,werft,secTypes,podGet,jobOffers,ownSt,jobRdy,rockKind,tpMenu,tpAnim,bpfDrop,phqOff,stUp,market,killEnemy,secProp,spHere,luckTry,luckUse,graves,wreckDraw,LUCK,SPROP,get C(){return C},get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{get MGDBG(){return MGDBG},mgRun,codeRun,chOf,nextStep,levelUp,dPort:dPortrait,dRoll,dGive,dMeta,dAct,drdMenu,drdOpen,drdTick,get DRD(){return DRD},upMenu,routes,dMul,featMenu,stoEquip,weaponMenu,partMenu,mkPrice,btTick,openChest,poiLabel,fjOffer,fjTick,fjHTML,caTick,caEnd,paktJoin,pakt,secOwn,fateTick,tkTick,tkList,spawnGroup,repLv,stationMenu,infNeed,stFeat,landAlt,plMini,spawnBoss,BOSSES,bcN,bcCap,get boss(){return boss},openShop,plTake,occCost,settleCost,drTick,drMenu,drPick,drCfg,drN,get DRN(){return DRN},frLoad,frUnload,poiMenu,traderMenu,stationMenu,modMenu,modSwap,modN,frTick,baseId,get RTH(){return RTH},anOf,anNear,ghostMenu,fleetMenu,TRF:()=>TRF,trfAdd,gNew,aceTry,market,mkPrice,spawnGroup,bossEsc,grpLook,BOSSES,spawnBoss,onScr,travelMenu,fastTravel,rtPaths,inNeb,nebFx,nebD,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
+  w:{dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,chStart,stCh,surface,startFight,openMap,respawn,werft,secTypes,podGet,jobOffers,ownSt,jobRdy,rockKind,tpMenu,tpAnim,bpfDrop,phqOff,stUp,market,killEnemy,ringProp,spZone,spHere,luckTry,luckUse,graves,wreckDraw,LUCK,SPROP,get C(){return C},get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{get MGDBG(){return MGDBG},mgRun,codeRun,chOf,nextStep,levelUp,dPort:dPortrait,dRoll,dGive,dMeta,dAct,drdMenu,drdOpen,drdTick,get DRD(){return DRD},upMenu,routes,dMul,featMenu,stoEquip,weaponMenu,partMenu,mkPrice,btTick,openChest,poiLabel,fjOffer,fjTick,fjHTML,caTick,caEnd,paktJoin,pakt,secOwn,fateTick,tkTick,tkList,spawnGroup,repLv,stationMenu,infNeed,stFeat,landAlt,plMini,spawnBoss,BOSSES,bcN,bcCap,get boss(){return boss},openShop,plTake,occCost,settleCost,drTick,drMenu,drPick,drCfg,drN,get DRN(){return DRN},frLoad,frUnload,poiMenu,traderMenu,stationMenu,modMenu,modSwap,modN,frTick,baseId,get RTH(){return RTH},anOf,anNear,ghostMenu,fleetMenu,TRF:()=>TRF,trfAdd,gNew,aceTry,market,mkPrice,spawnGroup,bossEsc,grpLook,BOSSES,spawnBoss,onScr,travelMenu,fastTravel,rtPaths,inNeb,nebFx,nebD,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 rMenu();requestAnimationFrame(frame);
 })();

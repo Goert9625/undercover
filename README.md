@@ -263,6 +263,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🍀 Sektor-Eigenschaften, Glücksmomente & neue Wracks (v164):** Etwa jeder dritte Sektor hat jetzt eine feste Eigenschaft – Goldader, Kristallfeld, Plasmawolke, Silberlauf, Erzarm, Piratennest, Ionenfeld, Minenfeld, Schwarmgebiet, Handelsstraße, Friedenszone, Meteorsturm oder Alter Friedhof – mit Banner beim Betreten, Anzeige unter der Minikarte und Symbol auf der Sternenkarte. Glücksmomente kommen frühestens 20, spätestens 60 Minuten nach dem letzten, werden als Kleeblatt aufgehoben und per Tippen aktiviert (Goldrausch, Kritische Phase, Glückstreffer, Händlerlaune, Sternschnuppe, Schatzsignal). Wracks sind jetzt zerbrochene Frachter unserer Bauart mit glühendem Bruch, Rauch und Funken.
 - **🌌 Treibende Wracks & sichtbare Stufe (v165):** Wracks treiben langsam durchs All, drehen sich und ihre beiden Hälften schwanken gegeneinander. Der Erfahrungsbalken ist größer und zeigt jetzt die Stufe und den Fortschritt in Prozent (Zählung beginnt bei Stufe 1).
 - **📦 Lootbox pro Stufe (v166):** Jeder Stufenaufstieg gibt zusätzlich zur Verbesserung eine Lootbox. Sektor-Eigenschaften werden nicht mehr auf der Sternenkarte markiert; sie wirken nur im jeweiligen 2400er-Feld und zeigen sich per Banner und unter der Minikarte.
+- **🗺️ Sektor-Eigenschaften als Bereiche (v167):** Jeder Sektor-Ring bekommt zufällig keine oder genau eine Eigenschaft. Sie gilt in 1–4 größeren runden Bereichen des Sektors, deren Größe mit der Ringbreite wächst. Gestrichelter Rand in der Farbe der Eigenschaft, Banner beim Hineinfliegen, Anzeige unter der Minikarte. Der Alte Friedhof hat 3–8 Wracks pro Bereich.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -347,5 +348,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v166`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v167`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
