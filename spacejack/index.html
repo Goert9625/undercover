@@ -1463,7 +1463,7 @@ function drdTick(dt){const D=dAct();if(!D||state!=="play"||!R||R.docked){if(DRD&
   const dx=tx-d.x,dy=ty-d.y,dd=Math.hypot(dx,dy)||1,v=Math.min(sp,dd*3);d.vx+=(dx/dd*v-d.vx)*Math.min(1,dt*4);d.vy+=(dy/dd*v-d.vy)*Math.min(1,dt*4);d.x+=d.vx*dt;d.y+=d.vy*dt}
 const drdScan=()=>{const D=dAct();return D&&dRoles(D).includes("sph")?350*dPow(D):0};
 function drdKill(e){if(NET.cli||!R||e.d.ai==="rock")return;dXp(.5);if(drdOn()&&e.boss&&(e.L||lvAt(e.x,e.y))>=CAPL&&Math.random()<CAPP){dCap(1,2);note("🥚 Droidenkapsel erbeutet!","#FDE68A")}}
-const CAPL=15,CAPP=.12;/* Droidenkapseln: nur von Bossen ab Sektor 15, 12 % */
+const CAPL=15,CAPP=.12,DCWT=28800;/* treibende Kapsel: im Schnitt 1× pro 8 h Flugzeit ab Sektor 15 *//* Droidenkapseln: nur von Bossen ab Sektor 15, 12 % */
 function drdTop(g,D,x,y,s,t,ha){const L=dLook(D),[c1,c2,c3]=DRPAL[L.p],b=L.b;g.save();g.translate(x,y);g.scale(s,s);g.lineWidth=1.3;g.strokeStyle="#0B0E1A";g.fillStyle=c1;
   const P=()=>{g.fill();g.stroke()};
   if(b===3||b===10||b===12){g.beginPath();g.roundRect(-9,-9,18,18,4);P();g.fillStyle=c2;g.fillRect(-9,-2,3,4);g.fillRect(6,-2,3,4)}
@@ -2163,7 +2163,7 @@ function eventTick(dt){if(R.evCd>0)R.evCd-=dt;
 function sosPirates(x,y,L){const n=2+Math.floor(L/2);for(let i=0;i<n;i++){const a=rnd(0,6.283),e=spawnEnemy(i%3===2?"gob":"wolf",x+Math.cos(a)*rnd(140,240),y+Math.sin(a)*rnd(140,240),Math.random()<.15);e.sos=1}}
 let DCW=null;
 function dcwTick(dt){if(NET.cli||!R)return;const e=DCW;
-  if(!e){if(0&&state==="play"&&Math.random()<dt*.001*Math.max(1,R.L||1)/SHIFT){const a=rnd(0,6.283),d=rnd(850,1250);DCW={x:Hr.x+Math.cos(a)*d,y:Hr.y+Math.sin(a)*d,vx:rnd(-9,9),vy:rnd(-9,9),a:rnd(0,6.283),t:0}}return}
+  if(!e){if(state==="play"&&drdOn()&&lvAt(Hr.x,Hr.y)>=CAPL&&Math.random()<dt/DCWT){const a=rnd(0,6.283),d=rnd(850,1250);DCW={x:Hr.x+Math.cos(a)*d,y:Hr.y+Math.sin(a)*d,vx:rnd(-9,9),vy:rnd(-9,9),a:rnd(0,6.283),t:0}}return}
   e.t+=dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.a+=dt*.12;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y);
   if(d<75&&state==="play"){DCW=null;dCap(1,1);saveMeta();sfx("legend");vib([30,30,60]);sparks(40,["#5EEAD4","#FDE68A","#fff"]);banner(`🥚 Seltsame Kapsel geborgen<small>Öffne sie an einer Station</small>`,2600);return}
   if(d>2800||e.t>240)DCW=null}
