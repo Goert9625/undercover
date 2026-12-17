@@ -292,6 +292,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Geist & Händler-Laden (v193):** Beim Tod gehen alle Rohstoffe an Bord verloren (Credits weiter 30 %); an der Absturzstelle treibt dein Geist (Karte), der 40 % davon zurückgibt, wenn du ihn einsammelst. Fliegende Händler haben jetzt einen eigenen Laden wie eine Station (Module, Bauteile, Aufrüstsätze) statt nur eines Sonderangebots.
 - **Händler statt Stationsladen (v194):** Stationen haben keinen Laden mehr – Module, Bauteile, Aufrüstsätze und Lacke gibt es nur noch beim fliegenden Händler. Lieferaufträge zeigen schon vor dem Annehmen Sektor und Entfernung der Zielstation. Benutzte Wurmlöcher werden auf der Karte an beiden Enden in derselben Farbe markiert (jedes Paar eigene Farbe).
 - **Boss-Lebensanzeige oben (v195):** Der Lebensbalken eines Bosses sitzt jetzt oben unter Lebens-, Versorgungs- und Stufenanzeige statt mitten im Bild.
+- **Wurmloch-Nummern (v196):** Benutzte Wurmloch-Paare tragen an beiden Enden dieselbe Nummer und Farbe – auf Karte, Minikarte und im All über dem Wurmloch.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -376,5 +377,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v195`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v196`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
