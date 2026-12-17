@@ -277,6 +277,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🎯 Test-Code & Wiki-Schließen (v178):** Ein neuer Test-Code vervielfacht die Waffen-Dropchancen (Träger, Bosse, Lootbox, Quantenkern; Faktor wählbar, 1 schaltet ab). Das Wiki hat oben rechts ein ✕ zum Schließen, und die Stufentabelle passt jetzt auch aufs Handy.
 - **📦 Waffen einsammeln & Lager (v179):** Waffenträger und Bosse lassen ihre Waffe als echtes, kleines Geschützmodell ins All fallen – jede der 19 Waffen mit eigener Form, leuchtend in der Seltenheitsfarbe. Einsammeln durch Drüberfliegen. Neue Lager-Kachel an jeder Station zum Verkaufen und (mit Werft) Einbauen; die Lagerliste unten in Werft und Schiff ist weg, stattdessen zeigt ein gelber Punkt an Waffen- und Teileplätzen, dass Alternativen im Lager liegen. Einbauen einer Waffe, die schon eingebaut ist, öffnet jetzt den Tauschen-Dialog statt nichts zu tun.
 - **🔫 Waffenmodelle statt Icons (v180):** Überall, wo eine Waffe angezeigt wird – Werft-Plätze, Waffenmenü, Lager, Lootbox, Einblendungen, Meldungen und Wiki – erscheint jetzt das echte Waffenmodell statt des runden Icons.
+- **🎁 Lootboxen nur mit bekannten Waffen (v181):** Lootboxen enthalten nur noch Waffen, die du schon einmal gefunden hast (6 % Chance). Der Dropraten-Testcode wirkt nicht mehr auf Lootboxen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -361,5 +362,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v180`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v181`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
