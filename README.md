@@ -273,6 +273,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **⚔️ Waffensystem nachgeschärft (v174, Schalter weiter aus):** Bosse droppen Waffen zu 30 %. Die 19 Waffen sind gleichmäßig auf die Sektoren verteilt (alle 5–6 Sektoren eine neue, bis Sektor 100). Upgrade-Kosten für VI–X wachsen mit dem Rohstoff-Ertrag der Sektoren, Handels-Aufrüstsätze entsprechend. Eigene Icons für Plasmadisk, Streukanone und Schwarmraketen; der Handel zeigt mit dem neuen System „Teile & Module“.
 - **⚔️ Waffensystem fest eingebaut (v175):** Waffen gibt es nur noch von Waffenträgern, Bossen und selten aus Lootboxen – mit Seltenheit, Kampf-Boni und Stufen I–X. Erreichst du einen Sektor mit einer neuen Waffe, erscheint oben eine Einblendung; eine zweite zeigt Seltenheit und Boni, sobald du sie findest. Wiki-Waffenteil auf die 19 Waffen umgestellt.
 - **🚚 Frachter liefern immer zur Basis (v176):** Das Routennetz startet bei deiner Basis. Jede Station mit Frachthafen hängt sich an die nächstgelegene Station im Netz, und die Ware läuft Station für Station zur Basis. Die Basis braucht dafür selbst keinen Frachthafen.
+- **🔫 Pulslaser als Beute (v177):** In den Sektoren 1–6 lassen Waffenträger auch den Pulslaser fallen, mit Seltenheit und Boni. Von Sektor 7 bis 11 taucht er noch selten als vorherige Waffe auf, und Bosse in den ersten Sektoren können ihn ebenfalls droppen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -357,5 +358,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v176`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v177`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

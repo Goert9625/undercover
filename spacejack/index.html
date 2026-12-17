@@ -607,9 +607,9 @@ const wnBText=w=>w&&w.b&&w.b.length?w.b.map(wnBLine).join(" · "):"";
 const wnRTag=w=>WNEW&&w&&w.r!==undefined?` <span style="color:${RC[w.r]};font-size:.72rem;font-weight:800">● ${RN[w.r]}</span>`:"";
 const wnBoxPool=()=>WN_ORD.filter(([k,s])=>s<=(R.maxL||1)).map(a=>a[0]);
 /* Waffenträger: im Fundgebiet steigt Anteil 15→30 % und Drop 2→5 %; Vorgänger-Waffe weich mit 10 %/1 % */
-function wnMark(e){if(!R||NET.cli||e.d.ai==="rock"||e.boss||e.ace!==undefined||e.bt||e.fj)return;const L=e.L||1,i=wnIdx(L);if(i<1)return;
+function wnMark(e){if(!R||NET.cli||e.d.ai==="rock"||e.boss||e.ace!==undefined||e.bt||e.fj)return;const L=e.L||1,i=wnIdx(L);
   const s=WN_ORD[i][1],nx=i+1<WN_ORD.length?WN_ORD[i+1][1]:s+1,n=nx-s,f=n<=1?1:(L-s)/(n-1),sh=.15+.15*f,dp=.02+.03*f,x=Math.random();
-  if(x<sh){e.wc=WN_ORD[i][0];e.wd=e.elite?Math.max(dp,.15):dp}else if(i>=2&&x<sh+.1){e.wc=WN_ORD[i-1][0];e.wd=e.elite?.15:.01}
+  if(x<sh){e.wc=WN_ORD[i][0];e.wd=e.elite?Math.max(dp,.15):dp}else if(i>=1&&x<sh+.1){e.wc=WN_ORD[i-1][0];e.wd=e.elite?.15:.01}
   if(e.wc&&!wnFound().includes(e.wc)&&!(R.wnSn=R.wnSn||{})[e.wc]){R.wnSn[e.wc]=1;note(`⚔️ Waffenträger gesichtet: ${WP[e.wc].n}`,"#FDE68A")}}
 function wnGive(k,r,fs,x,y,src){const o=wnObj(k,r,fs),w={k,t:0,m:"",mt:WP[k].mt||0,r,b:o.b,fs:o.fs},nw=!wnFound().includes(k);if(nw)R.wfound.push(k);
   let where;if(!R.weapons.some(q=>q.k===k)&&R.weapons.length<wMax()){R.weapons.push(w);where="eingebaut";R.st=calcStats()}else{(R.store=R.store||[]).push({w});where="im Lager"}
@@ -619,7 +619,7 @@ function wnShow(k,t,sub,c){let el=document.getElementById("wnann");if(!el){el=do
 function wnSecChk(L){if(!R||NET.cli)return;const i=wnIdx(L);if(i<1)return;const k=WN_ORD[i][0],A=R.wnAn=R.wnAn||{};if(A[k]||wnFound().includes(k))return;A[k]=1;saveRun();setTimeout(()=>{if(R&&state==="play")wnShow(k,"⚔️ Neue Waffe erhältlich",`Gegner mit leuchtendem Abzeichen lassen sie ab Sektor ${WN_ORD[i][1]} fallen`,"#FDE68A")},1800)}
 function wnKill(e){const P=R.wnP=R.wnP||{};
   if(e.wc){const k=e.wc;P[k]=(P[k]||0)+1;if(Math.random()<e.wd||P[k]>=100){P[k]=0;wnGive(k,wnRar(0),e.L||1,e.x,e.y)}}
-  if(e.boss){const L=e.L||1,i=wnIdx(L);if(i>=1&&Math.random()<.3)wnGive(WN_ORD[i][0],wnRar(1),L,e.x,e.y,"vom Boss");if(Math.random()<.03){R.qk=(R.qk||0)+1;addTxt(e.x,e.y-70,"🔮 Quantenkern!","#E879F9",20);toast("🔮 Quantenkern gefunden – würfelt in der Werft einen Waffen-Bonus neu");sfx("legend")}}}
+  if(e.boss){const L=e.L||1,i=wnIdx(L);if(Math.random()<.3)wnGive(WN_ORD[i][0],wnRar(1),L,e.x,e.y,"vom Boss");if(Math.random()<.03){R.qk=(R.qk||0)+1;addTxt(e.x,e.y-70,"🔮 Quantenkern!","#E879F9",20);toast("🔮 Quantenkern gefunden – würfelt in der Werft einen Waffen-Bonus neu");sfx("legend")}}}
 let WNT=0,WNS="";
 function wnTick(dt){if(!WNEW||!R||!R.st)return;let rg=0;for(const w of R.weapons)rg+=wnB(w,"reg");if(rg&&R.hp>0&&R.hp<R.st.hp)R.hp=Math.min(R.st.hp,R.hp+rg*dt);
   if((WNT-=dt)<=0){WNT=1;const s=R.weapons.map(w=>w.k+wnB(w,"msh")).join();if(s!==WNS){WNS=s;const o=R.st.hp;R.st=calcStats();if(R.st.hp>o)R.hp+=R.st.hp-o;R.hp=Math.min(R.hp,R.st.hp)}}}
