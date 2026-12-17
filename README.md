@@ -295,6 +295,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Wurmloch-Nummern (v196):** Benutzte Wurmloch-Paare tragen an beiden Enden dieselbe Nummer und Farbe – auf Karte, Minikarte und im All über dem Wurmloch.
 - **Minikarte ohne Wurmloch-Nummern (v197):** Auf der Minikarte bleibt das schlichte Wurmloch-Symbol (in Paarfarbe); die Nummern stehen auf der großen Karte und im All.
 - **Wurmloch-Nummern auch auf der Minikarte (v198):** Auf der Minikarte steht die Paar-Nummer wieder neben dem Wurmloch-Symbol.
+- **Gewohntes Wurmloch-Symbol auf der Minikarte (v199):** Auf der Minikarte wieder der lila Doppelring (Rückweg türkis) – jetzt mit Paar-Nummer daneben.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -379,5 +380,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v198`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v199`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
