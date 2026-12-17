@@ -164,7 +164,7 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .tiles{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;margin-top:4px;scrollbar-width:thin}.tile{flex:none;width:74px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff0a;padding:4px 2px 5px;text-align:center;font-size:.66rem;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile.on{border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2) inset,0 0 12px #FBBF2444;color:#fff}.tile canvas{width:64px;height:64px;display:block;margin:0 auto 2px}.hgsec{font-size:.8rem;color:var(--muted);font-weight:800;margin-top:6px}
 .sw{width:28px;height:28px;border-radius:50%;border:2px solid #0009;cursor:pointer;padding:0}.sw.on{outline:3px solid var(--gold2);outline-offset:1px}
 .fnote{font-size:.76rem;text-align:center;color:var(--muted);margin:-2px 0 2px}
-.gi{width:1em;height:1em;display:inline-block;vertical-align:-.16em;overflow:visible}
+.gi{width:1em;height:1em;display:inline-block;vertical-align:-.16em;overflow:visible}img.wgm{object-fit:contain;width:1.35em;height:1.35em;vertical-align:-.3em}.ws img.wgm{width:34px;height:34px}#wnann .wi img.wgm{width:74%;height:74%}.re img.wgm{width:1.6em;height:1.6em}
 .ws .gi,.oe .gi,.re .gi,.ce .gi,.fo .gi,.le .gi,.te .gi,.it .gi{filter:drop-shadow(0 0 5px #0008)}
 .pslots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:5px}
 .ps{border-radius:10px;background:#0004;border:2px solid var(--rc,#ffffff18);padding:2px 2px 3px;display:flex;align-items:center;gap:2px;text-align:center;font-size:.62rem;line-height:1.15;color:var(--muted)}
@@ -596,6 +596,12 @@ if(WNEW){
   WCOL.saw="#38BDF8";Object.assign(WP.shot,{e:"🎆"});Object.assign(WP.swarm,{e:"🧨"});Object.assign(WP.saw,{n:"Plasmadisk",e:"🔘",d:"Leuchtende Energiescheibe, prallt zwischen Gegnern hin und her"});
   Object.assign(WP.lance,{rng:300,tl:"Energie",d:"Langer Energiestich durch alle Gegner in einer Linie"});
 }
+/* Waffen-Icons = echte Waffenmodelle (einmal gerendert) */
+{const N=256,cv=document.createElement("canvas"),out=document.createElement("canvas");cv.width=cv.height=N;out.width=out.height=96;const g=cv.getContext("2d"),o=out.getContext("2d");
+  for(const k in WP){g.clearRect(0,0,N,N);g.save();g.translate(N/2,N/2);g.rotate(-.62);g.scale(3,3);try{wnGun(g,k,WCOL[k]||"#FDE68A",.35)}catch(e){}g.restore();
+    const d=g.getImageData(0,0,N,N).data;let x0=N,y0=N,x1=0,y1=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    const w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1),sc=88/Math.max(w,h);o.clearRect(0,0,96,96);o.drawImage(cv,x0,y0,w,h,48-w*sc/2,48-h*sc/2,w*sc,h*sc);
+    WP[k].e=`<img class="gi wgm" alt="" draggable="false" src="${out.toDataURL()}">`}}
 const wnB=(w,k)=>{if(!w||!w.b)return 0;let s=0;for(const q of w.b)if(q[0]===k)s+=q[1];return s};
 const wnFound=()=>R.wfound||(R.wfound=[...new Set(["knife",...R.weapons.map(w=>w.k)])]);
 const wnIdx=L=>{let i=0;while(i+1<WN_ORD.length&&WN_ORD[i+1][1]<=(L||1))i++;return i};
