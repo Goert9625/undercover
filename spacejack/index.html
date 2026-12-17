@@ -1530,7 +1530,7 @@ function gainXp(v){R.xp+=v*.6*spXp();let need=xpNeed();while(R.xp>=need){R.xp-=n
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;
   $("#h-gold").innerHTML=CRI+" "+fmt(R.gold);if(R.sup)for(const k of SUPK){const f=clamp(R.sup[k]/supMax(k),0,1),el=$("#hs-"+k);el.style.width=f*100+"%";{const can=f<.97&&supQ(k).use>0,pd=el.parentNode.parentNode;if(pd.classList.contains("can")!==can)pd.classList.toggle("can",can);const lo=f>0&&f<.25,em=f<=0;if(pd.classList.contains("low")!==lo)pd.classList.toggle("low",lo);if(pd.classList.contains("emp")!==em)pd.classList.toggle("emp",em)}el.style.background=f<.25?"#FF5D6C":SUP[k][1]}{const xf=Math.min(100,R.xp/xpNeed()*100);$("#h-xp").style.width=xf+"%";const lt=`Stufe ${(R.lvl||0)+1} · ${Math.floor(xf)} %`;if($("#h-lvl").textContent!==lt)$("#h-lvl").textContent=lt}
-  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const spk=spHere(),ht=(NET.on?"👥"+netN()+" · ":"")+"Sektor "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"")+(spk?"|"+spk:"");if(ht!==hudLv){hudLv=ht;const [h0,h1]=ht.split("|");$("#h-time").innerHTML=esc(h0)+(h1?`<br><span style="color:${SPC[h1]}">${evI("sp_"+h1)} ${SPROP[h1][0]}</span>`:"")}}
+  {const [a,b]=secOf(Hr.x,Hr.y),f=a||b?clrF(a,b):0;const spk=null,ht=(NET.on?"👥"+netN()+" · ":"")+"Sektor "+(R.L||1)+(R.safe?" · 🛡️":f>=1?" · ✓":f>0?` · ${Math.floor(f*100)} %`:"")+(spk?"|"+spk:"");if(ht!==hudLv){hudLv=ht;const [h0,h1]=ht.split("|");$("#h-time").innerHTML=esc(h0)+(h1?`<br><span style="color:${SPC[h1]}">${evI("sp_"+h1)} ${SPROP[h1][0]}</span>`:"")}}
   const rs=RK4.map(k=>R.res[k]||0).join()+","+(R.aliens||0)+","+alienCap();if(rs!==hudRes){hudRes=rs;$("#h-res").innerHTML=RK4.filter(k=>RBASE.includes(k)||(R.res[k]||0)>0).map(k=>`<span>${resI(k)}${fmt(R.res[k]||0)}</span>`).join("")+`<span>${resI("ali")}${R.aliens||0}/${alienCap()}</span>`}
   const n=(R.pend||0)+(R.chests||0),b=$("#h-rew");b.style.display=n&&state==="play"?"flex":"none";const bt=`${R.pend?"⬆ "+R.pend:""}${R.pend&&R.chests?" · ":""}${R.chests?"📦 "+R.chests:""}`;if(b.textContent!==bt)b.textContent=bt;lkHud();
   updAct()}
@@ -2235,7 +2235,7 @@ const spLb=(x,y)=>spAt(x,y)==="mine"?2:1;
 const spMk=p=>p&&spAt(p.x,p.y)==="trade"?1+.1*spM():1;
 function spBanner(k){const P=SPROP[k];if(state==="play")banner(`${evI("sp_"+k)} ${P[0]}<small>${P[1]}</small>`,2600)}
 /* Minen: treiben langsam, explodieren bei Berührung, lassen sich abschießen */
-function mnTick(dt){{const q=spZone(Hr.x,Hr.y),id=q?q.z.id:"";if(id!==(R._spz||"")){R._spz=id;if(q)spBanner(q.k)}}if(NET.cli)return;const L=R.L||1,inM=spHere()==="mine";R._mnT=(R._mnT||0)-dt;
+function mnTick(dt){{const q=spZone(Hr.x,Hr.y),id=q?q.z.id:"";if(id!==(R._spz||""))R._spz=id}if(NET.cli)return;const L=R.L||1,inM=spHere()==="mine";R._mnT=(R._mnT||0)-dt;
   if(inM&&R._mnT<=0){R._mnT=2.5;const n=E.filter(e=>e.k==="mmine"&&!e.dead&&Math.abs(e.x-Hr.x)<MMR+400&&Math.abs(e.y-Hr.y)<MMR+400).length;
     const VD=Math.hypot(W/2,(H+TOP)/2)+60;for(let q=0;q<6&&n<9;q++){const a=rnd(0,6.283),d=rnd(VD,Math.max(VD+200,MMR)),x=Hr.x+Math.cos(a)*d,y=Hr.y+Math.sin(a)*d;if(spAt(x,y)==="mine"&&offView(x,y,60)&&!poisNear(1).some(p=>Math.hypot(p.x-x,p.y-y)<p.r+120)){const b=rnd(0,6.283);spawnEnemy("mmine",x,y,0,{sz:1,mvx:Math.cos(b)*14,mvy:Math.sin(b)*14});break}}}
   for(const e of E){if(e.k!=="mmine"||e.dead)continue;e.x+=(e.mvx||0)*dt;e.y+=(e.mvy||0)*dt;
@@ -2250,7 +2250,7 @@ function graveTick(){if(NET.cli||state!=="play")return;for(const w of graves(Hr.
   const q=gvP(w);if(Math.hypot(q.x-Hr.x,q.y-Hr.y)<70+w.lv*25){(R.gvd=R.gvd||{})[w.id]=1;const L=R.L||1;evReward(L,.4);if(L>=3&&Math.random()<.25)C.push({x:q.x,y:q.y,vx:rnd(-40,40),vy:rnd(-40,40),v:1,res:"phq",t:0});if(L>=4&&Math.random()<.1)bpfDrop(q.x,q.y);
     banner(`${evI("wrk")} Frachterwrack durchsucht<small>Beute eingesammelt</small>`,1500);sfx("coin");luckTry("rock")}}}
 function drawSpEdge(t){const vr=viewR()+120;for(const {k,z} of spZonesNear(Hr.x,Hr.y,vr)){const d=Math.hypot(Hr.x-z.x,Hr.y-z.y);if(Math.abs(d-z.r)>vr*1.5)continue;const c=SPC[k];cx.save();cx.globalAlpha=.07;cx.strokeStyle=c;cx.lineWidth=60;cx.beginPath();cx.arc(z.x,z.y,z.r-30,0,7);cx.stroke();cx.globalAlpha=.45;cx.lineWidth=3;cx.setLineDash([22,18]);cx.lineDashOffset=-t*12;cx.beginPath();cx.arc(z.x,z.y,z.r,0,7);cx.stroke();cx.restore()}}
-function drawGraves(t){drawSpEdge(t);const vr=viewR()+260;for(const w of graves(Hr.x,Hr.y,vr)){const q=gvP(w);if(Math.abs(q.x-Hr.x)>vr||Math.abs(q.y-Hr.y)>vr)continue;const dn=R.gvd&&R.gvd[w.id];
+function drawGraves(t){const vr=viewR()+260;for(const w of graves(Hr.x,Hr.y,vr)){const q=gvP(w);if(Math.abs(q.x-Hr.x)>vr||Math.abs(q.y-Hr.y)>vr)continue;const dn=R.gvd&&R.gvd[w.id];
   wreckDraw(cx,q.x,q.y,q.a+Math.sin(t*.15+w.sd%7)*.05,w.lv,t,w.sd,dn);if(!dn)lblI("wrk","Wrack",q.x,q.y-[0,46,64,96][w.lv]+Math.sin(t*1.3+w.sd%9)*3,"#E5E7EB")}}
 /* Kaputtes Frachtschiff: unser Frachter (PV2.frt), grau verbrannt, in zwei Hälften gebrochen */
 const WRKC={},WRKX=[0,-47,-83,-131],WRKW=[0,48,92,138],WRKH=[0,42,44,84],WRKCUT=[0,-4,-6,-14],WRKHH=[0,24,32,46];
