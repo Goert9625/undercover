@@ -261,6 +261,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🔯 Phasenquarz gleichmäßig (v162):** Die Chance auf einen Phasenquarz-Meteor ist jetzt fest: Sektor 3 jeder 450., Sektor 4 jeder 330. und ab Sektor 5 immer jeder 250. Meteor – unabhängig von Entfernung und Nebel.
 - **🐞 Teleport-Bosse verschwinden nicht mehr (v163):** Wächter- und Lager-Bosse wurden gelöscht, sobald man sich weiter als 1700 von der Station entfernte – auch mitten im Kampf, weil Teleport-Bosse den Kampf von der Station wegziehen. Jetzt verschwinden sie nur, wenn du wirklich weit weg von Station und Boss bist, und ihr Teleport bleibt in der Nähe ihrer Station.
 - **🍀 Sektor-Eigenschaften, Glücksmomente & neue Wracks (v164):** Etwa jeder dritte Sektor hat jetzt eine feste Eigenschaft – Goldader, Kristallfeld, Plasmawolke, Silberlauf, Erzarm, Piratennest, Ionenfeld, Minenfeld, Schwarmgebiet, Handelsstraße, Friedenszone, Meteorsturm oder Alter Friedhof – mit Banner beim Betreten, Anzeige unter der Minikarte und Symbol auf der Sternenkarte. Glücksmomente kommen frühestens 20, spätestens 60 Minuten nach dem letzten, werden als Kleeblatt aufgehoben und per Tippen aktiviert (Goldrausch, Kritische Phase, Glückstreffer, Händlerlaune, Sternschnuppe, Schatzsignal). Wracks sind jetzt zerbrochene Frachter unserer Bauart mit glühendem Bruch, Rauch und Funken.
+- **🌌 Treibende Wracks & sichtbare Stufe (v165):** Wracks treiben langsam durchs All, drehen sich und ihre beiden Hälften schwanken gegeneinander. Der Erfahrungsbalken ist größer und zeigt jetzt die Stufe und den Fortschritt in Prozent (Zählung beginnt bei Stufe 1).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -345,5 +346,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v164`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v165`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
