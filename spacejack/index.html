@@ -1571,8 +1571,9 @@ function attack(w,i){
 /* ---------- Spielschleife ---------- */
 let last=performance.now();
 let lastF=0;function frame(now){const ovOn=$("#ov").classList.contains("on"),cap=state==="play"||NET.on?(META.eco?30:60):ovOn?8:(META.eco?20:30);if(now-lastF<1000/cap-2){requestAnimationFrame(frame);return}lastF=now;const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!window.__frz)for(let i=0;i<T.fast;i++){if(state==="play"||state==="dead"||NET.host&&NET.conns.length&&R)update(dt*slowmo)}netTick(dt);
+  if(!window.__frz)for(let i=0;i<T.fast;i++){if(state==="play"||state==="dead"||NET.host&&NET.conns.length&&R)update(dt*slowmo)}{const n=performance.now();if(!window.__frz&&state==="dock"&&R){if(DKN&&n>DKN)R.playT=(R.playT||0)+Math.min(60,(n-DKN)/1000);DKN=n}else DKN=0}netTick(dt);
   if($("#game").classList.contains("on")){try{render()}catch(e){console.error(e)}if(hgRun)drawHangarCv()}else{if(F&&$("#s-fate").classList.contains("on"))drawPortrait();else{drawHangarCv();drawHangarCv("#m-ship")}}requestAnimationFrame(frame)}
+let DKN=0;
 function update(dt){
   readInput();const st=R.st,live=state==="play";
   if(state==="dead"&&!(NET.host&&NET.conns.length)){for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.t<f.life);return}
