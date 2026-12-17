@@ -1368,7 +1368,7 @@ function hurtHero(dmg,src){
   if(Hr.inv>0||state!=="play"||R.cxG)return;
   if(Math.random()*100<eDodge(R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;return}
   if(hasFx("cat")){R.hits++;if(R.hits%9===0){addTxt(Hr.x,Hr.y-30,"🐈 Neun Leben!","#FFD86B",15);Hr.inv=.4;return}}
-  const a=R.st.armor,f=a>=0?1/(1+a/15):1+(-a)/15,d0=Math.max(1,Math.round(dmg*f));let d=d0;R.shT=0;const cn=R.cnt||(R.cnt={});cn.dIn=(cn.dIn||0)+d0;if(R.sh>0){const a=Math.min(R.sh,d);R.sh-=a;d-=a;cn.shA=(cn.shA||0)+a;if(!d){Hr.hitT=0;Hr.inv=.45;sfx("hurt");addTxt(Hr.x,Hr.y-30,"-"+a,"#60A5FA",16);if(src)R.killer=src;return}}R.hp-=d;Hr.hitT=0;window.__dmgIn=(window.__dmgIn||0)+d;Hr.inv=.45;shake=Math.max(shake,.22);sfx("hurt");vib(40);addTxt(Hr.x,Hr.y-30,"-"+d,"#FF5D6C",17);if(src)R.killer=src;
+  const a=R.st.armor,f=a>=0?1/(1+a/15):1+(-a)/15,d0=Math.max(1,Math.round(dmg*f));let d=d0;R.shT=0;const cn=R.cnt||(R.cnt={});cn.dIn=(cn.dIn||0)+d0;if(R.sh>0){const a=Math.min(R.sh,d);R.sh-=a;d-=a;cn.shA=(cn.shA||0)+a;if(!d){Hr.hitT=0;Hr.inv=.45;sfx("hurt");addTxt(Hr.x,Hr.y-30,"-"+Math.max(1,Math.round(a)),"#60A5FA",16);if(src)R.killer=src;return}}R.hp-=d;Hr.hitT=0;window.__dmgIn=(window.__dmgIn||0)+d;Hr.inv=.45;shake=Math.max(shake,.22);sfx("hurt");vib(40);addTxt(Hr.x,Hr.y-30,"-"+Math.max(1,Math.round(d)),"#FF5D6C",17);if(src)R.killer=src;
   if(R.hp<R.st.hp*.3&&R.hp>0){if(!lowSaid){lowSaid=true;say("low")}if(hasFx("mother")&&!R.motherUsed){R.motherUsed=1;Hr.inv=Math.max(Hr.inv||0,4);addTxt(Hr.x,Hr.y-50,"💗 Notschild!","#FF9AD5",16)}}
   if(R.hp<=0){
     if(hasFx("will")&&!R.willUsed){R.willUsed=1;R.hp=1;addTxt(Hr.x,Hr.y-50,"🔥 Eiserner Wille!","#FFB347",17);Hr.inv=1;return}
@@ -1378,7 +1378,7 @@ function hurtHero(dmg,src){
 }
 let MINE=0,MLT=null,MLt=0;const mlRng=()=>Math.min(150+10*((R.up||{}).mine||0),Math.max(120,Math.min(W/2,(H-TOP)/2)-25)),mlDps=()=>6*(1+.7*((R.up||{}).mine||0));
 const DNM=new WeakMap();function dmgNum(e,d,crit){const m=dmM();if(!m||!(d>0)||FX.length>420)return;
-  if(m===1){const v=Math.round(d);if(v<1&&!crit)return;FX.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y-e.r-10+rnd(-6,6),txt:(crit?"💥":"")+Math.max(1,v),c:crit?"#FFD86B":"#fff",s:crit?16:12,t:0,life:.6});return}
+  if(m===1){const v=Math.round(d);if(v<1&&!crit)return;FX.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y-e.r-10+rnd(-6,6),txt:(crit?"💥":"")+Math.max(1,Math.round(v)),c:crit?"#FFD86B":"#fff",s:crit?16:12,t:0,life:.6});return}
   let f=DNM.get(e);if(!f||f.t>=f.life||!FX.includes(f)){f={x:e.x,y:e.y-e.r-16,txt:"",c:"#fff",s:13,t:0,life:.75,v:0,n:0,cr:0,ag:1};FX.push(f);DNM.set(e,f)}
   f.v+=d;f.n++;if(crit)f.cr=1;f.t=Math.min(f.t,.12);f.x=e.x;f.y=e.y-e.r-16;f.txt=(f.cr?"💥":"")+Math.max(1,Math.round(f.v));f.c=f.cr?"#FFD86B":"#fff";f.s=Math.min(24,(f.cr?16:13)+Math.log2(f.n)*1.6)}
 function dmgEnemy(e,d,crit,kx,ky){
@@ -3706,7 +3706,7 @@ window.__g={spawn:(k,x,y,f)=>spawnEnemy(k,x,y,0,{gs:gNew(f)}),calcStats:()=>calc
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
   w:{wnLk:()=>wnLk(),wnRar:b=>wnRar(b),wnBoxPool,lagerMenu,wnDrop,wnMark,wnKill,wnGive,wnSecChk,wnShow,wnPull,wnIdx,weaponMenu,openChest,get WNEW(){return WNEW},WN_ORD,get TCOL(){return TCOL},get TN(){return TN},tierCap:L=>tierCap(L),get WTOP(){return WTOP},wUpCost:w=>wUpCost(w),dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,chStart,stCh,surface,startFight,openMap,respawn,werft,secTypes,podGet,jobOffers,ownSt,jobRdy,rockKind,tpMenu,tpAnim,bpfDrop,phqOff,stUp,market,killEnemy,ringProp,spZone,spHere,luckTry,luckUse,graves,wreckDraw,LUCK,SPROP,get C(){return C},get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{get MGDBG(){return MGDBG},mgRun,codeRun,chOf,nextStep,levelUp,dPort:dPortrait,dRoll,dGive,dMeta,dAct,drdMenu,drdOpen,drdTick,get DRD(){return DRD},upMenu,routes,dMul,featMenu,stoEquip,weaponMenu,partMenu,mkPrice,btTick,openChest,poiLabel,fjOffer,fjTick,fjHTML,caTick,caEnd,paktJoin,pakt,secOwn,fateTick,tkTick,tkList,spawnGroup,repLv,stationMenu,infNeed,stFeat,landAlt,plMini,spawnBoss,BOSSES,bcN,bcCap,get boss(){return boss},openShop,plTake,occCost,settleCost,drTick,drMenu,drPick,drCfg,drN,get DRN(){return DRN},frLoad,frUnload,poiMenu,traderMenu,stationMenu,modMenu,modSwap,modN,frTick,baseId,get RTH(){return RTH},anOf,anNear,ghostMenu,fleetMenu,TRF:()=>TRF,trfAdd,gNew,aceTry,market,mkPrice,spawnGroup,bossEsc,grpLook,BOSSES,spawnBoss,onScr,travelMenu,fastTravel,rtPaths,inNeb,nebFx,nebD,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.__g.b={hurt:d=>hurtHero(d),wDmg,wCd,eStats,EN,tierCap,WN_ORD,UPG,get upCost(){return upCost},calcStats,rockY};
+window.__g.b={hurt:d=>hurtHero(d),get FX(){return FX},wDmg,wCd,eStats,EN,tierCap,WN_ORD,UPG,get upCost(){return upCost},calcStats,rockY};
 rMenu();requestAnimationFrame(frame);
 })();
 </script>
