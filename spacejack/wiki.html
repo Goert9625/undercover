@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 <header><div class="hero"><div>
 <h1>Space Jack Wiki</h1>
-<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v163).</p>
+<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v164).</p>
 <div class="kpi" id="kpi"></div></div>
 <svg viewBox="0 0 520 330" role="img" aria-label="Raumschiff vor Planeten und Meteoriten">
 <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb199"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#7a1f2b"/></radialGradient><radialGradient id="p2" cx=".35" cy=".35"><stop offset="0" stop-color="#c7bfff"/><stop offset="1" stop-color="#3b2d99"/></radialGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></linearGradient></defs>
@@ -194,6 +194,29 @@ out.push(sec("stationen","Stationen","Stationen sind am Anfang gesperrt. Du befr
 <tr><td>II</td><td>3 Sektoren</td><td>30 Phasenquarz · 50 Silizium · 15 Gold · 6 Alien-Tech · 6.000 Credits</td></tr>
 <tr><td>III</td><td>5 Sektoren</td><td>60 Phasenquarz · 20 Palladium · 25 Gold · 15 Alien-Tech · 12.000 Credits · 1 vollständiger Bauplan (wird verbraucht)</td></tr></table>
 <p>Angedockt an einer Station mit Sprungtor öffnest du die Kachel „Sprungtor“. Dort stehen alle eigenen Stationen, deren Sektor höchstens so weit vom aktuellen entfernt ist, wie die Reichweite erlaubt. Die Zielstation braucht kein eigenes Tor. Mit Stufe III springst du auch direkt zu deiner pinken Markierung. Der Sprung zeigt eine kurze Animation: Das Tor lädt, du fliegst durch den Tunnel und kommst am Ziel an.</p>
+<h4>Sektor-Eigenschaften</h4><p>Etwa jeder dritte Sektor ab Sektor 2 hat eine feste Eigenschaft (pro Spielstand gleich, nie der Heimatsektor). Beim Betreten erscheint ein Banner, unter der Minikarte steht sie neben der Sektornummer, und auf der Sternenkarte markiert ein Symbol besuchte Sektoren. Weiter draußen wirken die Boni etwas stärker.</p>
+<table><tr><th>Eigenschaft</th><th>ab Sektor</th><th>Wirkung</th></tr>
+<tr><td>Goldader</td><td>4</td><td>3× so viele Goldmeteore, +25 % Gold pro Meteor</td></tr>
+<tr><td>Kristallfeld</td><td>2</td><td>2,5× Kristallmeteore, +25 % Kristall</td></tr>
+<tr><td>Plasmawolke</td><td>2</td><td>3,5× Plasmameteore, +25 % Plasma</td></tr>
+<tr><td>Silberlauf</td><td>3</td><td>mehr Silber- und Aggregatmeteore, +25 % Ausbeute</td></tr>
+<tr><td>Erzarm</td><td>2</td><td>halb so viele Meteore, Gegner zahlen +30 % Credits</td></tr>
+<tr><td>Piratennest</td><td>3</td><td>Gegner kommen deutlich öfter, +30 % Credits</td></tr>
+<tr><td>Ionenfeld</td><td>3</td><td>Minikarte gestört, Gegner zahlen +20 % Credits</td></tr>
+<tr><td>Minenfeld</td><td>4</td><td>treibende Minen (Berührung = Schaden, Abbaulaser sprengt sie), doppelte Lootbox-Chance</td></tr>
+<tr><td>Schwarmgebiet</td><td>2</td><td>größere Gegnergruppen, +50 % Erfahrung</td></tr>
+<tr><td>Handelsstraße</td><td>2</td><td>Händler kommen 2,5× so oft, Stationen zahlen +10 % beim Verkauf</td></tr>
+<tr><td>Friedenszone</td><td>2</td><td>kaum Gegner</td></tr>
+<tr><td>Meteorsturm</td><td>2</td><td>doppelt so viele Meteore</td></tr>
+<tr><td>Alter Friedhof</td><td>3</td><td>3 Frachterwracks zum Durchsuchen (Credits, Rohstoffe, Lootbox-Chance, ab Sektor 3 Phasenquarz, ab Sektor 4 Bauplan-Fragment)</td></tr></table>
+<h4>Glücksmomente</h4><p>Frühestens 20 und spätestens 60 Minuten Spielzeit nach dem letzten Glücksmoment wird die nächste passende Aktion zum Glücksmoment. Er wird <b>aufgehoben</b>: links erscheint ein grünes Kleeblatt-Feld. Tippe darauf, wenn du bereit bist. Du kannst nur einen aufheben; solange er wartet, kommt kein neuer.</p>
+<table><tr><th>Auslöser</th><th>Glücksmoment</th><th>Wirkung</th></tr>
+<tr><td>Meteor abbauen</td><td>Goldrausch</td><td>30 s doppelte Ausbeute aus Meteoren</td></tr>
+<tr><td>4 Abschüsse in 12 s</td><td>Kritische Phase / Glückstreffer</td><td>20 s doppelte Krit-Chance – oder der nächste Boss lässt sicher eine Lootbox fallen</td></tr>
+<tr><td>An Station andocken</td><td>Händlerlaune</td><td>8 min +20 % beim Verkaufen</td></tr>
+<tr><td>Neuen Sektor betreten</td><td>Schatzsignal</td><td>Schatz 1500–2500 entfernt (Pfeil): Credits, Rohstoffe, sichere Lootbox, kleine Bauplan-Chance</td></tr>
+<tr><td>Einfach fliegen (90 s nach Fälligkeit)</td><td>Sternschnuppe</td><td>15 s zum Einfangen: Gold, ab Sektor 4 Palladium, ab Sektor 3 30 % Phasenquarz</td></tr></table>
+<h4>Wracks</h4><p>Wracks sind jetzt zerbrochene Frachter unserer Bauart (Kurier, Massengutfrachter, Schwertransporter): zwei Hälften, glühender Bruch, Rauch und Funken. Zum Durchsuchen dicht heranfliegen.</p>
 <h4>Aufträge</h4><p>An Stationen gibt es bis zu 3 Aufträge gleichzeitig: Gegner jagen oder Rohstoffe liefern. Geliefert wird nur an <b>besiedelte</b> Stationen, also deine Heimatstation und Stationen, die du mit Aliens besiedelt hast. Befreite, aber noch unbesiedelte Stationen sind nie Lieferziel. Sobald du die Ware für eine Lieferung komplett an Bord hast, wird die Zielstation <b style="color:#22D3EE">türkis</b> markiert: Pfeil am Bildschirmrand, gestrichelter Ring mit „📦 Hier abgeben“ an der Station, Kreis auf der Karte und ein türkiser Eintrag in der Aufgaben-Liste. Die Markierung bleibt, bis du den Auftrag abgibst oder abbrichst. Deine eigene Markierung auf der Karte bleibt pink.</p>
 <table><thead><tr><th>Route zwischen Sektor</th><th>Hafen I</th><th>Hafen II</th><th>Hafen III</th></tr></thead><tbody>${[[1,1],[3,4],[8,10],[15,15],[25,25]].map(([a,b])=>`<tr><td>${a} und ${b}</td>${[1,1.3,1.6].map(m=>`<td>${num((6+2*(a+b))*m)} / min</td>`).join("")}</tr>`).join("")}</tbody></table>`));
 
