@@ -2215,10 +2215,10 @@ Object.assign(EVG,{
 for(const k of SPK)EVC["sp_"+k]=SPC[k];Object.assign(EVC,{luck:"#4ADE80",star:"#FDE68A",chest:"#FBBF24"});
 setTimeout(()=>{for(const k of SPK)evImg("sp_"+k);for(const k of ["luck","star","chest"])evImg(k)},300);
 const SPM=new Map();
-/* Pro Sektor-Ring zufällig: keine Eigenschaft oder eine, die in 1–4 größeren runden Bereichen des Rings gilt.
+/* Jeder Sektor-Ring ab Sektor 2 hat genau eine zufällige Eigenschaft, die in 1–4 größeren runden Bereichen des Rings gilt.
    Die Bereichsgröße wächst mit der Breite des Rings. */
 function ringProp(L){if(!R||L<2)return null;const key=(R.seed|0)+":"+L;if(SPM.has(key))return SPM.get(key);let v=null;const r=srng(hsh(L*977+13,L*31+7,(R.seed|0)+9137));
-  if(r()<.55){const c=SPK.filter(k=>L>=SPROP[k][2]),k=c[Math.floor(r()*c.length)],n=1+Math.floor(r()*4),inn=RB[L-1]*SEC,out=RB[L]*SEC,w=out-inn,a0=r()*6.283,Z=[];
+  r();{const c=SPK.filter(k=>L>=SPROP[k][2]),k=c[Math.floor(r()*c.length)],n=1+Math.floor(r()*4),inn=RB[L-1]*SEC,out=RB[L]*SEC,w=out-inn,a0=r()*6.283,Z=[];
     for(let i=0;i<n;i++){const rad=w*(.2+r()*.15),d=inn+rad+r()*(w-2*rad),a=a0+i/n*6.283+r()*(6.283/n)*.6;Z.push({x:Math.cos(a)*d,y:Math.sin(a)*d,r:rad,id:L+"-"+i})}v={k,Z}}
   SPM.set(key,v);return v}
 function spZone(x,y){const L=lvAt(x,y),P=ringProp(L);if(!P)return null;for(const z of P.Z)if(Math.hypot(x-z.x,y-z.y)<z.r)return {k:P.k,z};return null}
