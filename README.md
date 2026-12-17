@@ -286,6 +286,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Schild langsamer (v187):** Im Flug lädt der Schild erst nach 10 s ohne Treffer und dann langsam (2,5 %/s, rund 40 s bis voll); Schild-Regeneration der Waffen setzt nach einem Treffer 3 s aus. An Stationen und beim Neustart ist der Schild sofort voll.
 - **Wächter, Schild 15 s, Laden (v188):** Wächter-Droiden fangen nur noch ab und zu ein Geschoss ab (gewöhnlich alle 4 s, stärkere Droiden öfter, höchstens alle 1,3 s; kleinerer Radius). Der Schild lädt erst nach 15 s ohne Beschuss – auch die Schild-Regeneration der Waffen. Im Laden läuft „Neue Ware in“ live herunter; ist die Zeit um, erscheint „🔄 Ware aktualisieren“.
 - **Ganze Schadenszahlen (v189):** Treffer-Zahlen an Gegnern sowie Hüllen- und Schildschaden werden immer als ganze Zahlen ohne Komma angezeigt.
+- **Droidenkapseln selten (v190):** Kapseln gibt es nur noch als seltene Boss-Beute ab Sektor 15 (12 %). Nicht mehr im Laden, am Schwarzmarkt/Kopfgeldbörse, in Lootboxen, von Assen oder als treibendes Wrack.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -370,5 +371,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v189`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v190`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
