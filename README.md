@@ -270,6 +270,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🔑 Neue Codes (v171):** Weitere Test-Codes (Glücksmoment, Phasenquarz, Bauplan-Fragmente, Stufenaufstieg, Boss, Sektor-Info, Sprung in einen Eigenschafts-Bereich, Frachterwrack, Händler) und 20 einmalig einlösbare Lootbox-Codes.
 - **🧹 Säubern entfernt (v172):** Die Prozentanzeige neben dem Sektor unter der Minikarte, das „Sektor gesäubert“-Banner und die ✓ auf der Karte sind weg. Gebiete werden durch Abschüsse nicht mehr leer – Gegner kommen überall weiter, Grinden lohnt sich also überall.
 - **⚔️ Neues Waffensystem als Test (v173):** Die Rohstoffe stehen jetzt kompakt in einer Reihe über der Lebensanzeige, nach Wichtigkeit sortiert. Neu eingebaut, aber noch **ausgeschaltet** (per Testcode umschaltbar): Waffen nur noch von Waffenträgern und selten aus Lootboxen, Seltenheiten mit Kampf- und Schild-Boni, Quantenkern zum Neu-Würfeln, Stufen bis X, 19 Waffen über 100 Sektoren, Plasmadisk statt Sägeblatt und Aliens von Stationen abziehen.
+- **⚔️ Waffensystem nachgeschärft (v174, Schalter weiter aus):** Bosse droppen Waffen zu 30 %. Die 19 Waffen sind gleichmäßig auf die Sektoren verteilt (alle 5–6 Sektoren eine neue, bis Sektor 100). Upgrade-Kosten für VI–X wachsen mit dem Rohstoff-Ertrag der Sektoren, Handels-Aufrüstsätze entsprechend. Eigene Icons für Plasmadisk, Streukanone und Schwarmraketen; der Handel zeigt mit dem neuen System „Teile & Module“.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -354,5 +355,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v173`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v174`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
