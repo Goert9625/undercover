@@ -56,10 +56,12 @@ svg.ei{width:1.15em;height:1.15em;vertical-align:-.2em}.ic svg.ei{width:26px;hei
 h4{margin:22px 0 10px;font:700 17px "Chakra Petch"}
 footer{text-align:center;color:var(--mut);font-size:13px;padding:24px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+#wx{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:10px;z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 22px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px #0003}#wx:hover{border-color:var(--ac);color:var(--ac)}</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<button id="wx" type="button" aria-label="Wiki schließen" title="Schließen">✕</button>
+<script>document.getElementById("wx").onclick=()=>{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){history.back();return}window.close();setTimeout(()=>{location.href="./"},250)}</script>
 <header><div class="hero"><div>
 <h1>Space Jack Wiki</h1>
-<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v177).</p>
+<p>Alles, was im Spiel steckt: Waffen, Module, Mods, Rohstoffe, Gegner, Stationen, Planeten, Droiden und Minispiele. Die Werte stammen direkt aus dem Spielcode (Stand v178).</p>
 <div class="kpi" id="kpi"></div></div>
 <svg viewBox="0 0 520 330" role="img" aria-label="Raumschiff vor Planeten und Meteoriten">
 <defs><radialGradient id="pl" cx=".35" cy=".35"><stop offset="0" stop-color="#ffb199"/><stop offset=".6" stop-color="#ff6b4a"/><stop offset="1" stop-color="#7a1f2b"/></radialGradient><radialGradient id="p2" cx=".35" cy=".35"><stop offset="0" stop-color="#c7bfff"/><stop offset="1" stop-color="#3b2d99"/></radialGradient><linearGradient id="fl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#ff6b4a" stop-opacity="0"/></linearGradient></defs>
@@ -137,7 +139,7 @@ out.push(sec("waffen","Waffen",`${ws.length} Waffen in zwei Arten: Ballistik und
 <div class="g" id="wg">${ws.map(([k,w])=>`<div class="c" data-s data-wt="${w.t}"><video class="vid" src="wiki/w_${k}.webm" muted loop playsinline preload="none" aria-label="So schießt ${esc(w.n)}"></video><div class="t">${icon(w.e)}<div><h3>${esc(w.n)}</h3><small>${esc(D.WTN[w.t])} · ab Sektor ${D.WSEC[k]||1}</small></div></div>
 ${w.d?`<p>${esc(w.d)}</p>`:""}<div class="rows"><div>Schaden<b>${num(w.dmg*WB(k))}</b></div><div>Schuss alle<b>${num(w.cd)} s</b></div><div>Reichweite<b>${w.rng}</b></div><div>Krit-Bonus<b>${w.crit||0}</b></div><div>Wird stärker durch<b>${Object.entries(w.sc||{}).map(([s,v])=>SN(s)+(v!==1?" ×"+num(v):"")).join(", ")}</b></div></div></div>`).join("")}</div>
 <h4>Waffenstufen</h4><p>Jede Waffe lässt sich in der Werft bis Stufe X verbessern. Stufe VI gibt es ab Sektor 12, VII ab 20, VIII ab 32, IX ab 50 und X ab 75. Die Schussfarbe zeigt die Stufe, Stufe X schießt in Regenbogenfarben.</p>
-<table><thead><tr><th>Stufe</th>${D.TN.map(t=>`<th>${t}</th>`).join("")}</tr></thead><tbody><tr><td>Schaden</td>${D.TM.map(v=>`<td>×${num(v)}</td>`).join("")}</tr><tr><td>Schussabstand</td>${D.TC.map(v=>`<td>×${num(v)}</td>`).join("")}</tr></tbody></table>
+<table><thead><tr><th>Stufe</th><th>Schaden</th><th>Schussabstand</th></tr></thead><tbody>${D.TN.map((t,i)=>`<tr><td>${t}</td><td>×${num(D.TM[i])}</td><td>×${num(D.TC[i])}</td></tr>`).join("")}</tbody></table>
 <h4>Plätze</h4><p>Zwei Waffenplätze von Anfang an, der dritte ab 2 eigenen Stationen. Geschütztürme zeigen in eine Richtung: ${D.MT.map(m=>`<b>${esc(m.n)}</b> ${esc(m.d)}`).join(", ")}.</p>`));
 
 /* Mods */
