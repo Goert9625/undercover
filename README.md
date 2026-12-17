@@ -283,6 +283,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **⏳ Zeit läuft auch an der Station (v184):** Wartezeiten wie Warpzellen-Fabrik, Stationsproduktion, Laden-Sortiment, Auftragsangebote und nachwachsende Vorkommen laufen jetzt auch weiter, während du angedockt bist.
 - **Schild & Balance (v185):** Eigene blaue Schild-Leiste neben der Hülle (15 % der Hülle + Max-Schild der Waffen, fängt Treffer zuerst ab, lädt nach 4 s ohne Treffer auf; Schild bei Treffer/Schild-Regeneration füllen den Schild). Gegner haben mehr Leben und treffen in höheren Sektoren härter, hohe Waffenstufen und Schadenswert wirken schwächer, Schiffs-Upgrades werden mit jeder Stufe deutlich teurer.
 - **Statistik (v186):** Neuer Bildschirm „📊 Statistik“ in der Pause und an jeder Station unter „Mehr“: Spielzeit, höchster Sektor, Stufe, Abschüsse, Bosse, Elite, abgebaute Meteore, Lootboxen, eigene Stationen, gefundene Waffen, erlittener und vom Schild abgefangener Schaden, Credits – darunter die Schiffswerte.
+- **Schild langsamer (v187):** Im Flug lädt der Schild erst nach 10 s ohne Treffer und dann langsam (2,5 %/s, rund 40 s bis voll); Schild-Regeneration der Waffen setzt nach einem Treffer 3 s aus. An Stationen und beim Neustart ist der Schild sofort voll.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -367,5 +368,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v186`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v187`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
