@@ -281,6 +281,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **🍀 Glück beeinflusst Drops (v182):** Je 10 Glück +5 % Chance auf Waffen-Drops, Quantenkerne und Lootbox-Drops (Elite, Bosse, Wracks), dazu etwas bessere Waffen-Seltenheit. Gedeckelt bei +50 % (100 Glück).
 - **🟡 Punkte nur für Neues (v183):** Der gelbe Punkt an Waffen- und Teileplätzen erscheint nur für neue Lagerfunde und verschwindet nach dem ersten Antippen (oder beim Öffnen des Lagers). Die blauen Rahmen um einzelne Stations-Kacheln sind weg.
 - **⏳ Zeit läuft auch an der Station (v184):** Wartezeiten wie Warpzellen-Fabrik, Stationsproduktion, Laden-Sortiment, Auftragsangebote und nachwachsende Vorkommen laufen jetzt auch weiter, während du angedockt bist.
+- **Schild & Balance (v185):** Eigene blaue Schild-Leiste neben der Hülle (15 % der Hülle + Max-Schild der Waffen, fängt Treffer zuerst ab, lädt nach 4 s ohne Treffer auf; Schild bei Treffer/Schild-Regeneration füllen den Schild). Gegner haben mehr Leben und treffen in höheren Sektoren härter, hohe Waffenstufen und Schadenswert wirken schwächer, Schiffs-Upgrades werden mit jeder Stufe deutlich teurer.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -365,5 +366,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v184`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v185`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
