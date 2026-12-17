@@ -288,6 +288,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Ganze Schadenszahlen (v189):** Treffer-Zahlen an Gegnern sowie Hüllen- und Schildschaden werden immer als ganze Zahlen ohne Komma angezeigt.
 - **Droidenkapseln selten (v190):** Kapseln gibt es nur noch als seltene Boss-Beute ab Sektor 15 (12 %). Nicht mehr im Laden, am Schwarzmarkt/Kopfgeldbörse, in Lootboxen, von Assen oder als treibendes Wrack.
 - **Seltsame Kapsel (v191):** Die treibende Droidenkapsel im All ist zurück – aber super selten (im Schnitt einmal pro 8 h Flugzeit, nur ab Sektor 15 und mit freigeschalteten Droiden).
+- **Zeit läuft offline weiter (v192):** Wartezeiten (neue Ware im Laden, Aufträge, Abklingzeiten …) laufen weiter, während die App geschlossen oder im Hintergrund ist (bis zu 30 Tage). Die Spielzeit in der Statistik zählt weiterhin nur die echte Spielzeit.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -372,5 +373,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v191`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v192`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
