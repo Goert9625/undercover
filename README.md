@@ -265,6 +265,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **📦 Lootbox pro Stufe (v166):** Jeder Stufenaufstieg gibt zusätzlich zur Verbesserung eine Lootbox. Sektor-Eigenschaften werden nicht mehr auf der Sternenkarte markiert; sie wirken nur im jeweiligen 2400er-Feld und zeigen sich per Banner und unter der Minikarte.
 - **🗺️ Sektor-Eigenschaften als Bereiche (v167):** Jeder Sektor-Ring bekommt zufällig keine oder genau eine Eigenschaft. Sie gilt in 1–4 größeren runden Bereichen des Sektors, deren Größe mit der Ringbreite wächst. Gestrichelter Rand in der Farbe der Eigenschaft, Banner beim Hineinfliegen, Anzeige unter der Minikarte. Der Alte Friedhof hat 3–8 Wracks pro Bereich.
 - **🗺️ Jeder Sektor hat eine Eigenschaft (v168):** Ab Sektor 2 hat jetzt jeder Sektor genau eine zufällige Eigenschaft, die in 1–4 Bereichen gilt.
+- **🕊️ Sektor 1 ist Friedenszone (v169):** Der Heimatsektor ist immer komplett Friedenszone mit deutlich weniger Gegnern.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -349,5 +350,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v168`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v169`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
