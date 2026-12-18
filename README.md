@@ -297,6 +297,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Wurmloch-Nummern auch auf der Minikarte (v198):** Auf der Minikarte steht die Paar-Nummer wieder neben dem Wurmloch-Symbol.
 - **Gewohntes Wurmloch-Symbol auf der Minikarte (v199):** Auf der Minikarte wieder der lila Doppelring (Rückweg türkis) – jetzt mit Paar-Nummer daneben.
 - **Neuer Name: LootOrbit (v200):** Space Jack heißt jetzt LootOrbit – mit neuem App-Icon (Planet mit goldenem Orbit, Beutetruhe und Schiff auf der Bahn) und Schriftzug, in dem das „OR“ hervorgehoben ist (Loot *or* Bit). Adresse `…/spacejack/`, Spielstände und Mehrspieler-Räume bleiben unverändert.
+- **Experimentell-Modus und Lootbox-Fix (v201):** Beim neuen Flug gibt es unten das Häkchen „🧪 Experimentell“. Damit testet man kommende Neuerungen in einem eigenen Spielstand (markiert mit 🧪), bestehende Spielstände bleiben unverändert. Im Experimentell-Modus gibt es keine markierten Waffenträger mehr, Waffen fallen zufällig. Für alle: Die Dreh-Animation der Lootbox zeigt nur noch Waffen, die man tatsächlich ziehen kann.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -381,5 +382,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v200`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v201`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
