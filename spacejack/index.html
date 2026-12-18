@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Space Jack">
-<title>Space Jack</title>
+<meta name="apple-mobile-web-app-title" content="LootOrbit">
+<title>LootOrbit</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -716,7 +716,7 @@ function rMenu(){
   const saved=loadRun(),nextW=START_W.find(x=>x[1]>META.fame);
   $("#menu").innerHTML=`
     <button id="m-all" aria-label="Alle Spiele" title="Alle Spiele" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;width:44px;height:44px;border-radius:14px;background:#0008;border:1px solid #ffffff33;font-size:1.3rem">🎮</button>
-    <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 6px;box-shadow:0 6px 22px #0009"><h1>Space Jack</h1>
+    <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 4px;box-shadow:0 6px 22px #0009"><h1 style="margin:0;line-height:0"><img src="icons/logo.png" alt="LootOrbit" style="width:min(78vw,300px);height:auto"></h1>
       <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
     <div class="g2" id="m-slots">${[0,1].map(i=>{const v=i===(META.slot|0)?saved:slotPeek(i);return `<button class="btn sm ${i===(META.slot|0)?"":"alt"}" data-slot="${i}">💾 Spielstand ${i+1}<small>${v?`${esc(v.name)} · Sektor ${v.maxL||1}`:"leer"}</small></button>`}).join("")}</div>
@@ -3568,7 +3568,7 @@ function netBc(m,ex){for(const c of NET.conns)if(c!==ex)netSend(c,m)}
 const netN=()=>Object.keys(NET.pl).length+1;
 const NET_FRAME=(()=>{try{return self!==top}catch(e){return true}})()&&!/github\.io$|localhost|127\.0\.0\.1/.test(location.hostname);
 const NET_ERR={network:"Netzwerkfehler",["server-error"]:"Server-Fehler",["socket-error"]:"Verbindungsfehler",["socket-closed"]:"Verbindung abgebrochen",["browser-incompatible"]:"Browser unterstützt das nicht",["ssl-unavailable"]:"keine sichere Verbindung",timeout:"keine Antwort"};
-const netHint=t=>`❌ Mehrspieler-Server nicht erreichbar (${NET_ERR[t]||t||"unbekannt"}).`+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Prüfe deine Internetverbindung (WLAN/mobile Daten) und versuche es gleich noch einmal.");
+const netHint=t=>`❌ Mehrspieler-Server nicht erreichbar (${NET_ERR[t]||t||"unbekannt"}).`+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne LootOrbit über goert9625.github.io/undercover.":" Prüfe deine Internetverbindung (WLAN/mobile Daten) und versuche es gleich noch einmal.");
 function netHost(tries){tries=tries||0;if(NET.on||(NET.busy&&!tries))return;NET.busy=1;NET.status=tries?`⏳ Raum wird eröffnet… (Versuch ${tries+1})`:"⏳ Raum wird eröffnet…";mpRefresh();
   loadPeerJS().then(()=>{const code=String(Math.floor(100000+Math.random()*900000)),peer=new Peer(PEER_PREFIX+code,{debug:0});NET.peer=peer;let fin=0;
     const giveUp=t=>{if(fin||NET.peer!==peer||NET.on)return;fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;if(tries<2&&t!=="browser-incompatible"){setTimeout(()=>netHost(tries+1),1200);return}NET.busy=0;NET.status=netHint(t);mpRefresh()};
@@ -3578,7 +3578,7 @@ function netHost(tries){tries=tries||0;if(NET.on||(NET.busy&&!tries))return;NET.
     peer.on("disconnected",()=>{if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect()}catch(e){}},1000)});
     peer.on("error",e=>{if(NET.peer!==peer)return;if(e&&e.type==="unavailable-id"&&!NET.on){fin=1;clearTimeout(to);try{peer.destroy()}catch(_){}NET.peer=null;return netHost(tries+1)}
       if(!NET.on)giveUp(e&&e.type)})
-  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
+  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne LootOrbit über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
 function netJoin(code){code=String(code||"").replace(/\D/g,"");if(NET.on||NET.busy)return;if(code.length!==6){NET.status="Bitte den 6-stelligen Code eingeben";mpRefresh();return}
   NET.busy=1;NET.status=`⏳ Verbinde mit Raum ${code}…`;mpRefresh();
   loadPeerJS().then(()=>{const peer=new Peer({debug:0});NET.peer=peer;let done=0;
@@ -3591,7 +3591,7 @@ function netJoin(code){code=String(code||"").replace(/\D/g,"");if(NET.on||NET.bu
       c.on("data",d=>{if(!d)return;if(d.t==="wel"){if(done||!R)return;done=1;clearTimeout(to);NET.conn=c;netWelcome(d,code)}
         else if(d.t==="full")fail(`❌ Der Raum ist voll (höchstens ${NMAX} Piloten)`);else if(d.t==="old")fail("❌ Unterschiedliche Spielversionen – bitte beide die Seite neu laden");else if(NET.cli)netRxCli(d)});
       c.on("close",()=>{if(NET.cli&&NET.conn===c)netLost("Verbindung zum Host verloren")});c.on("error",()=>{})})
-  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne Space Jack über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
+  }).catch(()=>{NET.busy=0;NET.status="❌ Mehrspieler konnte nicht geladen werden."+(NET_FRAME?" In dieser Vorschau ist Mehrspieler gesperrt – öffne LootOrbit über goert9625.github.io/undercover.":" Bist du online?");mpRefresh()})}
 function netRoster(){const ro={h:{n:NET.host?R.name:(NET.ro.h||{}).n,lk:NET.host?R.look:(NET.ro.h||{}).lk}};for(const id in NET.pl)ro[id]={n:NET.pl[id].n,lk:NET.pl[id].lk};NET.ro=ro;if(NET.host)netBc({t:"ro",ro})}
 function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id];
   switch(m.t){
@@ -3676,12 +3676,12 @@ function mpRefresh(){if(!NET.panel)return;if(!NET.first&&(!$("#mp")||!$("#ov").c
     <button class="btn" id="mp-host" ${NET.busy?"disabled":""}>🛰️ Raum eröffnen</button>
     <div class="panel"><div class="ptitle">Einem Raum beitreten</div><div class="row" style="gap:8px;margin-top:6px"><input id="mp-code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off" style="flex:1;min-width:0;font:800 1.3rem system-ui;letter-spacing:.25em;text-align:center;padding:10px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:#fff"><button class="btn sm" id="mp-join" ${NET.busy?"disabled":""} style="flex:none">Beitreten</button></div>
     <p class="fnote" style="margin-top:6px">Als Gast fliegst du im Universum des Hosts. Dein Schiff, deine Rohstoffe und deine Beute behältst du – danach geht's zurück in dein eigenes Universum.</p></div>`;
-  else if(NET.host)body=`<div class="panel" style="text-align:center"><div class="ptitle">Raum-Code</div><div id="mp-cd" style="font:900 2.4rem system-ui;letter-spacing:.2em;color:var(--gold2);margin:4px 0">${NET.code}</div><p class="fnote">Gib deinen Freunden diesen Code. Sie öffnen Space Jack → Pause oder Station → 👥 Mehrspieler → Beitreten.</p><button class="btn sm alt" id="mp-share" style="margin-top:6px">📤 Code teilen</button></div>${list}${gifts}<button class="btn red" id="mp-x">Raum schließen</button>`;
+  else if(NET.host)body=`<div class="panel" style="text-align:center"><div class="ptitle">Raum-Code</div><div id="mp-cd" style="font:900 2.4rem system-ui;letter-spacing:.2em;color:var(--gold2);margin:4px 0">${NET.code}</div><p class="fnote">Gib deinen Freunden diesen Code. Sie öffnen LootOrbit → Pause oder Station → 👥 Mehrspieler → Beitreten.</p><button class="btn sm alt" id="mp-share" style="margin-top:6px">📤 Code teilen</button></div>${list}${gifts}<button class="btn red" id="mp-x">Raum schließen</button>`;
   else body=`<div class="panel" style="text-align:center"><div class="ptitle">Verbunden mit Raum</div><div style="font:900 1.6rem system-ui;letter-spacing:.2em;color:var(--gold2)">${NET.code}</div><p class="fnote">Du fliegst im Universum von ${esc((NET.ro.h||{}).n||"Host")}. Gespeichert wird dein eigener Spielstand.</p></div>${list}${gifts}<button class="btn red" id="mp-x">Verbindung trennen</button>`;
   const cv=$("#mp-code")?$("#mp-code").value:"";
   openOv(`<div id="mp"><h2>👥 Mehrspieler</h2></div>${body}${st}<button class="btn alt stick" id="mp-back">‹ Zurück</button>`);
   if($("#mp-code")){$("#mp-code").value=cv;$("#mp-code").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}}
-  const sh=$("#mp-share");if(sh)sh.onclick=()=>{const t=`Flieg mit mir in Space Jack! Raum-Code: ${NET.code}`;if(navigator.share)navigator.share({text:t,url:location.href.split("#")[0]}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert",1),()=>{})};const hb=$("#mp-host");if(hb)hb.onclick=()=>netHost();const jb=$("#mp-join");if(jb)jb.onclick=()=>netJoin($("#mp-code").value);
+  const sh=$("#mp-share");if(sh)sh.onclick=()=>{const t=`Flieg mit mir in LootOrbit! Raum-Code: ${NET.code}`;if(navigator.share)navigator.share({text:t,url:location.href.split("#")[0]}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert",1),()=>{})};const hb=$("#mp-host");if(hb)hb.onclick=()=>netHost();const jb=$("#mp-join");if(jb)jb.onclick=()=>netJoin($("#mp-code").value);
   const xb=$("#mp-x");if(xb)xb.onclick=()=>{const c=NET.cli;NET.panel=0;netClose();if(!c)(b||leaveDock)()};
   document.querySelectorAll("[data-gift]").forEach(x=>x.onclick=()=>{const [to,k]=x.dataset.gift.split("|");netGift(to,k)});
   $("#mp-back").onclick=()=>{NET.panel=0;(b||leaveDock)()}}

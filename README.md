@@ -73,7 +73,7 @@ Flick-Fußball mit Bot-KI und Online-Modus gegen Freunde. Erreichbar unter `…/
 
 ---
 
-# Space Jack (`spacejack/`, früher „Glücksritter“)
+# LootOrbit (`spacejack/`, früher „Space Jack“ und „Glücksritter“)
 
 Weltraum-Erkundungsspiel mit endloser offener Welt, offline spielbar (eigene PWA); nur der Mehrspieler-Modus braucht Internet. Erreichbar unter `…/spacejack/`; die alte Adresse `…/gluecksritter/` leitet dorthin weiter und räumt den alten Service Worker ab. Spielstände bleiben erhalten.
 Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgrenze, die Kamera folgt dem Schiff) gegen Aliens, Piraten- und Alien-Schiffe, Satelliten, Meteoren und Kometen.
@@ -296,6 +296,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Minikarte ohne Wurmloch-Nummern (v197):** Auf der Minikarte bleibt das schlichte Wurmloch-Symbol (in Paarfarbe); die Nummern stehen auf der großen Karte und im All.
 - **Wurmloch-Nummern auch auf der Minikarte (v198):** Auf der Minikarte steht die Paar-Nummer wieder neben dem Wurmloch-Symbol.
 - **Gewohntes Wurmloch-Symbol auf der Minikarte (v199):** Auf der Minikarte wieder der lila Doppelring (Rückweg türkis) – jetzt mit Paar-Nummer daneben.
+- **Neuer Name: LootOrbit (v200):** Space Jack heißt jetzt LootOrbit – mit neuem App-Icon (Planet mit goldenem Orbit, Beutetruhe und Schiff auf der Bahn) und Schriftzug, in dem das „OR“ hervorgehoben ist (Loot *or* Bit). Adresse `…/spacejack/`, Spielstände und Mehrspieler-Räume bleiben unverändert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -380,5 +381,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v199`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v200`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

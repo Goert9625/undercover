@@ -1,7 +1,7 @@
 {
   "name": "BSmart",
   "short_name": "BSmart",
-  "description": "BSmart – alle Spiele: Undercover, BSmart Quiz, Space Jack und Kick League.",
+  "description": "BSmart – alle Spiele: Undercover, BSmart Quiz, LootOrbit und Kick League.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

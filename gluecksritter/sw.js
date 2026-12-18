@@ -1,4 +1,4 @@
-// Glücksritter heißt jetzt Space Jack und liegt unter spacejack/.
+// Glücksritter heißt jetzt LootOrbit (früher Space Jack) und liegt unter spacejack/.
 // Dieser Ersatz räumt den alten Service Worker ab: Speicher löschen, abmelden, Seiten neu laden.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => {
