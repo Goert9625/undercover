@@ -588,7 +588,7 @@ const WN_GONE=["dagger","sword","hammer","spear","storm"],WBI={};
 const WUPC=[{cry:25,sil:10},{cry:50,agg:10,tec:2},{cry:80,au:10,pd:5,tec:4},{cry:120,au:15,pd:12,tec:7}];
 const WN_RBW=["#F87171","#FB923C","#FACC15","#4ADE80","#22D3EE","#60A5FA","#C084FC"];
 /* Boni: [Name, Einheit, Wert bei Sektor 1, Wert bei Sektor 100] */
-const WNB={dmg:["Schaden","%",4,20],rate:["Feuerrate","%",3,15],cc:["Krit-Chance","%",2,12],cd:["Krit-Schaden","%",10,50],rng:["Reichweite","%",5,25],ps:["Projektiltempo","%",8,35],dbl:["Doppelschuss","%",3,15],eli:["Elitejäger","%",6,30],soh:["Schild bei Treffer","",.5,3],msh:["Max-Schild","%",4,20],reg:["Schild-Regeneration","/s",.2,1]};
+const WNB={avg:["Durchschnittsschaden","%",1,50],skc:["Stark gegen Kometen-Clan","%",1,50],sns:["Stark gegen Nebula-Syndikat","%",1,50],szo:["Stark gegen Zenit-Orden","%",1,50],sel:["Stark gegen Elite","%",1,50],sbo:["Stark gegen Bosse","%",1,50],dmg:["Schaden","%",4,20],rate:["Feuerrate","%",3,15],cc:["Krit-Chance","%",2,12],cd:["Krit-Schaden","%",10,50],rng:["Reichweite","%",5,25],ps:["Projektiltempo","%",8,35],dbl:["Doppelschuss","%",3,15],eli:["Elitejäger","%",6,30],soh:["Schild bei Treffer","",.5,3],msh:["Max-Schild","%",4,20],reg:["Schild-Regeneration","/s",.2,1]};
 if(WNEW){
   Object.keys(WSEC).forEach((k,i)=>{if(WN_GONE.includes(k))WBI[k]=i});for(const k in WSEC)delete WSEC[k];WN_ORD.forEach(([k,s])=>WSEC[k]=s);
   TN.push("VI","VII","VIII","IX","X");TCOL.push("#22D3EE","#FB923C","#F472B6","#FFF3C4","#F5F3FF");
@@ -609,8 +609,13 @@ const EXP=()=>!!(R&&R.exp);
 const wnFound=()=>R.wfound||(R.wfound=[...new Set(["knife",...R.weapons.map(w=>w.k)])]);
 const wnIdx=L=>{let i=0;while(i+1<WN_ORD.length&&WN_ORD[i+1][1]<=(L||1))i++;return i};
 const wnLuck=()=>Math.min(100,Math.max(0,(R&&R.st&&R.st.luck)||0)),wnLk=()=>1+wnLuck()/200,wnRar=boss=>{const f=1+wnLuck()/250;return wpick([0,1,2,3],i=>(boss?[0,35,45,20]:[55,30,12,3])[i]*Math.pow(f,i))};
-const wnVal=(k,fs)=>{const B=WNB[k],f=clamp(((fs||1)-1)/99,0,1),v=(B[2]+(B[3]-B[2])*f)*rnd(.85,1.1);return B[1]==="%"?Math.max(1,Math.round(v)):Math.round(v*10)/10};
-const wnRoll=(r,fs,not)=>{const ks=Object.keys(WNB).filter(k=>!(not||[]).includes(k)),o=[];for(let i=0;i<r&&ks.length;i++){const k=ks.splice(Math.floor(Math.random()*ks.length),1)[0];o.push([k,wnVal(k,fs)])}return o};
+const XB=["avg","skc","sns","szo","sel","sbo"],XB50=new Set(XB),XBW={avg:1.5,sel:.2,sbo:.2};
+/* 1–50 %: 1 am häufigsten, 50 extrem selten (jede Stufe ×0,9) */
+const wn50=()=>{let v=1;while(v<50&&Math.random()<.9)v++;return v};
+const wnPool=fs=>Object.keys(WNB).filter(k=>R&&R.exp?!["dmg","eli"].includes(k)&&(k!=="avg"||(fs||1)%5===0):!XB50.has(k));
+const wnVal=(k,fs)=>{if(XB50.has(k))return wn50();const B=WNB[k],f=clamp(((fs||1)-1)/99,0,1),v=(B[2]+(B[3]-B[2])*f)*rnd(.85,1.1);return B[1]==="%"?Math.max(1,Math.round(v)):Math.round(v*10)/10};
+const wnRoll=(r,fs,not)=>{const ks=wnPool(fs).filter(k=>!(not||[]).includes(k)),o=[];for(let i=0;i<r&&ks.length;i++){const k=wpick(ks,x=>XBW[x]||1);ks.splice(ks.indexOf(k),1);o.push([k,wnVal(k,fs)])}return o};
+const tgtM=(w,e)=>{if(!w||!w.b||!e)return 1;let m=1;if(e.elite||e.boss)m*=1+wnB(w,"eli")/100;if(e.elite)m*=1+wnB(w,"sel")/100;if(e.boss)m*=1+wnB(w,"sbo")/100;const f=e.gs?facOf(e.gs):"";if(f)m*=1+wnB(w,f==="kor"?"skc":f==="gil"?"sns":f==="eis"?"szo":"")/100;return m};
 const wnObj=(k,r,fs)=>({w:k,t:0,m:"",r,b:wnRoll(r,fs),fs:fs||1});
 const wnBLine=q=>{const B=WNB[q[0]];return `+${String(q[1]).replace(".",",")}${B[1]==="%"?" %":B[1]} ${B[0]}`};
 const wnBText=w=>w&&w.b&&w.b.length?w.b.map(wnBLine).join(" · "):"";
@@ -1552,7 +1557,7 @@ function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,
 
 /* ---------- Waffen ---------- */
 const sDm=d=>d<=40?1+d/100:1.4+(d-40)/220;/* Schaden-Wert: über 40 halb so wirksam */
-const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*TM[w.t]+f)*sDm(st.dmg)*(wM(w).dm||1)*(1+wnB(w,"dmg")/100)*(EVT&&EVT.k==="storm"?.7:1))};
+const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*TM[w.t]+f)*sDm(st.dmg)*(wM(w).dm||1)*(1+wnB(w,"dmg")/100)*(1+wnB(w,"avg")/100)*(EVT&&EVT.k==="storm"?.7:1))};
 const wCd=w=>WP[w.k].cd*TC[w.t]*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100);
 const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1)*(1+wnB(w,"rng")/100));
 const critRoll=w=>Math.random()*100<Math.min(95,(eCrit(R.st.crit)+(WP[w.k].crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1));
@@ -1568,7 +1573,7 @@ function attack(w,i){
   const D=WP[w.k],M=wM(w),[wx,wy]=wOrigin(w,i),rg=wRng(w),ca=Hr.ang+MT[wMt(w)].a;
   VISF=1;const tg=D.nova?nearest(Hr.x,Hr.y,rg+10):nearestCone(Hr.x,Hr.y,rg+20,ca,AIMT[D.t]);VISF=0;if(!tg)return false;
   const dm=wDmg(w),ang=Math.atan2(tg.y-wy,tg.x-wx);w.ang=ang;
-  const hit=e=>{const c=critRoll(w);if(w.b)wnSoh(w);dmgEnemy(e,dm*(c?critM()*(1+wnB(w,"cd")/100):1)*(e.elite||e.boss?1+wnB(w,"eli")/100:1),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
+  const hit=e=>{const c=critRoll(w);if(w.b)wnSoh(w);dmgEnemy(e,dm*(c?critM()*(1+wnB(w,"cd")/100):1)*tgtM(w,e),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
   const wc=TCOL[w.t]||WCOL[w.k],tz=(1+w.t*.2)*(M.big?1.3:1);
   if(D.nova){const r=rg+10;for(const e of E)if(!e.dead&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<r+e.r)hit(e);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:r,c:wc,t:0,life:.35,w:5*tz},{flash:1,x:Hr.x,y:Hr.y,c:wc,t:0,life:.15,r:30});sfx("zap")}
   else if(D.t==="melee"){w.an=.22;w.tx=tg.x;w.ty=tg.y;sfx("hit");
@@ -1640,7 +1645,7 @@ function update(dt){
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.tr.push(p.x,p.y);if(p.tr.length>14)p.tr.splice(0,2);if(p.k==="fire"&&Math.random()<.6&&FX.length<400)FX.push({p:1,x:p.x+rnd(-4,4),y:p.y+rnd(-4,4),vx:rnd(-40,40),vy:rnd(-40,40),c:pick(["#FDE68A","#FB923C","#F87171"]),t:0,life:.3,r:rnd(2,5)});if(p.t>p.life){if(p.bomb&&!p.dead)pBlast(p,critRoll(p.w));p.dead=1}
     for(const e of E){if(p.dead||e.dead||p.hit.has(e)||e.d.ai==="rock")continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+(p.bomb?14:8)){p.hit.add(e);const c=critRoll(p.w);
       if(p.aoe){pBlast(p,c);p.dead=1;break}
-      dmgEnemy(e,p.dmg*(c?critM():1),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)ammoSteal();
+      dmgEnemy(e,p.dmg*(c?critM()*(1+wnB(p.w,"cd")/100):1)*tgtM(p.w,e),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)ammoSteal();
       if(p.bounce>0){p.bounce--;const t=nearest(p.x,p.y,260,p.hit);if(t){const a=Math.atan2(t.y-p.y,t.x-p.x),s=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;p.t=0}else p.dead=1}
       else if(p.pierce>0)p.pierce--;else p.dead=1}}}
   P=P.filter(p=>!p.dead);
@@ -1662,7 +1667,7 @@ function update(dt){
   hudT-=dt;if(hudT<=0){hudT=.1;updHud()}
 }
 function steer(o,tx,ty,maxA){const a=Math.atan2(ty-o.y,tx-o.x),s=Math.hypot(o.vx,o.vy),c=Math.atan2(o.vy,o.vx);let d=a-c;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;const n=c+clamp(d,-maxA,maxA);o.vx=Math.cos(n)*s;o.vy=Math.sin(n)*s}
-function pBlast(p,c){for(const o of E)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+o.r){dmgEnemy(o,p.dmg*(c?critM():1),c);if(p.slow)o.slow=1.6}FX.push({ring:1,x:p.x,y:p.y,rr:p.aoe,c:WCOL[p.k]||"#FB923C",t:0,life:.3});if(p.bomb)for(let i=0;i<10;i++)FX.push({p:1,x:p.x,y:p.y,vx:rnd(-220,220),vy:rnd(-220,220),c:pick([WCOL[p.k],"#FDE68A","#fff"]),t:0,life:.35,r:rnd(2,5)});sfx("boom")}
+function pBlast(p,c){for(const o of E)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+o.r){dmgEnemy(o,p.dmg*(c?critM()*(1+wnB(p.w,"cd")/100):1)*tgtM(p.w,o),c);if(p.slow)o.slow=1.6}FX.push({ring:1,x:p.x,y:p.y,rr:p.aoe,c:WCOL[p.k]||"#FB923C",t:0,life:.3});if(p.bomb)for(let i=0;i<10;i++)FX.push({p:1,x:p.x,y:p.y,vx:rnd(-220,220),vy:rnd(-220,220),c:pick([WCOL[p.k],"#FDE68A","#fff"]),t:0,life:.35,r:rnd(2,5)});sfx("boom")}
 function explode(e){e.dead=1;if(NET.host&&NET.conns.length)NET.ev.push(["x",nr(e.x),nr(e.y),e.dmg,e.d.n]);FX.push({ring:1,x:e.x,y:e.y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<14;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),c:"#FB923C",t:0,life:.4,r:rnd(3,6)});sfx("boom");shake=Math.max(shake,.15);
   if(Math.hypot(Hr.x-e.x,Hr.y-e.y)<90+Hr.r*.5)hurtHero(e.dmg,e.d.n);C.push({x:e.x,y:e.y,vx:0,vy:0,v:1,t:0})}
 const xpNeed=()=>Math.round(15+R.lvl*14+R.lvl*R.lvl*1.2);
@@ -2216,34 +2221,35 @@ function stormFx(){if(!EVT||EVT.k!=="storm")return;const k=Math.min(1,EVT.t/2,(E
 function whOf(sx,sy){if(secRing(sx,sy)<2||hsh(sx,sy,(R.seed|0)^5151)%100>=5)return null;const g=srng(hsh(sx,sy,(R.seed|0)^777));let x=sx*SEC+(g()-.5)*(SEC-700),y=sy*SEC+(g()-.5)*(SEC-700);
   for(const p of sector(sx,sy).P)if(Math.hypot(p.x-x,p.y-y)<p.r+260){x=2*sx*SEC-x;y=2*sy*SEC-y}return {id:sx+","+sy,x,y}}
 const nebOf=(sx,sy)=>R&&R.exp?xNebOf(sx,sy):secLv(sx,sy)>=2&&hsh(sx,sy,(R.seed|0)^4242)%100<14;
-const xNebOf=(sx,sy)=>{const id=sx+","+sy;if(R.nbc&&R.nbc[id]!==undefined)return false;if(R.nbn&&R.nbn[id]!==undefined)return true;return secLv(sx,sy)>=2&&hsh(sx,sy,(R.seed|0)^4242)%100<24},
-  xFacOf=(sx,sy)=>FACK[hsh(sx,sy,(R.seed|0)^31337)%3],xScale=id=>1+.5*Math.min(1,Math.max(0,(R.playT||0)-((R.nbn&&R.nbn[id])||0))/2400);
+const NS=SEC*3,nbOf=(x,y)=>R&&R.exp?[Math.floor(x/NS+.5),Math.floor(y/NS+.5)]:secOf(x,y);
+const xNebOf=(a,b)=>{const id="N"+a+","+b;if(R.nbc&&R.nbc[id]!==undefined)return false;if(R.nbn&&R.nbn[id]!==undefined)return true;return lvAt(a*NS,b*NS)>=2&&hsh(a,b,(R.seed|0)^4242)%100<42},
+  xFacOf=(a,b)=>FACK[hsh(a,b,(R.seed|0)^31337)%3],xScale=id=>1+.35*Math.min(1,Math.max(0,(R.playT||0)-((R.nbn&&R.nbn[id])||0))/3000);
 const NEBP=[[120,72,190],[38,150,165],[190,62,112],[72,165,82],[60,104,210],[205,122,48],[170,50,60]];
 const NBC={};function nebBlobs(sx,sy){const key=(R.seed|0)+":"+(R.exp?1:0)+":"+sx+","+sy;if(NBC[key]){const o=NBC[key];if(R.exp&&o.length){const q=xScale(o[0].id);for(const b of o)b.r=b.r0*q}return o}const o=[];
-  if(R.exp){if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),f=xFacOf(sx,sy),pc=XFAC[f].rgb,id=sx+","+sy,n=5+Math.floor(g()*3),cx0=sx*SEC+(g()-.5)*SEC*.3,cy0=sy*SEC+(g()-.5)*SEC*.3,L=lvAt(cx0,cy0);
-    for(let i=0;i<n;i++){const r0=i?650+g()*600:1200+g()*250;o.push({x:i?cx0+(g()-.5)*SEC*.9:cx0,y:i?cy0+(g()-.5)*SEC*.9:cy0,r0,r:r0,c:g(),col:pc.map(v=>Math.round(clamp(v+(g()-.5)*36,0,255))),f,id,cx:cx0,cy:cy0,L})}const q=xScale(id);for(const b of o)b.r=b.r0*q}return NBC[key]=o}
+  if(R.exp){if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),f=xFacOf(sx,sy),pc=XFAC[f].rgb,id="N"+sx+","+sy,n=9+Math.floor(g()*5),mx=sx*NS+(g()-.5)*NS*.3,my=sy*NS+(g()-.5)*NS*.3,rr=ringR(1)+500;
+    for(let i=0;i<n;i++){let r0=1500+g()*1200;const x=mx+(g()-.5)*NS*.84,y=my+(g()-.5)*NS*.84,d=Math.hypot(x,y),col=pc.map(v=>Math.round(clamp(v+(g()-.5)*36,0,255)));if(d-r0*1.35<rr)r0=(d-rr)/1.35;if(r0<600)continue;o.push({x,y,r0,r:r0,c:g(),col,f,id})}
+    if(o.length){const k=Math.floor(g()*o.length),c=o[k];let ax=0,ay=0;for(const b of o){ax+=b.x;ay+=b.y}ax/=o.length;ay/=o.length;for(const b of o){b.cx=c.x;b.cy=c.y;b.L=lvAt(c.x,c.y);b.mx=ax;b.my=ay}const q=xScale(id);for(const b of o)b.r=b.r0*q}}return NBC[key]=o}
   if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),n=6+Math.floor(g()*4),pc=NEBP[hsh(sx,sy,(R.seed|0)^1212)%NEBP.length];
   for(let i=0;i<n;i++)o.push({x:sx*SEC+(g()-.5)*SEC*.95,y:sy*SEC+(g()-.5)*SEC*.95,r:520+g()*700,c:g(),col:pc.map(v=>Math.round(clamp(v+(g()-.5)*40,0,255)))})}return NBC[key]=o}
-function nebD(x,y){const [sx,sy]=secOf(x,y);let q=1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>0)q*=1-v*v*(3-2*v)}return 1-q}
-let NBD=0,NBK=[120,72,190];function nebDom(x,y){const [sx,sy]=secOf(x,y);let best=null,bv=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>bv){bv=v;best=b}}return best?best.col:null}
+function nebD(x,y){const [sx,sy]=nbOf(x,y);let q=1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>0)q*=1-v*v*(3-2*v)}return 1-q}
+let NBD=0,NBK=[120,72,190];function nebDom(x,y){const [sx,sy]=nbOf(x,y);let best=null,bv=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>bv){bv=v;best=b}}return best?best.col:null}
 const inNeb=()=>nebD(Hr.x,Hr.y)>.5;
 /* Fraktionsnebel: in welchem Nebel liegt ein Punkt? */
-function xNebAt(x,y){if(!R||!R.exp)return null;const [sx,sy]=secOf(x,y);let best=null,bv=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>bv){bv=v;best=b}}return bv>.18?best:null}
+function xNebAt(x,y){if(!R||!R.exp)return null;const [sx,sy]=nbOf(x,y);let best=null,bv=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>bv){bv=v;best=b}}return bv>.18?best:null}
 const stInNeb=p=>!!(R&&R.exp&&xNebAt(p.x,p.y));
 function xNebDrop(id){for(const k in NBC)if(k.endsWith(":"+id))delete NBC[k]}
-function xNebClear(e){const id=e.nbc;(R.nbc=R.nbc||{})[id]=R.playT||0;if(R.nbn)delete R.nbn[id];xNebDrop(id);const [sx,sy]=id.split(",").map(Number);(R.nbq=R.nbq||[]).push({t:(R.playT||0)+rnd(600,1200),sx,sy});R.nbq.sort((a,b)=>a.t-b.t);
+function xNebClear(e){const id=e.nbc;(R.nbc=R.nbc||{})[id]=R.playT||0;if(R.nbn)delete R.nbn[id];xNebDrop(id);const [sx,sy]=id.replace(/^N/,"").split(",").map(Number);(R.nbq=R.nbq||[]).push({t:(R.playT||0)+rnd(600,1200),sx,sy});R.nbq.sort((a,b)=>a.t-b.t);
   const cr=Math.round(80+(e.L||1)*60);R.gold+=cr;R.earned=(R.earned||0)+cr;R.xIn="";setTimeout(()=>{if(state==="play")banner(`🌌 Der Nebel lichtet sich<small>+${cr} Credits · Stationen hier lassen sich jetzt besiedeln</small>`,2800)},1900);saveRun()}
-function xNebNew(sx0,sy0){const L0=secLv(sx0,sy0),own=new Set(ownSt().map(p=>secOf(p.x,p.y).join(",")));
-  for(let t=0;t<60;t++){const sx=sx0+ri(-6,6),sy=sy0+ri(-6,6),id=sx+","+sy,L=secLv(sx,sy);if(L<2||Math.abs(L-L0)>1||own.has(id)||(R.nbc&&R.nbc[id]!==undefined)||nebOf(sx,sy))continue;
-    (R.nbn=R.nbn||{})[id]=R.playT||0;xNebDrop(id);const f=xFacOf(sx,sy);note(`${FAC[f].e} Ein neuer Nebel des ${FAC[f].n} zieht auf`,FAC[f].c);return}}
+function xNebNew(a0,b0){const L0=lvAt(a0*NS,b0*NS),own=ownSt();
+  for(let t=0;t<60;t++){const a=a0+ri(-2,2),b=b0+ri(-2,2),id="N"+a+","+b,L=lvAt(a*NS,b*NS);if(L<2||Math.abs(L-L0)>2||(R.nbc&&R.nbc[id]!==undefined)||nebOf(a,b)||own.some(p=>Math.hypot(p.x-a*NS,p.y-b*NS)<NS*.85))continue;
+    (R.nbn=R.nbn||{})[id]=R.playT||0;xNebDrop(id);const f=xFacOf(a,b);note(`${FAC[f].e} Ein neuer Nebel des ${FAC[f].n} zieht auf`,FAC[f].c);return}}
 function xNebTick(){if(!R||!R.exp||NET.cli)return;const b=xNebAt(Hr.x,Hr.y),id=b?b.id:"";
   if(id!==(R.xIn||"")){R.xIn=id;if(b){const F=FAC[b.f];banner(`${F.e} ${F.n}<small>Fraktionsnebel · der Anführer wartet im Kern – besiege ihn, dann lichtet sich der Nebel</small>`,2400)}}
   if(b&&!boss&&!R.safe&&Math.hypot(b.cx-Hr.x,b.cy-Hr.y)<1150){const X=XFAC[b.f],B=BOSSES.find(q=>q.k===X.bk)||BOSSES[0],bb=spawnBoss(Object.assign({},B,{n:X.boss,e:FAC[b.f].e}),b.cx,b.cy,undefined,Math.max(b.L,R.L||1));bb.nbc=b.id;bb.gs=gNew(b.f);const G=grpLook(bb.gs,"wolf");bb.look=G.look;bb.col=G.col;banner(`${FAC[b.f].e} ${X.boss}<small>Anführer des ${FAC[b.f].n}</small>`,2000);sfx("wave")}
   if(boss&&boss.nbc&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.y)>3400){boss.dead=1;boss=null;$("#bossbar").style.display="none"}
   if(R.nbq&&R.nbq.length&&R.nbq[0].t<=(R.playT||0)){const q=R.nbq.shift();xNebNew(q.sx,q.sy)}}
-function xNebMap(g,S,k,HX,HY,full,sx,sy,nn){const m=Math.min(nn,full?30:5);g.save();g.textAlign="center";g.textBaseline="middle";
-  for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){const bl=nebBlobs(sx+i,sy+j);if(!bl.length)continue;{const o=nebImg(sx+i,sy+j,k>1/12?16:k>1/40?48:160),x=HX+o.x*k,y=HY+o.y*k,w=o.w*k,h=o.h*k;if(x<S&&y<S&&x+w>0&&y+h>0){g.globalAlpha=.9;g.imageSmoothingEnabled=true;g.drawImage(o.cv,x,y,w,h);g.globalAlpha=1}}
-    const x=HX+bl[0].cx*k,y=HY+bl[0].cy*k;if(x<0||y<0||x>S||y>S)continue;g.font=`${full?Math.max(12,Math.round(S/34)):10}px system-ui,sans-serif`;g.fillText(FAC[bl[0].f].e,x,y)}g.restore()}
+function xNebMap(g,S,k,HX,HY,full){const MX=(S/2-HX)/k,MY=(S/2-HY)/k,[a,b]=nbOf(MX,MY),m=Math.min(full?14:3,Math.ceil(S/2/k/NS)+1),fr=fogR(),Q=k>1/12?32:k>1/40?48:160;g.save();g.imageSmoothingEnabled=true;
+  for(let i=-m;i<=m;i++)for(let j=-m;j<=m;j++){const bl=nebBlobs(a+i,b+j);if(!bl.length||Math.hypot(bl[0].mx,bl[0].my)>fr)continue;const o=nebImg(a+i,b+j,Q),x=HX+o.x*k,y=HY+o.y*k,w=o.w*k,h=o.h*k;if(x<S&&y<S&&x+w>0&&y+h>0){g.globalAlpha=.9;g.drawImage(o.cv,x,y,w,h)}}g.restore()}
 function healBeam(){const p=R&&R.healP;if(!p)return;const t=performance.now()/1000;cx.save();cx.lineCap="round";cx.strokeStyle="rgba(74,222,128,.25)";cx.lineWidth=14;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(Hr.x,Hr.y);cx.stroke();cx.strokeStyle="#86EFAC";cx.lineWidth=3;cx.setLineDash([14,12]);cx.lineDashOffset=-t*80;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(Hr.x,Hr.y);cx.stroke();cx.restore()}
 let FOGI=null,FOGC=null,FOGf=0;
 function fogWorld(){if(!R)return;const Rf=fogR(),dc=Math.hypot(CAM.x,CAM.y),vr=Math.min(1600,viewR()/Math.min(1,SC))+320;if(dc+vr<Rf-260)return;const t=performance.now()/1000,K=6;
@@ -2259,15 +2265,15 @@ function fogWorld(){if(!R)return;const Rf=fogR(),dc=Math.hypot(CAM.x,CAM.y),vr=M
 const NBI={};const nvh=(x,y,s)=>{let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296},
   nvn=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=nvh(xi,yi,s),b=nvh(xi+1,yi,s),c=nvh(xi,yi+1,s),d=nvh(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v},
   nfb=(x,y,s)=>{let t=0,a=.5,f=1;for(let o=0;o<4;o++){t+=a*nvn(x*f,y*f,s+o*17);f*=2;a*=.5}return t/.9375};
-function nebImg(sx,sy,Q){Q=Q||16;const bl=nebBlobs(sx,sy);if(!bl.length)return null;const sc=bl[0].r0?bl[0].r/bl[0].r0:1,pre=(R.seed|0)+":"+(R.exp?1:0)+":"+sx+","+sy+":"+Q+":",key=pre+Math.round(sc*25);if(NBI[key])return NBI[key];for(const k in NBI)if(k.startsWith(pre))delete NBI[k];
+function nebImg(sx,sy,Q){Q=Q||(R.exp?40:16);const bl=nebBlobs(sx,sy);if(!bl.length)return null;const sc=bl[0].r0?bl[0].r/bl[0].r0:1,pre=(R.seed|0)+":"+(R.exp?1:0)+":"+sx+","+sy+":"+Q+":",key=pre+Math.round(sc*25);if(NBI[key])return NBI[key];for(const k in NBI)if(k.startsWith(pre))delete NBI[k];
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const b of bl){x0=Math.min(x0,b.x-b.r);y0=Math.min(y0,b.y-b.r);x1=Math.max(x1,b.x+b.r);y1=Math.max(y1,b.y+b.r)}x0-=200;y0-=200;x1+=200;y1+=200;
   const w=Math.ceil((x1-x0)/Q),h=Math.ceil((y1-y0)/Q),cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d"),im=g.createImageData(w,h),D=im.data,sd=hsh(sx,sy,(R.seed|0)^555)%9973,col=bl[0].col;
-  for(let py=0;py<h;py++)for(let px=0;px<w;px++){const wx=x0+px*Q,wy=y0+py*Q,qx=wx+(nfb(wx/900,wy/900,sd)-.5)*620,qy=wy+(nfb(wx/900,wy/900,sd+7)-.5)*620;let v=0;
+  for(let py=0;py<h;py++)for(let px=0;px<w;px++){const wx=x0+px*Q,wy=y0+py*Q;{let near=0;for(const b of bl)if(Math.abs(wx-b.x)<b.r+330&&Math.abs(wy-b.y)<b.r+330&&Math.hypot(wx-b.x,wy-b.y)<b.r+330){near=1;break}if(!near)continue}const qx=wx+(nfb(wx/900,wy/900,sd)-.5)*620,qy=wy+(nfb(wx/900,wy/900,sd+7)-.5)*620;let v=0;
     for(const b of bl){const t=1-Math.hypot(qx-b.x,qy-b.y)/b.r;if(t>v)v=t}if(v<=0)continue;v=v*v*(3-2*v);v=Math.min(1,v*1.5);
     const n=nfb(wx/560,wy/560,sd+3),den=v*(.3+.95*n),a=Math.min(1,Math.max(0,den));if(a<=.004)continue;const k=.72+.62*nfb(wx/380,wy/380,sd+11),i=(py*w+px)*4;
     D[i]=Math.min(255,col[0]*k);D[i+1]=Math.min(255,col[1]*k);D[i+2]=Math.min(255,col[2]*k);D[i+3]=Math.pow(a,1.15)*255}
   g.putImageData(im,0,0);return NBI[key]={cv,x:x0,y:y0,w:w*Q,h:h*Q}}
-function nebClouds(){const [sx,sy]=secOf(CAM.x,CAM.y);cx.save();cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const o=nebImg(sx+i,sy+j);if(!o||o.x>CAM.x+W/2||o.y>CAM.y+H/2||o.x+o.w<CAM.x-W/2||o.y+o.h<CAM.y-H/2)continue;cx.globalAlpha=.75;cx.drawImage(o.cv,o.x,o.y,o.w,o.h)}cx.restore()}
+function nebClouds(){const [sx,sy]=nbOf(CAM.x,CAM.y);cx.save();cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality="high";for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const o=nebImg(sx+i,sy+j,R.exp?40:16);if(!o||o.x>CAM.x+W/2||o.y>CAM.y+H/2||o.x+o.w<CAM.x-W/2||o.y+o.h<CAM.y-H/2)continue;cx.globalAlpha=.75;cx.drawImage(o.cv,o.x,o.y,o.w,o.h)}cx.restore()}
 const WHPAL=["#F472B6","#34D399","#FBBF24","#60A5FA","#F87171","#A3E635","#22D3EE","#FB923C","#E879F9","#FDE68A"],whCol=id=>{const n=whNum(id);if(n)return WHPAL[(n-1)%WHPAL.length];let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return WHPAL[Math.abs(h)%WHPAL.length]};/* benutzte Wurmloch-Paare: beide Enden gleiche Farbe */
 const whNum=bid=>{const WL=R.whl||{};if(!WL[bid])return 0;if(!WL[bid].n){let m=0;for(const k in WL)m=Math.max(m,WL[k].n||0);for(const k in WL)if(!WL[k].n)WL[k].n=++m}return WL[bid].n};/* fortlaufende Nummer je benutztem Wurmloch-Paar */
 const whRet=()=>{const o=[];for(const id in R.whl||{}){const d=R.whl[id];o.push({id:"r"+id,x:d.x,y:d.y-230,to:{x:d.ox,y:d.oy},ret:1})}return o};
@@ -2922,7 +2928,7 @@ function drawMap(g,S,range,full,ctr){const MX=ctr?ctr.x:Hr.x,MY=ctr?ctr.y:Hr.y;c
     for(let q=q0;q<=Math.min(q1,100);q++){const lb=1;if(q===100)continue;g.strokeStyle=lb?"#ffffff44":"#ffffff16";g.lineWidth=lb?1.6:1;g.beginPath();g.arc(HX,HY,ringR(q)*k,0,7);g.stroke()}
     if(full){g.font=`700 ${Math.round(S/50)}px system-ui,sans-serif`;g.textAlign="center";for(let q=Math.max(1,q0);q<=Math.min(q1,100);q++){const m=(ringR(q-1)+ringR(q))/2*k,x=HX+Math.cos(an)*m,y=HY+Math.sin(an)*m;if(x<0||y<0||x>S||y>S||(ringR(q)-ringR(q-1))*k<S/40)continue;g.fillStyle="#ffffff40";g.fillText(`Sektor ${q}`,x,y)}
       g.fillStyle="#86EFAC99";for(let i=-nn;i<=nn;i++)for(let j=-nn;j<=nn;j++)if((sx+i||sy+j)&&clrF(sx+i,sy+j)>=1)g.fillText("✓",cm+((sx+i)*SEC-MX)*k,cm+((sy+j)*SEC-MY)*k+S/40)}}
-  if(R&&R.exp)xNebMap(g,S,k,HX,HY,full,sx,sy,nn);
+  if(R&&R.exp)xNebMap(g,S,k,HX,HY,full);
   if(!mh("fog")){const Rf=fogR()*k,w=Math.max(6,SEC*.35*k),gr=g.createRadialGradient(HX,HY,Math.max(0,Rf-w*.3),HX,HY,Rf+w);gr.addColorStop(0,"rgba(101,163,13,0)");gr.addColorStop(.45,full?"rgba(101,163,13,.18)":"rgba(101,163,13,.25)");gr.addColorStop(1,full?"rgba(101,163,13,.34)":"rgba(101,163,13,.42)");g.fillStyle=gr;g.fillRect(0,0,S,S)}
   {const Re=ringR(100)*k;if(Math.hypot(HX-S/2,HY-S/2)+S>Re){g.save();g.beginPath();g.rect(0,0,S,S);g.arc(HX,HY,Re,0,7);g.fillStyle="#05070F";g.fill("evenodd");g.strokeStyle="#F87171";g.lineWidth=3;g.beginPath();g.arc(HX,HY,Re,0,7);g.stroke();g.restore()}}
   if(full&&!mh("rt")){g.save();g.setLineDash([6,6]);g.strokeStyle="#93C5FD88";g.lineWidth=1.5;for(const [a,b] of routes()){g.beginPath();g.moveTo(cm+(a.x-MX)*k,cm+(a.y-MY)*k);g.lineTo(cm+(b.x-MX)*k,cm+(b.y-MY)*k);g.stroke()}g.restore()}
@@ -3767,7 +3773,7 @@ window.__g={spawn:(k,x,y,f)=>spawnEnemy(k,x,y,0,{gs:gNew(f)}),calcStats:()=>calc
   buy,reroll,leaveDock,stationMenu,poiMenu,spawnEnemy,offerPrice,nextStep,WP,IT,ITEMS,wPrice,itemPrice,rerollCost,canBuyW,
   w:{wnLk:()=>wnLk(),wnRar:b=>wnRar(b),wnBoxPool,lagerMenu,wnDrop,wnMark,wnKill,wnGive,wnSecChk,wnShow,wnPull,wnIdx,weaponMenu,openChest,get WNEW(){return WNEW},WN_ORD,get TCOL(){return TCOL},get TN(){return TN},tierCap:L=>tierCap(L),get WTOP(){return WTOP},wUpCost:w=>wUpCost(w),dmgEnemy,takePod,nearPod,alienCap,sector,findPOI,poisNear,PS,pState,lootStation,landGame,chStart,stCh,surface,startFight,openMap,respawn,werft,secTypes,podGet,jobOffers,ownSt,jobRdy,rockKind,tpMenu,tpAnim,bpfDrop,phqOff,stUp,market,killEnemy,ringProp,spZone,spHere,luckTry,luckUse,graves,wreckDraw,LUCK,SPROP,get C(){return C},get SECS(){return SECS}},get TG(){return TG},get TRD(){return TRD},set TRD(v){TRD=v},get EVT(){return EVT},set EVT(v){EVT=v},x:{get MGDBG(){return MGDBG},mgRun,codeRun,chOf,nextStep,levelUp,dPort:dPortrait,dRoll,dGive,dMeta,dAct,drdMenu,drdOpen,drdTick,get DRD(){return DRD},upMenu,routes,dMul,featMenu,stoEquip,weaponMenu,partMenu,mkPrice,btTick,openChest,poiLabel,fjOffer,fjTick,fjHTML,caTick,caEnd,paktJoin,pakt,secOwn,fateTick,tkTick,tkList,spawnGroup,repLv,stationMenu,infNeed,stFeat,landAlt,plMini,spawnBoss,BOSSES,bcN,bcCap,get boss(){return boss},openShop,plTake,occCost,settleCost,drTick,drMenu,drPick,drCfg,drN,get DRN(){return DRN},frLoad,frUnload,poiMenu,traderMenu,stationMenu,modMenu,modSwap,modN,frTick,baseId,get RTH(){return RTH},anOf,anNear,ghostMenu,fleetMenu,TRF:()=>TRF,trfAdd,gNew,aceTry,market,mkPrice,spawnGroup,bossEsc,grpLook,BOSSES,spawnBoss,onScr,travelMenu,fastTravel,rtPaths,inNeb,nebFx,nebD,whOf,nebOf,routes,upMenu,jobMenu,stCollect,dangerOf,secLv,eventTick,whTick,wDmg,stUpR,ownSt},traderMenu:()=>traderMenu(),get bosses(){return BOSSES},get curP(){return curP},get actP(){return actP},drawHero};
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-window.__g.b={openMap:()=>openMap(),sector:(a,b)=>sector(a,b),poiMenu:q=>poiMenu(q),xNebAt:(x,y)=>xNebAt(x,y),nebBlobs:(a,b)=>nebBlobs(a,b),pState:p=>pState(p),secLv:(a,b)=>secLv(a,b),xNebTick:()=>xNebTick(),get boss(){return boss},expApply:()=>expApply(),FAC,whNum:b=>whNum(b),whJump:w=>whJump(w),whNear:()=>whNear(),spawnBoss:(i,x,y)=>spawnBoss(BOSSES[i],x,y),jobMenu:(p,b)=>jobMenu(p,b),whOf:(a,b)=>whOf(a,b),SEC,whCol:id=>whCol(id),get TRD(){return TRD},set TRD(v){TRD=v},trMenu:()=>traderMenu(),respawn:()=>respawn(),save:()=>saveRun(),resume:r=>resumeRun(r),capN:()=>dMeta().cap||0,dk:(L,ace)=>drdKill(ace?{d:{ai:"x"},ace:1,L,x:0,y:0}:{d:{ai:"x"},boss:1,L,x:0,y:0}),offer:L=>genOffer(L,0),hurt:d=>hurtHero(d),get FX(){return FX},wDmg,wCd,eStats,EN,tierCap,WN_ORD,UPG,get upCost(){return upCost},calcStats,rockY};
+window.__g.b={ringR:q=>ringR(q),wnRoll:(r,fs)=>wnRoll(r,fs),tgtM:(w,e)=>tgtM(w,e),NS,openMap:()=>openMap(),sector:(a,b)=>sector(a,b),poiMenu:q=>poiMenu(q),xNebAt:(x,y)=>xNebAt(x,y),nebBlobs:(a,b)=>nebBlobs(a,b),pState:p=>pState(p),secLv:(a,b)=>secLv(a,b),xNebTick:()=>xNebTick(),get boss(){return boss},expApply:()=>expApply(),FAC,whNum:b=>whNum(b),whJump:w=>whJump(w),whNear:()=>whNear(),spawnBoss:(i,x,y)=>spawnBoss(BOSSES[i],x,y),jobMenu:(p,b)=>jobMenu(p,b),whOf:(a,b)=>whOf(a,b),SEC,whCol:id=>whCol(id),get TRD(){return TRD},set TRD(v){TRD=v},trMenu:()=>traderMenu(),respawn:()=>respawn(),save:()=>saveRun(),resume:r=>resumeRun(r),capN:()=>dMeta().cap||0,dk:(L,ace)=>drdKill(ace?{d:{ai:"x"},ace:1,L,x:0,y:0}:{d:{ai:"x"},boss:1,L,x:0,y:0}),offer:L=>genOffer(L,0),hurt:d=>hurtHero(d),get FX(){return FX},wDmg,wCd,eStats,EN,tierCap,WN_ORD,UPG,get upCost(){return upCost},calcStats,rockY};
 rMenu();requestAnimationFrame(frame);
 })();
 </script>
