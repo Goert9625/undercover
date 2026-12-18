@@ -299,6 +299,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Neuer Name: LootOrbit (v200):** Space Jack heißt jetzt LootOrbit – mit neuem App-Icon (Planet mit goldenem Orbit, Beutetruhe und Schiff auf der Bahn) und Schriftzug, in dem das „OR“ hervorgehoben ist (Loot *or* Bit). Adresse `…/spacejack/`, Spielstände und Mehrspieler-Räume bleiben unverändert.
 - **Experimentell-Modus und Lootbox-Fix (v201):** Beim neuen Flug gibt es unten das Häkchen „🧪 Experimentell“. Damit testet man kommende Neuerungen in einem eigenen Spielstand (markiert mit 🧪), bestehende Spielstände bleiben unverändert. Im Experimentell-Modus gibt es keine markierten Waffenträger mehr, Waffen fallen zufällig. Für alle: Die Dreh-Animation der Lootbox zeigt nur noch Waffen, die man tatsächlich ziehen kann.
 - **🧪 Fraktionsnebel (v202, nur Experimentell-Modus):** Drei Fraktionen: Kometen-Clan, Nebula-Syndikat und Zenit-Orden. Ab Sektor 2 liegen ihre farbigen Nebel im All, auch auf der Karte zu sehen. Gegner gibt es nur noch in diesen Nebeln. Im Kern wartet der Anführer. Ist er besiegt, verschwindet der Nebel, und nach einer Weile zieht anderswo ein neuer auf. Nebel wachsen mit der Zeit. Im Nebel sind die Meteore reicher (mehr Ertrag, seltenere Sorten). Stationen außerhalb sind frei und direkt besiedelbar. Stationen im Nebel muss man befreien und kann sie erst besiedeln, wenn der Nebel weg ist. Überfälle auf Frachter sind seltener, Beitritt zu Fraktionen ist noch gesperrt, und Abschüsse ändern den Ruf nicht.
+- **Nebel als Rauch (v203):** Nebel werden als weiche, gleichmäßige Rauchwolken mit fließenden Rändern gezeichnet statt als übereinanderliegende Kreise, im Spiel, auf der Minikarte und auf der Sternenkarte. Die Bildschirmtönung im Nebel ist schwächer, damit die Struktur sichtbar bleibt. Die Fraktionsnebel sind etwa 40–50 % größer.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -383,5 +384,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v202`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v203`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
