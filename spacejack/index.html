@@ -727,14 +727,16 @@ function xqMenu(p){const back=()=>stationMenu(p),D=xDaily(),Q=xQ(),sa=xSaOf(p),f
   {const b=$("#xq-map");if(b)b.onclick=()=>{xSqStart();re()}}
   $("#xq-x").onclick=back}
 function xPartKill(e){if(!R||!R.exp||NET.cli||!e.gs||e.d.ai==="rock")return;const f=facOf(e.gs);if(!["kor","gil","eis"].includes(f))return;
-  if(f==="gil"&&!e.boss&&Math.random()<(e.elite?.12:.02)*wnLk()*(R.dropx||1)){const it=rollItem(e.elite?2:wnRar(0))||rollItem(0);if(it){C.push({x:e.x,y:e.y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,mdl:{i:it.id,L:e.L||R.L||1},field:1,t:0});addTxt(e.x,e.y-44,`🧩 ${it.n} gefallen!`,RC[it.r],15)}}
-  const ch=(e.boss?.6:e.elite?.08:.012)*(f==="eis"?2.5:1)*wnLk()*(R.dropx||1);if(Math.random()<ch)xPDrop(xPart(e.boss?3:e.elite?2:wnRar(0),f),e.x,e.y)}
+  const xc=(e.boss?.6:e.elite?.15:.03)*wnLk()*(R.dropx||1);
+  if(f==="kor"){if(!e.wx&&Math.random()<xc){const L=e.L||R.L||1,P=wnBoxPool(),k=P.length&&Math.random()<.5?pick(P):WN_ORD[wnIdx(L)][0];wnDrop(k,e.boss?wnRar(1):wnRar(0),L,e.x,e.y)}return}
+  if(f==="gil"&&Math.random()<xc*(e.boss?1.5:1)){const it=rollItem(e.boss?3:e.elite?2:wnRar(0))||rollItem(e.elite?2:0)||rollItem(0);if(it){C.push({x:e.x,y:e.y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,mdl:{i:it.id,L:e.L||R.L||1},field:1,t:0});addTxt(e.x,e.y-44,`🧩 ${it.n} gefallen!`,RC[it.r],15)}}
+  if(f==="eis"&&Math.random()<xc)xPDrop(xPart(e.boss?3:e.elite?2:wnRar(0),f),e.x,e.y)}
 function xPDrop(o,x,y){C.push({x,y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,prt:o,field:1,t:0});addTxt(x,y-44,`🔩 ${xPName(o.p,o)} gefallen!`,PTC[o.t],16);sfx("legend");vib(25)}
 function xPGet(o){(R.store=R.store||[]).push(o);feed("",`🔩 <b>${xPName(o.p,o)}</b> · ${PTN[o.t]} · Lager`,PTC[o.t]);sfx("legend");saveRun()}
 function xPCrate(g,c){const rc=PTC[c.prt.t]||"#E5E7EB",pu=.5+.5*Math.sin(c.t*4);g.save();g.translate(c.x,c.y+Math.sin(c.t*2.5)*4);const gr=g.createRadialGradient(0,0,0,0,0,40);gr.addColorStop(0,rc+"88");gr.addColorStop(1,rc+"00");g.globalAlpha=.45+pu*.4;g.fillStyle=gr;g.beginPath();g.arc(0,0,40,0,7);g.fill();g.globalAlpha=1;
   g.rotate(Math.sin(c.t)*.3);g.fillStyle="#1E293B";g.strokeStyle=rc;g.lineWidth=3;g.shadowColor=rc;g.shadowBlur=10+6*pu;rr(g,-15,-15,30,30,7);g.fill();g.stroke();g.shadowBlur=0;g.font="18px system-ui";g.textAlign="center";g.textBaseline="middle";g.fillText("🔩",0,1);g.restore()}
 function wnDrop(k,r,fs,x,y,src){C.push({x,y,vx:rnd(-50,50),vy:rnd(-50,50),v:0,wpn:{k,r,fs,src},field:1,t:0});addTxt(x,y-44,`⚔️ ${WP[k].n} gefallen!`,RC[r],17);sfx("legend");vib(25)}
-function wnKill(e){const P=R.wnP=R.wnP||{};
+function wnKill(e){const P=R.wnP=R.wnP||{};const xf=R.exp&&e.gs?facOf(e.gs):"";if(xf==="gil"||xf==="eis"){if(e.boss&&Math.random()<.03*wnLk()*(R.dropx||1)){R.qk=(R.qk||0)+1;feed("qk","🔮 <b>Quantenkern</b>","#E879F9")}return}
   if(e.wc||e.wx){const k=e.wc||e.wx;P[k]=(P[k]||0)+1;if(Math.random()<Math.min(1,e.wd*wnLk())||P[k]>=100){P[k]=0;wnDrop(k,wnRar(0),e.L||1,e.x,e.y)}}
   if(e.boss){const L=e.L||1,i=wnIdx(L);if(Math.random()<.3*wnLk()*(R.dropx||1))wnDrop(WN_ORD[i][0],wnRar(1),L,e.x,e.y,"vom Boss");if(Math.random()<.03*wnLk()*(R.dropx||1)){R.qk=(R.qk||0)+1;addTxt(e.x,e.y-70,"🔮 Quantenkern!","#E879F9",20);toast("🔮 Quantenkern gefunden – würfelt in der Werft einen Waffen-Bonus neu");sfx("legend")}}}
 let WNT=0,WNS="";
@@ -1435,9 +1437,10 @@ const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=()=>0;
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
 function spawnGroup(near){if(boss&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.y)<2600)return;const xn=R.exp?xNebAt(Hr.x,Hr.y):null;if(R.exp&&!xn)return;if(spHere()==="peace"&&Math.random()<.7)return;const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
-  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=Math.round((L===1?((R.playT||0)<120?1:2):Math.min(8,2+L*.8))*(1-cf*.6)*(xn?1.3:1)))return;
+  const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=(xn?Math.min(12,5+L):Math.round((L===1?((R.playT||0)<120?1:2):Math.min(8,2+L*.8))*(1-cf*.6))))return;
   const n=xn?wpick([2,3,4],q=>q===2?50:q===3?38:12):(spHere()==="swm"&&L>1?ri(1,2):0)+Math.min(L===1?((R.playT||0)<120?1:2):Math.min(4,L),wpick([1,2,3,4],q=>[0,40,30,20,10][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=xn?xn.f:hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);if(xn)return t.length?pick(t):pick(FAC[hunt].ty)||"rat";return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac0=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secOwn(cs,ct):""),fac=xn?xn.f:repLv(fac0)>0?fac0:hostF(fac0),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
-  for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(MMR+60,MMR+260),ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;
+  const xpl=xn&&near?(()=>{const l=near.filter(p=>{if(p.k!=="pl"||!xNebAt(p.x,p.y))return false;const d=Math.hypot(p.x-Hr.x,p.y-Hr.y);return d>p.r+250&&d<2600});return l.length&&Math.random()<.75?pick(l):null})():null;
+  for(let tr=0;tr<6;tr++){const a0=rnd(0,6.283),d0=rnd(MMR+60,MMR+260);let ax=Hr.x+Math.cos(a0)*d0,ay=Hr.y+Math.sin(a0)*d0;if(tr===0&&xpl){const a=Math.atan2(Hr.y-xpl.y,Hr.x-xpl.x)+rnd(-.7,.7);ax=xpl.x+Math.cos(a)*(xpl.r+60);ay=xpl.y+Math.sin(a)*(xpl.r+60);if(xNebAt(ax,ay))for(let i=0;i<16;i++)FX.push({p:1,x:ax,y:ay,vx:rnd(-140,140),vy:rnd(-140,140),c:FAC[xn.f].c,t:0,life:.6,r:rnd(2,4)})}
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
     if(Math.hypot(ax,ay)>RB[100]*SEC-150)continue;
     if(xn&&!xNebAt(ax,ay))continue;
@@ -1757,6 +1760,7 @@ function update(dt){
   Q=Q.filter(q=>!q.dead);
   // Gold
   const mag=live||NET.host?(hasFx("magnet")?180:90)+Math.max(0,st.harvest)*2:9999;
+  for(let i=0;i<C.length;i++){const a=C[i];if(!a.field||a.dead||a.pod)continue;for(let j=i+1;j<C.length;j++){const b=C[j];if(!b.field||b.dead||b.pod)continue;let ox=b.x-a.x,oy=b.y-a.y,od=Math.hypot(ox,oy);if(od<54){if(od<.5){const r=Math.random()*6.283;ox=Math.cos(r);oy=Math.sin(r);od=1}const f=(54-od)*3/od;a.vx-=ox*f*dt*7;a.vy-=oy*f*dt*7;b.vx+=ox*f*dt*7;b.vy+=oy*f*dt*7}}}
   for(const c of C){c.t+=dt;const dx=Hr.x-c.x,dy=Hr.y-c.y,d=Math.hypot(dx,dy)||1;
     if(d<mag&&c.t>.25&&!c.pod){const s=Math.max(420,1000-d);c.x+=dx/d*s*dt;c.y+=dy/d*s*dt}else{c.x+=c.vx*dt;c.y+=c.vy*dt;const k=Math.pow(.02,dt);c.vx*=k;c.vy*=k}
     if(!c.pod&&!c.wpn&&!c.prt&&!c.mdl&&!c.bch&&d>(c.field?1500:2000)){c.dead=1;continue}if(d<Hr.r+10&&c.t>.15&&c.sup){c.dead=1;supAdd(c.sup,c.v);continue}
@@ -2647,7 +2651,7 @@ function authTick(dt){const pls=netTargets();if(!pls.length)return;
       if(d>1500&&!E.some(e=>e.def===p.id&&!e.dead&&pls.some(q=>Math.hypot(e.x-q.x,e.y-q.y)<1200))){s.fight=0;for(const e of E)if(e.def===p.id){e.dead=1;if(e.boss){boss=null;$("#bossbar").style.display="none"}}TG=TG.filter(t=>t.def!==p.id);if(Math.hypot(p.x-Hr.x,p.y-Hr.y)<2500)toast("Angriff abgebrochen – die Verteidiger ziehen sich zurück")}
       else if(!E.some(e=>e.def===p.id&&!e.dead)&&!TG.some(t=>t.def===p.id)){finishFight(p);if(state!=="play"&&pls.includes(Hr))return}}}}
   for(const pp of pls){const id=pp===Hr?"h":pp.id,tm=NET.tm[id]||(NET.tm[id]={sp:3,rk:0});
-    withPos(pp,()=>{const L=R.L||1;tm.sp-=dt;if(tm.sp<=0){tm.sp=Math.max(7,13-L*.3)*(inNeb()?.75:1)*spSp();if(!(pp===Hr?R.safe:pp.sf))spawnGroup(poisNear(1))}
+    withPos(pp,()=>{const L=R.L||1;tm.sp-=dt;if(tm.sp<=0){tm.sp=Math.max(7,13-L*.3)*(inNeb()?.75:1)*(R.exp&&xNebAt(pp.x,pp.y)?.5:1)*spSp();if(!(pp===Hr?R.safe:pp.sf))spawnGroup(poisNear(1))}
       tm.rk-=dt;if(tm.rk<=0){tm.rk=1.2;const VD=Math.hypot(W/2,(H+TOP)/2)+60;tm.cl=(tm.cl||0)-1.2;
         if(tm.cl<=0&&Math.random()<.035){const k=rockKind(L,1),n=k==="mleg"?ri(5,6):k==="mcr"?ri(5,8):ri(5,15),sp=90+n*14,a=rnd(0,6.283),dd=MMR+sp+rnd(60,240),gx=Hr.x+Math.cos(a)*dd,gy=Hr.y+Math.sin(a)*dd;
           if(offView(gx,gy,sp+40)&&!poisNear(1).some(p=>Math.hypot(p.x-gx,p.y-gy)<p.r+sp+70)){tm.cl=30;for(let i=0;i<n;i++){const b=rnd(0,6.283),q=Math.sqrt(Math.random())*sp;spawnEnemy(k,gx+Math.cos(b)*q,gy+Math.sin(b)*q,0)}}}
