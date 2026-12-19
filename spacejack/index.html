@@ -791,8 +791,8 @@ RK=rkOf(META.slot|0);
 const slotPeek=i=>{try{const r=JSON.parse(localStorage.getItem(rkOf(i)));return r&&r.name?r:null}catch(e){return null}};
 const saveMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
 const NET={on:0,host:0,cli:0,busy:0,peer:null,conn:null,conns:[],pl:{},ro:{},code:"",eid:0,pc:0,ev:[],qs:[],tm:{},gone:{},rh:0,sT:0,psT:0,psJ:"",shadow:null,status:"",panel:0};
-const saveRun=()=>{try{if(R&&R.alive){R.wall=Date.now();if(R.docked)localStorage.setItem(RK,JSON.stringify(R.solo?Object.assign({},R,R.solo,{solo:undefined}):R))}else localStorage.removeItem(RK)}catch(e){}};
-const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&!r.parts&&r.look){const L=normLook(r.look);r.look=L;r.parts={h:{s:L.h,t:0},w:{s:L.w,t:0},c:{s:L.c,t:0},e:{s:L.e,t:0}}}if(r&&!r.f3){r.f3=1;const m=v=>v==="xen"?"eis":v;if(r.rep&&"xen" in r.rep){if(r.pakt==="xen"||r.rep.xen>(r.rep.eis||0))r.rep.eis=r.rep.xen;delete r.rep.xen}r.pakt=m(r.pakt||"");if(r.fav)r.fav=m(r.fav);if(r.sown)for(const k in r.sown)r.sown[k]=m(r.sown[k]);if(r.fj&&r.fj.f==="xen")r.fj=null;if(r.ca)r.ca=null}if(r&&(r.sown||r.inf||r.ca)){delete r.sown;delete r.inf;r.ca=null}if(r&&!r.lk1){r.lk1=1;const M=META.ship;if(M&&r.look&&typeof M.h==="number"){r.look={...r.look,h:M.h,w:M.w,c:M.c,e:M.e};(r.fleet||[]).forEach(f=>{if(f.look)f.look={...f.look,h:M.h,w:M.w,c:M.c,e:M.e}})}}if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.seed!==undefined&&r.res)return r}catch(e){}localStorage.removeItem(RK);return null};
+const saveRun=()=>{try{if(!R)return;if(R.alive){R.wall=Date.now();if(R.docked)localStorage.setItem(RK,JSON.stringify(R.solo?Object.assign({},R,R.solo,{solo:undefined}):R))}else localStorage.removeItem(RK)}catch(e){}};
+const loadRun=()=>{try{const r=JSON.parse(localStorage.getItem(RK));if(r&&!CLASSES[r.cls])r.cls="pilot";if(r&&!r.parts&&r.look){const L=normLook(r.look);r.look=L;r.parts={h:{s:L.h,t:0},w:{s:L.w,t:0},c:{s:L.c,t:0},e:{s:L.e,t:0}}}if(r&&!r.f3){r.f3=1;const m=v=>v==="xen"?"eis":v;if(r.rep&&"xen" in r.rep){if(r.pakt==="xen"||r.rep.xen>(r.rep.eis||0))r.rep.eis=r.rep.xen;delete r.rep.xen}r.pakt=m(r.pakt||"");if(r.fav)r.fav=m(r.fav);if(r.sown)for(const k in r.sown)r.sown[k]=m(r.sown[k]);if(r.fj&&r.fj.f==="xen")r.fj=null;if(r.ca)r.ca=null}if(r&&(r.sown||r.inf||r.ca)){delete r.sown;delete r.inf;r.ca=null}if(r&&!r.lk1){r.lk1=1;const M=META.ship;if(M&&r.look&&typeof M.h==="number"){r.look={...r.look,h:M.h,w:M.w,c:M.c,e:M.e};(r.fleet||[]).forEach(f=>{if(f.look)f.look={...f.look,h:M.h,w:M.w,c:M.c,e:M.e}})}}if(r&&r.name&&r.origin&&r.origin.n&&Array.isArray(r.weapons)&&r.seed!==undefined&&r.res)return r}catch(e){}try{const raw=localStorage.getItem(RK);if(raw){localStorage.setItem(RK+"-bak",raw);localStorage.removeItem(RK)}}catch(e){}return null};
 
 /* =================== TÖNE =================== */
 let ac=null,lastCoin=0;
@@ -1355,7 +1355,7 @@ $("#pause").onclick=pauseGame;
 /* Zeit läuft weiter, während die App zu oder im Hintergrund ist: Wartezeiten (Laden, Aufträge, Abklingzeiten …) hängen an R.playT */
 const OFFMAX=30*86400;let HIDT=0;
 function offAdd(t){if(!R||!t)return;const s=Math.min(OFFMAX,Math.max(0,(Date.now()-t)/1000));if(s<1)return;R.playT=(R.playT||0)+s;R.offT=(R.offT||0)+s;DKN=0}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){HIDT=Date.now();if(R)R.wall=HIDT;if(state==="play")pauseGame();saveRun()}else{if(HIDT&&R)offAdd(HIDT);HIDT=0}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){HIDT=Date.now();if(R)R.wall=HIDT;if(state==="play")pauseGame();if(R)saveRun()}else{if(HIDT&&R)offAdd(HIDT);HIDT=0}});
 
 /* ---------- Gegner ---------- */
 /* Schwierigkeitskurve: bis Sektor 8 wie gewohnt steil, danach gleichmäßig weiter (Sektor 100 ≈ 24× Hülle, 12× Schaden von Sektor 8) */
