@@ -309,6 +309,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Spielstand-Fix (v210):** Seit v192 wurde der Spielstand gelöscht, wenn die App im Hauptmenü in den Hintergrund ging (Bildschirm aus, App gewechselt). Behoben: Gelöscht wird nur noch nach dem Tod oder bei „Neues Spiel“. Ein beschädigter Spielstand wird nicht mehr gelöscht, sondern als Sicherung aufgehoben.
 - **Fraktionsbeute & volle Nebel (v211):** 🧪 Kometen-Clan lässt nur Waffen fallen, Zenit-Orden nur Schiffsteile, Nebula-Syndikat nur Module (normal 3 %, Elite 15 %, Anführer 60 %). Beute verteilt sich, statt übereinander zu liegen (alle Spielstände). Im Nebel kommen doppelt so oft und mehr Gegner gleichzeitig (5 + Sektor, max. 12), meist starten sie von Planeten im Nebel.
 - **Ohne Pakt, 5 Meteorgrößen, Beutefenster (v212):** 🧪 Den Fraktions-Pakt gibt es nicht mehr (kein Gesandter, kein Pakt an Stationen). Stufenaufstieg bringt nur noch eine Lootbox, keine Attributwahl. Meteore in 5 Größen (sehr klein bis sehr groß): Am Anfang sind sie meist klein, weiter draußen immer größer, und kleine werden seltener. Nach einem Nebelboss zeigt ein Fenster die ganze Beute, die direkt eingesammelt wird. Die Fundliste links zeigt bis zu 10 Einträge, je 4,6 s. Neue Seite [balance.html](spacejack/balance.html) mit allen Upgrade-Kurven (Waffen, Werft, Module, Teile, Rohstoffe, Gegner).
+- **Keine verlassenen Stationen, Rückmeldung in Menüs (v213):** 🧪 Verlassene (geplünderte) Stationen gibt es nicht mehr, auch nicht auf Karte und Minikarte. Hinweise wie „Nicht genug Credits“ oder „Markierung gesetzt“ erscheinen in Menüs jetzt immer, auch wenn „Meldungen“ ausgeschaltet ist. Vorher wirkten solche Buttons, als würden sie nichts tun.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -393,5 +394,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v212`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v213`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
