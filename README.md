@@ -324,6 +324,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Boss-Portal im Mehrspieler (v225, experimentell):** Boss-Fortschritt (Portal offen, Boss besiegt, Sektor frei) wird zwischen Host und Mitspielern geteilt; der Host ruft den Boss für jeden Piloten am Hort, Mitspieler sehen Sektor- und Nebel-Bosse und bekommen eigene Beute. Nebel-Angreifer kommen für jeden Piloten einzeln. Verstärkung wird nicht mehr angekündigt – nur große Bosse erscheinen mit Bildschirm-Meldung. Module haben eigene Icons statt eines gemeinsamen Werte-Symbols, und das Einsteiger-Video zeigt, dass man oben auf Tank- und Munitionsleiste tippen kann, um nachzutanken bzw. nachzuladen.
 - **Leisten-Icons (v226, experimentell):** Tank- und Munitionsleiste oben zeigen jetzt dieselben Icons wie Tanken und Laden im Pausemenü (Kanister und Patronen) statt Tropfen und Trapez.
 - **Abbau/Angriff, weiter Zoom & Farben (v227, experimentell):** Knopf unten rechts (am PC Taste Q) schaltet zwischen Abbau-Modus (Schiff baut ab, Waffen schweigen) und Angriffs-Modus (Waffen feuern, kein Abbau) um, ohne Ertrags-Boni; der Knopf blinkt, wenn man im Abbau-Modus getroffen wird. Am PC zwei weitere Zoomstufen „Fern“ und „Ultra“ plus Mausrad-Zoom. Treibstoff ist jetzt hellblau wie Wasserstoff, Munition kupferbraun wie Eisen.
+- **Verschiebbare Minikarte & neue Modus-Icons (v228, experimentell):** Minikarte und Abbau/Angriff-Knopf lassen sich durch Gedrückthalten und Ziehen frei platzieren (wird gespeichert, in den Einstellungen unter Anzeige zurücksetzbar). Eigene Spitzhacken- und Schwerter-Icons statt Emojis. Zoomstufen „Fern“/„Ultra“ in den Einstellungen beschriftet.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -408,5 +409,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v227`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v228`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
