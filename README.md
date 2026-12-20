@@ -330,6 +330,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Boss-Trophäen an den letzten Treffer & neue Modul-Icons (v231, experimentell):** Im Mehrspieler bekommt nur noch, wer den letzten Treffer landet, Trophäe, Kopfgeld, Fraktionstruhen und Beute-Fenster eines Sektor- oder Nebelbosses; die Freischaltung des nächsten Sektors gilt weiterhin für alle. Alle 80 Module haben ein einheitliches Icon-Set: Chip-Rahmen in Seltenheitsfarbe, Punkt in Farbe des Hauptwerts und ein eigenes Strich-Symbol je Modul.
 - **Farbige Modul-Icons + Balancing (v232, experimentell):** Die Modul-Symbole bekommen die Farbe ihres Hauptwerts. Gegner-Lebenspunkte steigen bis Sektor 8 sanfter (×1,44 statt ×1,5 je Sektor), danach linear, ab Sektor 35 etwas zäher; Gegnerschaden wächst etwas langsamer; Bosse folgen derselben Kurve. Waffenstufen VI–X kommen früher (Sektor 10/17/28/45/70 statt 12/20/32/50/75), damit die Durststrecken bei Sektor 9–11 und 25–30 verschwinden.
 - **Waffen-Leiter + Händler-Fix (v233, experimentell):** Jede Waffe hat eigene Stufen I–X, die zwischen ihrem Freischalt-Sektor und dem der nächsten Waffe nach und nach frei werden. Jede neue Waffe macht schon auf Stufe I mehr Schaden als die vorige auf Stufe X – der Wechsel lohnt sich immer. Aufrüstkosten richten sich nach dem Sektor der Stufe. Fix: Bot ein Laden oder fliegender Händler ein Bauteil an, ließ sich die Ware nicht öffnen.
+- **Balance-Seite bis Sektor 100 (v234, experimentell):** Die Waffen-Kosten auf der Balance-Seite zeigen jetzt die echten Rohstoffe des jeweiligen Sektors (statt alter Namen wie Kristall). Alle Tabellen reichen bis Sektor 100. Die Aufrüstkosten der Waffen-Leiter wachsen innerhalb einer Waffe gleichmäßig mit dem Meteor-Ertrag mit, statt in Sprüngen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -414,5 +415,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v233`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v234`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
