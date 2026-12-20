@@ -319,6 +319,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Despawn, Im Besitz & Balance-Tabellen (v220):** Experimentell: Drops verschwinden nach 3 Minuten (blinken in den letzten 15 s, Rettungskapseln ausgenommen); im Shop steht „im Besitz“ statt „hast“. Balance-Seite: Werft-Ausbauten mit Wirkung je Stufe (z. B. Schaden der Waffenkalibrierung), Waffenschaden je Stufe I/IV/VII/X, neue Tabelle Bosse nach Sektor (Leben, Schaden, nötige Treffer); Stufe X jetzt korrekt ab Sektor 75.
 - **Startmenü pro Spielstand & kein Schatz-Lichtstrahl (v221):** Ruhm, Rekord-Sektor, Stationen und Konto werden je Spielstand getrennt geführt und angezeigt. Experimentell: „Neuer Flug“ ohne Schicksal-Untertitel, kein Lichtstrahl mehr über der Schatzsignal-Truhe.
 - **Tipps (v222, experimentell):** Beim neuen Flug lässt sich „💡 Tipps“ anhaken; dann erklärt ein kleines Fenster beim ersten Einsammeln jedes Rohstoffs, wofür er gebraucht wird. Abschaltbar im Fenster selbst und in den Einstellungen (Pause).
+- **Weltraum-Fracht, Fortschrittstruhen & 20 Sektor-Bosse (v223, experimentell):** Lootboxen heißen jetzt Weltraum-Fracht (gefunden, gekauft, Belohnung); beim Stufenaufstieg gibt es eine eigene Fortschrittstruhe – beides liegt im Truhenlager in getrennten Bereichen. Alle 5 Sektoren wartet ein eigener Boss (Hulda in Sektor 5 bis zum Orbitfresser in Sektor 100) mit Versteck, Kartenmarker, Schwachstellen-Fenster, Phase 2 ab 50 %, Trophäe, Kopfgeld und Bosstruhen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -403,5 +404,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v222`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v223`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
