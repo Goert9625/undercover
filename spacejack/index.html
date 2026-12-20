@@ -623,6 +623,9 @@ const WN_RBW=["#F87171","#FB923C","#FACC15","#4ADE80","#22D3EE","#60A5FA","#C084
 const WNB={avg:["Durchschnittsschaden","%",1,50],skc:["Stark gegen Kometen-Clan","%",1,50],sns:["Stark gegen Nebula-Syndikat","%",1,50],szo:["Stark gegen Zenit-Orden","%",1,50],sel:["Stark gegen Elite","%",1,50],sbo:["Stark gegen Bosse","%",1,50],dmg:["Schaden","%",4,20],rate:["Feuerrate","%",3,15],cc:["Krit-Chance","%",2,12],cd:["Krit-Schaden","%",10,50],rng:["Reichweite","%",5,25],ps:["Projektiltempo","%",8,35],dbl:["Doppelschuss","%",3,15],eli:["Elitejäger","%",6,30],soh:["Schild bei Treffer","",.5,3],msh:["Max-Schild","%",4,20],reg:["Schild-Regeneration","/s",.2,1]};
 if(WNEW){
   Object.keys(WSEC).forEach((k,i)=>{if(WN_GONE.includes(k))WBI[k]=i});for(const k in WSEC)delete WSEC[k];WN_ORD.forEach(([k,s])=>WSEC[k]=s);
+  /* exp: Freischalt-Sektoren gleichmäßig über 1–100 verteilt, damit auch die letzte Waffe Platz für ihre Stufen hat */
+  {const EV=WN_ORD.map((_,i)=>Math.round(1+i*99/WN_ORD.length)),xs=o=>i=>{try{if(R&&R.exp)return EV[i]}catch(_){}return o};
+   WN_ORD.forEach((e,i)=>{const g=xs(e[1]);Object.defineProperty(e,1,{get:()=>g(i),enumerable:true});Object.defineProperty(WSEC,e[0],{get:()=>g(i),enumerable:true,configurable:true})})}
   TN.push("VI","VII","VIII","IX","X");TCOL.push("#22D3EE","#FB923C","#F472B6","#FFF3C4","#F5F3FF");
   TM.push(8,10,12.5,15.5,19);TC.push(.64,.6,.57,.54,.51);TP.push(15,23,34,50,72);
   WUPC.push({cry:250,au:35,pd:28,tec:12},{cry:480,au:65,pd:55,tec:18},{cry:950,au:130,pd:110,tec:26,phq:1},{cry:1800,au:240,pd:200,tec:36,phq:2},{cry:3100,au:420,pd:350,tec:50,phq:3});
@@ -640,7 +643,7 @@ const wnB=(w,k)=>{if(!w||!w.b)return 0;let s=0;for(const q of w.b)if(q[0]===k)s+
 const EXP=()=>!!(R&&R.exp);
 /* exp: Waffen-Leiter – jede Waffe Stufe I–X, jede neue Waffe stärker als die vorige auf Stufe X; Stufen werden je Waffe zwischen ihrem Sektor und dem der nächsten Waffe frei */
 let WLAD=null;const wLad=()=>{if(WLAD)return WLAD;const O=WN_ORD,E=k=>{const D=WP[k];return D.dmg*WB(k)*(D.pel?D.pel*.6:1)/D.cd},e0=E(O[0][0]),hm=S=>grow(S,1.44,.30)*xLate(S)/Math.sqrt(secMul(S)),o={};
-  O.forEach(([k,s],n)=>{const s2=n+1<O.length?O[n+1][1]:s,a=[];for(let t=0;t<=9;t++){const S=s+t*(s2-s)/10,P=(n||t?1.25:1)*hm(S)*(n+1<O.length?1:1+.05*t);a.push({S:Math.max(s,Math.ceil(S)),f:P*TC[t]*e0/E(k)})}o[k]=a});return WLAD=o};
+  O.forEach(([k,s],n)=>{const s2=n+1<O.length?O[n+1][1]:Math.max(s,SMAX),a=[];for(let t=0;t<=9;t++){const S=s+t*(s2-s)/10,P=(n||t?1.25:1)*hm(S)*(s2>s?1:1+.05*t);a.push({S:Math.max(s,Math.ceil(S)),f:P*TC[t]*e0/E(k)})}o[k]=a});return WLAD=o};
 const wLX=()=>!!(WNEW&&R&&R.exp),wTMf=(k,t)=>wLX()&&wLad()[k]?wLad()[k][t].f:TM[t],
   wCapK=k=>{if(wLX()&&wLad()[k]){const a=wLad()[k];let t=0;while(t<9&&a[t+1].S<=(R.maxL||1))t++;return t}return Math.min(WTOP,tierCap(R.maxL))},
   wNeedS=(k,t)=>wLX()&&wLad()[k]?wLad()[k][Math.min(9,t)].S:tNeed(t),
