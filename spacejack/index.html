@@ -2442,7 +2442,7 @@ const PSr=id=>R.ps&&R.ps[id]||{};
 function findPOI(id){if(!id)return null;if(id==="home")return sector(0,0).P[0];const m=/^(-?\d+),(-?\d+)/.exec(id);if(!m)return null;return sector(+m[1],+m[2]).P.find(p=>p.id===id)||null}
 const needPods=p=>2+Math.min(3,Math.floor(p.L/2));
 const stN=()=>Math.max(0,ownSt().length-1),stF=()=>{const n=stN();return 1+.35*n+.03*n*n},settleCost=()=>{const n=stN();return Math.round(3+n*1.5+n*n*.05)};
-function pState(p){if(p.k==="pl")return "planet";if(p.t==="home")return "home";const s=PSr(p.id);if(!s.st&&R&&R.exp&&!stInNeb(p))return p.t==="out"?"open":"looted";return s.st||(p.t==="out"?"locked":"sealed")}
+function pState(p){if(p.k==="pl")return "planet";if(p.t==="home")return "home";const s=PSr(p.id);if(!s.st&&R&&R.exp&&!s.nb&&stInNeb(p)&&p.t!=="out")PS(p.id).nb=1;/* v241: war im Nebel → bleibt, auch wenn der Nebel weg ist */if(!s.st&&R&&R.exp&&!PSr(p.id).nb&&!stInNeb(p))return p.t==="out"?"open":"looted";return s.st||(p.t==="out"?"locked":"sealed")}
 const DISCT={};const isKnown=p=>p.id==="home"||!!(R.disc&&R.disc[p.id]);
 const isSafe=p=>p.k==="st"&&(p.t==="home"||PSr(p.id).st==="set");
 function addFame(n){const b=META.fame;META.fame+=n;for(const x of START_W)if(x[1]&&b<x[1]&&META.fame>=x[1])toast(`Neue Startwaffe freigeschaltet: ${WP[x[0]].n}`);saveMeta()}
@@ -2658,7 +2658,7 @@ function xNebClear(e){if(lootMine(e))xBChestDrop(e);const id=e.nbc;(R.nbc=R.nbc|
 function xNebNew(a0,b0){const L0=lvAt(a0*NS,b0*NS),own=ownSt();
   for(let t=0;t<60;t++){const a=a0+ri(-2,2),b=b0+ri(-2,2),id="N"+a+","+b,L=lvAt(a*NS,b*NS);if(L<2||Math.abs(L-L0)>2||(R.nbc&&R.nbc[id]!==undefined)||nebOf(a,b)||own.some(p=>Math.hypot(p.x-a*NS,p.y-b*NS)<NS*.85))continue;
     (R.nbn=R.nbn||{})[id]=R.playT||0;xNebDrop(id);const f=xFacOf(a,b);return}}
-function xNebTick(){if(!R||!R.exp)return;if(NET.cli){xbWorld();return}xSan();xNebSeen();{const n=R.chests||0;if(R._chN===undefined)R._chN=n;if(n>R._chN)feed("lbx",v=>`📦 <b>Weltraum-Fracht${v>1?" ×"+v:""}</b> liegt im Truhenlager`,"#FFD86B",n-R._chN);R._chN=n}xSqTick();xbWorld();xNgTick();xCalm();if(R.nbf&&R.nbf.length)R.nbf=R.nbf.filter(i=>{if((R.playT||0)-(R.nbc[i]||0)<XDIS)return true;xNebDrop(i);return false});const b=xNebAt(Hr.x,Hr.y),id=b?b.id:"";
+function xNebTick(){if(!R||!R.exp)return;if(NET.cli){xNebSeen();xbWorld();return}xSan();xNebSeen();{const n=R.chests||0;if(R._chN===undefined)R._chN=n;if(n>R._chN)feed("lbx",v=>`📦 <b>Weltraum-Fracht${v>1?" ×"+v:""}</b> liegt im Truhenlager`,"#FFD86B",n-R._chN);R._chN=n}xSqTick();xbWorld();xNgTick();xCalm();if(R.nbf&&R.nbf.length)R.nbf=R.nbf.filter(i=>{if((R.playT||0)-(R.nbc[i]||0)<XDIS)return true;xNebDrop(i);return false});const b=xNebAt(Hr.x,Hr.y),id=b?b.id:"";
   if(id!==(R.xIn||"")){R.xIn=id;}
   if(b&&!boss&&!R.safe&&!(R.nbc&&R.nbc[b.id]!==undefined)&&Math.hypot(b.cx-Hr.x,b.cy-Hr.y)<1150){const X=XFAC[b.f],B=BOSSES.find(q=>q.k===X.bk)||BOSSES[0],bb=spawnBoss(Object.assign({},B,{n:X.boss,e:FAC[b.f].e}),b.cx,b.cy,undefined,Math.max(b.L,R.L||1));bb.nbc=b.id;bb.nf=b.f;bb.gs=gNew(b.f);(R.nbk=R.nbk||{})[b.id]=1;const G=grpLook(bb.gs,"wolf");bb.look=G.look;bb.col=G.col;sfx("wave")}
   if(boss&&boss.nbc&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.y)>3400){boss.dead=1;boss=null;$("#bossbar").style.display="none"}
@@ -4085,7 +4085,7 @@ const STR={locked:0,sealed:0,open:1,looted:3,set:4};
 function netMergePS(ps){for(const id in ps||{}){const d=PS(id),s=ps[id];for(const k in s){const v=s[k];if(k==="st"){if((STR[v]||0)>=(STR[d.st]||0))d.st=v}else if(typeof v==="number")d[k]=Math.max(d[k]||0,v);else d[k]=v}}}
 function netPSDiff(){const out={},sh=NET.shadow||(NET.shadow={});let n=0;for(const id in R.ps||{}){const a=R.ps[id],b=sh[id]||{};let d=null;for(const k in a){if(k==="p"||k[0]==="_")continue;if(JSON.stringify(a[k])!==JSON.stringify(b[k]))(d||(d={}))[k]=a[k]}if(d){out[id]=d;n++}}return n?out:null}
 function netWelcome(m,code){NET.busy=0;NET.on=1;NET.cli=1;NET.host=0;NET.code=code;NET.myId=m.id;NET.status="";NET.pl={};NET.gone={};
-  if(!R.solo)R.solo={seed:R.seed,ps:R.ps,disc:R.disc,hint:R.hint,save:R.save,gh:R.gh,nbc:R.nbc,nbn:R.nbn};if(R.exp){R.gh=null;R.nbc={};R.nbn={};TRD=null;for(const k in NBC)delete NBC[k]}
+  if(!R.solo)R.solo={seed:R.seed,ps:R.ps,disc:R.disc,hint:R.hint,save:R.save,gh:R.gh,nbc:R.nbc,nbn:R.nbn,nbs:R.nbs};if(R.exp){R.gh=null;R.nbc={};R.nbn={};R.nbs={};TRD=null;for(const k in NBC)delete NBC[k]}
   R.seed=m.seed;R.ps=m.ps||{};NET.shadow=JSON.parse(JSON.stringify(R.ps));R.disc=Object.assign({home:1},m.disc||{});R.hint={};SECS={};
   const h=findPOI("home");R.save={id:"home",x:h.x,y:h.y,n:h.n};placeAt({x:m.x+110,y:m.y-170});leaveDock();
   banner(`👥 Verbunden!<small>Du fliegst jetzt im Universum des Hosts</small>`,2200);sfx("legend")}

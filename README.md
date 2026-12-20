@@ -337,6 +337,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Automatisch in den Angriffsmodus (v238, experimentell):** Wirst du im Abbau-Modus von einem Gegner getroffen, schaltet das Schiff sofort auf Angriff. Giftnebel, Schwarze Löcher und Minen lösen das nicht aus – dort blinkt nur der Modus-Knopf. Außerdem zeigt der Kaufen-Knopf für Treibstoff und Munition jetzt das Credits-Symbol statt „Cr“.
 - **Abgegebene Aliens machen Besiedeln billiger (v239, experimentell):** Hast du an einer Station schon einen Teil der Aliens abgegeben, kosten auch die anderen Wege – mit Material aufbauen oder Kolonisten anheuern – anteilig weniger (z. B. 1 von 3 Aliens da → ein Drittel billiger). Das Menü zeigt den Rabatt an.
 - **Mehrspieler-Fixes, Auto-Abbau, Truhen einlagern, ruhigere Gruppen (v240, experimentell):** Mitspieler können ihren Geist einsammeln, sehen die Schüsse der anderen, die Nebel und den fliegenden Händler des Hosts. Neuer Schalter „Auto-Abbau“: nach 1 Minute ohne Kampf wechselt das Schiff in den Abbau-Modus. Truhen bieten „Einlagern“, im Truhenlager lässt sich „Beute einlagern“ einschalten. Nebelgruppen haben 2–5 Schiffe, es gibt nur eine Gruppe in der Nähe und sie erscheinen nie in Sichtweite.
+- **Nebel auf der Minikarte, Lager bleiben (v241, experimentell):** Mitspieler sehen die Nebel auch auf der Minikarte. Piratenlager, die im Nebel lagen, verschwinden nicht mehr, wenn der Nebel nach dem Bosskampf vergeht.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -421,5 +422,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v240`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v241`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
