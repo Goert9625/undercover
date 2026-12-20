@@ -69,6 +69,7 @@ h2{font-family:Georgia,serif;font-size:1.35rem;text-align:center}
 #pause{pointer-events:auto;width:36px;height:36px;border-radius:12px;background:#0008;border:1px solid #ffffff22;font-size:1rem;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}#pause:active{background:#ffffff22}
 .wv{text-align:center;font-family:Georgia,serif;font-weight:700;text-shadow:0 2px 6px #000}
 .wv b{display:block;font-size:1.3rem;line-height:1.05;color:#fff}.wv span{font-size:.7rem;color:#ddd;display:block;max-width:150px;margin:0 auto}
+.hmode{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);width:66px;height:66px;border-radius:50%;background:#0F1422e0;border:2px solid #ffffff33;color:#F3EDE2;font:800 10px system-ui,sans-serif;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;z-index:6;pointer-events:auto;cursor:pointer;box-shadow:0 4px 14px #0008;-webkit-tap-highlight-color:transparent}.hmode span{font-size:24px;line-height:26px}.hmode.p{border-color:#FBBF24}.hmode.a{border-color:#F87171}.hmode.warn{animation:hmw .5s ease-in-out 6 alternate}@keyframes hmw{from{box-shadow:0 0 0 0 #F8717100}to{box-shadow:0 0 0 9px #F87171aa}}
 .hrow{display:flex;justify-content:space-between;align-items:start;gap:6px}
 .sl{padding:2px 12px!important}.sr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ffffff0f;cursor:pointer;-webkit-tap-highlight-color:transparent}.sr:last-child{border-bottom:0}.sr .si{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem;background:#ffffff0d}.sr .st{flex:1;min-width:0}.sr .st b{display:block;font-size:.88rem}.sr .st small{display:block;font-size:.7rem;color:var(--muted);line-height:1.25}.sr .chev{color:var(--muted);font-size:1.1rem}.sr.dng b{color:#FCA5A5}.slh{font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:10px 4px 2px}
 .tsw{flex:none;width:44px;height:26px;border-radius:13px;background:#ffffff22;position:relative;transition:background .2s}.tsw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0008;transition:transform .2s}.tsw.on{background:#4ADE80}.tsw.on::after{transform:translateX(18px)}
@@ -202,6 +203,7 @@ var go=function(){if(document.fullscreenElement||document.webkitFullscreenElemen
 <section class="screen" id="s-fate"><div class="wrap" id="fate"></div></section>
 <section id="game">
   <canvas id="cv"></canvas>
+  <button id="h-mode" class="hmode" aria-label="Modus wechseln"></button>
   <div id="hud">
     <div class="hres" id="h-res"></div>
     <div class="top"><div class="hbar"><i id="h-hp"></i><span id="h-hpt"></span></div><div class="hbar shb"><i id="h-sh"></i><span id="h-sht"></span></div><div class="hgold" id="h-gold">💠 0</div><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20" fill="#E5E7EB33" stroke="#E5E7EB" stroke-width="1.8" stroke-linejoin="round"><rect x="6" y="5" width="4.2" height="14" rx="1.6"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.6"/></svg></button></div>
@@ -909,7 +911,7 @@ function codexModal(){
 }
 const dmM=()=>clamp(META.dmgm|0,0,2);
 function setRows(ctx){const sw=(k,on,ic,t,d)=>`<div class="sr" data-sw="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="tsw${on?" on":""}"></span></div>`,row=(k,ic,t,d,c)=>`<div class="sr${c?" "+c:""}" data-sa="${k}"><span class="si">${ic}</span><span class="st"><b>${t}</b>${d?`<small>${d}</small>`:""}</span><span class="chev">›</span></div>`;
-  const zm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">🔭</span><span class="st"><b>Ansicht</b><small>Kleineres Schiff, mehr Sicht</small><div class="seg">${ZMS.map((z,i)=>`<button data-zm="${i}" class="${zmI()===i?"on":""}">${["Normal","Weit","Sehr weit","Max"][i]}</button>`).join("")}</div></span></div>`;
+  const zm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">🔭</span><span class="st"><b>Ansicht</b><small>Kleineres Schiff, mehr Sicht</small><div class="seg">${ZMS.slice(0,zmCnt()).map((z,i)=>`<button data-zm="${i}" class="${zmI()===i?"on":""}">${["Normal","Weit","Sehr weit","Max"][i]}</button>`).join("")}</div></span></div>`;
   const dm=`<div class="sr" style="cursor:default;align-items:flex-start"><span class="si">💥</span><span class="st"><b>Schadenszahlen</b><small>${["Keine Zahlen über den Gegnern","Jeder Treffer zeigt seine eigene Zahl","Treffer auf denselben Gegner werden zusammengezählt"][dmM()]}</small><div class="seg">${["Aus","Einzeln","Gesamt"].map((z,i)=>`<button data-dm="${i}" class="${dmM()===i?"on":""}">${z}</button>`).join("")}</div></span></div>`;
   let h=`<div class="slh">Spiel</div><div class="panel sl">${sw("snd",META.snd,"🔊","Ton")}${sw("vib",META.vib,"📳","Vibration")}${sw("auto",META.autoSup!==0,"🔄","Auto-Nachladen","Treibstoff & Munition an Stationen auffüllen")}</div>
   <div class="slh">Anzeige</div><div class="panel sl">${zm}${sw("cone",META.cone!==0,"🎯","Zielkegel & Reichweite")}${sw("msg",!!META.msg,"💬","Meldungen","Kurze Hinweise am Bildschirm (im Flug und in Menüs)")}${dm}${sw("eco",!!META.eco,"🔋","Energiesparmodus","30 statt 60 Bilder/s bei voller Bildschärfe – Handy bleibt kühler, Akku hält länger")}</div>`;
@@ -1199,8 +1201,9 @@ function rollItem(r){const pool=ITEMS.filter(i=>i.r===r&&!(i.r===4&&R.items[i.id
 
 /* =================== SPIELFELD =================== */
 const cv=$("#cv"),cx=cv.getContext("2d");let CW=0,CH=0,DPR=1,SC=1,W=640,H=1100,TOP=90,floorC=null;
-const ZMS=[1,.85,.72,.6],ZMN=["Normal","Weit","Sehr weit","Maximal"],zmI=()=>{const i=(typeof META!=="undefined"&&META&&META.zoom)|0;return i>=0&&i<ZMS.length?i:0},zmLab=()=>`🔭 Ansicht: ${ZMN[zmI()]} (Schiff ${Math.round(ZMS[zmI()]*100)} %)`;
-function zmNext(){META.zoom=(zmI()+1)%ZMS.length;saveMeta();resize()}
+const ZMS=[1,.85,.72,.6,.47,.36],ZMN=["Normal","Weit","Sehr weit","Maximal","Fern","Ultra"],zmPC=()=>{try{return matchMedia("(pointer:fine)").matches||innerWidth>innerHeight*1.2}catch(e){return false}},zmCnt=()=>typeof META!=="undefined"&&META&&META.exp&&zmPC()?6:4,zmI=()=>{const i=(typeof META!=="undefined"&&META&&META.zoom)|0;return i>=0&&i<zmCnt()?i:Math.min(Math.max(0,i),zmCnt()-1)},zmLab=()=>`🔭 Ansicht: ${ZMN[zmI()]} (Schiff ${Math.round(ZMS[zmI()]*100)} %)`;
+function zmNext(){META.zoom=(zmI()+1)%zmCnt();saveMeta();resize()}
+addEventListener("wheel",e=>{if(state!=="play"||!META.exp||!zmPC()||e.target!==cv)return;e.preventDefault();const i=clamp(zmI()+(e.deltaY>0?1:-1),0,zmCnt()-1);if(i!==zmI()){META.zoom=i;saveMeta();resize()}},{passive:false});
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);CW=innerWidth;CH=innerHeight;cv.width=Math.round(CW*DPR);cv.height=Math.round(CH*DPR);
   SC=Math.min(CW,CH)/500*ZMS[zmI()];W=CW/SC;H=CH/SC;const xb=$("#hud .xbar").getBoundingClientRect();TOP=(xb.bottom||60)/SC+6;floorC=null;
 }
@@ -1542,7 +1545,7 @@ function bossAI(e,dt,ux,uy){
   return [0,0];
 }
 function hurtHero(dmg,src,ae){
-  if(Hr.inv>0||state!=="play"||R.cxG)return;
+  if(Hr.inv>0||state!=="play"||R.cxG)return;if(xPas())xModeWarn();
   if(Math.random()*100<eDodge(R.st.dodge)){addTxt(Hr.x,Hr.y-30,"Ausgewichen","#C9C3D6",13);Hr.inv=.25;if(ae&&xSetOn("gil")&&(R.playT||0)-(R.xsg??-99)>6){R.xsg=R.playT||0;Hr.inv=2;addTxt(Hr.x,Hr.y-50,"🌫️ Tarnung","#C084FC",14)}return}
   if(ae&&R.exp){if(xSetOn("eis")&&(R.playT||0)-(R.xse??-99)>=8){R.xse=R.playT||0;Hr.inv=.45;sfx("tick");addTxt(Hr.x,Hr.y-30,"🛡️ Geblockt","#60A5FA",15);return}const xr=xRes(ae);if(xr)dmg*=1-xr/100}
   if(hasFx("cat")){R.hits++;if(R.hits%9===0){addTxt(Hr.x,Hr.y-30,"🐈 Neun Leben!","#FFD86B",15);Hr.inv=.4;return}}
@@ -1707,9 +1710,18 @@ function xTipTxt(k){const nm=RES[k]?RES[k][0]:k,q=XRES.find(x=>x[0]===k),a=[];
   if(q&&k!=="ice")a.push(`Werft-Ausbauten und Waffen-Upgrades bezahlst du mit den drei neuesten Rohstoffen deines Sektors – ${nm} gehört ${q[3]>1?`ab Sektor ${q[3]} `:""}dazu, bis neuere ihn ablösen.`);
   if(!a.length)a.push("Ein Handelsgut – manche Aufträge und Ausbauten verlangen ihn.");
   a.push("Was du nicht brauchst, verkaufst du an der Rohstoffbörse.");return a.join(" ")}
+/* v227 (experimentell): Abbau- und Angriffsmodus – nur umschalten, keine Boni */
+const xPas=()=>!!(R&&R.exp&&R.pm!==0),xAtk=()=>!!(R&&R.exp&&R.pm===0);
+let XMW=-1e9;function xModeWarn(){const t=performance.now();if(t-XMW<8000)return;XMW=t;const b=$("#h-mode");if(!b)return;b.classList.remove("warn");void b.offsetWidth;b.classList.add("warn")}
+function xModeSet(m){if(!R||!R.exp)return;R.pm=m;MLT=null;xModeHud();sfx("tick");vib(15);addTxt(Hr.x,Hr.y-40,m?"⛏️ Abbau":"⚔️ Angriff",m?"#FDE68A":"#FCA5A5",15)}
+function xModeHud(){const b=$("#h-mode");if(!b)return;const on=!!(R&&R.exp&&state==="play");b.style.display=on?"flex":"none";if(!on)return;const p=xPas(),h=p?'<span>⛏️</span>Abbau':'<span>⚔️</span>Angriff';if(b._h!==h){b._h=h;b.innerHTML=h;b.className="hmode "+(p?"p":"a")+(b.classList.contains("warn")?" warn":"")}if(p||xAtk())xTip("mode")}
+setInterval(xModeHud,250);
+{const b=document.getElementById("h-mode");if(b)b.onclick=e=>{e.stopPropagation();if(state==="play")xModeSet(xPas()?0:1)}}
+addEventListener("keydown",e=>{if(e.key&&e.key.toLowerCase()==="q"&&state==="play"&&R&&R.exp&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))&&!e.target.isContentEditable)xModeSet(xPas()?0:1)});
+const XTIPX={mode:["⛏️ Abbau & ⚔️ Angriff","Unten rechts schaltest du um (am PC mit Q): Im <b>Abbau</b>-Modus baut dein Schiff Meteore ab, schießt aber nicht. Im <b>Angriff</b>-Modus feuern deine Waffen, abbauen geht dann nicht. Leuchtet der Knopf rot, wirst du gerade angegriffen."]};
 const XTQ=[];function xTip(k){if(!R||!R.exp||!R.tips||NET.cli)return;const S=R.tipS||(R.tipS={});if(S[k])return;S[k]=1;XTQ.push(k);if(XTQ.length===1)xTipShow()}
 function xTipShow(){const k=XTQ[0];if(!k)return;const d=document.createElement("div");d.className="xtip";d.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:60;width:min(88vw,360px);padding:10px 12px;border-radius:14px;background:#0F172Aee;border:1px solid #86EFAC66;box-shadow:0 8px 24px #0009;font-size:.8rem;line-height:1.4;color:#E5E7EB";
-  d.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><b style="color:#86EFAC">💡 Neu: ${resI(k)} ${esc(RES[k]?RES[k][0]:k)}</b></div><div>${xTipTxt(k)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" data-tk="ok" style="flex:1;margin:0">Verstanden</button><button class="btn sm alt" data-tk="off" style="flex:1;margin:0">Tipps aus</button></div>`;
+  d.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><b style="color:#86EFAC">💡 ${XTIPX[k]?XTIPX[k][0]:`Neu: ${resI(k)} ${esc(RES[k]?RES[k][0]:k)}`}</b></div><div>${XTIPX[k]?XTIPX[k][1]:xTipTxt(k)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" data-tk="ok" style="flex:1;margin:0">Verstanden</button><button class="btn sm alt" data-tk="off" style="flex:1;margin:0">Tipps aus</button></div>`;
   document.body.appendChild(d);const done=()=>{if(!d.isConnected)return;d.remove();XTQ.shift();setTimeout(xTipShow,300)};const tm=setTimeout(done,10000);
   d.querySelector('[data-tk="ok"]').onclick=()=>{clearTimeout(tm);done()};d.querySelector('[data-tk="off"]').onclick=()=>{clearTimeout(tm);if(R)R.tips=0;XTQ.length=1;done();note("💡 Tipps aus – in den Einstellungen wieder einschaltbar","#86EFAC")}}
 /* 🧪 20 Sektor-Bosse (v223): alle 5 Sektoren ein eigener Boss mit Hort, Markenzeichen, Schwachpunkt und Phase 2 */
@@ -1924,8 +1936,8 @@ function update(dt){
     if(S.fuel<=0&&!R.o2e){R.o2e=1;0}if(S.fuel>0)R.o2e=0}
 
   // Waffen
-  if(live)R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i);VISF=1;const tg=nearest(wx,wy,wRng(w)+60);VISF=0;if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;0}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
- if(live){const mr=mlRng();if(MLT&&(MLT.dead||!onScr(MLT)||Math.hypot(MLT.x-Hr.x,MLT.y-Hr.y)-MLT.r>mr+20))MLT=null;if(!MLT){let bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock"||!onScr(e))continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y)-e.r;if(d<mr&&d<bd){bd=d;MLT=e}}}
+  if(live&&!xPas())R.weapons.forEach((w,i)=>{if(!(w.cd>-9))w.cd=0;w.cd-=dt;if(w.an>0)w.an-=dt;const [wx,wy]=wPos(i);VISF=1;const tg=nearest(wx,wy,wRng(w)+60);VISF=0;if(tg){const ta=Math.atan2(tg.y-wy,tg.x-wx);w.aim=w.aim===undefined?ta:lerpA(w.aim,ta,Math.min(1,dt*12))}if(w.cd<=0){const am=true;if(am&&R.sup.ammo<=0){w.cd=.3;if(!R.amW){R.amW=1;0}}else{const ok=attack(w,i);if(ok&&am){R.sup.ammo=Math.max(0,R.sup.ammo-1);R.amW=0}w.cd=ok?wCd(w):.1}}});
+ if(live&&!xAtk()){const mr=mlRng();if(MLT&&(MLT.dead||!onScr(MLT)||Math.hypot(MLT.x-Hr.x,MLT.y-Hr.y)-MLT.r>mr+20))MLT=null;if(!MLT){let bd=1e9;for(const e of E){if(e.dead||e.d.ai!=="rock"||!onScr(e))continue;const d=Math.hypot(e.x-Hr.x,e.y-Hr.y)-e.r;if(d<mr&&d<bd){bd=d;MLT=e}}}
     if(MLT){MLt-=dt;if(MLt<=0){MLt=.25;MINE=1;dmgEnemy(MLT,mlDps()*.25,false);MINE=0;for(let i=0;i<3;i++)FX.push({p:1,x:MLT.x+rnd(-10,10),y:MLT.y+rnd(-10,10),vx:rnd(-80,80),vy:rnd(-80,80),c:pick(["#FDE68A","#5EEAD4","#fff"]),t:0,life:.3,r:rnd(1.5,3)})}}else MLt=0}
  if(live&&hasFx("storm")){stormT-=dt;if(stormT<=0){stormT=1.5;const lv=E.filter(e=>!e.dead&&e.d.ai!=="rock");if(lv.length){const e=pick(lv);FX.push({bolt:1,x1:e.x+rnd(-30,30),y1:e.y-400,x2:e.x,y2:e.y,t:0,life:.22});dmgEnemy(e,10+2*Math.max(0,st.magic),false);sfx("zap")}}}
   // Ankündigungen
@@ -2327,7 +2339,7 @@ function xSan(){if(!R||!R.exp||!R.res)return;for(const k in R.res){const v=R.res
 const XSYM={ore:"Fe",ni:"Ni",ice:"H",sit:"Si",cc:"C",cob:"Co",sul:"S",ti:"Ti",mg:"Mg",chr:"Cr",cu:"Cu",agg:"Ag",au:"Au",pt:"Pt",pd:"Pd",ir:"Ir",os:"Os",rh:"Rh",dia:"ND",he3:"³He",ree:"SE",ru:"Ru",tec:"AT",phq:"PQ"};let RGL0=null;
 function xIcons(on){if(!RGL0)RGL0={...RGL};for(const k in RGL)delete RGL[k];Object.assign(RGL,RGL0);if(!on)return;for(const k in XSYM){const sy=XSYM[k],c=(XRES_N[k]||RES0[k]||["","#fff"])[1];RGL[k]=`<path d="M7 3h10l4 5v8l-4 5H7l-4-5V8z"/><text x="12" y="15.6" text-anchor="middle" font-size="${sy.length>2?7:sy.length>1?8.5:10}" font-weight="900" font-family="system-ui,sans-serif" fill="${c}" stroke="none">${sy}</text>`}}
 function xSupHud(on){const bs=document.querySelectorAll("#h-sup > div > b");if(bs.length<2)return;if(!xSupHud.o)xSupHud.o=[bs[0].innerHTML,bs[1].innerHTML];bs[0].innerHTML=on?supI("fuel"):xSupHud.o[0];bs[1].innerHTML=on?supI("ammo"):xSupHud.o[1]}
-function xResApply(on){xIcons(on);try{xSupHud(on)}catch(e){}for(const i of ITEMS)if(i.eb)i.e=on?`<span class="mde" style="display:inline-block;border-radius:7px;box-shadow:0 0 0 1.5px ${RC[i.r]};padding:0 2px">${i.em}</span>`:i.eb;for(const k in RES)delete RES[k];Object.assign(RES,RES0);if(on)for(const k in XRES_N)RES[k]=XRES_N[k];
+function xResApply(on){xIcons(on);if(!xResApply.c)xResApply.c=[SUP.fuel[1],SUP.ammo[1]];SUP.fuel[1]=on?XRES_N.ice[1]:xResApply.c[0];SUP.ammo[1]=on?RES0.ore[1]:xResApply.c[1];try{xSupHud(on)}catch(e){}for(const i of ITEMS)if(i.eb)i.e=on?`<span class="mde" style="display:inline-block;border-radius:7px;box-shadow:0 0 0 1.5px ${RC[i.r]};padding:0 2px">${i.em}</span>`:i.eb;for(const k in RES)delete RES[k];Object.assign(RES,RES0);if(on)for(const k in XRES_N)RES[k]=XRES_N[k];
   RK4.splice(0,RK4.length,...(on?XRK:RK40));RBASE.splice(0,RBASE.length,...(on?["ore","ni","ice"]:RBASE0));RHUD.splice(0,RHUD.length,...(on?["phq","tec",...[...XRK].reverse().filter(k=>k!=="tec"&&k!=="phq")]:RHUD0));
   if(!RGRP0)RGRP0=RGRP.map(g=>[g[0],[...g[1]]]);if(!RTAG0)RTAG0={...RTAG};for(const k in RTAG)delete RTAG[k];Object.assign(RTAG,RTAG0,on?{...XTAG,ore:"Rumpf · Munition",ni:"Werft · Waffen",ice:"→ Treibstoff",phq:"Sprungtor"}:{});RGRP.splice(0,RGRP.length,...(on?[["Grundstoffe",["ore","ni","ice"]],["Meteoriten-Rohstoffe",XRK.filter(k=>XRU[k]>1)],["Besonderes",["tec","phq"]]]:RGRP0));
   if(!SUPR0)SUPR0={fuel:[...SUPR.fuel],ammo:[...SUPR.ammo]};Object.assign(SUPR,on?{fuel:["ice",6],ammo:["ore",8]}:{fuel:[...SUPR0.fuel],ammo:[...SUPR0.ammo]});
