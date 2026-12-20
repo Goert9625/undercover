@@ -333,6 +333,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Balance-Seite bis Sektor 100 (v234, experimentell):** Die Waffen-Kosten auf der Balance-Seite zeigen jetzt die echten Rohstoffe des jeweiligen Sektors (statt alter Namen wie Kristall). Alle Tabellen reichen bis Sektor 100. Die Aufrüstkosten der Waffen-Leiter wachsen innerhalb einer Waffe gleichmäßig mit dem Meteor-Ertrag mit, statt in Sprüngen.
 - **Waffen gleichmäßig freigeschaltet (v235, experimentell):** Die 19 Waffen kommen jetzt alle gut 5 Sektoren (1, 6, 11, 17, 22 … 90, 95). Auch die letzte Waffe, die Schwarmraketen, kommt in Sektor 95 und rüstet sich bis Sektor 100 Stufe für Stufe auf – wie alle anderen.
 - **Alle Aufträge in der Aufgaben-Liste (v236, experimentell):** Die Aufgaben-Liste unter der Minikarte zeigte nur die ersten 2 angenommenen Aufträge, obwohl man 3 annehmen kann. Jetzt stehen alle drin.
+- **Geplünderte Piratenlager bleiben (v237, experimentell):** Wer ein Piratenlager plündert – z. B. nach dem Kampf gegen Verteidiger und Boss ab Sektor 4 –, sieht die Station nicht mehr verschwinden. Sie bleibt im All, auf der Karte und lässt sich mit Aliens besetzen. Verlassene Stationen, die man nicht selbst geplündert hat, bleiben weiterhin ausgeblendet.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -417,5 +418,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v236`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v237`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
