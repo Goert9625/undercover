@@ -339,6 +339,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Mehrspieler-Fixes, Auto-Abbau, Truhen einlagern, ruhigere Gruppen (v240, experimentell):** Mitspieler können ihren Geist einsammeln, sehen die Schüsse der anderen, die Nebel und den fliegenden Händler des Hosts. Neuer Schalter „Auto-Abbau“: nach 1 Minute ohne Kampf wechselt das Schiff in den Abbau-Modus. Truhen bieten „Einlagern“, im Truhenlager lässt sich „Beute einlagern“ einschalten. Nebelgruppen haben 2–5 Schiffe, es gibt nur eine Gruppe in der Nähe und sie erscheinen nie in Sichtweite.
 - **Nebel auf der Minikarte, Lager bleiben (v241, experimentell):** Mitspieler sehen die Nebel auch auf der Minikarte. Piratenlager, die im Nebel lagen, verschwinden nicht mehr, wenn der Nebel nach dem Bosskampf vergeht.
 - **Sparantrieb (v242, experimentell):** Neues Werft-Upgrade unter „Überleben“: jede Stufe senkt den Wasserstoff-Verbrauch beim Fliegen um 8 %, auf Stufe 10 bleiben 43 %.
+- **Nebel vergeht weich (v243, experimentell):** Ein geräumter Nebel blendet über rund 25 Sekunden gleichmäßig aus und schrumpft dabei sanft, statt in Stufen kleiner zu werden und am Ende schlagartig zu verschwinden – im All und auf der Minikarte.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -423,5 +424,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v242`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v243`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
