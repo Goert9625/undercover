@@ -141,7 +141,7 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .mod{color:#FDE68A;font-size:.74rem;font-weight:800}.mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mtbtn{background:#0004;border:2px solid #ffffff18;border-radius:12px;padding:6px 2px;color:inherit;font:inherit;font-size:.66rem;display:grid;justify-items:center;gap:2px}.mtbtn.on{border-color:var(--gold);background:#FFD86B18}.mtbtn svg{width:34px;height:34px}
 .ws i{position:absolute;bottom:1px;right:4px;font-style:normal;font-size:.6rem;font-weight:900;color:var(--rc)}
 .ws.empty{border-style:dashed;opacity:.4}
-.itemsrow{display:flex;flex-wrap:wrap;gap:5px}.mslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.mslots .it{width:auto;height:auto;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;cursor:pointer;font-family:inherit;color:var(--ink)}.mslots .it span{font-size:.5rem;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.mslots .it.empty{border:2px dashed #ffffff22;background:none}
+.itemsrow{display:flex;flex-wrap:wrap;gap:5px}.mslots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.mslots .it{width:auto;height:auto;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;cursor:pointer;font-family:inherit;color:var(--ink)}.mslots .it span{font-size:.5rem;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}.mslots .it.xmd{flex-direction:row;font-size:clamp(20px,5.8vw,29px);line-height:1.1;white-space:nowrap;overflow:hidden}.mslots .it.xmd .mde{font-size:1em;line-height:1.25;color:inherit;max-width:none;overflow:visible;padding:2px 5px!important;border-radius:12px!important;box-shadow:0 0 0 2.5px var(--rc)!important}.mslots .it.empty{border:2px dashed #ffffff22;background:none}
 .it{position:relative;width:38px;height:38px;border-radius:10px;background:#0004;border:2px solid var(--rc);display:grid;place-items:center;font-size:20px}
 .it i{position:absolute;bottom:-2px;right:1px;font-style:normal;font-size:.62rem;font-weight:900}
 .lvc{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:2px solid var(--rc);background:linear-gradient(90deg,#ffffff12,#ffffff04);text-align:left;width:100%}
@@ -1359,9 +1359,9 @@ function drawEnemy(g,e,t){
 const lerpA=(a,b,t)=>{let d=b-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return a+d*t};
 // Eingabe
 const inp={x:0,y:0},keys={};let joy=null;
-cv.addEventListener("pointerdown",e=>{if(joy)return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener("pointermove",e=>{if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy);if(l>80){joy.sx=joy.x-dx/l*80;joy.sy=joy.y-dy/l*80}}});
-const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener("pointerup",endJoy);cv.addEventListener("pointercancel",endJoy);
+cv.addEventListener("pointerdown",e=>{if(joy&&META.exp&&e.isPrimary)joy=null;if(joy)return;joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",e=>{if(joy&&e.pointerId===joy.id&&META.exp&&!e.buttons){joy=null;return}if(joy&&e.pointerId===joy.id){joy.x=e.clientX;joy.y=e.clientY;const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy);if(l>80){joy.sx=joy.x-dx/l*80;joy.sy=joy.y-dy/l*80}}});
+const endJoy=e=>{if(joy&&e.pointerId===joy.id)joy=null};cv.addEventListener("pointerup",endJoy);cv.addEventListener("pointercancel",endJoy);cv.addEventListener("lostpointercapture",e=>{if(META.exp)endJoy(e)});addEventListener("blur",()=>{if(META.exp){joy=null;for(const k in keys)keys[k]=0}});
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(e.key==="Escape"&&state==="play")pauseGame()});addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=0});
 function readInput(){let x=0,y=0;if(joy){const dx=joy.x-joy.sx,dy=joy.y-joy.sy,l=Math.hypot(dx,dy);if(l>6){const m=Math.min(1,l/50);x=dx/l*m;y=dy/l*m}}
   if(keys.a||keys.arrowleft)x-=1;if(keys.d||keys.arrowright)x+=1;if(keys.w||keys.arrowup)y-=1;if(keys.s||keys.arrowdown)y+=1;
@@ -1723,10 +1723,10 @@ function hposApply(){for(const k in HPOS){const el=$(HPOS[k]);if(!el)continue;co
 function hposInit(k){const el=$(HPOS[k]);if(!el)return;let tm=0,drag=0,ox=0,oy=0,sx=0,sy=0,id=null;
   const grab=el.querySelector("canvas")||el;grab.style.touchAction="none";
   grab.addEventListener("pointerdown",e=>{if(!META.exp)return;id=e.pointerId;sx=e.clientX;sy=e.clientY;clearTimeout(tm);tm=setTimeout(()=>{const r=el.getBoundingClientRect();drag=1;ox=sx-r.left;oy=sy-r.top;el.classList.add("hdrag");vib(25);try{grab.setPointerCapture(id)}catch(_){}},420)});
-  grab.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)clearTimeout(tm);return}e.preventDefault();e.stopPropagation();
+  grab.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;if(!e.buttons){up(e);return}if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)clearTimeout(tm);return}e.preventDefault();e.stopPropagation();
     const w=el.offsetWidth,h=el.offsetHeight,x=Math.max(4,Math.min(innerWidth-w-4,e.clientX-ox)),y=Math.max(4,Math.min(innerHeight-h-4,e.clientY-oy));Object.assign(el.style,{position:"fixed",left:x+"px",top:y+"px",right:"auto",bottom:"auto",zIndex:7})});
   const up=e=>{clearTimeout(tm);if(e.pointerId!==id)return;id=null;if(!drag)return;drag=0;el.classList.remove("hdrag");const r=el.getBoundingClientRect();(META.hpos||(META.hpos={}))[k]=[r.left/innerWidth,r.top/innerHeight];saveMeta();el._nc=performance.now();sfx("tick")};
-  grab.addEventListener("pointerup",up);grab.addEventListener("pointercancel",up);
+  grab.addEventListener("pointerup",up);grab.addEventListener("pointercancel",up);grab.addEventListener("lostpointercapture",e=>{if(drag)up(e)});const abort=()=>{clearTimeout(tm);if(drag){drag=0;el.classList.remove("hdrag");hposApply()}id=null};addEventListener("blur",abort);document.addEventListener("visibilitychange",abort);
   grab.addEventListener("click",e=>{if(el._nc&&performance.now()-el._nc<400){e.stopImmediatePropagation();e.preventDefault()}},true);
   grab.addEventListener("contextmenu",e=>{if(META.exp)e.preventDefault()})}
 hposInit("mm");hposInit("mode");addEventListener("resize",()=>setTimeout(hposApply,50));setTimeout(hposApply,0);
@@ -2270,7 +2270,7 @@ function offerHTML(o,i){
     <div class="ol">${stLines(scaleSt(it.st,R.L))}${stEff(scaleSt(it.st,R.L))}${secTag(R.L)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`;
 }
 const wsHTML=()=>`<div class="wslots">${Array.from({length:Math.max(3,R.weapons.length)},(_,i)=>{const w=R.weapons[i];return i>=wMax()&&!w?`<div class="ws empty" title="3. Waffenplatz ab ${UNL.w3[0]} eigenen Stationen" style="display:flex;align-items:center;justify-content:center;opacity:.55;font-size:.9rem">🔒</div>`:w?`<button class="ws" style="--rc:${TCOL[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}${(R.store||[]).some(o=>o.w&&!o.sn)?'<span class="sdot" title="Andere Waffen im Lager"></span>':""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>`;
-const mdHTML=()=>`<div class="mslots">${(()=>{const L=modList();return Array.from({length:Math.max(MODMAX,L.length)},(_,i)=>{const id=L[i];return id?`<button class="it" style="--rc:${RC[IT[id].r]}" data-md="${id}" title="${esc(IT[id].n)}">${IT[id].e}<span>${esc(IT[id].n)}</span></button>`:`<div class="it empty"></div>`}).join("")})()}</div>`;
+const mdHTML=()=>`<div class="mslots">${(()=>{const L=modList();return Array.from({length:Math.max(MODMAX,L.length)},(_,i)=>{const id=L[i];return id?R.exp?`<button class="it xmd" style="--rc:${RC[IT[id].r]}" data-md="${id}" title="${esc(IT[id].n)}" aria-label="${esc(IT[id].n)}">${IT[id].e}</button>`:`<button class="it" style="--rc:${RC[IT[id].r]}" data-md="${id}" title="${esc(IT[id].n)}">${IT[id].e}<span>${esc(IT[id].n)}</span></button>`:`<div class="it empty"></div>`}).join("")})()}</div>`;
 function invHTML(){
   const ids=Object.keys(R.items);
   const L=normLook(R.look);
@@ -3371,10 +3371,10 @@ function openMap(){if(state!=="play")return;state="pause";MAPV=null;const S=Math
   const c=$("#bm"),d=Math.min(2,devicePixelRatio||1);c.width=c.height=S*d;const g=c.getContext("2d");g.setTransform(d,0,0,d,0,0);
   const v=MAPV||(MAPV={x:Hr.x,y:Hr.y,r:5000});let pend=0;const draw=()=>{if(pend)return;pend=1;requestAnimationFrame(()=>{pend=0;drawMap(g,S,v.r,true,v)})};draw();
   const zoom=f=>{v.r=clamp(v.r*f,1500,Math.max(14000,ringR((R.maxL||R.L||1)+1)*1.1));draw()},pts=new Map();let pd=0;
-  let tap=null;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});tap=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),m:0}:null;c.style.cursor="grabbing";if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}};
-  c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap.m=1;if(pts.size===1){const k=v.r*2/S;v.x-=(e.clientX-p.x)*k;v.y-=(e.clientY-p.y)*k;draw()}p.x=e.clientX;p.y=e.clientY;
+  let tap=null;c.onpointerdown=e=>{if(META.exp&&e.isPrimary){pts.clear();pd=0}c.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});tap=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now(),m:0}:null;c.style.cursor="grabbing";if(pts.size===2){const [a,b]=[...pts.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}};
+  c.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(META.exp&&!e.buttons){pts.delete(e.pointerId);pd=0;return}if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>8)tap.m=1;if(pts.size===1){const k=v.r*2/S;v.x-=(e.clientX-p.x)*k;v.y-=(e.clientY-p.y)*k;draw()}p.x=e.clientX;p.y=e.clientY;
     if(pts.size===2){const [a,b]=[...pts.values()],nd=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0&&nd>0)zoom(pd/nd);pd=nd}};
-  c.onpointerup=c.onpointercancel=e=>{const one=pts.size===1;pts.delete(e.pointerId);pd=0;if(!pts.size)c.style.cursor="grab";
+  c.onlostpointercapture=e=>{if(META.exp&&pts.has(e.pointerId)){pts.delete(e.pointerId);pd=0}};c.onpointerup=c.onpointercancel=e=>{const one=pts.size===1;pts.delete(e.pointerId);pd=0;if(!pts.size)c.style.cursor="grab";
     if(e.type==="pointerup"&&one&&tap&&!tap.m&&performance.now()-tap.t<500){const rc=c.getBoundingClientRect(),kk=v.r*2/S,px=e.clientX-rc.left,py=e.clientY-rc.top,wx=v.x+(px-S/2)*kk,wy=v.y+(py-S/2)*kk;
       if(R.wp&&Math.hypot(R.wp.x-wx,R.wp.y-wy)<22*kk)R.wp=null;else{let best=null,bd=18*kk;for(const q of poisNear(1,wx,wy)){if(!isKnown(q))continue;const dd=Math.hypot(q.x-wx,q.y-wy);if(dd<bd){bd=dd;best=q}}R.wp=best?{x:best.x,y:best.y,n:best.n}:{x:Math.round(wx),y:Math.round(wy)}}draw()}tap=null};
   c.onwheel=e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15)};
@@ -3492,7 +3492,7 @@ function stationMenu(p){if(!p)return leaveDock();if(state!=="dock"){STAB="st";$(
     ${own?prodHTML(p)+wnPullBtn(p):""}${unlHTML()}`:""}
     ${STAB==="ship"?`${wfTop()}${resMini()}${supHTML()}${invHTML()}${drdHTML()}<details class="panel fold"><summary>🧬 Schiffswerte · ${esc(clsTitle())}</summary><div>${statMini()}${statHelp()}</div></details>${RGUIDE()}`:""}
     ${STAB==="all"?stOverview(p):""}
-    ${STAB==="more"?`<button class="btn alt" id="d-stat">📊 Statistik & Schiffswerte</button><details class="panel fold" open><summary>🤝 Fraktionen${R.exp?"":" & Pakt"}</summary><div>${repHTML(p)}</div></details>
+    ${STAB==="more"?`<button class="btn alt" id="d-stat">📊 Statistik & Schiffswerte</button>${R.exp?"":`<details class="panel fold" open><summary>🤝 Fraktionen & Pakt</summary><div>${repHTML(p)}</div></details>`}
     <div class="pgr" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><button id="d-mp"><span class="e">👥</span>Mehrspieler${NET.on?`<i>${netN()} dabei</i>`:""}</button><button id="d-set"><span class="e">⚙️</span>Einstellungen</button></div>
     <div class="pbot"><button id="d-menu">🚪 Hauptmenü</button><button id="d-all">⏻ Spiel beenden</button></div>
     <p class="fnote">Dein Flug ist hier gespeichert – du kannst jederzeit weiterspielen.</p>`:""}
