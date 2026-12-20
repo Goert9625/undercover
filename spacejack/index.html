@@ -829,6 +829,7 @@ function wnPull(p){const n=wnPullN(),sp=Math.max(0,alienCap()-(R.aliens||0)),tk=
   $("#pl-y").onclick=()=>{const s=PS(p.id);s.st="open";s.pl=1;s.alw=(s.alw||0)+(n-tk);R.aliens=(R.aliens||0)+tk;if(R.base===p.id)R.base="home";cqDirty();CQR=null;ORc=null;sfx("buy");toast(`👽 ${tk} Aliens an Bord${n>tk?` · ${n-tk} warten auf ${esc(p.n)}`:""}`);saveRun();stationMenu(p)};$("#pl-n").onclick=()=>stationMenu(p)}
 function wnAliGet(p){const s=R&&R.ps&&R.ps[p.id];if(!s||!(s.alw>0))return;const tk=Math.min(s.alw,Math.max(0,alienCap()-(R.aliens||0)));if(tk<=0)return;s.alw-=tk;R.aliens=(R.aliens||0)+tk;toast(`👽 ${tk} wartende Aliens an Bord genommen`)}
 RK=rkOf(META.slot|0);
+const SLK=["fame","best","stn","bank"];function slotSwap(i){const o=META.slot|0,S=META.ss||(META.ss={}),mig=!S[o];S[o]={};for(const k of SLK)S[o][k]=META[k]||0;if(!S[i]){const pk=slotPeek(i);S[i]=mig?{fame:META.fame||0,best:(pk&&pk.maxL)||0,stn:0,bank:0}:{fame:0,best:(pk&&pk.maxL)||0,stn:0,bank:0}}for(const k of SLK)META[k]=S[i][k]||0;META.slot=i}
 const slotPeek=i=>{try{const r=JSON.parse(localStorage.getItem(rkOf(i)));return r&&r.name?r:null}catch(e){return null}};
 const saveMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(META))}catch(e){}};
 const NET={on:0,host:0,cli:0,busy:0,peer:null,conn:null,conns:[],pl:{},ro:{},code:"",eid:0,pc:0,ev:[],qs:[],tm:{},gone:{},rh:0,sT:0,psT:0,psJ:"",shadow:null,status:"",panel:0};
@@ -865,13 +866,13 @@ function rMenu(){
   $("#menu").innerHTML=`
     <button id="m-all" aria-label="Alle Spiele" title="Alle Spiele" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;width:44px;height:44px;border-radius:14px;background:#0008;border:1px solid #ffffff33;font-size:1.3rem">🎮</button>
     <div style="text-align:center;margin-top:6px"><img src="icons/icon-192.png" alt="" style="width:96px;height:96px;border-radius:24px;display:block;margin:0 auto 4px;box-shadow:0 6px 22px #0009"><h1 style="margin:0;line-height:0"><img src="icons/logo.png" alt="LootOrbit" style="width:min(78vw,300px);height:auto"></h1>
-      <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. Würfle dein Schicksal, erkunde ein endloses Universum, befreie Stationen und werde Legende.</p></div>
+      <p class="muted" style="font-size:.86rem;margin-top:4px">Ein Abenteurer im All. ${META.exp?"Erkunde":"Würfle dein Schicksal, erkunde"} ein endloses Universum, befreie Stationen und werde Legende.</p></div>
     <div class="berta"><div class="bav">👩‍🚀</div><div><div style="font-size:.74rem;color:var(--gold2);font-weight:700;margin-bottom:3px">Berta · Stationskantine</div><span class="say">${esc(bertaLine())}</span></div></div>
     <div class="g2" id="m-slots">${[0,1].map(i=>{const v=i===(META.slot|0)?saved:slotPeek(i);return `<button class="btn sm ${i===(META.slot|0)?"":"alt"}" data-slot="${i}">💾 Spielstand ${i+1}${v&&v.exp?" 🧪":""}<small>${v?`${esc(v.name)} · Sektor ${v.maxL||1}`:"leer"}</small></button>`}).join("")}</div>
     ${saved?`<button class="btn" id="m-cont">▶ Weiterspielen: ${esc(saved.name)}${saved.exp?" 🧪":""}<small>${esc(saved.save&&saved.save.n||"Heimatstation")} · Rekord Sektor ${saved.maxL||1} · ${esc(saved.title||"Rekrut")}</small></button>`:""}
-    <button class="btn ${saved?"alt":""}" id="m-new">🚀 Neuer Flug<small id="m-newsub">${META.exp?"🧪 Direkt los – ohne Schicksal":META.fate?`${esc(META.fate.name)} · ${esc((ORIGINS.find(o=>o.k===META.fate.o)||{n:""}).n)}`:"Dein Schicksal wird bestimmt"}</small></button>
+    <button class="btn ${saved?"alt":""}" id="m-new">🚀 Neuer Flug<small id="m-newsub" ${META.exp?'style="display:none"':""}>${META.exp?"":META.fate?`${esc(META.fate.name)} · ${esc((ORIGINS.find(o=>o.k===META.fate.o)||{n:""}).n)}`:"Dein Schicksal wird bestimmt"}</small></button>
     <label id="m-expl" style="display:flex;gap:10px;align-items:flex-start;padding:8px 12px;margin:2px 0 6px;border:1px dashed #A78BFA88;border-radius:12px;background:#A78BFA14;cursor:pointer;font-size:.8rem"><input type="checkbox" id="m-exp" ${META.exp?"checked":""} style="width:20px;height:20px;flex:none;margin-top:1px;accent-color:#A78BFA"><span><b style="color:#C4B5FD">🧪 Experimentell</b> – nur für einen neuen Flug<br><span class="muted">Testet die kommenden Neuerungen. Bestehende Spielstände bleiben unverändert.</span></span></label>
-    <div class="panel"><div class="row" style="justify-content:space-around;text-align:center">
+    <div class="panel"><div class="muted" style="font-size:.7rem;text-align:center;margin:-2px 0 6px">💾 Spielstand ${(META.slot|0)+1}</div><div class="row" style="justify-content:space-around;text-align:center">
       <div><b style="font-size:1.3rem;color:var(--gold2)">${fmt(META.fame)}</b><div class="muted" style="font-size:.72rem">⭐ Ruhm</div></div>
       <div><b style="font-size:1.3rem">${META.best||0}</b><div class="muted" style="font-size:.72rem">🌌 Rekord-Sektor</div></div>
       <div><b style="font-size:1.3rem">${META.stn||0}</b><div class="muted" style="font-size:.72rem">🛰️ Stationen</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">${fmt(META.bank||0)}</b><div class="muted" style="font-size:.72rem">${CRI} Konto</div></div></div>
@@ -881,8 +882,8 @@ function rMenu(){
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>
     <a class="btn alt" id="m-wiki" href="wiki.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📖 Wiki<small style="display:block">Alle Waffen, Module, Gegner, Droiden und mehr</small></a>`;
   const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
-  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;if(i===(META.slot|0))return;META.slot=i;RK=rkOf(i);saveMeta();sfx("tick");rMenu()});
-  $("#m-exp").onchange=ev=>{META.exp=ev.target.checked?1:0;saveMeta();sfx("tick");const q=$("#m-newsub");if(q)q.textContent=META.exp?"🧪 Direkt los – ohne Schicksal":META.fate?`${META.fate.name} · ${(ORIGINS.find(o=>o.k===META.fate.o)||{n:""}).n}`:"Dein Schicksal wird bestimmt"};
+  document.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;if(i===(META.slot|0))return;slotSwap(i);RK=rkOf(i);saveMeta();sfx("tick");rMenu()});
+  $("#m-exp").onchange=ev=>{META.exp=ev.target.checked?1:0;saveMeta();sfx("tick");const q=$("#m-newsub");if(q)q.style.display=META.exp?"none":"";if(q)q.textContent=META.exp?"":META.fate?`${META.fate.name} · ${(ORIGINS.find(o=>o.k===META.fate.o)||{n:""}).n}`:"Dein Schicksal wird bestimmt"};
   $("#m-new").onclick=()=>{const go=()=>{localStorage.removeItem(RK);startFate()};if(saved)ask(`Dein laufender Flug in Spielstand ${(META.slot|0)+1} geht dabei verloren.${META.exp?" Der neue Flug startet im 🧪 experimentellen Modus.":""} Neu starten?`,go,null,"🚀 Neu starten");else go()};
   $("#m-all").onclick=()=>{location.href=window.SPIELE_HOME||"../"};$("#m-grave").onclick=graveModal;$("#m-hangar").onclick=()=>hangar();$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
   
@@ -2687,7 +2688,7 @@ function drawLuck(t){const o=R&&R.lko;if(!o)return;cx.save();cx.translate(o.x,o.
     cx.rotate(t*2);cx.fillStyle="#FFF7D6";cx.strokeStyle="#F59E0B";cx.lineWidth=2;cx.beginPath();for(let i=0;i<10;i++){const r=i%2?7:17,q=i/10*6.283-Math.PI/2;cx.lineTo(Math.cos(q)*r,Math.sin(q)*r)}cx.closePath();cx.fill();cx.stroke();
     if(Math.random()<.5)FX.push({p:1,x:o.x,y:o.y,vx:-o.vx*.3+rnd(-30,30),vy:-o.vy*.3+rnd(-30,30),c:pick(["#FDE68A","#fff"]),t:0,life:.5,r:rnd(1.5,3)})}
   else{const p=.5+.5*Math.sin(t*3);const g2=cx.createRadialGradient(0,0,0,0,0,90);g2.addColorStop(0,`rgba(251,191,36,${.35+.25*p})`);g2.addColorStop(1,"rgba(251,191,36,0)");cx.fillStyle=g2;cx.beginPath();cx.arc(0,0,90,0,7);cx.fill();
-    cx.fillStyle="rgba(253,230,138,.12)";cx.fillRect(-10,-300,20,300);
+    if(!R.exp){cx.fillStyle="rgba(253,230,138,.12)";cx.fillRect(-10,-300,20,300)}
     cx.lineJoin="round";cx.strokeStyle="#1C1405";cx.lineWidth=3;cx.fillStyle="#92400E";cx.beginPath();cx.roundRect(-26,-8,52,28,4);cx.fill();cx.stroke();cx.fillStyle="#B45309";cx.beginPath();cx.moveTo(-26,-8);cx.quadraticCurveTo(0,-34,26,-8);cx.closePath();cx.fill();cx.stroke();
     cx.fillStyle="#FBBF24";cx.fillRect(-28,-2,56,5);cx.strokeRect(-28,-2,56,5);cx.fillRect(-5,0,10,12);cx.strokeRect(-5,0,10,12);cx.fillStyle="#FEF3C7";cx.globalAlpha=p;cx.beginPath();cx.arc(-14,-16,2,0,7);cx.arc(16,-20,1.6,0,7);cx.fill()}
   cx.restore()}

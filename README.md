@@ -317,6 +317,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Nebel & Truhenlager (v218, experimentell):** Nebel gleichmäßig auf die drei Fraktionen verteilt und erst nach Entdeckung in der Nähe auf Karte/Minimap sichtbar; Truhen-Symbol ohne Funkel-Strahl; Truhenlager als eigene Stationskachel statt blauem Button (behebt falsche Anzeige „22“); doppelte Lootbox-Zeile im Bossfenster entfernt.
 - **Nebel löst sich auf & Boss-Beute einsammeln (v219, experimentell):** Nach dem Bosssieg schrumpft der Nebel über ~25 Sekunden und verschwindet dann; die Boss-Beute bleibt am Kampfort liegen, verfällt nicht und das Beutefenster erscheint erst, wenn alles eingesammelt ist.
 - **Despawn, Im Besitz & Balance-Tabellen (v220):** Experimentell: Drops verschwinden nach 3 Minuten (blinken in den letzten 15 s, Rettungskapseln ausgenommen); im Shop steht „im Besitz“ statt „hast“. Balance-Seite: Werft-Ausbauten mit Wirkung je Stufe (z. B. Schaden der Waffenkalibrierung), Waffenschaden je Stufe I/IV/VII/X, neue Tabelle Bosse nach Sektor (Leben, Schaden, nötige Treffer); Stufe X jetzt korrekt ab Sektor 75.
+- **Startmenü pro Spielstand & kein Schatz-Lichtstrahl (v221):** Ruhm, Rekord-Sektor, Stationen und Konto werden je Spielstand getrennt geführt und angezeigt. Experimentell: „Neuer Flug“ ohne Schicksal-Untertitel, kein Lichtstrahl mehr über der Schatzsignal-Truhe.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -401,5 +402,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v220`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v221`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
