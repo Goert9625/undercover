@@ -313,6 +313,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Echte Meteoriten-Rohstoffe (v214, experimentell):** Bis Sektor 5 nur Eisen, Nickel und Wasserstoff, danach alle 5 Sektoren ein neuer Rohstoff (Silikatgestein, Kohlenstoff, Kobalt, Schwefel, Titan … bis Ruthenium in Sektor 96). Kosten laufen über ein gleitendes Fenster der 3 neuesten Rohstoffe, ältere werden Handelsware. Kristall, Plasma, Wasserstoff, Blei und Silizium entfallen und werden im Spielstand umgewandelt; Treibstoff kommt aus Wasserstoff, Munition aus Eisen. Alien-Tech und Phasenquarz bleiben.
 - **Stationsaufträge, Truhen-Menü, ohne Schicksal (v215, experimentell):** Jede Station hat eigene Aufträge: Heimatstation Tagesaufträge und Sternkarten, Handelsposten Lieferaufträge, Forschungslabor Forschungsaufträge und Forscherin, Kopfgeldbüro Jagdaufträge, Schwarzmarkt Schmuggel-Sammelaufträge, Großwerft Bauaufträge. Neues Menü „🎁 Truhen & Lootboxen“ in Pause, Station und über den HUD-Knopf; Truhen werden gesammelt statt sofort geöffnet und haben Seltenheitsfarbe und Stufe (= Fundsektor): Ab Sektor 10/25/45/70 steigt die Seltenheit, die Beute wird besser. Neuer Flug startet ohne Schicksal-Bildschirm, Fraktions-Info im Startmenü entfernt.
 - **Wasserstoff statt Wassereis (v216, experimentell):** Der dritte Grundstoff heißt jetzt Wasserstoff (Treibstoff: 1 Wasserstoff = 6 Treibstoff).
+- **Truhen-Knopf und Abbaulaser (v217, experimentell):** Der Truhen-Knopf im Pausemenü öffnet nicht mehr versehentlich „Kopfgeldjagd abbrechen“. Der Abbaulaser hat am Anfang nur noch 70 Reichweite statt 150 und wächst mit jedem Werft-Ausbau um 12 (Stufe 10: 190). Lootboxen ploppen nicht mehr links als Knopf auf – stattdessen kurze Info „Lootbox liegt im Truhenlager“; das Menü heißt jetzt Truhenlager.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -397,5 +398,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v216`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v217`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
