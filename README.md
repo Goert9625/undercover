@@ -320,6 +320,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Startmenü pro Spielstand & kein Schatz-Lichtstrahl (v221):** Ruhm, Rekord-Sektor, Stationen und Konto werden je Spielstand getrennt geführt und angezeigt. Experimentell: „Neuer Flug“ ohne Schicksal-Untertitel, kein Lichtstrahl mehr über der Schatzsignal-Truhe.
 - **Tipps (v222, experimentell):** Beim neuen Flug lässt sich „💡 Tipps“ anhaken; dann erklärt ein kleines Fenster beim ersten Einsammeln jedes Rohstoffs, wofür er gebraucht wird. Abschaltbar im Fenster selbst und in den Einstellungen (Pause).
 - **Weltraum-Fracht, Fortschrittstruhen & 20 Sektor-Bosse (v223, experimentell):** Lootboxen heißen jetzt Weltraum-Fracht (gefunden, gekauft, Belohnung); beim Stufenaufstieg gibt es eine eigene Fortschrittstruhe – beides liegt im Truhenlager in getrennten Bereichen. Alle 5 Sektoren wartet ein eigener Boss (Hulda in Sektor 5 bis zum Orbitfresser in Sektor 100) mit Versteck, Kartenmarker, Schwachstellen-Fenster, Phase 2 ab 50 %, Trophäe, Kopfgeld und Bosstruhen.
+- **Boss-Portal, Nebel-Gruppen & Drohnen-Rohstoffe (v224, experimentell):** In jedem Boss-Sektor öffnet sich neben deiner besiedelten Station ein Portal zum Boss; der Hort ist sonst versiegelt. Nach dem Sieg führt ein Rückportal zurück, erst dann lichtet sich der nächste Sektor. Im Nebel kommt immer nur eine Angreifergruppe (2–4) von einem Planeten, Verstärkung 5–20 s nach dem Sieg. Beim Bosskampf verschwinden andere NPCs. Drohnen bauen nur noch echte Rohstoffe ab, alle Rohstoffe haben einheitliche Sechseck-Icons, Credit-Meteore in den ersten Sektoren viel seltener und einzeln.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -404,5 +405,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v223`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v224`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
