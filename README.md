@@ -334,6 +334,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Waffen gleichmäßig freigeschaltet (v235, experimentell):** Die 19 Waffen kommen jetzt alle gut 5 Sektoren (1, 6, 11, 17, 22 … 90, 95). Auch die letzte Waffe, die Schwarmraketen, kommt in Sektor 95 und rüstet sich bis Sektor 100 Stufe für Stufe auf – wie alle anderen.
 - **Alle Aufträge in der Aufgaben-Liste (v236, experimentell):** Die Aufgaben-Liste unter der Minikarte zeigte nur die ersten 2 angenommenen Aufträge, obwohl man 3 annehmen kann. Jetzt stehen alle drin.
 - **Geplünderte Piratenlager bleiben (v237, experimentell):** Wer ein Piratenlager plündert – z. B. nach dem Kampf gegen Verteidiger und Boss ab Sektor 4 –, sieht die Station nicht mehr verschwinden. Sie bleibt im All, auf der Karte und lässt sich mit Aliens besetzen. Verlassene Stationen, die man nicht selbst geplündert hat, bleiben weiterhin ausgeblendet.
+- **Automatisch in den Angriffsmodus (v238, experimentell):** Wirst du im Abbau-Modus von einem Gegner getroffen, schaltet das Schiff sofort auf Angriff. Giftnebel, Schwarze Löcher und Minen lösen das nicht aus – dort blinkt nur der Modus-Knopf. Außerdem zeigt der Kaufen-Knopf für Treibstoff und Munition jetzt das Credits-Symbol statt „Cr“.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -418,5 +419,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v237`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v238`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
