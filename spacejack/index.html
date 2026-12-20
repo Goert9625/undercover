@@ -2241,7 +2241,7 @@ const GOALS=[["Baue 10 Eisen ab (fliege nah an Meteoriten)",()=>(R.cnt&&R.cnt.or
 const gTxt=g=>{const t=GOALS[g][0];return R&&R.exp&&{"Zerstöre 10 Gegner":"Zerstöre 10 Gegner (in einem Fraktionsnebel ab Sektor 2)","Befreie eine gesperrte Station":"Befreie oder besiedle eine Station"}[t]||t};
 function goalTick(){if(!R)return;let g=R.gi||0;while(g<GOALS.length&&GOALS[g][1]()){R.gold+=GOALS[g][2];const done=GOALS[g][0];g++;R.gi=g;sfx("legend");}}
 let tkH="";function tkList(){const o=[],g=R.gi||0;if(R.lkS)o.push(`${evI("luck")} Glücksmoment bereit: ${LUCK[R.lkS][0]}`);if(g<GOALS.length)o.push(`🎯 ${gTxt(g).replace(/ \(.*\)/,"")}`);btFix();const B=R.bounty;if(B)o.push(B.done?"✅ Kopfgeld abholen":`💀 Jagd: ${esc(ACES[B.ace][0])}`);
-  for(const j of (R.jobs||[]).slice(0,2))o.push(j.t==="hunt"?`⚔️ Gegner <b>${Math.min(j.n,R.kills-j.k0)}/${j.n}</b>`:j.rdy?`<span style="color:#67E8F9">📦 ${RES[j.k][0]} → ${esc(j.toN)} <b style="color:#22D3EE">✓ abgeben</b></span>`:`📦 ${RES[j.k][0]} → ${esc(j.toN)} <b>${Math.min(j.n,R.res[j.k]||0)}/${j.n}</b>`);
+  for(const j of (R.jobs||[]).slice(0,R.exp?99:2))o.push(j.t==="hunt"?`⚔️ Gegner <b>${Math.min(j.n,R.kills-j.k0)}/${j.n}</b>`:j.rdy?`<span style="color:#67E8F9">📦 ${RES[j.k][0]} → ${esc(j.toN)} <b style="color:#22D3EE">✓ abgeben</b></span>`:`📦 ${RES[j.k][0]} → ${esc(j.toN)} <b>${Math.min(j.n,R.res[j.k]||0)}/${j.n}</b>`);
   if(R.fj)o.unshift(fjShort(R.fj));
   if(R.ca){const c=R.ca,rem=Math.max(0,Math.ceil(c.t-(R.playT||0)));o.unshift(`⚠️ Gegenangriff <b>${Math.floor(rem/60)}:${String(rem%60).padStart(2,"0")}</b> · ${c.n}/${c.need}`)}
   const pk=pakt();if(pk){const [a,b]=secOf(Hr.x,Hr.y),ow=secOwn(a,b),foe=FAC[pk].foe;o.push(`🚩 Krieg: ${FAC[foe].e} ${FAC[foe].n}`)}
