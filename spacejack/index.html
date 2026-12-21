@@ -1519,6 +1519,7 @@ const clrNeed=(sx,sy)=>30+secLv(sx,sy)*8;
 const clrF=()=>0;
 const viewR=()=>VRo||Math.hypot(W,H-TOP)/2;
 let WPH=null;const pls1=()=>{const a=[{x:Hr.x,y:Hr.y}];if(WPH)a.push(WPH);if(NET.host)for(const id in NET.pl){const p=NET.pl[id];if(p.x!==undefined)a.push(p)}return a};
+const agrR=()=>Math.max(900,Math.min(1300,viewR()+150));
 function spawnGroup(near,force){if(boss&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss.y-Hr.y)<2600)return;const xn=R.exp?xNebAt(Hr.x,Hr.y):null;if(R.exp&&!xn)return;if(xn&&!force)return;if(spHere()==="peace"&&Math.random()<.7)return;const L=R.L||1,pool=R.wt&&R.wt.length?R.wt:["rat","bat"],[cs,ct]=secOf(Hr.x,Hr.y),cf=clrF(cs,ct);if(cf>=1?Math.random()>.03:Math.random()<cf*.85)return;
   const nb=o=>Math.abs(o.x-Hr.x)<MMR+400&&Math.abs(o.y-Hr.y)<MMR+400;if(E.filter(e=>!e.dead&&e.d.ai!=="rock"&&nb(e)).length+TG.filter(nb).length>=(xn?Math.min(12,5+L):Math.round((L===1?((R.playT||0)<120?1:2):Math.min(8,2+L*.8))*(1-cf*.6))))return;
   if(xn&&pls1().some(q=>E.some(e=>!e.dead&&e.xng&&Math.hypot(e.x-q.x,e.y-q.y)<3200)))return;const n=xn?wpick([2,3,4,5],q=>[0,0,34,33,21,12][q]):(spHere()==="swm"&&L>1?ri(1,2):0)+Math.min(L===1?((R.playT||0)<120?1:2):Math.min(4,L),wpick([1,2,3,4],q=>[0,40,30,20,10][q])),hf=FACK.filter(f=>repLv(f)<0),hunt=xn?xn.f:hf.length&&Math.random()<.35?pick(hf):"",k0=wpick(pool,x=>EN[x].wt+3),k=hunt?(()=>{const t=FAC[hunt].ty.filter(x=>(EN[x].w0||1)<=L+1);if(xn)return t.length?pick(t):pick(FAC[hunt].ty)||"rat";return t.length?pick(t):CSOK.has(k0)?k0:"rat"})():k0,fac0=hunt||(EN[k].ship?PAL2F[EN[k].ship]:Math.random()<.75?secOwn(cs,ct):""),fac=xn?xn.f:repLv(fac0)>0?fac0:hostF(fac0),sh=hunt||EN[k].ship||CSOK.has(k),gs=sh?gNew(fac):0,hm=1.45+(5-n)*.12,dm=1.25+(5-n)*.05,vr=viewR();
@@ -1527,7 +1528,7 @@ function spawnGroup(near,force){if(boss&&!boss.dead&&Math.hypot(boss.x-Hr.x,boss
     if(near&&near.some(p=>isSafe(p)&&Math.hypot(p.x-ax,p.y-ay)<SAFE+80))continue;
     if(Math.hypot(ax,ay)>RB[100]*SEC-150)continue;
     if(xn&&!xNebAt(ax,ay))continue;
-    if(xn&&pls1().some(q=>Math.hypot(q.x-ax,q.y-ay)<Math.max(1500,viewR()+400)))continue;
+    if(xn&&pls1().some(q=>Math.hypot(q.x-ax,q.y-ay)<Math.max(1500,viewR()+400,agrR()+500)))continue;
     if(!xn&&aceTry(ax,ay,L))return;
     if(gs&&!xn&&repLv(fac)>0){if(TRF.filter(m=>m.kind!=="esc").length<9)trfAdd(ax,ay,fac,n,gs,k);return}
     let ld=null;for(let i=0;i<n;i++){const e=spawnEnemy(k,ax+rnd(-70,70),ay+rnd(-70,70),0,gs?{gs}:undefined);if(xn)e.xng=1;if(gs){eBuff(e,hm,dm);if(i===0){ld=e;if(n>=3&&!xn){eBuff(e,1.35,1.15);e.r*=1.15;e.lead=1}}else{e.ldr=ld;e.fs=i}}}
@@ -1588,7 +1589,7 @@ const DNM=new WeakMap();function dmgNum(e,d,crit){const m=dmM();if(!m||!(d>0)||F
   if(m===1){const v=Math.round(d);if(v<1&&!crit)return;FX.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y-e.r-10+rnd(-6,6),txt:(crit?"💥":"")+Math.max(1,Math.round(v)),c:crit?"#FFD86B":"#fff",s:crit?16:12,t:0,life:.6});return}
   let f=DNM.get(e);if(!f||f.t>=f.life||!FX.includes(f)){f={x:e.x,y:e.y-e.r-16,txt:"",c:"#fff",s:13,t:0,life:.75,v:0,n:0,cr:0,ag:1};FX.push(f);DNM.set(e,f)}
   f.v+=d;f.n++;if(crit)f.cr=1;f.t=Math.min(f.t,.12);f.x=e.x;f.y=e.y-e.r-16;f.txt=(f.cr?"💥":"")+Math.max(1,Math.round(f.v));f.c=f.cr?"#FFD86B":"#fff";f.s=Math.min(24,(f.cr?16:13)+Math.log2(f.n)*1.6)}
-function dmgEnemy(e,d,crit,kx,ky){
+function dmgEnemy(e,d,crit,kx,ky){if(R&&R.exp&&e){e.agr=1;if(e.ldr)e.ldr.agr=1}
   if(e.dead||e.d.ai==="rock"&&!MINE&&!NET.rh)return;if(e.k==="mphq"&&phqOff(e)){const n=performance.now();if(!(n-(e._pn||0)<900)){e._pn=n;addTxt(e.x,e.y-e.r-16,"phasenverschoben","#F0ABFC",12)}return}if(e.xb&&R.exp){d=xbDmg(e,d);if(d<=0){e.flash=.05;return}}e.hp-=d;e.flash=.08;if(NET.host&&R.exp)e.lh=NET.lhId||"h";
   dmgNum(e,d,crit);
   if(kx&&!e.boss){e.kx+=kx;e.ky+=ky}
@@ -2015,7 +2016,9 @@ function update(dt){
     if(NET.cli){netEnemy(e,dt,live);continue}
     let tg=Hr;if(TGS.length>1){let b=1e18;for(const q of TGS){const v=(q.x-e.x)**2+(q.y-e.y)**2;if(v<b){b=v;tg=q}}}else if(TGS.length)tg=TGS[0];eTX=tg.x;eTY=tg.y;
     const dx=tg.x-e.x,dy=tg.y-e.y,dd=Math.hypot(dx,dy)||1,ux=dx/dd,uy=dy/dd;let mx=0,my=0;const ai=e.d.ai;
+    let idl=false;if(R.exp&&!e.boss&&ai!=="boss"&&!e.bc&&!e.xb){const ar=agrR();if(e.agr&&dd>Math.max(2600,ar*2.6))e.agr=0;if(!e.agr&&(dd<ar||e.flash>0||(e.ldr&&e.ldr.agr)))e.agr=1;idl=!e.agr}/* exp: Gegner bummeln, bis du in ihre Reichweite kommst oder sie triffst */
     if(!TGS.length){}
+    else if(idl){const h=e.hm||(e.hm={x:e.x,y:e.y,a:rnd(0,6.283)});h.a+=rnd(-1.2,1.2)*dt;const wx=h.x+Math.cos(h.a)*240-e.x,wy=h.y+Math.sin(h.a)*240-e.y,wd=Math.hypot(wx,wy)||1;mx=wx/wd*.32;my=wy/wd*.32}
     else if(ai==="chase"||ai==="zig"||ai==="shoot"||ai==="charge"){const sd=e.sdist||(e.sdist=rnd(250,340)+(e.r>26?70:0)),dir=e.ph>3?1:-1;
       if(dd>sd+70){mx=ux;my=uy}else if(dd<sd-70){mx=-ux*.7;my=-uy*.7}else{const f=(dd-sd)/140;mx=-uy*dir*.4+ux*f;my=ux*dir*.4+uy*f}
       e.cd-=dt;if(e.cd<=0&&dd<560)fireE(e)}
@@ -2027,7 +2030,8 @@ function update(dt){
     else if(ai==="boss")[mx,my]=bossAI(e,dt,ux,uy);
     if(e.ldr){const ld=e.ldr;if(!ld.dead){if(dd>380&&ai!=="bomb"){const la=Math.atan2(ld.my||0,ld.mx||1),row=Math.ceil(e.fs/2),sd=e.fs%2?1:-1,fx=ld.x-Math.cos(la)*row*55-Math.sin(la)*sd*row*48,fy=ld.y-Math.sin(la)*row*55+Math.cos(la)*sd*row*48,qx=fx-e.x,qy=fy-e.y,qd=Math.hypot(qx,qy)||1,kq=Math.min(1.35,qd/50);mx=qx/qd*kq;my=qy/qd*kq}}else{e.ldr=null;if(ld.lead){e.spd*=.85;e.dmg=Math.max(1,Math.round(e.dmg*.8));if(Math.hypot(e.x-Hr.x,e.y-Hr.y)<900)addTxt(e.x,e.y-30,"zerstreut","#FCA5A5",12)}}}
     if(!e.boss&&ai!=="comet"){const kk=Math.min(1,dt*1.5);e.smx=(e.smx||0)+(mx-(e.smx||0))*kk;e.smy=(e.smy||0)+(my-(e.smy||0))*kk;mx=e.smx;my=e.smy}
-    if(mx||my){e.mx=mx;e.my=my}const s=e.spd*sl;e.x+=(mx*s+e.kx)*dt;e.y+=(my*s+e.ky)*dt;const kd=Math.pow(.004,dt);e.kx*=kd;e.ky*=kd;
+    if(mx||my){e.mx=mx;e.my=my}const s=e.spd*sl;if(R.exp&&!e.boss&&(e.nbz===undefined?(e.nbz=xNebAt(e.x,e.y)?1:0):e.nbz)&&xNebAt(e.x,e.y)){const nx=e.x+(mx*s+e.kx)*dt,ny=e.y+(my*s+e.ky)*dt;if(xNebAt(nx,ny)){e.x=nx;e.y=ny}else{e.kx=0;e.ky=0;if(e.hm){e.hm.x=e.x;e.hm.y=e.y}}}/* exp: Nebel-Gegner fliegen nur bis zum Rand */
+    else{e.x+=(mx*s+e.kx)*dt;e.y+=(my*s+e.ky)*dt}const kd=Math.pow(.004,dt);e.kx*=kd;e.ky*=kd;
     if(ai==="comet"){if(dd>1000){e.dead=1;continue}}else if(!e.def&&dd>MMR+700){e.dead=1;if(e.boss){boss=null;$("#bossbar").style.display="none"}continue}if(Math.abs(mx)>.05)e.fl=mx>0;
     if(live&&(tg===Hr?dd:Math.hypot(Hr.x-e.x,Hr.y-e.y))<e.r+Hr.r-6&&ai!=="bomb"&&ai!=="rock"&&Hr.inv<=0){hurtHero(e.dmg,e.d.n,e);if(thornsOn)dmgEnemy(e,10+3*Math.max(0,st.armor),false)}}
   // Abstand halten
@@ -2801,13 +2805,14 @@ const JMC="#22D3EE";function jobRdy(){const o=[];if(!R)return o;for(const j of R
 function drawJobMk(t){for(const q of jobRdy()){const rr=q.r*1.85;cx.save();cx.strokeStyle=JMC;cx.lineWidth=4;cx.setLineDash([22,14]);cx.lineDashOffset=t*30;cx.globalAlpha=.55+.3*Math.sin(t*3);cx.beginPath();cx.arc(q.x,q.y,rr,0,Math.PI*2);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;
   const y=q.y+Math.max(q.r*1.3,stBot(q)+q.r*.12)+92+Math.sin(t*4)*3,tx="📦 Hier abgeben";cx.font="800 16px system-ui,sans-serif";const w=cx.measureText(tx).width+26;cx.fillStyle="#083344e6";cx.strokeStyle=JMC;cx.lineWidth=2.5;cx.beginPath();cx.roundRect(q.x-w/2,y-17,w,30,15);cx.fill();cx.stroke();cx.fillStyle="#A5F3FC";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(tx,q.x,y-1);cx.textBaseline="alphabetic";cx.restore()}}
 const jobWo=j=>{const q=findPOI(j.to);if(!q)return "";const [a,b]=secOf(q.x,q.y);return ` (Sektor ${secLv(a,b)} · ${fmtD(Math.hypot(q.x-Hr.x,q.y-Hr.y))} entfernt)`};
+const jobHave=j=>{if(j.t==="hunt"){const k=j.k0===undefined?0:Math.min(j.n,R.kills-j.k0);return ` · <b style="color:${k>=j.n?"#86EFAC":"#FCA5A5"}">${k}/${j.n} zerstört</b>`}const h=R.res[j.k]||0;return ` · <b style="color:${h>=j.n?"#86EFAC":"#FCA5A5"}">${resI(j.k)} du hast ${fmt(h)}/${j.n}</b>${h<j.n?` (es fehlen ${j.n-h})`:""}`};/* exp: Bestand bei Annahme und Abgabe zeigen */
 const jobTxt=j=>j.t==="hunt"?`⚔️ Zerstöre ${j.n} Gegner · ${Math.min(j.n,R.kills-j.k0)}/${j.n}`:`📦 Bring ${j.n} ${RES[j.k][0]} nach ${esc(j.toN)}${jobWo(j)} · ${Math.min(j.n,R.res[j.k]||0)}/${j.n} an Bord${j.rdy?" · ✓ türkis markiert":""}`;
 function jobsDone(p){const out=[];R.jobs=(R.jobs||[]).filter(j=>{let ok=false;if(j.t==="hunt")ok=R.kills-j.k0>=j.n;else if(j.to===p.id&&(R.res[j.k]||0)>=j.n){R.res[j.k]-=j.n;ok=true}
-  if(ok){R.gold+=j.rw;R.earned=(R.earned||0)+j.rw;addFame(2);out.push(`✅ Auftrag erledigt: +${j.rw} Credits`)}return !ok});return out}
+  if(ok){R.gold+=j.rw;R.earned=(R.earned||0)+j.rw;addFame(2);out.push(`✅ Auftrag erledigt: +${j.rw} Credits${R.exp&&j.t==='del'?` · ${j.n} ${RES[j.k][0]} abgegeben, ${fmt(R.res[j.k]||0)} bleiben dir`:''}`)}return !ok});return out}
 function jobMenu(p,back){const of=jobOffers(p),act=R.jobs||(R.jobs=[]);
   openOv(`<div class="shead"><h2>📋 Aufträge</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">Bis zu 3 Aufträge gleichzeitig · Lieferungen gibst du an der Zielstation ab, Jagd-Aufträge an jeder Station</p>
-    ${act.length?`<div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Laufend</div>${act.map((j,i)=>`<div class="upr"><div><b>${jobTxt(j)}</b><span>Belohnung ${CRI} ${j.rw}</span></div><button class="btn sm alt" data-jx="${i}">Abbrechen</button></div>`).join("")}</div>`:""}
-    <div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Angebot</div>${of.l.length?of.l.map((j,i)=>`<div class="upr"><div><b>${j.t==="hunt"?`⚔️ Zerstöre ${j.n} Gegner`:`📦 Bring ${j.n} ${RES[j.k][0]} nach ${esc(j.toN)}${jobWo(j)}`}</b><span>Belohnung ${CRI} ${j.rw}</span></div><button class="btn sm ${act.length<3?"":"alt"}" data-ja="${i}" ${act.length<3?"":"disabled"}>Annehmen</button></div>`).join(""):`<p class="fnote">Gerade keine neuen Aufträge – schau später wieder vorbei.</p>`}</div>
+    ${act.length?`<div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Laufend</div>${act.map((j,i)=>`<div class="upr"><div><b>${jobTxt(j)}</b><span>Belohnung ${CRI} ${j.rw}${R.exp?jobHave(j):""}</span></div><button class="btn sm alt" data-jx="${i}">Abbrechen</button></div>`).join("")}</div>`:""}
+    <div class="panel" style="padding:4px 12px"><div class="ptitle" style="margin-top:6px">Angebot</div>${of.l.length?of.l.map((j,i)=>`<div class="upr"><div><b>${j.t==="hunt"?`⚔️ Zerstöre ${j.n} Gegner`:`📦 Bring ${j.n} ${RES[j.k][0]} nach ${esc(j.toN)}${jobWo(j)}`}</b><span>Belohnung ${CRI} ${j.rw}${R.exp?jobHave(j):""}</span></div><button class="btn sm ${act.length<3?"":"alt"}" data-ja="${i}" ${act.length<3?"":"disabled"}>Annehmen</button></div>`).join(""):`<p class="fnote">Gerade keine neuen Aufträge – schau später wieder vorbei.</p>`}</div>
     <button class="btn alt" id="jb-x">Zurück</button>`);
   document.querySelectorAll("[data-ja]").forEach(b=>b.onclick=()=>{if(act.length>=3)return;const j=of.l.splice(+b.dataset.ja,1)[0];if(j.t==="hunt")j.k0=R.kills;act.push(j);sfx("buy");saveRun();jobMenu(p,back)});
   document.querySelectorAll("[data-jx]").forEach(b=>b.onclick=()=>{act.splice(+b.dataset.jx,1);saveRun();jobMenu(p,back)});$("#jb-x").onclick=()=>back()}
@@ -2919,7 +2924,7 @@ const LUCK={gold:["Goldrausch","30 s doppelte Ausbeute aus Meteoren",30],crit:["
 const LKSRC={rock:["gold"],streak:["crit","boss"],dock:["trade"],fly:["star"],sector:["chest"]};
 const lkOn=k=>!!(R&&R.lkE&&R.lkE.k===k&&R.lkE.t>0);
 const lkNext=()=>(R.playT||0)+rnd(1200,3600);
-function lkDue(){if(!R||NET.cli||R.lkS||R.lkE||R.lko)return false;if(R.lkAt===undefined)R.lkAt=lkNext();return (R.playT||0)>=R.lkAt}
+function lkDue(){if(!R||NET.cli||R.exp||R.lkS||R.lkE||R.lko)return false;if(R.lkAt===undefined)R.lkAt=lkNext();return (R.playT||0)>=R.lkAt}
 function luckTry(src){if(!lkDue())return;const k=pick(LKSRC[src]||[]);if(!k)return;R.lkS=k;sfx("legend");lkFlash();
   const t=`${evI("luck")} Glücksmoment: ${LUCK[k][0]}<small>${LUCK[k][1]}<br>Aufgehoben – tippe aufs Kleeblatt, wenn du bereit bist</small>`;if(state==="play")banner(t,3200);else toast(t);saveRun()}
 function luckUse(){if(!R||!R.lkS||state!=="play")return;const k=R.lkS,D=LUCK[k],L=R.L||1;R.lkS=null;R.lkAt=lkNext();
@@ -2929,7 +2934,7 @@ function luckUse(){if(!R||!R.lkS||state!=="play")return;const k=R.lkS,D=LUCK[k],
   else R.lkE={k,t:D[2],T:D[2]};
   lkFlash();sfx("legend");banner(`${evI("luck")} ${D[0]}!<small>${D[1]}</small>`,2200);for(let i=0;i<40;i++)FX.push({p:1,x:Hr.x,y:Hr.y,vx:rnd(-260,260),vy:rnd(-260,260),c:pick(["#FDE68A","#4ADE80","#fff"]),t:0,life:.8,r:rnd(2,5)});saveRun();updHud()}
 function lkFlash(){const f=document.createElement("div");f.className="lkfl";document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}
-function luckTick(dt){if(!R||NET.cli)return;const T=R.playT||0;
+function luckTick(dt){if(!R||NET.cli)return;if(R.exp){if(R.lkS||R.lkE||R.lko||R.lkB){R.lkS=R.lkE=R.lko=null;R.lkB=0}return}/* exp: Glücksmomente gestrichen */const T=R.playT||0;
   if(R.lkE){R.lkE.t-=dt;if(R.lkE.t<=0){note(`${LUCK[R.lkE.k][0]} ist vorbei`,"#86EFAC");R.lkE=null}}
   if(lkDue()&&T>R.lkAt+90&&state==="play"&&!R.safe)luckTry("fly");
   const o=R.lko;if(o){o.t+=dt;if(o.vx){o.x+=o.vx*dt;o.y+=o.vy*dt}const d=Math.hypot(o.x-Hr.x,o.y-Hr.y),L=R.L||1;
@@ -3695,7 +3700,8 @@ function trfTick(dt){trfT-=dt;if(trfT<=0){trfT=3;if(R&&R.exp){const vr=viewR()+1
     if(ld){const a=ld.ang,row=Math.ceil(m.fs/2),sd=m.fs%2?1:-1;tx=ld.x-Math.cos(a)*row*55-Math.sin(a)*sd*row*45;ty=ld.y-Math.sin(a)*row*55+Math.cos(a)*sd*row*45;sp=Math.min(m.sp*1.5,Math.hypot(tx-m.x,ty-m.y)*2)}
     else if(m.kind==="esc"){const sd=m.fs%2?1:-1,row=Math.ceil(m.fs/2);tx=Hr.x-Math.cos(Hr.ang)*90*row-Math.sin(Hr.ang)*sd*80;ty=Hr.y-Math.sin(Hr.ang)*90*row+Math.cos(Hr.ang)*sd*80;sp=Math.min(m.sp,Math.hypot(tx-m.x,ty-m.y)*2.2)}
     else{if(!m.to)m.to=trfDest(m);tx=m.to.x;ty=m.to.y;if(Math.hypot(tx-m.x,ty-m.y)<(m.to.st?140:80)){if(m.to.st&&m.kind==="trd"){m.dead=1;continue}m.to=trfDest(m)}}
-    let tg=null;if(m.kind==="pat"||m.kind==="esc"){let bd=m.kind==="esc"?520:420;for(const e of E){if(e.dead||e.d.ai==="rock"||(e.gs&&facOf(e.gs)===m.fac))continue;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<bd){bd=d;tg=e}}}
+    let tg=null;if(R.exp&&m.kind!=="esc"){if(!ld){let fe=null,fd=750;for(const e of E){if(e.dead||e.d.ai==="rock"||(e.gs&&facOf(e.gs)===m.fac))continue;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<fd){fd=d;fe=e}}if(fe){const a=Math.atan2(m.y-fe.y,m.x-fe.x);tx=m.x+Math.cos(a)*700;ty=m.y+Math.sin(a)*700;sp=m.sp*1.6;m.to=null;m.fl=1}else m.fl=0}}/* exp: friedliche Schiffe fliehen vor Kämpfen */
+    else if(m.kind==="pat"||m.kind==="esc"){let bd=m.kind==="esc"?520:420;for(const e of E){if(e.dead||e.d.ai==="rock"||(e.gs&&facOf(e.gs)===m.fac))continue;const d=Math.hypot(e.x-m.x,e.y-m.y);if(d<bd){bd=d;tg=e}}}
     if(tg&&!ld){tx=tg.x;ty=tg.y;if(Math.hypot(tx-m.x,ty-m.y)<220)sp=30;else if(m.kind==="esc")sp=m.sp*.7}
     if(sp>1){const a=Math.atan2(ty-m.y,tx-m.x);let da=a-m.ang;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;m.ang+=clamp(da,-dt*2.5,dt*2.5);m.x+=Math.cos(m.ang)*sp*dt;m.y+=Math.sin(m.ang)*sp*dt}
     if(tg){m.cd-=dt;if(m.cd<=0){m.cd=rnd(1,1.6);FX.push({bolt:1,x1:m.x,y1:m.y,x2:tg.x,y2:tg.y,c:FAC[m.fac].c,t:0,life:.15});if(!NET.cli){NOREP=m.kind==="esc"?0:1;dmgEnemy(tg,m.kind==="esc"?tg.max*.05+4+(R.L||1)*3*(1+pRank()*.25):tg.max*.06+3+m.L*2,false);NOREP=0}}}
