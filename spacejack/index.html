@@ -2943,15 +2943,24 @@ function frostTick(dt){if(!R||!R.exp)return;R.flyT=(R.flyT||0)+dt;
   if(!frostOn()){FRS=null;GFT=[];return}
   if(R.frAt===undefined)R.frAt=frNext();
   if(!FRS&&R.flyT>=R.frAt&&!R.safe)frSpawn();
-  const S=FRS;if(S){S.t+=dt;let sp=S.sp*(S.fl?1.7:1);S.x+=S.ux*sp*dt;S.y+=S.uy*sp*dt;S.u=(S.u||0)+sp*dt;
-    if(!S.fl&&E.some(e=>!e.dead&&e.d.ai!=="rock"&&Math.hypot(e.x-S.x,e.y-S.y)<700)){S.fl=1;frDrop(1);note("🎁 Der Schlitten erschrickt und verliert ein Geschenk!","#FDE68A")}
-    while(S.di<S.dr.length&&S.u>=S.dr[S.di]*S.len){S.di++;frDrop(ri(1,3))}
-    if(S.u>=S.len||Math.hypot(S.x-Hr.x,S.y-Hr.y)>5200){FRS=null;R.frAt=frNext();saveRun()}}
+  const S=FRS;if(S){S.t+=dt;S.dT=Math.max(0,(S.dT||0)-dt);S.flT=Math.max(0,(S.flT||0)-dt);const d=Math.hypot(Hr.x-S.x,Hr.y-S.y),vr=viewR();
+    if(d<vr*.9)S.seen=1;
+    if(S.md==="in"){let tx=Hr.x,ty=Hr.y;if(R.safe){const oa=S.t*.12+S.oa;tx=Hr.x+Math.cos(oa)*1500;ty=Hr.y+Math.sin(oa)*1500}
+      const da=Math.atan2(ty-S.y,tx-S.x);let df=da-S.ang;df=Math.atan2(Math.sin(df),Math.cos(df));const tr=1.25*dt;S.ang+=Math.max(-tr,Math.min(tr,df));
+      const hv=Math.hypot(Hr.vx||0,Hr.vy||0);S.v=d>1400?Math.max(340,hv*1.3):d>450?Math.max(240,hv+80):Math.max(170,hv);
+      if(d<700)S.near=1;else if(S.near&&d>950&&S.di<S.dr){S.near=0;S.loops=(S.loops||0)+1;note("🎁 Der Schlitten dreht eine Runde und kommt noch mal vorbei","#FDE68A")}
+      if(!R.safe&&d<520&&S.di<S.dr&&!S.dT){S.di++;S.dT=1.1;frDrop(ri(1,3))}
+      if(S.di>=S.dr){S.md="out";S.ot=0}
+      else if(S.t>240){S.md="out";S.ot=0;note("🎁 Der Geschenkeschlitten zieht weiter – bis zum nächsten Mal!","#FDE68A")}}
+    else{S.ot+=dt;S.v=300}
+    const sp=S.v*(S.flT>0?1.7:1);S.ux=Math.cos(S.ang);S.uy=Math.sin(S.ang);S.x+=S.ux*sp*dt;S.y+=S.uy*sp*dt;
+    if(!S.flT&&!S.fl2&&S.md==="in"&&E.some(e=>!e.dead&&e.d.ai!=="rock"&&Math.hypot(e.x-S.x,e.y-S.y)<700)){S.fl2=1;S.flT=2;frDrop(1);note("🎁 Der Schlitten erschrickt und verliert ein Geschenk!","#FDE68A")}
+    if(S.md==="out"&&(S.ot>25||d>vr+1800)){FRS=null;R.frAt=frNext();saveRun()}}
   for(const g of GFT){g.t+=dt;const k=Math.pow(.35,dt);g.vx*=k;g.vy*=k;g.x+=g.vx*dt;g.y+=g.vy*dt;if(Math.hypot(g.x-Hr.x,g.y-Hr.y)<70&&!g.dead){g.dead=1;giftOpen(g)}}
   GFT=GFT.filter(g=>!g.dead&&g.t<30)}
-function frSpawn(){const a=rnd(0,6.283),ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,o1=rnd(-500,500),o2=rnd(-500,500),D=2400,x0=Hr.x-ux*D+px*o1,y0=Hr.y-uy*D+py*o1,x1=Hr.x+ux*D+px*o2,y1=Hr.y+uy*D+py*o2,len=Math.hypot(x1-x0,y1-y0);
-  FRS={x:x0,y:y0,ux:(x1-x0)/len,uy:(y1-y0)/len,len,sp:len/70,t:0,u:0,di:0,dr:Math.random()<.5?[.42,.58]:[.36,.5,.64],fl:0};FRS.ang=Math.atan2(FRS.uy,FRS.ux);
-  banner(`🎁 Geschenkeschlitten in Sicht!<small>Er wirft gleich 1–3 Geschenke ab – folge dem goldenen Punkt auf der Minikarte</small>`,3200);sfx("legend")}
+function frSpawn(){const a=rnd(0,6.283),D=2600,x=Hr.x+Math.cos(a)*D,y=Hr.y+Math.sin(a)*D;
+  FRS={x,y,ang:Math.atan2(Hr.y-y,Hr.x-x)+rnd(-.3,.3),v:240,ux:0,uy:0,t:0,di:0,dr:Math.random()<.5?2:3,dT:0,md:"in",oa:rnd(0,6.283),seen:0,loops:0};FRS.ux=Math.cos(FRS.ang);FRS.uy=Math.sin(FRS.ang);
+  banner(`🎁 Geschenkeschlitten im Anflug!<small>Er sucht dich und wirft 1–3 Geschenke ab – der goldene Punkt auf der Minikarte zeigt, wo er ist</small>`,3200);sfx("legend")}
 function frDrop(n){const S=FRS;if(!S)return;for(let i=0;i<n;i++)GFT.push({x:S.x-S.ux*60+rnd(-20,20),y:S.y-S.uy*60+rnd(-20,20),vx:-S.ux*rnd(40,90)+rnd(-40,40),vy:-S.uy*rnd(40,90)+rnd(-40,40),t:0,a:rnd(-.4,.4),c:pick(GFC)});sfx("tick")}
 function giftOpen(g){const L=lvAt(Hr.x,Hr.y),r=Math.random(),out=[];let ss=1;
   if(r<.40){const cr=Math.round((40+L*30)*rnd(.8,1.2));R.gold+=cr;R.earned=(R.earned||0)+cr;out.push(`+${cr} Credits`)}
@@ -2981,6 +2990,8 @@ function drawFrost(t){if(!R||!R.exp)return;const on=frostOn(),vr=viewR()+200;
       if(p.id==="home"){cx.save();cx.translate(p.x,p.y-(p.r||90)*1.22);cx.rotate(Math.sin(t)*.08);cx.fillStyle="#FFD86B";cx.shadowColor="#FFD86B";cx.shadowBlur=14;star(cx,0,0,16);cx.fill();cx.restore()}}
     if(META.snow!==0){if(!SNOW)SNOW=Array.from({length:46},()=>({x:Math.random(),y:Math.random(),s:rnd(.6,1.4),v:rnd(.02,.05)}));const w=vr*2;cx.fillStyle="#E0F2FEaa";for(const f of SNOW){f.y=(f.y+f.v*.016)%1;f.x=(f.x+Math.sin(t*.5+f.s*9)*.0004+1)%1;const X=Hr.x-vr+((f.x*w-(Hr.x%w)+w*2)%w),Y=Hr.y-vr+((f.y*w-(Hr.y%w)+w*2)%w);cx.beginPath();cx.arc(X,Y,1.6*f.s,0,7);cx.fill()}}}
   for(const g of GFT){const bl=g.t>25&&Math.sin(g.t*14)<0;if(bl)continue;cx.strokeStyle="#FFD86B66";cx.lineWidth=2;cx.beginPath();cx.arc(g.x,g.y,26+Math.sin(t*4)*3,0,7);cx.stroke();drawGift(g.x,g.y,g.c,g.a+Math.sin(t*2+g.x)*.15,1)}
+  if(NET.on)for(const id in NET.pl){const o=NET.pl[id],f=o.fs;if(!f){o.fsd=null;continue}const q=o.fsd||(o.fsd={x:f[0],y:f[1],a:f[2]});if(Math.hypot(f[0]-q.x,f[1]-q.y)>600){q.x=f[0];q.y=f[1]}else{q.x+=(f[0]-q.x)*.15;q.y+=(f[1]-q.y)*.15}q.a=f[2];
+    if(Math.abs(q.x-Hr.x)>vr+300||Math.abs(q.y-Hr.y)>vr+300)continue;drawSleigh(q.x,q.y,q.a,t);cx.font="800 13px system-ui,sans-serif";cx.textAlign="center";cx.fillStyle="#FDE68Acc";cx.fillText(`Schlitten von ${((NET.ro[id]||{}).n||"Pilot").slice(0,12)}`,q.x,q.y-62)}
   if(FRS){drawSleigh(FRS.x,FRS.y,FRS.ang,t);hpBar(FRS.x,FRS.y-70,1,"#22C55E");cx.font="800 14px system-ui,sans-serif";cx.textAlign="center";cx.fillStyle="#FDE68A";cx.fillText("Geschenkeschlitten",FRS.x,FRS.y-78)}}
 const FRB=[{k:"x6",n:"Lack „Polarlicht“",d:"Schimmernder Lackeffekt in Grün und Blau",p:60},{k:"tr",n:"Triebwerksspur „Schneegestöber“",d:"Schneeflocken hinter deinem Triebwerk",p:45},{k:"d13",n:"Muster „Zuckerstange“",d:"Rot-weiße Streifen am Rumpf",p:30},{k:"dp",n:"Droiden-Lack „Lebkuchen“",d:"Ein warmer Lack für deinen Droiden",p:25,vis:()=>drdVis()},{k:"box",n:"Geschenk-Truhe",d:"Eine Truhe mit normaler Beute · höchstens 3 am Tag",p:15}];
 const frDay=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
@@ -4205,7 +4216,7 @@ function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id]
     case "hello":{if(m.v!==NETV){netSend(c,{t:"old"});return}if(!NET.conns.includes(c)){if(NET.conns.length>=NMAX-1){netSend(c,{t:"full"});setTimeout(()=>{try{c.close()}catch(e){}},400);return}NET.conns.push(c);c._id="p"+(++NET.pc)}
       NET.pl[c._id]={id:c._id,n:String(m.n||"Pilot").slice(0,18),lk:m.lk,x:Hr.x,y:Hr.y,tx:Hr.x,ty:Hr.y,a:0,m:0,hp:1,mx:1,dk:1,sf:0,vr:0};
       netSend(c,{t:"wel",id:c._id,seed:R.seed,ps:R.ps||{},disc:R.disc||{},x:nr(Hr.x),y:nr(Hr.y)});NET.nbJ="";netRoster();toast(`👥 ${esc(NET.pl[c._id].n)} ist beigetreten`,1);sfx("legend");mpRefresh();break}
-    case "pl":if(!p)return;p.tx=m.x;p.ty=m.y;p.a=m.a;p.m=m.m;p.hp=m.hp;p.mx=m.mx;p.dk=m.dk;p.sf=m.sf;p.vr=m.vr||0;if(R.exp&&Array.isArray(m.z))for(const a of m.z.slice(0,60)){(NET.zs||(NET.zs=[])).push([c._id,a]);netShotShow(a)}if(m.lk&&JSON.stringify(m.lk)!==JSON.stringify(p.lk)){p.lk=m.lk;netRoster()}if(typeof m.n==="string"&&m.n&&m.n.slice(0,18)!==p.n){p.n=m.n.slice(0,18);netRoster();mpRefresh()}break;
+    case "pl":if(!p)return;p.tx=m.x;p.ty=m.y;p.a=m.a;p.m=m.m;p.hp=m.hp;p.mx=m.mx;p.dk=m.dk;p.sf=m.sf;p.vr=m.vr||0;p.fs=Array.isArray(m.fs)?m.fs.slice(0,3):0;if(R.exp&&Array.isArray(m.z))for(const a of m.z.slice(0,60)){(NET.zs||(NET.zs=[])).push([c._id,a]);netShotShow(a)}if(m.lk&&JSON.stringify(m.lk)!==JSON.stringify(p.lk)){p.lk=m.lk;netRoster()}if(typeof m.n==="string"&&m.n&&m.n.slice(0,18)!==p.n){p.n=m.n.slice(0,18);netRoster();mpRefresh()}break;
     case "h":{const e=E.find(x=>x.id===m.i);if(e&&!e.dead){NET.rh=1;NET.lhId=c._id;dmgEnemy(e,m.d,!!m.c,m.kx||0,m.ky||0);NET.rh=0;NET.lhId=0}break}
     case "ps":netMergePS(m.ps);break;
     case "grd":{const q=findPOI(m.id);if(q)grdCall(q,1);break}
@@ -4240,7 +4251,7 @@ function netSnap(m){const live=state==="play";
     if(v[0]==="k"){const g=NET.gone[v[1]],e=E.find(x=>x.id===v[1])||(g&&g.e);delete NET.gone[v[1]];if(e)e.lh=v[2]||0;if(e&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<1600)killEnemy(e);else if(e)e.dead=1}
     else if(v[0]==="x"){const x=v[1],y=v[2];if(Math.hypot(x-Hr.x,y-Hr.y)<1400){FX.push({ring:1,x,y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<10;i++)FX.push({p:1,x,y,vx:rnd(-260,260),vy:rnd(-260,260),c:"#FB923C",t:0,life:.4,r:rnd(3,6)});sfx("boom");if(live&&Math.hypot(Hr.x-x,Hr.y-y)<90+Hr.r*.5)hurtHero(v[3],v[4])}}
     else if(v[0]==="b"){if(Math.hypot(v[3]-Hr.x,v[4]-Hr.y)<1400)FX.push({bolt:1,x1:v[1],y1:v[2],x2:v[3],y2:v[4],c:"#86EFAC",t:0,life:.2})}}
-  const seen={};for(const a of m.p||[]){const id=a[0];if(id===NET.myId)continue;seen[id]=1;const o=NET.pl[id]||(NET.pl[id]={id,x:a[1],y:a[2]});o.tx=a[1];o.ty=a[2];o.a=a[3];o.m=a[4];o.hp=a[5];o.mx=a[6];o.dk=a[7]}
+  const seen={};for(const a of m.p||[]){const id=a[0];if(id===NET.myId)continue;seen[id]=1;const o=NET.pl[id]||(NET.pl[id]={id,x:a[1],y:a[2]});o.tx=a[1];o.ty=a[2];o.a=a[3];o.m=a[4];o.hp=a[5];o.mx=a[6];o.dk=a[7];o.fs=Array.isArray(a[8])?a[8]:0}
   for(const id in NET.pl)if(!seen[id])delete NET.pl[id];
   const map=new Map();for(const e of E)if(!e.dead)map.set(e.id,e);const keep=new Set();
   for(const a of m.e||[]){const [id,k,x,y,hp,mx,el,bi,st,tx,ty,mv,dash,mis,gs,sz,xl]=a;if(NET.gone[id])continue;let e=map.get(id);
@@ -4255,14 +4266,14 @@ function netTargets(){const a=[];if(state==="play")a.push(Hr);if(NET.host)for(co
 function netTick(dt){if(!NET.on||!R)return;const now=performance.now();
   for(const id in NET.pl){const o=NET.pl[id];if(o.tx===undefined)continue;if(o.x===undefined||Math.hypot(o.tx-o.x,o.ty-o.y)>500){o.x=o.tx;o.y=o.ty}else{const k=Math.min(1,dt*10);o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k}}
   NET.sT-=dt;if(NET.sT>0)return;NET.sT=1/15;NET.psT-=1/15;
-  if(NET.host){const pls=[["h",nr(Hr.x),nr(Hr.y),+Hr.ang.toFixed(2),inp.x||inp.y?1:0,Math.ceil(R.hp),R.st.hp,state==="play"?0:1]];
-    for(const id in NET.pl){const p=NET.pl[id];pls.push([id,nr(p.tx),nr(p.ty),p.a||0,p.m||0,p.hp,p.mx,p.dk?1:0])}
+  if(NET.host){const pls=[["h",nr(Hr.x),nr(Hr.y),+Hr.ang.toFixed(2),inp.x||inp.y?1:0,Math.ceil(R.hp),R.st.hp,state==="play"?0:1,R.exp&&FRS?[nr(FRS.x),nr(FRS.y),+FRS.ang.toFixed(2)]:0]];
+    for(const id in NET.pl){const p=NET.pl[id];pls.push([id,nr(p.tx),nr(p.ty),p.a||0,p.m||0,p.hp,p.mx,p.dk?1:0,p.fs||0])}
     const ev=NET.ev,qs=NET.qs,zs=NET.zs||[];NET.ev=[];NET.qs=[];NET.zs=[];
     for(const c of NET.conns){const p=NET.pl[c._id];if(!p)continue;const px=p.tx,py=p.ty;
       netSend(c,{t:"s",p:pls,e:E.filter(e=>!e.dead&&e.id&&Math.abs(e.x-px)<1400&&Math.abs(e.y-py)<1400).map(eEnc),q:qs.filter(a=>Math.abs(a[0]-px)<1200&&Math.abs(a[1]-py)<1200),v:ev,z:R.exp?zs.filter(([f,a])=>f!==c._id&&Math.abs(a[1]-px)<1600&&Math.abs(a[2]-py)<1600).map(x=>x[1]):undefined,td:R.exp&&TRD&&Math.hypot(TRD.x-px,TRD.y-py)<5000?[TRD.id||(TRD.id=1+Math.floor(Math.random()*1e6)),nr(TRD.x),nr(TRD.y),+TRD.vx.toFixed(1),+TRD.vy.toFixed(1),Math.round(TRD.life),TRD.L]:0})}
     if(NET.psT<=0){NET.psT=.5;const j=JSON.stringify(R.ps||{});if(j!==NET.psJ){NET.psJ=j;netBc({t:"ps",ps:R.ps||{}})}if(R.exp){const c=R.nbc||{},n=R.nbn||{},jn=JSON.stringify([c,n]);if(jn!==NET.nbJ){NET.nbJ=jn;netBc({t:"nb",T:R.playT||0,c,n})}}}}
   else if(NET.cli){const m={t:"pl",x:nr(Hr.x),y:nr(Hr.y),a:+Hr.ang.toFixed(2),m:inp.x||inp.y?1:0,hp:Math.ceil(R.hp),mx:R.st.hp,dk:state==="play"?0:1,sf:R.safe?1:0,vr:nr(Math.hypot(W,H-TOP)/2)};
-    if((NET.lkT=(NET.lkT||0)-1)<=0){NET.lkT=30;m.lk=R.look;if(R.exp)m.n=R.name}if(NET.sh&&NET.sh.length){m.z=NET.sh.slice(0,60);NET.sh=[]}netSend(NET.conn,m);
+    if(R.exp)m.fs=FRS?[nr(FRS.x),nr(FRS.y),+FRS.ang.toFixed(2)]:0;if((NET.lkT=(NET.lkT||0)-1)<=0){NET.lkT=30;m.lk=R.look;if(R.exp)m.n=R.name}if(NET.sh&&NET.sh.length){m.z=NET.sh.slice(0,60);NET.sh=[]}netSend(NET.conn,m);
     if(NET.psT<=0){NET.psT=.5;const d=netPSDiff();if(d){netSend(NET.conn,{t:"ps",ps:d});for(const id in d)Object.assign(NET.shadow[id]||(NET.shadow[id]={}),JSON.parse(JSON.stringify(d[id])))}}
     for(const id in NET.gone)if(now-NET.gone[id].t>2500)delete NET.gone[id]}}
 /* v240 (exp): Schüsse der anderen Piloten sichtbar (nur Anzeige, kein Schaden) und geteilter Händler */
