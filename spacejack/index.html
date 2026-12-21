@@ -1833,6 +1833,8 @@ function xbWorld(){if(!R||!R.exp)return;xbOld();const Lh=lvAt(Hr.x,Hr.y),S=R.xbs
     if(!F&&d<320){const a=Math.atan2(Hr.y-p.y,Hr.x-p.x);Hr.x=p.x+Math.cos(a)*320;Hr.y=p.y+Math.sin(a)*320;Hr.vx=Math.cos(a)*160;Hr.vy=Math.sin(a)*160;const tn=performance.now();if(tn-(xbWorld.sn||0)>6000){xbWorld.sn=tn;note(`🔒 Der Hort ist versiegelt – nur das Portal an einer eigenen Station in Sektor ${L} führt hinein`,X.c)}}}
   {const P=R.xbpn||(R.xbpn={});for(const q of xbPorts())if(!P[q.L]){P[q.L]=1;const X=xbOf(q.L);note(`🌀 An ${esc(q.s.n)} hat sich ein Portal zu ${X.e} ${esc(X.n)} geöffnet`,X.c)}}
   xbPortTick();
+  /* v256: hängengebliebener Boss (weit weg, ungültige Position oder Lebenspunkte) blockiert Portal und Boss-Spawn nicht mehr */
+  if(!NET.cli&&boss&&!boss.dead&&!boss.xb){const pl=xbPls(),bad=!Number.isFinite(boss.x)||!Number.isFinite(boss.y)||!Number.isFinite(boss.hp);if(bad||pl.length&&pl.every(q=>!(Math.hypot(boss.x-q.x,boss.y-q.y)<=4200))){boss.dead=1;if(boss.tw)boss.tw.dead=1;boss=null;$("#bossbar").style.display="none"}}
   if(!NET.cli&&!(boss&&!boss.dead)){const pl=xbPls().filter(q=>!q.sf);for(const k in XBL0){const L=+k;if(xbDone(L)||!(xbOpen(L)||xbGate(L)))continue;const p=xbPos(L);if(pl.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<1100)){xbSpawn(xbOf(L));break}}}
   if(!NET.cli&&boss&&boss.xb&&!boss.dead&&xbPls().every(q=>Math.hypot(boss.x-q.x,boss.y-q.y)>3400)){boss.dead=1;if(boss.tw)boss.tw.dead=1;boss=null;$("#bossbar").style.display="none";note("Der Boss zieht sich in seinen Hort zurück","#FCA5A5")}}
 function xbDraw(t){if(!R.xbs)return;for(const k in R.xbs){const L=+k,X=xbOf(L);if(!X||xbDone(L)||(boss&&boss.xb===X))continue;const p=xbPos(L);if(Math.abs(p.x-CAM.x)>W+400||Math.abs(p.y-CAM.y)>H+400)continue;
@@ -1931,7 +1933,7 @@ function xbBack(B){const X=xbOf(B.L);let s=findPOI(B.sid);if(!s||!(R.ps[s.id]&&R
   const a=Math.atan2(B.y-s.y,B.x-s.x),d=(s.r||60)+230;xbTp(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,X.c);if(fr){banner(`🌌 Sektor ${B.L+1} freigeschaltet<small>Der giftige Nebel lichtet sich</small>`,2400);addFame(4)}else banner(`🌀 Zurück bei ${esc(s.n)}`,1600);saveRun()}
 function xbPortTick(){if(performance.now()<XPCD||R.docked||state!=="play")return;const fight=boss&&!boss.dead;
   if(!fight)for(const P of xbPorts())if(Math.hypot(P.x-Hr.x,P.y-Hr.y)<75){if(R.exp)xbAsk(P);else xbEnter(P);return}
-  if(!fight)for(const B of xbRets())if(Math.hypot(B.x-Hr.x,B.y-Hr.y)<75){if(C.some(c=>c.bl&&!c.dead)){const tn=performance.now();if(tn-(xbPortTick.n||0)>4000){xbPortTick.n=tn;note("🎁 Sammle zuerst die Boss-Beute ein","#FDE68A")}}else xbBack(B);return}}
+  if(!fight)for(const B of xbRets())if(Math.hypot(B.x-Hr.x,B.y-Hr.y)<75){if(C.some(c=>c.bl&&!c.dead&&(!R.exp||Math.hypot(c.x-Hr.x,c.y-Hr.y)<1600))){const tn=performance.now();if(tn-(xbPortTick.n||0)>4000){xbPortTick.n=tn;note("🎁 Sammle zuerst die Boss-Beute ein","#FDE68A")}}else xbBack(B);return}}
 function xbPortDraw(cx,x,y,c,lb,t){if(Math.abs(x-CAM.x)>W+300||Math.abs(y-CAM.y)>H+300)return;cx.save();cx.translate(x,y);for(let i=0;i<3;i++){cx.globalAlpha=.75-i*.2;cx.strokeStyle=i===1?"#fff":c;cx.lineWidth=5-i;cx.beginPath();cx.ellipse(0,0,62-i*14,74-i*16,t*(1+i*.6)*(i%2?-1:1),0,7);cx.stroke()}
   const g=cx.createRadialGradient(0,0,4,0,0,60);g.addColorStop(0,"#ffffffcc");g.addColorStop(.4,c+"88");g.addColorStop(1,c+"00");cx.globalAlpha=.8;cx.fillStyle=g;cx.beginPath();cx.arc(0,0,60,0,7);cx.fill();
   cx.globalAlpha=1;cx.font="800 13px system-ui,sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#000c";cx.strokeText(lb,0,-92);cx.fillStyle=c;cx.fillText(lb,0,-92);cx.restore()}
@@ -2007,7 +2009,7 @@ let lastF=0;function frame(now){const ovOn=$("#ov").classList.contains("on"),cap
   if(!window.__frz)for(let i=0;i<T.fast;i++){if(state==="play"||state==="dead"||NET.host&&NET.conns.length&&R)update(dt*slowmo)}{const n=performance.now();if(!window.__frz&&state==="dock"&&R){if(DKN&&n>DKN)R.playT=(R.playT||0)+Math.min(60,(n-DKN)/1000);DKN=n}else DKN=0;shiftTick()}netTick(dt);
   if($("#game").classList.contains("on")){try{render()}catch(e){console.error(e)}if(hgRun)drawHangarCv()}else{if(F&&$("#s-fate").classList.contains("on"))drawPortrait();else{drawHangarCv();drawHangarCv("#m-ship")}}requestAnimationFrame(frame)}
 let DKN=0;
-function update(dt){
+function update(dt){gGuard();
   readInput();const st=R.st,live=state==="play";
   if(state==="dead"&&!(NET.host&&NET.conns.length)){for(const f of FX){f.t+=dt;if(f.p){f.x+=f.vx*dt;f.y+=f.vy*dt}}FX=FX.filter(f=>f.t<f.life);return}
   if(live){R.playT=(R.playT||0)+dt;worldTick(dt);if(state!=="play")return;mnTick(dt);graveTick();luckTick(dt);frostTick(dt);wnTick(dt)}else if(NET.host)authTick(dt);
@@ -2299,6 +2301,10 @@ setInterval(()=>{const n=performance.now(),d=Math.min(5,(n-ptLast)/1000);ptLast=
   if(META.allT==null)META.allT=R?Math.max(0,(R.playT||0)-(R.offT||0)):0;META.allT+=d;if(R&&state!=="menu"&&state!=="dead"&&$("#game").classList.contains("on")){if(R.allT==null)R.allT=Math.max(0,(R.playT||0)-(R.offT||0));R.allT+=d}
   if((ptSv+=d)>=30){ptSv=0;saveMeta()}},1000);
 addEventListener("visibilitychange",()=>{ptLast=performance.now();if(document.hidden&&(META.exp||R&&R.exp))saveMeta()});
+/* v256 (exp): Credits dürfen nie NaN/unendlich werden – ungültige Werte werden verworfen und die Quelle gemerkt */
+function gGuard(){if(!R||!R.exp||R.__gg)return;let v=R.gold;if(typeof v!=="number"||!Number.isFinite(v))v=Number.isFinite(R._gOk)?R._gOk:0;Object.defineProperty(R,"__gg",{value:1,enumerable:false});
+  Object.defineProperty(R,"gold",{get(){return v},set(n){if(typeof n!=="number"||!Number.isFinite(n)){R._nan=((new Error().stack||"").split("\n").slice(2,4).join(" | ")).slice(0,300);console.warn("Credits ungültig:",n,R._nan);const tn=performance.now();if(tn-(gGuard.t||0)>20000){gGuard.t=tn;toast("⚠️ Credits-Fehler abgefangen – dein Guthaben bleibt erhalten",1)}return}v=n;R._gOk=n},enumerable:true,configurable:true})}
+setInterval(()=>{try{gGuard()}catch(e){}},500);
 setInterval(()=>{try{if(R&&state==="play"){goalTick();caTick();fjTick();btTick();tkTick();fateTick();cqDirty();wSync();mineTick()}}catch(e){}},1000);
 function statsOv(back){const c=R.cnt||{},T=Math.floor(Math.max(0,(R.playT||0)-(R.offT||0))),h=Math.floor(T/3600),m=Math.floor(T%3600/60),f=n=>fmtD(n||0);
   const it=[...(R.exp?[["⏱️","Spielzeit (Spielstand)",ptFmt(R.allT!=null?R.allT:T)],["⌛","Spielzeit gesamt",ptFmt(Math.max(META.allT||0,R.allT||0))]]:[["⏱️","Spielzeit",h?`${h} h ${m} min`:`${m} min`]]),["🧭","Höchster Sektor",R.maxL||1],["⭐","Stufe",R.lvl||0],["💥","Abschüsse",f(R.kills)],["👑","Bosse besiegt",f(c.boss)],["🔥","Elite besiegt",f(c.eli)],["🪨","Meteore abgebaut",f(c.rock)],["🎁",LBX(1),f(R.chests)],["🛰️","Eigene Stationen",nOwn()],["⚔️","Waffen gefunden",`${wnFound().length}/${Object.keys(WSEC).length}`],["🩸","Schaden erlitten",f(c.dIn)],["🛡️","Vom Schild abgefangen",f(c.shA)],["💠","Credits",f(R.gold)]];
