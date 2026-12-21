@@ -343,6 +343,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Waffentexte, Werft-Upgrade, Portal-Frage, Minikarte, Labor, Mehrspieler im Menü (v244, experimentell):** Unter Waffen steht nur noch der echte Schaden mit den Schiffswerten und die Boni. Im Waffenfenster der Werft lässt sich die Waffe direkt upgraden. Beim Tausch bleibt die Halterung der alten Waffe. Das Forschungslabor zeigt die Kosten deutlich und warnt, dass die alte Modifikation verloren geht. Das Boss-Portal an der Station fragt, wohin es gehen soll. Planeten gleiten auf der Minikarte über den Rand, Marker bleiben am runden Rand. Der Text in der Sammlung bleibt im Fenster. Neuer Knopf „Mehrspieler“ im Hauptmenü.
 - **Sprungtor & Aufräumen (v245, experimentell):** Sprungtore wirken in beide Richtungen (das Tor am Ziel reicht auch zurück), Schnellreise, Warpfabrik und Wurmlöcher entfallen, Planeten, Förderstationen, Schwarze Löcher und Geisterstationen nutzen die neuen Rohstoffnamen, beim Auflösen einer Station gibt es nur die tatsächlich angesiedelten Aliens zurück, farbenblind-sichere Fraktions- und Gefahrenfarben (Okabe-Ito), Layout-Reset nach dem Drehen des Handys.
 - **Droiden erst bei Bedarf (v246, experimentell):** Droiden-Bereich, Droiden-Sammlung und Droiden-Lacke beim Händler erscheinen erst, wenn man die erste Droidenkapsel bzw. den ersten Droiden hat; Droiden und Schnellreise stehen nicht mehr in der Freischalt-Vorschau.
+- **PC-Browser-Ansicht (v247, experimentell):** Auf großen Bildschirmen mit Maus wächst die Oberfläche mit (Schrift, Fenster bis ca. 690 px Breite), Lebens- und Schildleiste sowie Vorrats- und Stufenleiste laufen nicht mehr über die ganze Breite, die Minikarte ist größer und gestochen scharf. Handy und Tablet bleiben unverändert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -427,5 +428,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v246`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v247`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
