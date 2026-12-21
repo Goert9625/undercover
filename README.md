@@ -362,6 +362,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Wiki neu geschrieben (v263):** Das Wiki ist komplett überarbeitet und nach Themen geordnet: Überblick, Steuerung, Sektoren, Fraktionen & Nebel, Sektor-Bosse, Rohstoffe, Waffen (mit Stufen-Tabelle), Module, Bauteile, Werft, Werte, Truhen, Stationen, Aufträge, Planeten, Droiden, Minispiele, Mehrspieler, Frostnacht und Spielstände. Veraltete Inhalte aus dem alten Modus (Pakte, Schicksal, Wurmlöcher, Glücksmomente, alte Rohstoffe) sind entfernt, die lange Änderungsliste ist in die Themen eingearbeitet.
 - **Stärkere Gegner ab Sektor 6 (v264):** Gegner ab Sektor 6 stärker (bis Sektor 25 +60 % Leben, +40 % Schaden), Bosse deutlich stärker (bis +120 % Leben, doppelter Schaden).
 - **Boss-Gestalten & Steigerung bis 100 (v265):** Alle 20 Sektor-Bosse haben im Boss-Raum eine eigene, animierte Gestalt (Schwachpunkt leuchtet grün, Phase 2 sichtbar). Der Stärke-Zuschlag für Gegner und Bosse steigt nach Sektor 25 halb so schnell weiter bis Sektor 100. Wiki: Rohstoff-Tabelle mit Sektor-Bereich und Verwendung.
+- **Schwierigkeit nach Simulation (v266):** Zeitraffer-Simulation eines ausgewogenen Spielers bis Sektor 100. Ab Sektor 7 sind Gegner- und Boss-Werte so eingestellt, dass Kämpfe etwa so fordernd sind wie in Sektor 1–6. Panzerung wirkt in jedem Sektor gleich stark (vorher wurde man weiter außen fast unverwundbar). Jeder Sektor-Boss einzeln auf das Niveau von Schwarze Hulda abgestimmt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -446,5 +447,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v265`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v266`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
