@@ -353,6 +353,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Anführer aufspüren (v254, experimentell):** Nach 2–4 besiegten Truppen in einem Fraktionsnebel (die Zahl wird zufällig festgelegt) wird der Anführer aufgespürt: Ein Banner meldet es, die Krone erscheint auf Minikarte und Karte im Nebelkern und die Aufgabenliste zeigt den Hinweis. Im Mehrspieler zählen die Truppen aller Spieler im selben Nebel, und alle sehen die aufgedeckte Krone.
 - **Alien-Abgabe korrekt anzeigen (v255, experimentell):** Die Beschriftung befreiter und geplünderter Stationen zählt nur noch die dort wirklich abgegebenen Aliens („1/3 Aliens abgegeben“); Aliens, die du seitdem an Bord gesammelt hast, stehen getrennt dahinter („an Bord 2“).
 - **Boss-Portal & Credits abgesichert (v256, experimentell):** Ein hängengebliebener Boss (weit weg oder mit ungültiger Position) blockiert Boss-Portal und Boss-Spawn nicht mehr, und weit entfernte Boss-Beute hält das Rückportal nicht mehr zu. Credits können nicht mehr zu „NaN“ werden: ungültige Werte werden verworfen, das Guthaben bleibt, und ein bereits kaputter Wert wird beim Laden durch den letzten gültigen ersetzt.
+- **Boss-Sektor reparieren (v257, experimentell):** Eigene Stationen in einem Boss-Sektor zeigen im Stationsmenü jetzt direkt „🌀 Portal zu …“ (Boss noch offen) bzw. „Freischalten“ (Boss besiegt, nächster Sektor noch gesperrt) – so kommt man immer weiter, auch wenn das Portal im All fehlt. Das grüne Rückportal steht zusätzlich neben der Station, eine Förderstation auf einem Planeten im Boss-Sektor reicht ebenfalls für das Portal, und befreite, noch nicht besiedelte Stationen erklären, dass erst das Besiedeln das Portal öffnet.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -437,5 +438,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v256`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v257`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
