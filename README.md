@@ -350,6 +350,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Startmenü & Name in der Lobby (v251, experimentell):** Vor jedem neuen Flug erscheint wieder ein Startmenü mit Schiffsvorschau, „Schiff gestalten“ und „Pilotenname“, erst dann geht es mit „Abflug!“ los. In der Mehrspieler-Lobby lässt sich der Pilotenname ändern; der neue Name wird an alle Mitspieler im Raum übertragen.
 - **Komplette Spielzeit (v252, experimentell):** Die Spielzeit zählt jetzt jede Sekunde mit geöffnetem Spiel – Flug, Station, Menüs und Pause – statt nur der Flugzeit. Die Statistik zeigt die Spielzeit des Spielstands und die Gesamtspielzeit über alle Spielstände; die Gesamtzeit steht auch in den Einstellungen unter Profil. Zeit im Hintergrund zählt nicht.
 - **Schlitten sucht dich (v253, experimentell):** Der Geschenkeschlitten fliegt jetzt gezielt zum Spieler, holt auch schnelle Schiffe ein und wirft die Geschenke direkt neben dir ab. Verpasst er dich, dreht er eine Runde und kommt noch einmal vorbei; in der Sicherheitszone kreist er in Ruhe und wartet. Nach 4 Minuten ohne Treffen zieht er weiter. Im Mehrspieler kommt für jeden Spieler ein eigener Schlitten – alle sehen die Schlitten der anderen mit Namen, die Geschenke bekommt aber nur der gesuchte Spieler.
+- **Anführer aufspüren (v254, experimentell):** Nach 2–4 besiegten Truppen in einem Fraktionsnebel (die Zahl wird zufällig festgelegt) wird der Anführer aufgespürt: Ein Banner meldet es, die Krone erscheint auf Minikarte und Karte im Nebelkern und die Aufgabenliste zeigt den Hinweis. Im Mehrspieler zählen die Truppen aller Spieler im selben Nebel, und alle sehen die aufgedeckte Krone.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -434,5 +435,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v253`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v254`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

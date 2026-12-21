@@ -1898,9 +1898,14 @@ function xNgTick(){if(XNGS.R!==R){XNGS.R=R;XNGS.g={}}const now=R.playT||0,tn=per
   for(const k in XNGS.g)if(!pls.some(a=>a[1]===k))delete XNGS.g[k];
   for(const [pp,id,off] of pls){const G=XNGS.g[id]||(XNGS.g[id]={t:0,had:0,ck:0});let live=0,far=0;
     for(const e of E)if(e.xng===id&&!e.dead){if(Math.hypot(e.x-pp.x,e.y-pp.y)>5200){e.dead=1;far=1}else live++}
-    if(G.had&&!live)G.t=far?0:now+rnd(5,20);G.had=live;if(live||now<G.t||tn-G.ck<1000||off)continue;G.ck=tn;
+    if(G.had&&!live){G.t=far?0:now+rnd(5,20);if(!far)xNbTroop(pp,id)}G.had=live;if(live||now<G.t||tn-G.ck<1000||off)continue;G.ck=tn;
     if(!xNebAt(pp.x,pp.y)||(boss&&!boss.dead&&Math.hypot(boss.x-pp.x,boss.y-pp.y)<3000))continue;
     const n0=E.length;withPos(pp,()=>spawnGroup(poisNear(1),1));for(let i=n0;i<E.length;i++)if(E[i].xng===1)E[i].xng=id;if(E.some(e=>e.xng===id&&!e.dead))G.had=1}}
+/* v254 (exp): Nach 2–4 besiegten Truppen in einem Nebel wird der Anführer auf der Karte aufgedeckt */
+function xNbTroop(pp,pid){const b=xNebAt(pp.x,pp.y);if(!b||(R.nbc&&R.nbc[b.id]!==undefined)||(R.nbk&&R.nbk[b.id]))return;const T=R.nbt||(R.nbt={}),o=T[b.id]||(T[b.id]={n:0,need:ri(2,4)});o.n++;const me=pid==="h";
+  if(o.n>=o.need){(R.nbk=R.nbk||{})[b.id]=1;(R.nbs=R.nbs||{})[b.id]=1;delete T[b.id];if(me)xNbRev(b.f);saveRun()}
+  else if(me)note(`🔍 Truppe besiegt – ${o.n===1?"eine erste Spur":"die Spur wird deutlicher"}. Besiege weitere Truppen, um den Anführer aufzuspüren`,FAC[b.f].c)}
+function xNbRev(f){const X=XFAC[f];banner(`👑 Anführer aufgespürt!<small>${esc(X.boss)} wartet im Kern des ${X.n.replace(/-.*/,"")}-Nebels – die Karte zeigt die Krone</small>`,3400);sfx("legend");vib([40,30,60])}
 /* v224 (experimentell): Bosskampf ohne Störer – andere NPCs in der Nähe verschwinden */
 let XCLT=0;
 function xClear(x,y,r){for(const e of E){if(e.dead||e.d.ai==="rock"||e.boss||e.bc||e.xb||e===boss)continue;if(Math.hypot(e.x-x,e.y-y)<r){e.dead=1;for(let i=0;i<6;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-90,90),vy:rnd(-90,90),c:"#94A3B8",t:0,life:.4,r:rnd(1.5,3)})}}
@@ -2279,7 +2284,7 @@ const GOALS=[["Baue 10 Eisen ab (fliege nah an Meteoriten)",()=>(R.cnt&&R.cnt.or
   ["Befreie eine gesperrte Station",()=>Object.values(R.ps||{}).some(q=>q.st==="open"||q.st==="set"),80],["Besiedle deine erste Station mit Aliens",()=>nOwn()>=1,150],["Verkaufe Rohstoffe an der Rohstoffbörse",()=>!!R.sold,60],["Erreiche Sektor 3",()=>(R.maxL||1)>=3,120]];
 const gTxt=g=>{const t=GOALS[g][0];return R&&R.exp&&{"Zerstöre 10 Gegner":"Zerstöre 10 Gegner (in einem Fraktionsnebel ab Sektor 2)","Befreie eine gesperrte Station":"Befreie oder besiedle eine Station"}[t]||t};
 function goalTick(){if(!R)return;let g=R.gi||0;while(g<GOALS.length&&GOALS[g][1]()){R.gold+=GOALS[g][2];const done=GOALS[g][0];g++;R.gi=g;sfx("legend");}}
-let tkH="";function tkList(){const o=[],g=R.gi||0;if(R.exp)for(const j of R.ljobs||[])o.push(`💎 ${NBST[j.f][1]} ${j.c}/${j.n}${j.c>=j.n?" · zum Labor":""}`);if(R.lkS)o.push(`${evI("luck")} Glücksmoment bereit: ${LUCK[R.lkS][0]}`);if(g<GOALS.length)o.push(`🎯 ${gTxt(g).replace(/ \(.*\)/,"")}`);btFix();const B=R.bounty;if(B)o.push(B.done?"✅ Kopfgeld abholen":`💀 Jagd: ${esc(ACES[B.ace][0])}`);
+let tkH="";function tkList(){const o=[],g=R.gi||0;if(R.exp){const nb=xNebAt(Hr.x,Hr.y);if(nb&&R.nbk&&R.nbk[nb.id]&&!(R.nbc&&R.nbc[nb.id]!==undefined)&&!(boss&&!boss.dead&&boss.nbc===nb.id))o.push(`👑 Anführer aufgespürt – siehe Karte`)}if(R.exp)for(const j of R.ljobs||[])o.push(`💎 ${NBST[j.f][1]} ${j.c}/${j.n}${j.c>=j.n?" · zum Labor":""}`);if(R.lkS)o.push(`${evI("luck")} Glücksmoment bereit: ${LUCK[R.lkS][0]}`);if(g<GOALS.length)o.push(`🎯 ${gTxt(g).replace(/ \(.*\)/,"")}`);btFix();const B=R.bounty;if(B)o.push(B.done?"✅ Kopfgeld abholen":`💀 Jagd: ${esc(ACES[B.ace][0])}`);
   for(const j of (R.jobs||[]).slice(0,R.exp?99:2))o.push(j.t==="hunt"?`⚔️ Gegner <b>${Math.min(j.n,R.kills-j.k0)}/${j.n}</b>`:j.rdy?`<span style="color:#67E8F9">📦 ${RES[j.k][0]} → ${esc(j.toN)} <b style="color:#22D3EE">✓ abgeben</b></span>`:`📦 ${RES[j.k][0]} → ${esc(j.toN)} <b>${Math.min(j.n,R.res[j.k]||0)}/${j.n}</b>`);
   if(R.fj)o.unshift(fjShort(R.fj));
   if(R.ca){const c=R.ca,rem=Math.max(0,Math.ceil(c.t-(R.playT||0)));o.unshift(`⚠️ Gegenangriff <b>${Math.floor(rem/60)}:${String(rem%60).padStart(2,"0")}</b> · ${c.n}/${c.need}`)}
@@ -4231,7 +4236,7 @@ const STR={locked:0,sealed:0,open:1,looted:3,set:4};
 function netMergePS(ps){for(const id in ps||{}){const d=PS(id),s=ps[id];for(const k in s){const v=s[k];if(k==="st"){if((STR[v]||0)>=(STR[d.st]||0))d.st=v}else if(typeof v==="number")d[k]=Math.max(d[k]||0,v);else d[k]=v}}}
 function netPSDiff(){const out={},sh=NET.shadow||(NET.shadow={});let n=0;for(const id in R.ps||{}){const a=R.ps[id],b=sh[id]||{};let d=null;for(const k in a){if(k==="p"||k[0]==="_")continue;if(JSON.stringify(a[k])!==JSON.stringify(b[k]))(d||(d={}))[k]=a[k]}if(d){out[id]=d;n++}}return n?out:null}
 function netWelcome(m,code){NET.busy=0;NET.on=1;NET.cli=1;NET.host=0;NET.code=code;NET.myId=m.id;NET.status="";NET.pl={};NET.gone={};
-  if(!R.solo)R.solo={seed:R.seed,ps:R.ps,disc:R.disc,hint:R.hint,save:R.save,gh:R.gh,nbc:R.nbc,nbn:R.nbn,nbs:R.nbs};if(R.exp){R.gh=null;R.nbc={};R.nbn={};R.nbs={};TRD=null;for(const k in NBC)delete NBC[k]}
+  if(!R.solo)R.solo={seed:R.seed,ps:R.ps,disc:R.disc,hint:R.hint,save:R.save,gh:R.gh,nbc:R.nbc,nbn:R.nbn,nbs:R.nbs,nbk:R.nbk,nbt:R.nbt};if(R.exp){R.gh=null;R.nbc={};R.nbn={};R.nbs={};R.nbk={};R.nbt={};TRD=null;for(const k in NBC)delete NBC[k]}
   R.seed=m.seed;R.ps=m.ps||{};NET.shadow=JSON.parse(JSON.stringify(R.ps));R.disc=Object.assign({home:1},m.disc||{});R.hint={};SECS={};
   const h=findPOI("home");R.save={id:"home",x:h.x,y:h.y,n:h.n};placeAt({x:m.x+110,y:m.y-170});leaveDock();
   banner(`👥 Verbunden!<small>Du fliegst jetzt im Universum des Hosts</small>`,2200);sfx("legend")}
@@ -4240,7 +4245,7 @@ function netRxCli(m){if(!R)return;
     case "s":netSnap(m);break;
     case "ro":NET.ro=m.ro||{};if(TR&&!NET.ro[TR.id])trEnd("🤝 Handelspartner hat den Raum verlassen");for(const id in NET.pl)if(!NET.ro[id])delete NET.pl[id];mpRefresh();break;
     case "ps":{const pend=netPSDiff();if(pend)netSend(NET.conn,{t:"ps",ps:pend});R.ps=m.ps||{};NET.shadow=JSON.parse(JSON.stringify(R.ps));if(pend)for(const id in pend)Object.assign(PS(id),pend[id]);break}
-    case "nb":if(R.exp){const d=(R.playT||0)-(+m.T||0),cv=o=>{const r={};for(const k in o||{})r[k]=o[k]+d;return r};R.nbc=cv(m.c);R.nbn=cv(m.n);for(const k in NBC)delete NBC[k]}break;
+    case "nb":if(R.exp){const d=(R.playT||0)-(+m.T||0),cv=o=>{const r={};for(const k in o||{})r[k]=o[k]+d;return r};R.nbc=cv(m.c);R.nbn=cv(m.n);if(m.k&&typeof m.k==="object"){const nb=xNebAt(Hr.x,Hr.y),old=R.nbk||{};R.nbk=Object.assign({},m.k);if(nb&&R.nbk[nb.id]&&!old[nb.id]){(R.nbs=R.nbs||{})[nb.id]=1;xNbRev(nb.f)}}for(const k in NBC)delete NBC[k]}break;
     case "podx":for(const x of C)if(x.pod&&x.u===m.u)x.dead=1;break;
     case "loot":{const q=findPOI(m.id);if(q&&state==="play"&&Math.hypot(q.x-Hr.x,q.y-Hr.y)<1600){PS(q.id).st="sealed";lootStation(q,"fight")}break}
     case "gift":netGiftIn(m.from,m.k,m.n);break;
@@ -4271,7 +4276,7 @@ function netTick(dt){if(!NET.on||!R)return;const now=performance.now();
     const ev=NET.ev,qs=NET.qs,zs=NET.zs||[];NET.ev=[];NET.qs=[];NET.zs=[];
     for(const c of NET.conns){const p=NET.pl[c._id];if(!p)continue;const px=p.tx,py=p.ty;
       netSend(c,{t:"s",p:pls,e:E.filter(e=>!e.dead&&e.id&&Math.abs(e.x-px)<1400&&Math.abs(e.y-py)<1400).map(eEnc),q:qs.filter(a=>Math.abs(a[0]-px)<1200&&Math.abs(a[1]-py)<1200),v:ev,z:R.exp?zs.filter(([f,a])=>f!==c._id&&Math.abs(a[1]-px)<1600&&Math.abs(a[2]-py)<1600).map(x=>x[1]):undefined,td:R.exp&&TRD&&Math.hypot(TRD.x-px,TRD.y-py)<5000?[TRD.id||(TRD.id=1+Math.floor(Math.random()*1e6)),nr(TRD.x),nr(TRD.y),+TRD.vx.toFixed(1),+TRD.vy.toFixed(1),Math.round(TRD.life),TRD.L]:0})}
-    if(NET.psT<=0){NET.psT=.5;const j=JSON.stringify(R.ps||{});if(j!==NET.psJ){NET.psJ=j;netBc({t:"ps",ps:R.ps||{}})}if(R.exp){const c=R.nbc||{},n=R.nbn||{},jn=JSON.stringify([c,n]);if(jn!==NET.nbJ){NET.nbJ=jn;netBc({t:"nb",T:R.playT||0,c,n})}}}}
+    if(NET.psT<=0){NET.psT=.5;const j=JSON.stringify(R.ps||{});if(j!==NET.psJ){NET.psJ=j;netBc({t:"ps",ps:R.ps||{}})}if(R.exp){const c=R.nbc||{},n=R.nbn||{},kk=R.nbk||{},jn=JSON.stringify([c,n,kk]);if(jn!==NET.nbJ){NET.nbJ=jn;netBc({t:"nb",T:R.playT||0,c,n,k:kk})}}}}
   else if(NET.cli){const m={t:"pl",x:nr(Hr.x),y:nr(Hr.y),a:+Hr.ang.toFixed(2),m:inp.x||inp.y?1:0,hp:Math.ceil(R.hp),mx:R.st.hp,dk:state==="play"?0:1,sf:R.safe?1:0,vr:nr(Math.hypot(W,H-TOP)/2)};
     if(R.exp)m.fs=FRS?[nr(FRS.x),nr(FRS.y),+FRS.ang.toFixed(2)]:0;if((NET.lkT=(NET.lkT||0)-1)<=0){NET.lkT=30;m.lk=R.look;if(R.exp)m.n=R.name}if(NET.sh&&NET.sh.length){m.z=NET.sh.slice(0,60);NET.sh=[]}netSend(NET.conn,m);
     if(NET.psT<=0){NET.psT=.5;const d=netPSDiff();if(d){netSend(NET.conn,{t:"ps",ps:d});for(const id in d)Object.assign(NET.shadow[id]||(NET.shadow[id]={}),JSON.parse(JSON.stringify(d[id])))}}
