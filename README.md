@@ -347,6 +347,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Ruhigere Gegner & Aufträge (v248, experimentell):** Friedliche Schiffe kämpfen nicht mehr mit, sondern fliehen vor Gefechten; Gegner bummeln an ihrem Platz und greifen erst an, wenn man ihnen zu nahe kommt (ca. eine Bildschirmbreite) oder sie trifft, und sie erscheinen weiter weg; Gegner aus einem Nebel verfolgen einen nur bis zum Nebelrand; Glücksmomente sind gestrichen; Aufträge zeigen beim Annehmen und Abgeben, wie viel man von der Ware hat und was noch fehlt.
 - **Minikarte ohne Schwarze Löcher (v249, experimentell):** Entdeckte Schwarze Löcher erscheinen nur noch auf der großen Karte, nicht mehr auf der Minikarte.
 - **Frostnacht & Nebelsteine (v250, experimentell):** Im Dezember (oder per Test-Schalter) fliegt alle 20–50 Minuten Flugzeit ein Geschenkeschlitten mit Rentier-Drohnen durchs All und wirft 1–3 Geschenke ab (Credits, Rohstoffe, Sternsplitter, Truhen, selten Winterlacke oder eine Droidenkapsel). Mit Sternsplittern kauft man im Frostbasar der Heimatstation Polarlicht-Lack, Zuckerstangen-Muster, Schneegestöber-Spur, Lebkuchen-Droidenlack und Geschenk-Truhen. Forschungslabore vergeben Nebelstein-Aufträge (Glutstein, Schleierstein, Zenitkristall): nur mit Auftrag finden sich in Meteoriten im passenden Nebel 10–20 % Nebelsteine; Belohnung Credits, Nebeltruhe und Ruhm.
+- **Startmenü & Name in der Lobby (v251, experimentell):** Vor jedem neuen Flug erscheint wieder ein Startmenü mit Schiffsvorschau, „Schiff gestalten“ und „Pilotenname“, erst dann geht es mit „Abflug!“ los. In der Mehrspieler-Lobby lässt sich der Pilotenname ändern; der neue Name wird an alle Mitspieler im Raum übertragen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -431,5 +432,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v250`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v251`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

@@ -1084,13 +1084,13 @@ const swOk=k=>START_W.some(x=>x[0]===k&&META.fame>=x[1]);
 function nameEdit(back){const cur=(R&&R.name)||(F&&F.name)||META.ownName||(META.fate&&META.fate.name)||"";openOv(`<h2>✏️ Dein Pilotenname</h2><p class="fnote">Wie soll dein Pilot heißen? Der Name bleibt auch beim Neu-Würfeln des Schicksals erhalten.</p>
     <input id="nm-in" maxlength="16" value="${esc(cur)}" autocomplete="off" style="font:800 1.3rem system-ui;text-align:center;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0B0E1A;color:#fff">
     <button class="btn" id="nm-ok">Speichern</button><button class="btn alt" id="nm-x">Abbrechen</button>`);const i=$("#nm-in");setTimeout(()=>{i.focus();i.select()},50);
-  const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,16);if(!v)return toast("Bitte einen Namen eingeben",1);META.ownName=v;if(F)F.name=v;if(META.fate)META.fate.name=v;saveMeta();if(R){R.name=v;if(NET.on)netRoster();saveRun()}else{try{const sv=JSON.parse(localStorage.getItem(RK));if(sv){sv.name=v;localStorage.setItem(RK,JSON.stringify(sv))}}catch(e){}}toast(`Willkommen an Bord, ${esc(v)}!`);closeOv();back&&back()};
+  const ok=()=>{const v=i.value.replace(/[<>]/g,"").trim().slice(0,16);if(!v)return toast("Bitte einen Namen eingeben",1);META.ownName=v;if(F)F.name=v;if(META.fate)META.fate.name=v;saveMeta();if(R){R.name=v;if(NET.on){if(NET.cli)NET.lkT=0;else netRoster()}saveRun()}else{try{const sv=JSON.parse(localStorage.getItem(RK));if(sv){sv.name=v;localStorage.setItem(RK,JSON.stringify(sv))}}catch(e){}}toast(`Willkommen an Bord, ${esc(v)}!`);closeOv();back&&back()};
   $("#nm-ok").onclick=ok;i.onkeydown=e=>{if(e.key==="Enter")ok()};$("#nm-x").onclick=()=>{closeOv();back&&back()}}
 function saveFate(){META.fate={name:F.name,o:F.O.k,tr:F.tr,sign:F.sign,stars:F.stars,gifts:F.gifts,gift:F.gift};saveMeta()}
 function rollGifts(){F.gifts=Object.keys(GIFTS).sort(()=>Math.random()-.5).slice(0,3);F.gift=null}
 function startFate(){
   if(!META.ship||typeof META.ship.h!=="number"){META.ship=randLook();saveMeta()}
-  if(META.exp){F={cls:"pilot",sw:"knife",fresh:0,nf:1,name:META.ownName||(META.fate&&META.fate.name)||pick(FIRST),O:{k:"none",n:"Pilot",e:"🧑‍🚀",d:"",st:{},gold:30,q:0},tr:[],sign:null,stars:0,gifts:["none"],gift:"none",look:META.ship};return newRun()}
+  if(META.exp){F={cls:"pilot",sw:"knife",fresh:0,nf:1,name:META.ownName||(META.fate&&META.fate.name)||pick(FIRST),O:{k:"none",n:"Pilot",e:"🧑‍🚀",d:"",st:{},gold:30,q:0},tr:[],sign:null,stars:0,gifts:["none"],gift:"none",look:META.ship};show("s-fate");rFateX();sfx("tick");return}
   const f=META.fate,O=f&&ORIGINS.find(o=>o.k===f.o),fresh=!O;
   F={cls:"pilot",sw:swOk(META.sw)?META.sw:"knife",fresh,name:META.ownName||pick(FIRST)};
   if(fresh){rollFateData();saveFate()}
@@ -1139,9 +1139,18 @@ let HGT="sch",HGF="h";function hangar(keep,run){hgRun=!!run;myShip();const L=run
   document.querySelectorAll("[data-sch]").forEach(b=>b.onclick=()=>{Object.assign(L,schemeLook(SCHEMES[+b.dataset.sch],L));upd()});
   document.querySelectorAll("[data-hc]").forEach(b=>b.onclick=()=>{L[b.dataset.hc]=+b.dataset.i;upd()});
   $("#hg-rnd").onclick=()=>{if(run){const r=randLook();for(const k of PAINTK)L[k]=r[k];upd();return}META.ship=randLook();myShip();saveMeta();hangar(1);sfx("tick")};
-  $("#hg-ok").onclick=()=>{hgRun=false;if(run){if(state==="pause")rPause();else stationMenu(curP);return}closeOv();if($("#s-fate").classList.contains("on")&&F)rFate(false);else rMenu()};drawHangarCv();
+  $("#hg-ok").onclick=()=>{hgRun=false;if(run){if(state==="pause")rPause();else stationMenu(curP);return}closeOv();if($("#s-fate").classList.contains("on")&&F)(F.nf?rFateX():rFate(false));else rMenu()};drawHangarCv();
 }
 const STFAC=[["kor","🏴‍☠️","Rote Korsaren","🔴 Piraten · Plünderer · Rivale: Gilde"],["gil","⚔️","Blaue Söldnergilde","🔵 Söldner · Scharfschützen · Rivale: Korsaren"],["eis","⚙️","Gelber Eisenbund","🟡 Industrie · Schildträger · Rivale: Korsaren"],["free","🕊️","Frei bleiben","alle neutral · später entscheiden"],["fate","🎲","Schicksal","zufällige Fraktion · +60 Credits"]];
+/* v251 (exp): Startmenü mit Schiffbau und Pilotennamen vor jedem neuen Flug */
+function rFateX(){F.look=META.ship;
+  $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left;display:flex;align-items:center;gap:8px">${esc(F.name)}<button class="btn alt sm" id="f-nm" style="padding:4px 10px;font-size:.8rem;flex:none" aria-label="Namen ändern">✏️</button></h2><div class="muted" style="font-size:.8rem">🧪 Neuer Flug · Sektor 1</div></div></div>
+    <div class="panel" style="border-color:var(--gold)"><div class="ptitle">✨ Mach es zu deinem Schiff</div><div class="g2"><button class="btn" id="f-ship">🎨 Schiff gestalten<small>Form, Farben, Muster</small></button><button class="btn alt" id="f-nm2">✏️ Pilotenname<small>${esc(F.name)}</small></button></div></div>
+    <p class="fnote">Du startest mit ${CRI} ${F.O.gold} Credits und dem Pulslaser an deiner Heimatstation. Name und Aussehen kannst du später jederzeit in der Pause ändern.</p>
+    <div class="g2 stick" style="margin-top:auto"><button class="btn alt" id="f-back">‹ Zurück</button><button class="btn" id="f-go">🚀 Abflug!</button></div>`;
+  drawPortrait();
+  $("#f-ship").onclick=()=>hangar();$("#f-por").onclick=()=>hangar();$("#f-nm").onclick=$("#f-nm2").onclick=()=>nameEdit(()=>rFateX());
+  $("#f-go").onclick=()=>{F.look=META.ship;newRun()};$("#f-back").onclick=()=>{show("s-menu");rMenu()}}
 function rFate(anim){
   F.sw="knife";F.fac="free";const st=fateStats(),sw=F.sw,S=SIGNS[F.sign];
   $("#fate").innerHTML=`<div class="fhead"><canvas id="f-por"></canvas><div><h2 style="text-align:left;display:flex;align-items:center;gap:8px">${esc(F.name)}<button class="btn alt sm" id="f-nm" style="padding:4px 10px;font-size:.8rem;flex:none" aria-label="Namen ändern">✏️</button></h2><div class="stars">${"★".repeat(F.stars+1)}${"☆".repeat(4-F.stars)}</div><div class="muted" style="font-size:.8rem">${FATE_TXT[F.stars]}</div></div></div>
@@ -4190,7 +4199,7 @@ function netRxHost(c,m){if(!m||!R||!NET.host)return;const p=c._id&&NET.pl[c._id]
     case "hello":{if(m.v!==NETV){netSend(c,{t:"old"});return}if(!NET.conns.includes(c)){if(NET.conns.length>=NMAX-1){netSend(c,{t:"full"});setTimeout(()=>{try{c.close()}catch(e){}},400);return}NET.conns.push(c);c._id="p"+(++NET.pc)}
       NET.pl[c._id]={id:c._id,n:String(m.n||"Pilot").slice(0,18),lk:m.lk,x:Hr.x,y:Hr.y,tx:Hr.x,ty:Hr.y,a:0,m:0,hp:1,mx:1,dk:1,sf:0,vr:0};
       netSend(c,{t:"wel",id:c._id,seed:R.seed,ps:R.ps||{},disc:R.disc||{},x:nr(Hr.x),y:nr(Hr.y)});NET.nbJ="";netRoster();toast(`👥 ${esc(NET.pl[c._id].n)} ist beigetreten`,1);sfx("legend");mpRefresh();break}
-    case "pl":if(!p)return;p.tx=m.x;p.ty=m.y;p.a=m.a;p.m=m.m;p.hp=m.hp;p.mx=m.mx;p.dk=m.dk;p.sf=m.sf;p.vr=m.vr||0;if(R.exp&&Array.isArray(m.z))for(const a of m.z.slice(0,60)){(NET.zs||(NET.zs=[])).push([c._id,a]);netShotShow(a)}if(m.lk&&JSON.stringify(m.lk)!==JSON.stringify(p.lk)){p.lk=m.lk;netRoster()}break;
+    case "pl":if(!p)return;p.tx=m.x;p.ty=m.y;p.a=m.a;p.m=m.m;p.hp=m.hp;p.mx=m.mx;p.dk=m.dk;p.sf=m.sf;p.vr=m.vr||0;if(R.exp&&Array.isArray(m.z))for(const a of m.z.slice(0,60)){(NET.zs||(NET.zs=[])).push([c._id,a]);netShotShow(a)}if(m.lk&&JSON.stringify(m.lk)!==JSON.stringify(p.lk)){p.lk=m.lk;netRoster()}if(typeof m.n==="string"&&m.n&&m.n.slice(0,18)!==p.n){p.n=m.n.slice(0,18);netRoster();mpRefresh()}break;
     case "h":{const e=E.find(x=>x.id===m.i);if(e&&!e.dead){NET.rh=1;NET.lhId=c._id;dmgEnemy(e,m.d,!!m.c,m.kx||0,m.ky||0);NET.rh=0;NET.lhId=0}break}
     case "ps":netMergePS(m.ps);break;
     case "grd":{const q=findPOI(m.id);if(q)grdCall(q,1);break}
@@ -4247,7 +4256,7 @@ function netTick(dt){if(!NET.on||!R)return;const now=performance.now();
       netSend(c,{t:"s",p:pls,e:E.filter(e=>!e.dead&&e.id&&Math.abs(e.x-px)<1400&&Math.abs(e.y-py)<1400).map(eEnc),q:qs.filter(a=>Math.abs(a[0]-px)<1200&&Math.abs(a[1]-py)<1200),v:ev,z:R.exp?zs.filter(([f,a])=>f!==c._id&&Math.abs(a[1]-px)<1600&&Math.abs(a[2]-py)<1600).map(x=>x[1]):undefined,td:R.exp&&TRD&&Math.hypot(TRD.x-px,TRD.y-py)<5000?[TRD.id||(TRD.id=1+Math.floor(Math.random()*1e6)),nr(TRD.x),nr(TRD.y),+TRD.vx.toFixed(1),+TRD.vy.toFixed(1),Math.round(TRD.life),TRD.L]:0})}
     if(NET.psT<=0){NET.psT=.5;const j=JSON.stringify(R.ps||{});if(j!==NET.psJ){NET.psJ=j;netBc({t:"ps",ps:R.ps||{}})}if(R.exp){const c=R.nbc||{},n=R.nbn||{},jn=JSON.stringify([c,n]);if(jn!==NET.nbJ){NET.nbJ=jn;netBc({t:"nb",T:R.playT||0,c,n})}}}}
   else if(NET.cli){const m={t:"pl",x:nr(Hr.x),y:nr(Hr.y),a:+Hr.ang.toFixed(2),m:inp.x||inp.y?1:0,hp:Math.ceil(R.hp),mx:R.st.hp,dk:state==="play"?0:1,sf:R.safe?1:0,vr:nr(Math.hypot(W,H-TOP)/2)};
-    if((NET.lkT=(NET.lkT||0)-1)<=0){NET.lkT=30;m.lk=R.look}if(NET.sh&&NET.sh.length){m.z=NET.sh.slice(0,60);NET.sh=[]}netSend(NET.conn,m);
+    if((NET.lkT=(NET.lkT||0)-1)<=0){NET.lkT=30;m.lk=R.look;if(R.exp)m.n=R.name}if(NET.sh&&NET.sh.length){m.z=NET.sh.slice(0,60);NET.sh=[]}netSend(NET.conn,m);
     if(NET.psT<=0){NET.psT=.5;const d=netPSDiff();if(d){netSend(NET.conn,{t:"ps",ps:d});for(const id in d)Object.assign(NET.shadow[id]||(NET.shadow[id]={}),JSON.parse(JSON.stringify(d[id])))}}
     for(const id in NET.gone)if(now-NET.gone[id].t>2500)delete NET.gone[id]}}
 /* v240 (exp): Schüsse der anderen Piloten sichtbar (nur Anzeige, kein Schaden) und geteilter Händler */
@@ -4341,7 +4350,9 @@ function mpRefresh(){if(!NET.panel)return;if(!NET.first&&(!$("#mp")||!$("#ov").c
   else if(NET.host)body=`<div class="panel" style="text-align:center"><div class="ptitle">Raum-Code</div><div id="mp-cd" style="font:900 2.4rem system-ui;letter-spacing:.2em;color:var(--gold2);margin:4px 0">${NET.code}</div><p class="fnote">Gib deinen Freunden diesen Code. Sie öffnen LootOrbit → Pause oder Station → 👥 Mehrspieler → Beitreten.</p><button class="btn sm alt" id="mp-share" style="margin-top:6px">📤 Code teilen</button></div>${list}${gifts}<button class="btn red" id="mp-x">Raum schließen</button>`;
   else body=`<div class="panel" style="text-align:center"><div class="ptitle">Verbunden mit Raum</div><div style="font:900 1.6rem system-ui;letter-spacing:.2em;color:var(--gold2)">${NET.code}</div><p class="fnote">Du fliegst im Universum von ${esc((NET.ro.h||{}).n||"Host")}. Gespeichert wird dein eigener Spielstand.</p></div>${list}${gifts}<button class="btn red" id="mp-x">Verbindung trennen</button>`;
   const cv=$("#mp-code")?$("#mp-code").value:"";
-  openOv(`<div id="mp"><h2>👥 Mehrspieler</h2></div>${body}${st}<button class="btn alt stick" id="mp-back">‹ Zurück</button>`);
+  const nmr=R&&R.exp?`<div class="upr"><div><span>Dein Pilotenname</span><b>${esc(R.name||"Pilot")}</b></div><button class="btn sm alt" id="mp-nm">✏️ Ändern</button></div>`:"";
+  openOv(`<div id="mp"><h2>👥 Mehrspieler</h2></div>${nmr}${body}${st}<button class="btn alt stick" id="mp-back">‹ Zurück</button>`);
+  {const nb=$("#mp-nm");if(nb)nb.onclick=()=>{NET.panel=0;nameEdit(()=>mpMenu(b))}}
   if($("#mp-code")){$("#mp-code").value=cv;$("#mp-code").oninput=e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)}}
   const sh=$("#mp-share");if(sh)sh.onclick=()=>{const t=`Flieg mit mir in LootOrbit! Raum-Code: ${NET.code}`;if(navigator.share)navigator.share({text:t,url:location.href.split("#")[0]}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("Code kopiert",1),()=>{})};const hb=$("#mp-host");if(hb)hb.onclick=()=>netHost();const jb=$("#mp-join");if(jb)jb.onclick=()=>netJoin($("#mp-code").value);
   const xb=$("#mp-x");if(xb)xb.onclick=()=>{const c=NET.cli;NET.panel=0;netClose();if(!c)(b||leaveDock)()};
