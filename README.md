@@ -345,6 +345,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Droiden erst bei Bedarf (v246, experimentell):** Droiden-Bereich, Droiden-Sammlung und Droiden-Lacke beim Händler erscheinen erst, wenn man die erste Droidenkapsel bzw. den ersten Droiden hat; Droiden und Schnellreise stehen nicht mehr in der Freischalt-Vorschau.
 - **PC-Browser-Ansicht (v247, experimentell):** Auf großen Bildschirmen mit Maus wächst die Oberfläche mit (Schrift, Fenster bis ca. 690 px Breite), Lebens- und Schildleiste sowie Vorrats- und Stufenleiste laufen nicht mehr über die ganze Breite, die Minikarte ist größer und gestochen scharf. Handy und Tablet bleiben unverändert.
 - **Ruhigere Gegner & Aufträge (v248, experimentell):** Friedliche Schiffe kämpfen nicht mehr mit, sondern fliehen vor Gefechten; Gegner bummeln an ihrem Platz und greifen erst an, wenn man ihnen zu nahe kommt (ca. eine Bildschirmbreite) oder sie trifft, und sie erscheinen weiter weg; Gegner aus einem Nebel verfolgen einen nur bis zum Nebelrand; Glücksmomente sind gestrichen; Aufträge zeigen beim Annehmen und Abgeben, wie viel man von der Ware hat und was noch fehlt.
+- **Minikarte ohne Schwarze Löcher (v249, experimentell):** Entdeckte Schwarze Löcher erscheinen nur noch auf der großen Karte, nicht mehr auf der Minikarte.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -429,5 +430,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v248`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v249`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
