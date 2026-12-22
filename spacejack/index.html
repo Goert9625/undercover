@@ -2096,6 +2096,31 @@ function xTipShow(){const k=XTQ[0];if(!k)return;const d=document.createElement("
   d.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><b style="color:#86EFAC">💡 ${XTIPX[k]?XTIPX[k][0]:`Neu: ${resI(k)} ${esc(RES[k]?RES[k][0]:k)}`}</b></div><div>${XTIPX[k]?XTIPX[k][1]:xTipTxt(k)}</div><div style="display:flex;gap:6px;margin-top:8px"><button class="btn sm" data-tk="ok" style="flex:1;margin:0">Verstanden</button><button class="btn sm alt" data-tk="off" style="flex:1;margin:0">Tipps aus</button></div>`;
   document.body.appendChild(d);const done=()=>{if(!d.isConnected)return;d.remove();XTQ.shift();setTimeout(xTipShow,300)};const tm=setTimeout(done,10000);
   d.querySelector('[data-tk="ok"]').onclick=()=>{clearTimeout(tm);done()};d.querySelector('[data-tk="off"]').onclick=()=>{clearTimeout(tm);if(R)R.tips=0;XTQ.length=1;done();note("💡 Tipps aus – in den Einstellungen wieder einschaltbar","#86EFAC")}}
+/* v270: Tipps beim ersten Kontakt – führen Schritt für Schritt ins Spiel */
+Object.assign(XTIPX,{
+ neb:["🌫️ Fraktionsnebel","Hier lauern Truppen einer Fraktion – und hier bekommst du <b>neue Waffen</b>: Besiegte Gegner lassen Waffen, Module und Bauteile fallen. Nach 2–4 Truppen wird der <b>Anführer</b> auf der Karte aufgedeckt. Besiegst du ihn, ist der Nebel geräumt und es gibt eine Fraktionstruhe."],
+ wdrop:["⚔️ Waffe gefallen!","Flieg über die leuchtende Kiste, um sie einzusammeln. Ist ein Waffenplatz frei, wird sie sofort eingebaut – sonst landet sie im Lager (an der Station: Lager → einbauen). Die Farbe zeigt die Seltenheit."],
+ mdrop:["🧩 Modul gefallen!","Einsammeln und an einer Station in der <b>Werft → Module</b> einsetzen. Module geben dauerhafte Boni wie Schaden, Hülle oder Feuerrate. Gleiche Module lassen sich zu stärkeren verschmelzen."],
+ pdrop:["🔩 Schiffsbauteil gefallen!","Bauteile kommen ins Lager. An der Station unter <b>Lager</b> baust du sie in einen der 6 Plätze ein. Teile aus demselben Set geben zusätzliche Boni."],
+ bch:["🧰 Truhe gefunden","Truhen landen im <b>Truhenlager</b>. Öffne sie an einer Station – drin sind Waffen, Module, Bauteile oder Veredelungsstoffe."],
+ trd:["🛸 Fliegender Händler","Flieg zu ihm, um zu handeln: Er kauft Rohstoffe und verkauft oft bessere Module und Waffen als die Stationen. Nach einer Weile zieht er weiter."],
+ storm:["⚡ Ionensturm","Für kurze Zeit machen deine Waffen 30 % weniger Schaden. Schwere Kämpfe lieber verschieben, bis der Sturm vorbei ist."],
+ wreck:["🛰️ Treibendes Wrack","Flieg hin und plündere es – oft gibt es Rohstoffe und Credits."],
+ sos:["🆘 Notruf","Ein Schiff braucht Hilfe. Hilfst du, gibt es eine Belohnung und Ruf bei seiner Fraktion."],
+ sec5:["👑 Sektor 5: der erste Boss","Hier wartet <b>Schwarze Hulda</b>. Den Kampf startest du an der Station mit dem Boss-Portal. Bosse sind bewusst schwer – rechne mit mehreren Anläufen und lerne ihre Angriffsmuster."],
+ die:["💥 Abgeschossen","Die Rettungskapsel bringt dich zur letzten Station. Stärker wirst du in der <b>Werft</b> (Hülle & Schaden), mit <b>Modulen</b> und besseren <b>Waffen aus Fraktionsnebeln</b>. Achte auf die Gefahrenanzeige: Rot heißt, der Gegner ist zu stark."]});
+const XTNEW=["neb","wdrop","mdrop","pdrop","bch","trd","storm","wreck","sos","sec5","die","broom"];
+function xTipBoss(k,dead){const X=XBS.find(q=>q.k===k);if(!X)return;const key=(dead?"bd_":"br_")+k;
+  XTIPX[key]=dead?[`${X.e} ${X.n} war zu stark`,`Ganz normal – Bosse brauchen meist <b>2 bis 5 Anläufe</b>. Schwachpunkt: <b>${esc(X.tip||"")}</b>. Achte auf die Ankündigung jedes Angriffs und weiche aus. Stärker wirst du mit Werft-Ausbauten, Modulen und besseren Waffen.`]
+   :[`${X.e} Boss-Raum: ${X.n}`,`Beobachte zuerst: Jeder Angriff wird angekündigt (Warnlinien). Schwachpunkt: <b>${esc(X.tip||"")}</b>. Wirst du abgeschossen, ist das kein Weltuntergang – beim nächsten Versuch kennst du die Muster.`];xTip(key)}
+setInterval(()=>{try{if(!R||state!=="play"||NET.cli||!R.tips||XTQ.length)return;const S=R.tipS||{},near=(x,y,r)=>Math.hypot(x-Hr.x,y-Hr.y)<r;
+  if(R.dTip){const k=R.dTip;R.dTip=null;if(k!=="x")xTipBoss(k,1);else xTip("die");return}
+  if(!S.neb&&!arL(Hr.x,Hr.y)&&xNebAt(Hr.x,Hr.y))return xTip("neb");
+  for(const c of C){if(c.dead||!near(c.x,c.y,650))continue;if(c.wpn&&!S.wdrop)return xTip("wdrop");if(c.mdl&&!S.mdrop)return xTip("mdrop");if(c.prt&&!S.pdrop)return xTip("pdrop");if(c.bch&&!S.bch)return xTip("bch")}
+  if(TRD&&!S.trd&&near(TRD.x,TRD.y,1100))return xTip("trd");
+  if(EVT&&EVT.k&&XTIPX[EVT.k]&&!S[EVT.k]&&(EVT.k==="storm"||EVT.x===undefined||near(EVT.x,EVT.y,1400)))return xTip(EVT.k);
+  if(!S.sec5&&lvAt(Hr.x,Hr.y)>=5&&!(R.xbd&&R.xbd[5]))return xTip("sec5");
+  if(boss&&!boss.dead&&boss.xb&&arL(Hr.x,Hr.y)&&!S["br_"+boss.xb.k]&&!(R.xbd&&R.xbd[boss.xb.L]))return xTipBoss(boss.xb.k,0)}catch(e){}},700);
 /* 🧪 20 Sektor-Bosse (v223): alle 5 Sektoren ein eigener Boss mit Hort, Markenzeichen, Schwachpunkt und Phase 2 */
 const XBS=[
  {k:"hulda",L:5,n:"Schwarze Hulda",s:"der Piratenträger",e:"🏴‍☠️",c:"#F97316",pal:"pirate",hp:900,spd:45,r:64,min:"wolf",mv:["call","fire","mines","hook"],mn:{call:"Hangar öffnen",fire:"Breitseite",mines:"Pulverfässer",hook:"Enterhaken"},wk:{a:"call",t:3.5,m:3,x:"Hangar offen – 3× Schaden!"},p2:"Die Flagge ist gehisst: Der Hangar öffnet doppelt so oft.",tip:"In den offenen Hangar schießen"},
@@ -2553,7 +2578,7 @@ function revealFlick(col,lab,ic,pal,o){const sh=$("#sheet");if(!sh)return;o=o||{
     setTimeout(()=>{f.remove();kids.forEach(k=>k.style.display=k.dataset.fd||"")},1700)};
   const step=now=>{if(done)return;const t=Math.min(1,(now-t0)/D),x=end*ease(t);st.style.transform=`translateX(${-x}px)`;const ti=Math.floor((x+cw/2)/TW);if(ti!==lt){lt=ti;if(now-lastS>45){lastS=now;sfx("tick");if(t<.85)vib(4)}}if(t>=1)return fin();requestAnimationFrame(step)};requestAnimationFrame(step);f.onclick=fin}
 const xOpT=()=>(XOPF?"🏆 Du öffnest eine Fortschrittstruhe …":"📦 Du öffnest eine Weltraum-Fracht …");
-function openChest(){const leg=(R.lchests||0)>0;if(leg)R.lchests--;const bx=!leg&&(R.bxc||0)>0?1:0;if(bx)R.bxc--;;
+function openChest(){R.opn=(R.opn||0)+1;const leg=(R.lchests||0)>0;if(leg)R.lchests--;const bx=!leg&&(R.bxc||0)>0?1:0;if(bx)R.bxc--;;
   if(!leg&&(WNEW?wnBoxPool().length&&Math.random()<.06*wnLk():wNew().length&&Math.random()<.22)){R.chests--;const t=0,k=WNEW?pick(wnBoxPool()):pick(wNew()),wr=WNEW?wnRar(0):clamp(chestRar(bx+(hasFx("chestup")?1:0)),1,4),o=WNEW?wnObj(k,wr,R.maxL||1):{w:k,t,m:rollMod(k,wr)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t)&&canRefit();
     openOv(`<div class="reveal"><p class="muted">${xOpT()}</p><div class="re">${D.e}</div><h2 style="color:${TCOL[t]}">${D.n} ${TN[t]}</h2><p style="color:${TCOL[t]};font-weight:800;font-size:.8rem">WAFFE · ${(D.tl||WTN[D.t]).toUpperCase()}</p>
       <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m,{k,t,m:o.m||"",b:o.b})}${o.b&&o.b.length?`<br><span style="color:#86EFAC">${wnBText(o)}</span>`:""}</div></div>
@@ -2617,7 +2642,11 @@ const unl=k=>!UNL[k]||nOwn()>=UNL[k][0]||!!(R&&R.cxU);const drdOn=()=>unl("drd")
 
 
 const GOALS=[["Baue 10 Eisen ab (fliege nah an Meteoriten)",()=>(R.cnt&&R.cnt.ore||0)>=10||(R.res.ore||0)>=10,30],["Kaufe einen Ausbau in der Werft",()=>Object.values(R.up||{}).some(v=>v>0),40],["Zerstöre 10 Gegner",()=>(R.kills||0)>=10,50],
-  ["Befreie eine gesperrte Station",()=>Object.values(R.ps||{}).some(q=>q.st==="open"||q.st==="set"),80],["Besiedle deine erste Station mit Aliens",()=>nOwn()>=1,150],["Verkaufe Rohstoffe an der Rohstoffbörse",()=>!!R.sold,60],["Erreiche Sektor 3",()=>(R.maxL||1)>=3,120]];
+  ["Befreie eine gesperrte Station",()=>Object.values(R.ps||{}).some(q=>q.st==="open"||q.st==="set"),80],["Besiedle deine erste Station mit Aliens",()=>nOwn()>=1,150],["Verkaufe Rohstoffe an der Rohstoffbörse",()=>!!R.sold,60],["Erreiche Sektor 3",()=>(R.maxL||1)>=3,120],
+  /* v270: weitere Einstiegsziele bis zum ersten Boss */
+  ["Sammle eine neue Waffe ein (fällt bei Gegnern in Fraktionsnebeln)",()=>(R.wun||[]).length>=2||(R.weapons||[]).length>=2,70],["Setze ein Modul ein (Werft → Module)",()=>modN()>=1,70],["Kaufe etwas beim fliegenden Händler",()=>!!R.tbuy,80],
+  ["Öffne eine Truhe (an einer Station)",()=>(R.opn||0)>=1,80],["Räume einen Fraktionsnebel (besiege den Anführer)",()=>Object.keys(R.nbc||{}).length>=1,120],["Rüste ein Schiffsbauteil aus (Station → Lager)",()=>!!R.parts&&Object.values(R.parts).some(q=>q),90],
+  ["Besiege Schwarze Hulda, den Boss von Sektor 5",()=>!!(R.xbd&&R.xbd[5]),300],["Betritt Sektor 6",()=>(R.maxL||1)>=6,150]];
 const gTxt=g=>{const t=GOALS[g][0];return !!R&&{"Zerstöre 10 Gegner":"Zerstöre 10 Gegner (in einem Fraktionsnebel ab Sektor 2)","Befreie eine gesperrte Station":"Befreie oder besiedle eine Station"}[t]||t};
 function goalTick(){if(!R)return;let g=R.gi||0;while(g<GOALS.length&&GOALS[g][1]()){R.gold+=GOALS[g][2];const done=GOALS[g][0];g++;R.gi=g;sfx("legend");}}
 let tkH="";function tkList(){const o=[],g=R.gi||0;{const nb=xNebAt(Hr.x,Hr.y);if(nb&&R.nbk&&R.nbk[nb.id]&&!(R.nbc&&R.nbc[nb.id]!==undefined)&&!(boss&&!boss.dead&&boss.nbc===nb.id))o.push(`👑 Anführer aufgespürt – siehe Karte`)}for(const j of R.ljobs||[])o.push(`💎 ${NBST[j.f][1]} ${j.c}/${j.n}${j.c>=j.n?" · zum Labor":""}`);if(R.lkS)o.push(`${evI("luck")} Glücksmoment bereit: ${LUCK[R.lkS][0]}`);if(g<GOALS.length)o.push(`🎯 ${gTxt(g).replace(/ \(.*\)/,"")}`);btFix();const B=R.bounty;if(B)o.push(B.done?"✅ Kopfgeld abholen":`💀 Jagd: ${esc(ACES[B.ace][0])}`);
@@ -2736,7 +2765,7 @@ function weaponMenu(i,pz){if(!pz){let ch=0;for(const o of R.store||[])if(o.w&&!o
 
 
 /* =================== ENDE =================== */
-function die(){if(state==="dead"||state==="end")return;state="dead";slowmo=.3;sfx("death");vib([100,50,200]);R.hp=0;updHud();for(let i=0;i<40;i++)FX.push({p:1,x:Hr.x,y:Hr.y,vx:rnd(-260,260),vy:rnd(-260,260),c:pick(["#FB923C","#FDE68A","#F87171"]),t:0,life:.9,r:rnd(3,7)});setTimeout(()=>{slowmo=1;respawn()},T.fast>1?50:1300)}
+function die(){if(state==="dead"||state==="end")return;if(R)R.dTip=(boss&&!boss.dead&&boss.xb)?boss.xb.k:"x";state="dead";slowmo=.3;sfx("death");vib([100,50,200]);R.hp=0;updHud();for(let i=0;i<40;i++)FX.push({p:1,x:Hr.x,y:Hr.y,vx:rnd(-260,260),vy:rnd(-260,260),c:pick(["#FB923C","#FDE68A","#F87171"]),t:0,life:.9,r:rnd(3,7)});setTimeout(()=>{slowmo=1;respawn()},T.fast>1?50:1300)}
 
 /* =================== WELT =================== */
 const SEC=2400,SAFE=520,MMR=3000;
@@ -2863,8 +2892,8 @@ const nm=o.w?`${WP[o.w].e} ${WP[o.w].n} ${TN[o.t]}`:o.p?`${PSLOT[o.p]}: ${pName(
   document.querySelectorAll("[data-mr]").forEach(e=>e.oninput=()=>upd(e.dataset.mr,e.value,e));
   document.querySelectorAll("[data-mi]").forEach(e=>{e.oninput=()=>upd(e.dataset.mi,e.value,e);e.onchange=()=>upd(e.dataset.mi,e.value)});
   document.querySelectorAll("[data-mg]").forEach(b=>b.onclick=()=>{const k=b.dataset.mg,n=+b.dataset.n||0;if(!n)return;
-    if(TRM==="s"){if((R.res[k]||0)<n)return;const v=Math.floor(n*trSP(k));R.res[k]-=n;R.gold+=v;R.earned=(R.earned||0)+v;sfx("coin")}else{const pr=n*trBP(k);if(R.gold<pr||n>trStk(k))return;TRD.stk[k]-=n;R.gold-=pr;R.res[k]=(R.res[k]||0)+n;sfx("buy")}traderMenu(1)});
-  $("#tr-shop").onclick=trShop;const ob=$("#tr-off");if(ob)ob.onclick=()=>{if(R.gold<op)return;if(o.w||o.p)return storeAsk(o,op,()=>{TRD.sold=1;sfx("legend");saveRun();traderMenu(1)},()=>traderMenu(1));{if(modN()>=MODMAX&&false){modSwap(o.i,()=>{R.gold-=op;TRD.sold=1;traderMenu(1)},()=>traderMenu(1));return}modGain(o.i,0,0,1)}R.gold-=op;TRD.sold=1;sfx("legend");traderMenu(1)};
+    if(TRM==="s"){if((R.res[k]||0)<n)return;const v=Math.floor(n*trSP(k));R.res[k]-=n;R.gold+=v;R.earned=(R.earned||0)+v;sfx("coin")}else{const pr=n*trBP(k);if(R.gold<pr||n>trStk(k))return;TRD.stk[k]-=n;R.gold-=pr;R.tbuy=1;R.res[k]=(R.res[k]||0)+n;sfx("buy")}traderMenu(1)});
+  $("#tr-shop").onclick=trShop;const ob=$("#tr-off");if(ob)ob.onclick=()=>{if(R.gold<op)return;if(o.w||o.p)return storeAsk(o,op,()=>{TRD.sold=1;R.tbuy=1;sfx("legend");saveRun();traderMenu(1)},()=>traderMenu(1));{if(modN()>=MODMAX&&false){modSwap(o.i,()=>{R.gold-=op;TRD.sold=1;R.tbuy=1;traderMenu(1)},()=>traderMenu(1));return}modGain(o.i,0,0,1)}R.gold-=op;TRD.sold=1;R.tbuy=1;sfx("legend");traderMenu(1)};
   $("#tr-x").onclick=()=>{if(TRD){TRD.life=Math.min(TRD.life,20)}leaveDock()}}
 /* ---------- Ereignisse, Ausbau, Routen, Wurmlöcher, Nebel, Aufträge ---------- */
 let EVT=null;
@@ -4531,7 +4560,7 @@ function respawn(){if(!R)return;const lost={},gr={};for(const k of RK4){const l=
   openOv(`<div class="reveal"><div class="re">💥</div><h2>Schiff zerstört!</h2><p class="muted" style="font-size:.86rem">Die Rettungskapsel bringt dich zurück: ${esc(sv.n)}.</p></div>
     <div class="panel" style="text-align:center;font-size:.88rem;line-height:1.7"><b style="color:#FCA5A5">Verloren: alle Rohstoffe an Bord</b><br>${resTxt(lost)||"keine Rohstoffe"}${lg?` · ${CRI} ${lg} (30 %)`:""}</div>${R.gh?`<div class="panel" style="text-align:center;font-size:.86rem;border-color:#A5B4FC">👻 <b>Dein Geist</b> treibt an der Absturzstelle in Sektor ${R.gh.L} (auf der Karte markiert). Flieg hin und hol dir <b>40 %</b> zurück:<br>${resTxt(R.gh.res)||""}${R.gh.cr?` · ${CRI} ${R.gh.cr}`:""}<br><span class="muted">Stirbst du vorher noch einmal, ist er verloren.</span></div>`:""}<button class="btn" id="rs-ok">Weiter</button>`);
   $("#rs-ok").onclick=()=>stationMenu(findPOI(sv.id))}
-function resumeRun(r){R=r;SECS={};if(R&&!R.exp)R=migExp(R);if(R.xmig){delete R.xmig;setTimeout(()=>toast("🚀 Dein Spielstand wurde in die neue Spielwelt übernommen: Pilot, Schiff, Credits, Rohstoffe, Waffen und Module bleiben – die Sternenkarte beginnt neu.",1),900)}r=R;offAdd(r.wall);mig93();if(R.weapons&&R.weapons.length>wMax()){R.weapons.sort((a,b)=>b.t-a.t);const x=R.weapons.splice(wMax());R.gold+=x.reduce((s,w)=>s+Math.round(wPrice(w.k,w.t,1)*.4),0);setTimeout(()=>toast(`Nur noch ${wMax()} Waffenplätze – ${x.length} Waffe(n) verschrottet`,1),800)}if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
+function resumeRun(r){R=r;SECS={};if(R&&!R.exp)R=migExp(R);if(R){delete R.ca;if(!R.t270){R.t270=1;if((R.maxL||1)>=7){const S=R.tipS||(R.tipS={});for(const k of XTNEW)S[k]=1}}}if(R.xmig){delete R.xmig;setTimeout(()=>toast("🚀 Dein Spielstand wurde in die neue Spielwelt übernommen: Pilot, Schiff, Credits, Rohstoffe, Waffen und Module bleiben – die Sternenkarte beginnt neu.",1),900)}r=R;offAdd(r.wall);mig93();if(R.weapons&&R.weapons.length>wMax()){R.weapons.sort((a,b)=>b.t-a.t);const x=R.weapons.splice(wMax());R.gold+=x.reduce((s,w)=>s+Math.round(wPrice(w.k,w.t,1)*.4),0);setTimeout(()=>toast(`Nur noch ${wMax()} Waffenplätze – ${x.length} Waffe(n) verschrottet`,1),800)}if(!R.disc){R.disc={home:1};for(const id in R.ps||{})R.disc[id]=1}R.hint=R.hint||{};R.st=calcStats();R.hp=clamp(R.hp>0?R.hp:R.st.hp,1,R.st.hp);enterGame();placeAt(R.save||{x:0,y:0,id:"home",n:"Heimatstation Berta"});stationMenu(findPOI(R.save&&R.save.id||"home"))}
 function nextStep(){if(R.pend>0)return levelUp();if((BOXA)){if(BOXA==="f"&&R.fchests>0)return xOpenF();if(BOXA==="c"&&R.chests>0){XOPF=0;return openChest()}BOXA=0;BOX1=0;XOPF=0;return (afterRew||leaveDock)()}XOPF=0;if(R.chests>0&&!BOX1)return openChest();BOX1=0;(afterRew||leaveDock)()}
 
 /* =================== START =================== */

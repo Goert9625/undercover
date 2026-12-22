@@ -366,6 +366,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Schwere Bosse (v267):** Sektor-Bosse ab Sektor 10 machen deutlich mehr Schaden (in der Simulation stirbt ein ausgewogener Spieler beim ersten Versuch meist) – gedacht für 2–5 Anläufe, bis man die Angriffsmuster kennt. Schwarze Hulda bleibt der Einstieg.
 - **Aufräumen (v268):** Alter Code aus der Zeit vor dem Experimentell-Modus entfernt (Umschalter-Abfragen, 35 unbenutzte Funktionen, unerreichbare Programmteile). Absturz behoben, der bei sehr alten Spielständen mit gespeichertem Gegenangriff auftreten konnte.
 - **Einsteiger-Video im Story-Stil (v269):** Die Einführung läuft jetzt im Vollbild-Hochformat wie Reels/TikTok: Fortschrittsbalken oben, große Titel, Untertitel Wort für Wort, Tippen rechts = weiter, links = zurück, Halten = Pause, Doppeltippen = Herz. Ionensturm kommt seltener (höchstens alle 20 Minuten Spielzeit, dann nur mit 40 % Chance).
+- **Sanfter Einstieg (v270):** 8 weitere erste Ziele bis zum ersten Boss (neue Waffe, Modul, Händler, Truhe, Fraktionsnebel räumen, Bauteil, Schwarze Hulda, Sektor 6). Neue 💡 Tipps beim ersten Kontakt: Fraktionsnebel (dort gibt es Waffen), gefallene Waffen/Module/Bauteile/Truhen, Händler, Ionensturm, Wrack, Notruf, Sektor 5, Boss-Raum mit Schwachpunkt, erster Abschuss und Tipp nach einer Boss-Niederlage. Alte Gegenangriffe verschwinden aus der Aufgabenliste.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -450,5 +451,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v269`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v270`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
