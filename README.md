@@ -364,6 +364,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Boss-Gestalten & Steigerung bis 100 (v265):** Alle 20 Sektor-Bosse haben im Boss-Raum eine eigene, animierte Gestalt (Schwachpunkt leuchtet grün, Phase 2 sichtbar). Der Stärke-Zuschlag für Gegner und Bosse steigt nach Sektor 25 halb so schnell weiter bis Sektor 100. Wiki: Rohstoff-Tabelle mit Sektor-Bereich und Verwendung.
 - **Schwierigkeit nach Simulation (v266):** Zeitraffer-Simulation eines ausgewogenen Spielers bis Sektor 100. Ab Sektor 7 sind Gegner- und Boss-Werte so eingestellt, dass Kämpfe etwa so fordernd sind wie in Sektor 1–6. Panzerung wirkt in jedem Sektor gleich stark (vorher wurde man weiter außen fast unverwundbar). Jeder Sektor-Boss einzeln auf das Niveau von Schwarze Hulda abgestimmt.
 - **Schwere Bosse (v267):** Sektor-Bosse ab Sektor 10 machen deutlich mehr Schaden (in der Simulation stirbt ein ausgewogener Spieler beim ersten Versuch meist) – gedacht für 2–5 Anläufe, bis man die Angriffsmuster kennt. Schwarze Hulda bleibt der Einstieg.
+- **Aufräumen (v268):** Alter Code aus der Zeit vor dem Experimentell-Modus entfernt (Umschalter-Abfragen, 37 unbenutzte Funktionen, unerreichbare Programmteile, 137 ungenutzte Wiki-Bilder). Absturz behoben, der bei sehr alten Spielständen mit gespeichertem Gegenangriff auftreten konnte.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -448,5 +449,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v267`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v268`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
