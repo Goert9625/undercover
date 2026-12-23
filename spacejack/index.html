@@ -537,6 +537,8 @@ function fxSh(g,f){const r=f.r,ro=(f.ro||0)+(f.sp||0)*f.t;g.save();g.translate(f
 function fxBH(g,f,k){const R0=f.rr*(k<.6?1:1-(k-.6)/.4),gr=g.createRadialGradient(f.x,f.y,2,f.x,f.y,R0);gr.addColorStop(0,"#000");gr.addColorStop(.35,"#1E1B4B");gr.addColorStop(.65,"rgba(124,58,237,.55)");gr.addColorStop(1,"rgba(124,58,237,0)");g.globalAlpha=1;g.fillStyle=gr;g.beginPath();g.arc(f.x,f.y,Math.max(1,R0),0,7);g.fill();
   g.strokeStyle="#C4B5FD";g.lineWidth=1.6;g.globalAlpha=.8*(1-k);for(let j=0;j<3;j++){g.beginPath();g.ellipse(f.x,f.y,R0*(.35+j*.2),R0*(.14+j*.08),f.t*6+j,0,4.5);g.stroke()}}
 /* Spur hinter dem Triebwerk erzeugen */
+/* v283: Spur kommt aus einer der Triebwerksdüsen (Position je nach Triebwerk, Drehung und Größe des Schiffs) */
+function engPt(look,ang,sc){const L=normLook(look),E=(ENGS[L.e]||ENGS[0]).e,q=E[Math.floor(Math.random()*E.length)],th=ang+Math.PI/2,ex=q[0]+rnd(-q[2],q[2])*.5,ey=q[1]+3;return [(ex*Math.cos(th)-ey*Math.sin(th))*sc,(ex*Math.sin(th)+ey*Math.cos(th))*sc]}
 let trHue=0;function trSpawn(k,x,y,a,A=FX){const v=rnd(30,70),b=a+rnd(-.35,.35),P={p:1,x,y,vx:Math.cos(b)*v,vy:Math.sin(b)*v,t:0};
   if(k===1)Object.assign(P,{c:pick(["#E0F2FE","#fff","#BAE6FD"]),life:.9,r:rnd(1.5,3.2)});
   else if(k===2)Object.assign(P,{sh:"heart",c:pick(["#F472B6","#FB7185","#F9A8D4"]),life:1,r:rnd(2.6,4.2),ro:rnd(-.4,.4)});
@@ -573,12 +575,12 @@ function fxDraw(g,A){for(const f of A){const k=f.t/f.life;if(f.bh)fxBH(g,f,k);el
 function fxShrink(A,i0,v,r,rr){for(let i=i0;i<A.length;i++){const f=A[i];if(f.vx!==undefined){f.vx*=v;f.vy*=v}if(f.r)f.r*=r;if(f.rr)f.rr*=rr;if(f.w)f.w*=r}}
 function cosPrev(g,kind,i){const L=hgRun&&R?normLook(R.look):myShip();
   if(kind==="k"){let A=[];kfxSpawn({x:32,y:32,r:20,d:{}},A,i);fxShrink(A,0,.2,.75,.42);for(let j=0;j<5;j++)A=fxStep(A,.06);fxDraw(g,A);return}
-  let A=[];if(i)for(let j=0;j<22;j++){for(const f of A)f.x-=2.2;const n0=A.length;trSpawn(i,30,32,Math.PI,A);fxShrink(A,n0,.35,.8,1);A=fxStep(A,.045)}
+  let A=[];if(i)for(let j=0;j<22;j++){for(const f of A)f.x-=2.2;const n0=A.length;{const o=engPt(L,0,.42);trSpawn(i,42+o[0],32+o[1],Math.PI,A)}fxShrink(A,n0,.35,.8,1);A=fxStep(A,.045)}
   fxDraw(g,A);g.save();g.translate(42,32);g.scale(.42,.42);drawHero(g,0,0,{look:L,ang:0,t:1.2,move:1});g.restore()}
 /* Großes Vorschaubild: Spur hinter dem Triebwerk und ein Probe-Abschuss */
 let HGTR=[],HGKF=[],hgPT=0,hgTT=0,hgPh=0;
-function hgFxPre(g,t){const dt=Math.min(.05,Math.max(0,t-(hgPT||t)));hgPT=t;const tk=trailIdx();
-  if(tk){hgTT-=dt;while(hgTT<=0){hgTT+=tk===4?.03:tk===3?.035:.05;const n0=HGTR.length;trSpawn(tk,rnd(-1.5,1.5),21,Math.PI/2,HGTR);fxShrink(HGTR,n0,.6,1,1);for(let i=n0;i<HGTR.length;i++)HGTR[i].vy+=85}}
+function hgFxPre(g,t,ang,lk){const dt=Math.min(.05,Math.max(0,t-(hgPT||t)));hgPT=t;const tk=trailIdx();
+  if(tk){hgTT-=dt;while(hgTT<=0){hgTT+=tk===4?.03:tk===3?.035:.05;const n0=HGTR.length;{const o=engPt(lk,ang,1);trSpawn(tk,o[0],o[1],ang+Math.PI,HGTR)};fxShrink(HGTR,n0,.6,1,1);for(let i=n0;i<HGTR.length;i++)HGTR[i].vy+=85}}
   HGTR=fxStep(HGTR,dt);fxDraw(g,HGTR);HGKF=fxStep(HGKF,dt);return dt}
 function hgFxPost(g,t,dt){const show=(META.kfx|0)||HGT==="pm";if(!show){HGKF.length=0;return}
   const per=2.4,ph=t%per,tx=27,ty=-27;
@@ -1313,7 +1315,7 @@ function drawPortrait(){const c=$("#f-por");if(!c||!F||!F.look)return;const d=Ma
 const myShip=()=>{if(!META.ship||typeof META.ship.h!=="number"){META.ship=randLook();saveMeta()}if(F)F.look=META.ship;return META.ship};
 let hgRun=false;
 function drawHangarCv(id,S0){const c=$(id||"#hg-cv");if(!c)return;const d=Math.min(2,devicePixelRatio||1),S=c.id==="m-ship"?84:150;if(c.width!==S*d||c.height!==S*d){c.width=c.height=S*d}
-  const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2+S*.03);g.scale(S/98,S/98);const big=c.id==="hg-cv",fdt=big?hgFxPre(g,t):0;drawHero(g,0,0,{look:big&&hgRun&&R?normLook(R.look):myShip(),ang:-Math.PI/2+Math.sin(t*1.3)*.12,t,move:1});if(big)hgFxPost(g,t,fdt);g.restore()}
+  const g=c.getContext("2d"),t=performance.now()/1000;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,S,S);g.save();g.translate(S/2,S/2+S*.03);g.scale(S/98,S/98);const big=c.id==="hg-cv",lk=big&&hgRun&&R?normLook(R.look):myShip(),ang=-Math.PI/2+Math.sin(t*1.3)*.12,fdt=big?hgFxPre(g,t,ang,lk):0;drawHero(g,0,0,{look:lk,ang,t,move:1});if(big)hgFxPost(g,t,fdt);g.restore()}
 let HGT="sch",HGF="h";function hangar(keep,run){hgRun=!!run;myShip();const L=run?R.look:myShip(),sc=keep?$("#sheet").scrollTop:0,mio=(SHIP_N/1e6).toLocaleString("de-DE",{maximumFractionDigits:0});
   if(run)for(const k of PAINTK)if(typeof L[k]!=="number")L[k]=META.ship[k]||0;if(typeof L.x!=="number")L.x=0;
   const sl={};document.querySelectorAll("#sheet .tiles").forEach(t=>sl[t.id]=t.scrollLeft);
@@ -3487,7 +3489,7 @@ const frFight=()=>performance.now()-FRHT<8000||E.some(e=>!e.dead&&e.agr&&e.d&&e.
 const GFC=[["#2E9E5B","#3FBF72","#FFD86B"],["#E5484D","#FF6B6F","#F3EDE2"],["#56B4E9","#8ED0F5","#FFD86B"],["#CC79A7","#E9A9CB","#F3EDE2"]];
 const frNext=()=>(R.flyT||0)+rnd(1200,3000);
 function frostTick(dt){if(!R)return;R.flyT=(R.flyT||0)+dt;
-  {const tk=trailIdx(),mv=dt>0&&Hr._tx!==undefined?Math.hypot(Hr.x-Hr._tx,Hr.y-Hr._ty)/dt:0;Hr._tx=Hr.x;Hr._ty=Hr.y;if(tk&&mv>40&&mv<3000){frTrT-=dt;if(frTrT<=0){frTrT=tk===4?.022:tk===3?.03:.045;const a=Hr.ang+Math.PI;trSpawn(tk,Hr.x+Math.cos(a)*22,Hr.y+Math.sin(a)*22,a)}}}
+  {const tk=trailIdx(),mv=dt>0&&Hr._tx!==undefined?Math.hypot(Hr.x-Hr._tx,Hr.y-Hr._ty)/dt:0;Hr._tx=Hr.x;Hr._ty=Hr.y;if(tk&&mv>40&&mv<3000){frTrT-=dt;if(frTrT<=0){frTrT=tk===4?.022:tk===3?.03:.045;const a=Hr.ang+Math.PI,o=engPt(R.look,Hr.ang,1.3);trSpawn(tk,Hr.x+o[0],Hr.y+o[1],a)}}}
   if(!frostOn()){FRS=null;GFT=[];return}
   if(R.frAt===undefined)R.frAt=frNext();
   if(!FRS&&R.flyT>=R.frAt&&!R.safe&&!arL(Hr.x,Hr.y)){if(frFight())R.frAt=R.flyT+15;else frSpawn()}
