@@ -6,7 +6,7 @@ const SRC="spacejack",OUT="public-dist",SKIP=new Set(["balance.html","wiki.html"
 fs.rmSync(OUT,{recursive:true,force:true});
 const cp=(a,b)=>{for(const f of fs.readdirSync(a,{withFileTypes:true})){if(SKIP.has(f.name))continue;const s=path.join(a,f.name),d=path.join(b,f.name);if(f.isDirectory()){fs.mkdirSync(d,{recursive:true});cp(s,d)}else fs.copyFileSync(s,d)}};
 fs.mkdirSync(OUT,{recursive:true});cp(SRC,OUT);
-const p=path.join(OUT,"index.html");let h=fs.readFileSync(p,"utf8").replace("const PUB=/*PUB*/0;","const PUB=1;"),out="",i=0,n=0;
+const p=path.join(OUT,"index.html");let h=fs.readFileSync(p,"utf8").replace("const PUB=/*PUB*/0","const PUB=1"),out="",i=0,n=0;
 for(;;){const a=h.indexOf("<script>",i);if(a<0){out+=h.slice(i);break}const b=h.indexOf("</script>",a);
   const r=await minify(h.slice(a+8,b),{compress:{passes:1},mangle:true,format:{comments:false}});
   out+=h.slice(i,a+8)+r.code;i=b;n++}
