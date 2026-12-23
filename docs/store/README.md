@@ -24,11 +24,21 @@ Aufteilung:
 
 Die Adresse ist dann `https://SPIELNAME.github.io/` (direkt auf der Domain). Deshalb klappt dort auch `/.well-known/assetlinks.json`.
 
-**Einrichtung (einmalig, ca. 15 Minuten):**
+**Schnellstart ohne Terminal (Spiel sofort online):**
+
+1. Im neuen Konto ein **öffentliches** Repo anlegen, das **genau** `KONTONAME.github.io` heißt, und „Add a README file“ anhaken.
+2. Die ZIP `LootOrbit-Webseite.zip` entpacken. Im Repo **Add file → Upload files** wählen und **den Inhalt** des entpackten Ordners hineinziehen (alle Dateien und Ordner, nicht den Ordner selbst) → „Commit changes“.
+3. **Add file → Create new file**, Name `.nojekyll`, Inhalt leer lassen → „Commit changes“.
+4. **Settings → Pages** → Source „Deploy from a branch“, Branch `main`, Ordner `/ (root)` → Save.
+5. Nach 1–2 Minuten läuft `https://KONTONAME.github.io/`.
+
+So musst du bei jedem Update eine neue ZIP hochladen. Bequemer ist die automatische Übertragung:
+
+**Automatische Updates (einmalig einrichten, ca. 15 Minuten):**
 
 1. **Neuen GitHub-Account anlegen**, z. B. mit dem Namen `lootorbit` (falls frei). Am besten mit der Spiel-E-Mail.
 2. Im neuen Account ein **öffentliches** Repo anlegen, das **genau** `lootorbit.github.io` heißt (Account-Name + `.github.io`).
-3. **Schlüssel erzeugen** (am PC im Terminal):
+3. **Schlüssel erzeugen** (am PC: Windows-Taste → „PowerShell“ öffnen, bzw. am Mac „Terminal“):
    `ssh-keygen -t ed25519 -C deploy -f lootorbit_deploy -N ""`
    Das ergibt zwei Dateien: `lootorbit_deploy` (privat) und `lootorbit_deploy.pub` (öffentlich).
 4. Im **öffentlichen** Repo `lootorbit.github.io` → Settings → Deploy keys → „Add deploy key“:
@@ -42,7 +52,7 @@ Die Adresse ist dann `https://SPIELNAME.github.io/` (direkt auf der Domain). Des
 
 Ab dann wird das öffentliche Spiel bei jedem Update automatisch aktualisiert.
 
-**Achtung, Spielstände:** Der Browser speichert Spielstände pro Adresse. Wer bisher auf `goert9625.github.io` gespielt hat, sieht auf der neuen Adresse einen leeren Spielstand. Für dich und Testspieler kann ich vorher eine „Spielstand übertragen“-Funktion einbauen.
+**Achtung, Spielstände:** Der Browser speichert Spielstände pro Adresse. Auf der neuen Adresse startet man deshalb leer. So nimmst du deinen Fortschritt mit: auf der alten Adresse Einstellungen → Sonstiges → „Spielstand übertragen“ → Code erstellen und kopieren; auf der neuen Adresse dasselbe Menü öffnen, Code einfügen, „Laden“.
 
 Hinweis: Was im Browser läuft, kann man technisch immer herunterladen – bei jedem Web-Spiel. Durch das Minifizieren ist es aber kaum lesbar, und der Verlauf und alle Werkzeuge bleiben privat.
 

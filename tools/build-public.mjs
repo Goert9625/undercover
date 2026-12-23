@@ -10,5 +10,7 @@ const p=path.join(OUT,"index.html");let h=fs.readFileSync(p,"utf8"),out="",i=0,n
 for(;;){const a=h.indexOf("<script>",i);if(a<0){out+=h.slice(i);break}const b=h.indexOf("</script>",a);
   const r=await minify(h.slice(a+8,b),{compress:{passes:1},mangle:true,format:{comments:false}});
   out+=h.slice(i,a+8)+r.code;i=b;n++}
-fs.writeFileSync(p,out);fs.writeFileSync(path.join(OUT,".nojekyll"),"");
+fs.writeFileSync(p,out);
+// Auf der eigenen Domain liegt das Spiel im Hauptordner: Geltungsbereich der App = "./"
+{const m=path.join(OUT,"manifest.webmanifest");if(fs.existsSync(m))fs.writeFileSync(m,fs.readFileSync(m,"utf8").replace(/"scope":\s*"\.\.\/"/,'"scope": "./"'))}fs.writeFileSync(path.join(OUT,".nojekyll"),"");
 console.log(`Fertig: ${n} Skripte minifiziert, ${(fs.statSync(p).size/1024).toFixed(0)} KB`);
