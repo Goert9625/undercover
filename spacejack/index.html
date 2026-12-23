@@ -2475,16 +2475,15 @@ const lootMine=e=>!NET.on||!e||!e.lh||e.lh===(NET.cli?NET.myId:"h"),lootOwn=e=>e
 /* v284: Datenkristalle – super selten aus Meteoriten; 5 Stück speichern unterwegs ohne Station */
 const DKP=.006,DKQ=5;
 /* Kristall-Optik: leuchtender Kristall steigt aus dem Meteor auf und fliegt zum Schiff */
-function dkIcon(g,x,y,s,gl){g.save();g.translate(x,y);g.scale(s,s);g.lineJoin="round";g.lineCap="round";
+function dkIcon(g,x,y,s,gl){g.save();g.translate(x,y+1.8);g.scale(s,s);g.lineJoin="round";g.lineCap="round";
   const B=[[0,-13],[7,-6.5],[7,6],[0,9.5],[-7,6],[-7,-6.5]];if(gl){g.shadowColor="#22D3EE";g.shadowBlur=gl}
   const lg=g.createLinearGradient(-7,-12,0,9);lg.addColorStop(0,"#22D3EE");lg.addColorStop(1,"#155E75");g.fillStyle=lg;g.beginPath();g.moveTo(0,-13);g.lineTo(-7,-6.5);g.lineTo(-7,6);g.lineTo(0,9.5);g.closePath();g.fill();
   const rg=g.createLinearGradient(7,-12,0,9);rg.addColorStop(0,"#ECFEFF");rg.addColorStop(.55,"#67E8F9");rg.addColorStop(1,"#0891B2");g.fillStyle=rg;g.beginPath();g.moveTo(0,-13);g.lineTo(7,-6.5);g.lineTo(7,6);g.lineTo(0,9.5);g.closePath();g.fill();g.shadowBlur=0;
   g.strokeStyle="#07060C";g.lineWidth=1.4;g.beginPath();B.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.stroke();
   g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=.7;g.beginPath();g.moveTo(-7,-6.5);g.lineTo(0,-2.5);g.lineTo(7,-6.5);g.moveTo(0,-2.5);g.lineTo(0,9.5);g.stroke();
-  g.strokeStyle="#F0FDFF";g.lineWidth=.8;g.beginPath();g.moveTo(-4.5,8);g.lineTo(-4.5,2);g.lineTo(-2.5,0);g.moveTo(-2.2,8.6);g.lineTo(-2.2,4.5);g.moveTo(4.5,8);g.lineTo(4.5,1.5);g.lineTo(2.5,-.5);g.moveTo(2.2,8.6);g.lineTo(2.2,4);g.stroke();
+  g.strokeStyle="#F0FDFF";g.lineWidth=.8;g.beginPath();g.moveTo(-4.5,7.2);g.lineTo(-4.5,2);g.lineTo(-2.5,0);g.moveTo(-2.2,7.8);g.lineTo(-2.2,4.5);g.moveTo(4.5,7.2);g.lineTo(4.5,1.5);g.lineTo(2.5,-.5);g.moveTo(2.2,7.8);g.lineTo(2.2,4);g.stroke();
   g.fillStyle="#F0FDFF";for(const [nx,ny] of [[-2.5,0],[-2.2,4.5],[2.5,-.5],[2.2,4]]){g.beginPath();g.arc(nx,ny,1,0,7);g.fill()}
-  {const ug=g.createLinearGradient(-5,0,5,0);ug.addColorStop(0,"#9CA3AF");ug.addColorStop(.45,"#F3F4F6");ug.addColorStop(1,"#6B7280");g.fillStyle=ug;g.strokeStyle="#07060C";g.lineWidth=1.2;rr(g,-4.8,9.5,9.6,6.2,1);g.fill();g.stroke();g.fillStyle="#374151";g.fillRect(-3,11.4,2,1.8);g.fillRect(1,11.4,2,1.8)}
-  g.fillStyle="#1F2937";g.strokeStyle="#07060C";g.lineWidth=1.1;rr(g,-6.6,7.8,13.2,2.8,1);g.fill();g.stroke();
+  
   g.restore()}
 let DKIM="";const dkImg=()=>{if(!DKIM){const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d");dkIcon(g,48,46,2.9,10);DKIM=c.toDataURL()}return DKIM};
 function dkDrop(e){C.push({dk:1,x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:1,t:0})}
