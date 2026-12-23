@@ -2474,7 +2474,13 @@ let XBL=null,XBLN=0;const XDESP=180;function xBlTick(){if(!XBL)return;if(XBL.R!=
 const lootMine=e=>!NET.on||!e||!e.lh||e.lh===(NET.cli?NET.myId:"h"),lootOwn=e=>e&&e.lh?e.lh===(NET.cli?NET.myId:"h"):!NET.cli;
 /* v284: Datenkristalle – super selten aus Meteoriten; 5 Stück speichern unterwegs ohne Station */
 const DKP=.006,DKQ=5;
-function dkDrop(e){R.dk=(R.dk||0)+1;addTxt(e.x,e.y-Math.max(40,e.r*1.4),"💠 Datenkristall!","#67E8F9",18);sfx("legend");for(let i=0;i<18;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-160,160),vy:rnd(-160,160),sh:"shard",ro:rnd(0,6.3),c:pick(["#67E8F9","#A5F3FC","#fff"]),t:0,life:.7,r:rnd(2,4)});
+/* Kristall-Optik: leuchtender Kristall steigt aus dem Meteor auf und fliegt zum Schiff */
+function dkIcon(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.shadowColor="#22D3EE";g.shadowBlur=14;const gr=g.createLinearGradient(-8,-12,8,12);gr.addColorStop(0,"#ECFEFF");gr.addColorStop(.45,"#67E8F9");gr.addColorStop(1,"#0E7490");g.fillStyle=gr;g.beginPath();g.moveTo(0,-13);g.lineTo(8,-4);g.lineTo(5,11);g.lineTo(-5,11);g.lineTo(-8,-4);g.closePath();g.fill();g.shadowBlur=0;g.strokeStyle="#CFFAFE";g.lineWidth=1.2;g.stroke();g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=.9;g.beginPath();g.moveTo(-8,-4);g.lineTo(0,-1);g.lineTo(8,-4);g.moveTo(0,-1);g.lineTo(0,11);g.moveTo(0,-13);g.lineTo(0,-1);g.stroke();g.restore()}
+function dkcDraw(g,f){const t=f.t,up=Math.min(1,t/.55),e1=1-Math.pow(1-up,3);let x=f.x0,y=f.y0-46*e1+Math.sin(t*9)*2,sc=1.1+.7*e1;
+  if(t>.75){const q=Math.min(1,(t-.75)/.6),e2=q*q;x+=(Hr.x-x)*e2;y+=(Hr.y-y)*e2;sc*=1-.65*e2}
+  g.save();g.globalAlpha=t>.75?1-Math.max(0,(t-1.2)/.15):1;g.translate(x,y);g.rotate(t*1.6);g.fillStyle="rgba(103,232,249,.22)";for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(-4*sc,-30*sc);g.lineTo(4*sc,-30*sc);g.closePath();g.fill()}g.restore();
+  g.save();g.globalAlpha=t>1.2?1-(t-1.2)/.15:1;dkIcon(g,x,y,sc);g.restore()}
+function dkDrop(e){R.dk=(R.dk||0)+1;FX.push({dkc:1,x0:e.x,y0:e.y,t:0,life:1.35});addTxt(e.x,e.y-Math.max(70,e.r*1.4+30),"💠 Datenkristall!","#67E8F9",18);sfx("legend");for(let i=0;i<18;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-160,160),vy:rnd(-160,160),sh:"shard",ro:rnd(0,6.3),c:pick(["#67E8F9","#A5F3FC","#fff"]),t:0,life:.7,r:rnd(2,4)});
   if(!R.dkSeen){R.dkSeen=1;setTimeout(()=>toast(`💠 Datenkristall gefunden – sehr selten! Mit ${DKQ} Stück kannst du im Pausenmenü unterwegs speichern, ohne eine Station anzufliegen.`,1),600)}else toast(`💠 Datenkristall ${R.dk}/${DKQ}`)}
 function dkSave(back){if(NET.on)return toast("👥 Im Mehrspieler speicherst du an Stationen",1);if((R.dk||0)<DKQ)return toast(`💠 Du brauchst ${DKQ} Datenkristalle (${R.dk||0}/${DKQ}). Du findest sie sehr selten in Meteoriten.`,1);
   ask(`Hier im All speichern?<small style="display:block;font-size:.6em;font-weight:500;margin-top:6px;color:#C9BFD9">Verbraucht ${DKQ} Datenkristalle. Beim nächsten Start geht es genau hier weiter.</small>`,()=>{R.dk-=DKQ;R.fsv={x:Math.round(Hr.x),y:Math.round(Hr.y)};const d=R.docked;R.docked=1;saveRun();R.docked=d;sfx("legend");toast("💠 Gespeichert – genau hier im All",1);back()},back,"💠 Speichern")}
@@ -2694,7 +2700,7 @@ function render(){
   }
   netDraw(tnow);
   for(const f of FX){const k=f.t/f.life;
-    if(f.bh)fxBH(cx,f,k);else if(f.p){cx.globalAlpha=1-k;cx.fillStyle=f.c;if(f.sh)fxSh(cx,f);else{cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}}
+    if(f.dkc)dkcDraw(cx,f);else if(f.bh)fxBH(cx,f,k);else if(f.p){cx.globalAlpha=1-k;cx.fillStyle=f.c;if(f.sh)fxSh(cx,f);else{cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}}
     else if(f.ring){cx.globalAlpha=1-k;cx.strokeStyle=f.c;cx.lineWidth=f.w||4;cx.beginPath();cx.arc(f.x,f.y,f.rr*(.5+k*.5),0,7);cx.stroke()}
     else if(f.slash){const R0=f.sm?30:48,ox=f.x-Math.cos(f.a)*30,oy=f.y-Math.sin(f.a)*30;cx.globalAlpha=(1-k)*.5;cx.strokeStyle=f.c||"#FFF1C1";cx.lineWidth=f.sm?8:14;cx.beginPath();cx.arc(ox,oy,R0,f.a-1.1+k*.4,f.a+1.1);cx.stroke();
       cx.globalAlpha=1-k;cx.strokeStyle="#fff";cx.lineWidth=f.sm?2.5:4;cx.beginPath();cx.arc(ox,oy,R0+3,f.a-1+k*.4,f.a+1);cx.stroke()}
