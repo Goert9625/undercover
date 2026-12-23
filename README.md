@@ -380,6 +380,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Mehr Premium-Kosmetik (v281):** 6 weitere Rümpfe (Bumerang, Dreizack, Phantom, Komet, Lanze, Blitzrumpf), 6 Flügel (Fledermaus, Feder, Blatt, Fächer, Flosse, Klinge), 5 Cockpits (Herz, Stern, Zyklop, Schlitz, Facetten), 3 Triebwerke, 6 Muster (Tiger, Herz, Wellen, Sternenhimmel, Pfeile, Karbon), 5 Lacke (Perlmutt, Karbon, Feuer, Frost, Toxisch), 4 Farbpakete, 6 Spuren (Seifenblasen, Noten, Rauch, Ringe, Blätter, Münzen) und 5 Abschuss-Effekte (Schockwelle, Münzregen, Sternexplosion, Blitzschlag, Seifenblasen). Das große Bild im Hangar zeigt jetzt die gewählte Spur und spielt den Abschuss-Effekt an einem Probe-Gegner ab.
 - **Benannte Flüge (v282):** Statt zwei fester Spielstände gibt es beliebig viele Flüge. „Neuer Flug“ fragt nach einem Namen und legt einen neuen Speicherplatz an – laufende Flüge bleiben erhalten. Unter „📂 Meine Flüge“ lassen sich Flüge wechseln, umbenennen und löschen. Die bisherigen Spielstände heißen „Spielstand 1/2“ und wurden vorher zusätzlich gesichert. Spielstand übertragen nimmt alle Flüge mit.
 - **Spur aus dem Triebwerk (v283):** Triebwerksspuren kommen jetzt direkt aus den Düsen des gewählten Triebwerks (bei mehreren Düsen abwechselnd) – im Flug, im großen Hangar-Bild und in den Vorschaubildern.
+- **Datenkristalle (v284):** Meteoriten lassen sehr selten (0,6 %) einen 💠 Datenkristall fallen. Mit 5 Stück speichert man im Pausenmenü („💠 Speichern“) mitten im All, ohne eine Station anzufliegen; beim nächsten Start geht es genau an dieser Stelle weiter. Im Mehrspieler wird weiter an Stationen gespeichert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -464,5 +465,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v283`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v284`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
