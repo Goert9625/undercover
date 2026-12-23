@@ -371,6 +371,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Store-Version vorbereitet (v272):** Mit `?src=play` (bzw. aus der Android-App gestartet) blendet das Spiel Mehrspieler und den Wiki-Link aus. Neue Datenschutzerklärung `spacejack/datenschutz.html`. Anleitung, Store-Texte, Screenshots und Vorstellungsgrafik für Google Play in `docs/store/`.
 - **Öffentliche Spielversion vorbereitet (v273):** `tools/build-public.mjs` baut eine minifizierte Spielversion ohne Entwickler-Dateien; der Workflow `.github/workflows/deploy-public.yml` überträgt sie bei jedem Update in ein öffentliches Pages-Repo (z. B. `lootorbit.github.io`), damit dieses Repo privat werden kann. Anleitung in `docs/store/README.md`.
 - **Spielstand übertragen (v274):** Einstellungen → Sonstiges → „Spielstand übertragen“. Erstellt einen Code (komprimiert) oder eine Datei mit beiden Spielständen, Hangar, Ruhm, Sammlung und Einstellungen; auf dem neuen Gerät bzw. der neuen Adresse einfügen oder Datei öffnen. Ungültige Codes werden abgelehnt.
+- **Mehrspieler-Freischaltung (v275):** In der Store-App und der öffentlichen Webversion ist Mehrspieler ausgeblendet. Ein Freischaltcode (Einstellungen → Sonstiges → Code eingeben) schaltet ihn auf diesem Gerät dauerhaft frei. Datenschutzerklärung mit Kontaktadresse.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -455,5 +456,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v274`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v275`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

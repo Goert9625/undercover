@@ -11,7 +11,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 | Öffentliche Spielseite `https://klearstudio.github.io/lootorbit/` | ✅ läuft |
 | Android-Paket mit PWABuilder | ✅ erstellt |
 | Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ✅ läuft, von Google bestätigt |
-| Kontakt-E-Mail in der Datenschutzerklärung | ⏳ offen |
+| Kontakt-E-Mail in der Datenschutzerklärung | ✅ klear-studio@mail.de |
 | Play-Console-Konto, Test mit 12 Personen, Store-Eintrag | ⏳ offen |
 | Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ⏳ nach dem ersten Hochladen |
 
@@ -39,6 +39,8 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
   - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920. Empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü.
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik.
   - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`.
+
+**Mehrspieler-Freischaltung (ab v275):** In der Store-App und auf `klearstudio.github.io/lootorbit/` ist Mehrspieler ausgeblendet. Mit einem Freischaltcode (Einstellungen → Sonstiges → Code eingeben) ist er auf diesem Gerät dauerhaft frei. Die Codes stehen nur als Prüfsummen im Spiel; die Liste im Klartext hat nur der Entwickler. Ohne eigenen Server lässt sich nicht verhindern, dass ein Code weitergegeben wird. Ein weitergegebener Code kann aber mit dem nächsten Update gesperrt werden (bereits freigeschaltete Geräte bleiben frei). Die alte Adresse unter `goert9625.github.io` bleibt ohne Sperre.
 
 ## 3. Android-Paket (PWABuilder) – erledigt
 
