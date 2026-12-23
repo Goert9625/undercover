@@ -2267,6 +2267,13 @@ function rotFix(){if(!R)return;for(const t of [250,600])setTimeout(()=>{try{scro
 addEventListener("orientationchange",rotFix);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",rotFix);setTimeout(hposApply,0);
 
 {const b=document.getElementById("h-mode");if(b)b.onclick=e=>{e.stopPropagation();if(state==="play")xModeSet(xPas()?0:1)}}
+/* v291: Zwei-Finger-Bedienung – während ein Finger fliegt, löst ein zweiter Finger HUD-Knöpfe sofort beim Loslassen aus (Handys schicken dabei oft kein click) */
+function mtTap(id){const b=$(id);if(!b||b._mt)return;b._mt=1;b.style.touchAction="none";const P=new Map();let own=0,last=0;
+  b.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch")return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now()})});
+  b.addEventListener("pointerup",e=>{const q=P.get(e.pointerId);P.delete(e.pointerId);if(!q||e.pointerType!=="touch")return;if(performance.now()-q.t>400||Math.hypot(e.clientX-q.x,e.clientY-q.y)>14)return;if(b._nc&&performance.now()-b._nc<400)return;e.preventDefault();last=performance.now();own=1;try{b.click()}finally{own=0}});
+  b.addEventListener("pointercancel",e=>P.delete(e.pointerId));
+  b.addEventListener("click",e=>{if(!own&&performance.now()-last<700){e.stopImmediatePropagation();e.preventDefault()}},true)}
+["#h-mode","#act","#pause","#h-rew","#h-lk","#h-tkb"].forEach(mtTap);
 /* Tastenkürzel am PC (exp) – frei belegbar */
 const KBA=[["mode","Abbau / Angriff","q"],["map","Karte","m"],["pause","Pause / Weiter","p"],["dock","Andocken / Aktion","e"],["fuel","Tanken","f"],["ammo","Nachladen","r"],["mp","Mehrspieler & Handel","t"],["zoom","Ansicht wechseln","z"],["keys","Tastenübersicht","h"]],KBX=["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"," ","escape","tab","enter","shift","control","alt","meta"];
 const kbK=a=>((META.kb||{})[a]||(KBA.find(x=>x[0]===a)||[])[2]||""),kbN=k=>k===" "?"Leertaste":k.length===1?k.toUpperCase():k[0].toUpperCase()+k.slice(1);
