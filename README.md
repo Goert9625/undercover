@@ -388,6 +388,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Experimentell: Waffen-Upgrade mit Risiko (v289):** Neuer Schalter „Experimentell“ unter Einstellungen → Hilfe (neben Tipps). Ist er an, ersetzt ein neues Upgrade-Fenster in der Werft das bisherige Waffen-Upgrade: Der Schaden pro Stufe bleibt wie gehabt, aber ab Stufe V kann ein Upgrade fehlschlagen und ab Stufe VII kann die Waffe zerbrechen (zu Waffenschrott). Kosten: Erz-Splitter, Sektorkerne, Kometenstahl/Nebelessenz/Zenitgold oder Anführer-Relikte plus Credits. Schutzmittel: Stabilisator (aus Bosstruhen) oder Sicherung mit 3 Datenkristallen. Pech-Ausgleich +5 Prozentpunkte je Fehlschlag. Neue Materialübersicht mit Bildern. Außerdem: Einsteiger-Video und Tipps ohne PC-Hinweise (reine Handy-App).
 - **Experimentell auf der Startseite (v290):** Der Schalter „🧪 Experimentell“ sitzt jetzt auf der Startseite direkt neben „💡 Tipps“ statt in den Einstellungen.
 - **Zwei-Finger-Bedienung (v291):** Während ein Finger fliegt, kann ein zweiter Finger den Abbau-/Angriff-Knopf (und die anderen HUD-Knöpfe wie Pause und Andocken) antippen – der Knopf löst beim Loslassen sofort aus und das Fliegen läuft weiter. Gilt auch für KlearStudio.
+- **Experimentell: Nebelmaterial pro Waffe ausgewürfelt (v292):** Für Stufe VII und VIII hängt das benötigte Material (Kometenstahl, Nebelessenz oder Zenitgold) nicht mehr von der Waffenart ab. Jede Waffe bekommt es ab dem Besitz fest zugeteilt; erst bei einem Fehlschlag wird neu ausgewürfelt. Das Upgrade-Fenster zeigt das mit 🎲 an, die Ergebniskarte nennt das neue Material.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -472,5 +473,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v291`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v292`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
