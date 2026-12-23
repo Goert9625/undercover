@@ -1,107 +1,100 @@
 # LootOrbit im Google Play Store – Anleitung
 
-Kostenlose Store-Version, ohne Werbung, ohne Käufe, ohne Mehrspieler und ohne Wiki-Link.
+Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki.
 
-## 1. Was im Spiel schon vorbereitet ist
+## Stand
 
-- **Store-Modus:** Wird das Spiel mit `?src=play` in der Adresse gestartet (oder aus der Android-App), merkt es sich das. Dann sind ausgeblendet:
-  - Mehrspieler (Hauptmenü, Pause, Station, Taste T)
-  - der Wiki-Link im Hauptmenü
-- **Datenschutzerklärung:** `spacejack/datenschutz.html`
-  - Vor dem Hochladen **`KONTAKT@BEISPIEL.DE` an beiden Stellen durch deine Spiel-E-Mail ersetzen.**
-- **Store-Grafiken** (in diesem Ordner):
-  - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920 (empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü)
-  - `feature-graphic-1024x500.png`: Vorstellungsgrafik
-  - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`
+| Schritt | Status |
+|---|---|
+| Store-Modus im Spiel (`?src=play` blendet Mehrspieler und Wiki aus) | ✅ fertig |
+| Spielstand übertragen (Einstellungen → Sonstiges) | ✅ fertig |
+| Öffentliche Spielseite `https://klearstudio.github.io/lootorbit/` | ✅ läuft |
+| Android-Paket mit PWABuilder | ✅ erstellt |
+| Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ⏳ als Nächstes |
+| Kontakt-E-Mail in der Datenschutzerklärung | ⏳ offen |
+| Play-Console-Konto, Test mit 12 Personen, Store-Eintrag | ⏳ offen |
+| Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ⏳ nach dem ersten Hochladen |
 
-## 2. Webadresse (Hosting) – GitHub mit zwei Repos
+## 1. Wo was liegt
 
-**Stand:** Öffentliche Version liegt im Repo `KlearStudio/lootorbit` → `https://klearstudio.github.io/lootorbit/`. Das Konto `goert9625` ist dort Mitarbeiter; Claude lädt neue Versionen direkt hoch. Für die App-Bestätigung (`.well-known/assetlinks.json`) kommt später ein zweites Repo `klearstudio.github.io` dazu. Die alte Adresse `goert9625.github.io/undercover/spacejack/` läuft parallel weiter.
+| Was | Wo |
+|---|---|
+| Entwicklung, Tests, Anleitungen | Repo `Goert9625/undercover` |
+| Alte Spieladresse (mit Wiki und Mehrspieler) | `https://goert9625.github.io/undercover/spacejack/` |
+| Öffentliches Spiel (minifiziert, ohne Wiki) | Repo `KlearStudio/lootorbit` → `https://klearstudio.github.io/lootorbit/` |
+| App-Bestätigung | Repo `KlearStudio/klearstudio.github.io` → `https://klearstudio.github.io/.well-known/assetlinks.json` |
+| Store-Grafiken, `assetlinks.json` (Sicherung) | dieser Ordner `docs/store/` |
 
-Die Android-App lädt das Spiel von einer Webadresse und speichert es dann offline. **Die Seite muss also immer online bleiben.**
+- Bei jedem Update baut Claude mit `tools/build-public.mjs` die öffentliche Version und lädt sie in beide Adressen hoch.
+- Die Konten sind gegenseitig als Mitarbeiter eingetragen: `KlearStudio` in `undercover` und `goert9625` in `lootorbit`.
+- **Spielstände gelten pro Adresse.** Mitnehmen geht so: auf der alten Adresse Einstellungen → Sonstiges → „Spielstand übertragen“ → Code erstellen und kopieren. Auf der neuen Adresse dasselbe Menü öffnen, Code einfügen und „Laden“ tippen.
+- Was im Browser läuft, kann man technisch immer herunterladen. Durch das Minifizieren ist es aber kaum lesbar. Verlauf und Werkzeuge bleiben in `undercover`.
 
-Aufteilung:
-- **Privat:** `undercover` – Entwicklung, Tests, Wiki-Quellen, Anleitungen.
-- **Öffentlich:** `SPIELNAME.github.io` im **neuen Spiel-Account** – nur das fertige Spiel, minifiziert (schwer lesbar). Wird bei jedem Update automatisch gefüllt.
+## 2. Was im Spiel vorbereitet ist
 
-Die Adresse ist dann `https://SPIELNAME.github.io/` (direkt auf der Domain). Deshalb klappt dort auch `/.well-known/assetlinks.json`.
+- **Store-Modus:** Startet das Spiel mit `?src=play` oder aus der Android-App, merkt es sich das dauerhaft. Dann sind Mehrspieler (Hauptmenü, Pause, Station, Taste T) und der Wiki-Link ausgeblendet.
+- **Datenschutzerklärung:** `https://klearstudio.github.io/lootorbit/datenschutz.html`
+  - Vor dem Store-Start **`KONTAKT@BEISPIEL.DE` durch die Spiel-E-Mail ersetzen** (Claude Bescheid geben).
+- **Store-Grafiken** in diesem Ordner:
+  - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920. Empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü.
+  - `feature-graphic-1024x500.png`: Vorstellungsgrafik.
+  - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`.
 
-**Schnellstart ohne Terminal (Spiel sofort online):**
+## 3. Android-Paket (PWABuilder) – erledigt
 
-1. Im neuen Konto ein **öffentliches** Repo anlegen, das **genau** `KONTONAME.github.io` heißt, und „Add a README file“ anhaken.
-2. Die ZIP `LootOrbit-Webseite.zip` entpacken. Im Repo **Add file → Upload files** wählen und **den Inhalt** des entpackten Ordners hineinziehen (alle Dateien und Ordner, nicht den Ordner selbst) → „Commit changes“.
-3. **Add file → Create new file**, Name `.nojekyll`, Inhalt leer lassen → „Commit changes“.
-4. **Settings → Pages** → Source „Deploy from a branch“, Branch `main`, Ordner `/ (root)` → Save.
-5. Nach 1–2 Minuten läuft `https://KONTONAME.github.io/`.
+So wurde es erstellt. Für ein neues Paket genauso vorgehen:
 
-So musst du bei jedem Update eine neue ZIP hochladen. Bequemer ist die automatische Übertragung:
-
-**Automatische Updates (einmalig einrichten, ca. 15 Minuten):**
-
-1. **Neuen GitHub-Account anlegen**, z. B. mit dem Namen `lootorbit` (falls frei). Am besten mit der Spiel-E-Mail.
-2. Im neuen Account ein **öffentliches** Repo anlegen, das **genau** `lootorbit.github.io` heißt (Account-Name + `.github.io`).
-3. **Schlüssel erzeugen** (am PC: Windows-Taste → „PowerShell“ öffnen, bzw. am Mac „Terminal“):
-   `ssh-keygen -t ed25519 -C deploy -f lootorbit_deploy -N ""`
-   Das ergibt zwei Dateien: `lootorbit_deploy` (privat) und `lootorbit_deploy.pub` (öffentlich).
-4. Im **öffentlichen** Repo `lootorbit.github.io` → Settings → Deploy keys → „Add deploy key“:
-   Inhalt von `lootorbit_deploy.pub` einfügen, **„Allow write access“ anhaken**.
-5. Im **privaten** Repo `undercover` → Settings → Secrets and variables → Actions:
-   - Reiter **Secrets** → „New repository secret“: Name `DEPLOY_KEY`, Inhalt der Datei `lootorbit_deploy` (ohne .pub).
-   - Reiter **Variables** → „New repository variable“: Name `PAGES_REPO`, Wert `lootorbit/lootorbit.github.io`.
-6. Im privaten Repo → Actions → „Öffentliche Spielversion“ → „Run workflow“. Nach ca. 1 Minute ist das Spiel im öffentlichen Repo.
-7. Im öffentlichen Repo → Settings → Pages → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`. Nach ein paar Minuten läuft `https://klearstudio.github.io/lootorbit/`.
-8. Erst **danach** `undercover` auf privat stellen (Settings → General → ganz unten „Change visibility“).
-
-Ab dann wird das öffentliche Spiel bei jedem Update automatisch aktualisiert.
-
-**Achtung, Spielstände:** Der Browser speichert Spielstände pro Adresse. Auf der neuen Adresse startet man deshalb leer. So nimmst du deinen Fortschritt mit: auf der alten Adresse Einstellungen → Sonstiges → „Spielstand übertragen“ → Code erstellen und kopieren; auf der neuen Adresse dasselbe Menü öffnen, Code einfügen, „Laden“.
-
-Hinweis: Was im Browser läuft, kann man technisch immer herunterladen – bei jedem Web-Spiel. Durch das Minifizieren ist es aber kaum lesbar, und der Verlauf und alle Werkzeuge bleiben privat.
-
-## 3. Android-App erzeugen (PWABuilder)
-
-1. https://www.pwabuilder.com öffnen und die Adresse eingeben: `https://klearstudio.github.io/lootorbit/`
-2. „Package for stores“ → **Android** → „Google Play“.
-3. In den Optionen:
-   - **Package ID:** z. B. `dev.lootorbit.game` (einmal festgelegt, nie mehr änderbar)
+1. https://www.pwabuilder.com → `https://klearstudio.github.io/lootorbit/` → Start.
+2. Package For Stores → **Android** → Generate Package.
+3. Optionen:
+   - **Package ID:** `io.github.klearstudio.lootorbit` (nie mehr änderbar)
    - **App name:** LootOrbit
-   - **Start URL:** `/?src=play` ← wichtig, damit Mehrspieler und Wiki ausgeblendet sind
+   - **Start URL:** `/lootorbit/?src=play`
    - **Display:** fullscreen
-   - **Orientation:** portrait
-   - **Signing key:** „Create new“ – **die heruntergeladene Schlüsseldatei und das Passwort gut aufbewahren!** Ohne sie kannst du nie wieder ein Update veröffentlichen.
-4. Du bekommst eine ZIP mit `.aab` (für Google Play) und `assetlinks.json`.
+   - **Signing key:** beim ersten Mal „Create new“, danach **immer den vorhandenen Schlüssel verwenden**
+4. Die ZIP enthält `.aab` (für Google Play), `assetlinks.json` und den Signierschlüssel.
 
-## 4. Domain-Nachweis
+> ⚠️ **Schlüsseldatei (`.keystore`) und Passwörter doppelt sichern**, z. B. USB-Stick und Passwort-Manager. **Nicht** in ein Repo hochladen. Ohne sie kann man die App nie wieder aktualisieren.
 
-- Die `assetlinks.json` aus der ZIP kommt im privaten Repo in den Ordner `spacejack/.well-known/`. Beim nächsten Update landet sie automatisch unter `https://lootorbit.github.io/.well-known/assetlinks.json`.
-- **Wichtig:** Google Play signiert die App neu („Play App Signing“). Den SHA-256-Fingerabdruck aus der Play Console (Einrichtung → App-Signatur) musst du **zusätzlich** in die `assetlinks.json` eintragen.
-  - Eine Vorlage mit zwei Einträgen liegt in diesem Ordner: `assetlinks.json`.
-- Fehlt das, zeigt die App oben eine Browser-Adressleiste.
+Ein neues Paket braucht es nur, wenn sich Name, Symbol oder Einstellungen der App ändern. **Spiel-Updates kommen automatisch**, weil die App die Webseite lädt.
+
+## 4. App-Bestätigung (`assetlinks.json`)
+
+Damit die App ohne Browser-Adressleiste läuft, muss Android prüfen können, dass App und Webseite zusammengehören.
+
+1. Im Konto KlearStudio ein **öffentliches** Repo `klearstudio.github.io` anlegen.
+2. Claude legt dort `.well-known/assetlinks.json`, `.nojekyll` und eine Startseite an, die auf das Spiel weiterleitet.
+3. Im Repo **Settings → Pages** → Branch `main`, Ordner `/ (root)` → Save.
+4. Prüfen: `https://klearstudio.github.io/.well-known/assetlinks.json` zeigt die Datei.
+
+**Zweiter Fingerabdruck:** Google Play signiert die App beim Hochladen neu. Nach dem ersten Hochladen steht in der Play Console unter **Testen und veröffentlichen → App-Integrität → App-Signatur** ein **SHA-256-Zertifikat-Fingerabdruck**. Diesen an Claude schicken, er kommt zusätzlich in die Datei. Fehlt er, zeigt die App aus dem Store oben eine Adressleiste.
 
 ## 5. Google Play Console
 
-1. Konto anlegen: https://play.google.com/console – „Für mich selbst“ (privat), **25 $ einmalig**, Ausweis-Bestätigung (nur für Google sichtbar).
-2. **Entwicklername:** frei wählbar, z. B. „LootOrbit“. **Öffentliche E-Mail:** eine eigene Spiel-Adresse.
-3. **Händlerstatus:** „Ich bin kein Händler“ – dann werden Adresse und Telefon nicht angezeigt.
-4. App erstellen:
-   - Name: LootOrbit
-   - Sprache: Deutsch
-   - Spiel
-   - kostenlos
+1. Konto anlegen: https://play.google.com/console – „Für mich selbst“, **25 $ einmalig**, Ausweis-Bestätigung (nur für Google sichtbar).
+2. **Entwicklername:** `KlearStudio`. **Öffentliche E-Mail:** eine eigene Spiel-Adresse.
+3. **Händlerstatus:** „Ich bin kein Händler“. Dann werden Adresse und Telefon nicht angezeigt.
+4. App erstellen: Name LootOrbit, Sprache Deutsch, Spiel, kostenlos.
 5. **App-Inhalte** ausfüllen:
-   - Datenschutzerklärung: `https://lootorbit.github.io/datenschutz.html`
+   - Datenschutzerklärung: `https://klearstudio.github.io/lootorbit/datenschutz.html`
    - Werbung: **Nein**
    - App-Zugriff: keine Anmeldung nötig
-   - Altersfreigabe-Fragebogen: Science-Fiction-Kampf gegen Raumschiffe, keine Gewalt gegen Menschen/Blut, keine Käufe, kein Chat
+   - Altersfreigabe-Fragebogen: Science-Fiction-Kampf gegen Raumschiffe, keine Gewalt gegen Menschen, kein Blut, keine Käufe, kein Chat
    - Zielgruppe: 13+ empfohlen (dann gelten keine strengen Kinder-Regeln)
    - Datensicherheit: **keine Daten erhoben, keine Daten geteilt**
 6. **Geschlossener Test:**
-   - mindestens **12 Tester** (Google-Konten von Familie/Freunden)
-   - **14 Tage** am Stück
-   - Erst danach kannst du die Freigabe für alle beantragen.
+   - `.aab` unter Testen → Geschlossener Test hochladen.
+   - Mindestens **12 Tester** (Google-Konten von Familie und Freunden), **14 Tage** am Stück.
+   - Danach kann man die Freigabe für alle beantragen.
+   - Jetzt auch den **zweiten Fingerabdruck** holen (Abschnitt 4).
 7. **Store-Eintrag:** Texte unten, Grafiken aus diesem Ordner.
 
-## 6. Store-Texte
+## 6. Updates
+
+- **Spielinhalt:** Claude aktualisiert die Webseite. Die App holt sich die neue Version beim nächsten Start von selbst. Kein neues Hochladen im Store nötig.
+- **App selbst** (Name, Symbol, Einstellungen): neues Paket mit PWABuilder, **mit dem vorhandenen Schlüssel**, und eine höhere Versionsnummer (Version code) eintragen.
+
+## 7. Store-Texte
 
 **App-Name (max. 30):**
 LootOrbit
@@ -136,7 +129,7 @@ Gestalte Rumpf, Flügel, Cockpit, Triebwerk und Farben im Hangar.
 - Offline spielbar
 - Dein Spielstand bleibt auf deinem Handy
 
-## 7. Später Geld verdienen – so geht's
+## 8. Später Geld verdienen – so geht's
 
 **Wichtig vorab:** Eine kostenlose App kann bei Google Play **nicht nachträglich kostenpflichtig** werden. Geld verdienen geht später nur über **In-App-Käufe** (oder Werbung). Das ist aber kein Nachteil, eher im Gegenteil.
 
