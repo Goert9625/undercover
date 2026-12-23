@@ -376,6 +376,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **App-Erkennung (v277):** Die App wird nur noch für die laufende Sitzung erkannt. Vorher blieb die Webseite im Chrome-Browser offen, nachdem die App einmal auf demselben Handy gestartet wurde (App und Chrome teilen sich den Speicher).
 - **Sperre auch auf der Entwickler-Adresse (v278):** goert9625.github.io ist jetzt ebenfalls nur mit Freischaltcode spielbar (einmal pro Gerät; Spielstände bleiben erhalten). Lokale Tests bleiben offen.
 - **Sperre auch in der App (v279):** Bis zum öffentlichen Store-Start braucht auch die Android-App einen Freischaltcode (Schalter APP_FREI im Code). Mit Code ist alles frei, auch Mehrspieler.
+- **Kosmetik-Katalog (v280):** Neuer Reiter „⭐ Premium“ im Hangar und in der Lackiererei (zurzeit kostenlos): 6 neue Rümpfe (Sternjäger, Mantarochen, Krone, Sichelmond, Torpedo, Festung), 10 neue Flügel (Schmetterling, Phönix, Drache, Libelle, Kristallsplitter, Sense, Engel, Turbine, Anker, Stachel), 5 neue Triebwerke, 4 neue Lacke (Lava, Galaxie, Gold-Chrom, Glitch), 8 Farbpakete (40 Farben, 8 Cockpitgläser), 8 Triebwerksspuren und 6 Abschuss-Effekte. Schussdesigns gibt es bewusst nicht, weil jede Waffe ihre eigene Schussform behält. Die Lackiererei ist jetzt in jeder Station ohne Freischaltung offen, und die Form lässt sich auch während eines Flugs ändern. Fix: Die Triebwerksspur erschien vorher nie.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -460,5 +461,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v279`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v280`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
