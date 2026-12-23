@@ -390,6 +390,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Zwei-Finger-Bedienung (v291):** Während ein Finger fliegt, kann ein zweiter Finger den Abbau-/Angriff-Knopf (und die anderen HUD-Knöpfe wie Pause und Andocken) antippen – der Knopf löst beim Loslassen sofort aus und das Fliegen läuft weiter. Gilt auch für KlearStudio.
 - **Experimentell: Nebelmaterial pro Waffe ausgewürfelt (v292):** Für Stufe VII und VIII hängt das benötigte Material (Kometenstahl, Nebelessenz oder Zenitgold) nicht mehr von der Waffenart ab. Jede Waffe bekommt es ab dem Besitz fest zugeteilt; erst bei einem Fehlschlag wird neu ausgewürfelt. Das Upgrade-Fenster zeigt das mit 🎲 an, die Ergebniskarte nennt das neue Material.
 - **Experimentell: Meteoritenbrocken im Forschungslabor (v293):** Statt Erz-Splittern fallen jetzt Meteoritenbrocken (8 % aus Meteoriten und Gegnern). Im Forschungslabor analysiert man sie für ein paar Credits – einzeln oder 10 auf einmal: 45 % Erz-Splitter (für Stufe II–IV), 5 % Datenkristall, 2 % Stabilisator (ab Sektor 3), sonst normale Rohstoffe des Sektors als Trost. Mit Aufbrech-Animation und Ergebniskarte.
+- **Experimentell: Komfort-Paket (v294):** Esc (oder Rücktaste) schließt Pause, Karte und Andockmenü und geht in Untermenüs einen Schritt zurück. Minikarte: große Sektor-Ringe flackern nicht mehr. Dauer-Markierungen mit 10 Symbolen auf der Sternenkarte (bleiben gespeichert, auch auf der Minikarte). Eingesammelte Aliens fliegen sichtbar zur Anzeige, mit Zähler bei mehreren. Neuer Bestätigungsdialog für Hauptmenü und Beenden. Brocken-Analyse teurer und steigt mit dem Fortschritt (25 Credits in Sektor 1, 130 in Sektor 10).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -474,5 +475,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v293`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v294`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
