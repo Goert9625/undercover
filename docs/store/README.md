@@ -44,7 +44,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 - **Webversion** `klearstudio.github.io/lootorbit/`: Ohne 16-stelligen Freischaltcode erscheint nur ein Sperrbildschirm. Mit Code ist das ganze Spiel inklusive Mehrspieler dauerhaft auf diesem Gerät frei.
 - **Android-App:** Keine Sperre (erkannt am Start aus der App). Mehrspieler ist ausgeblendet; ein Code unter Einstellungen → Sonstiges → Code eingeben schaltet ihn frei.
 - Die Codes stehen nur als Prüfsummen im Spiel; die Klartext-Liste hat nur der Entwickler. Ohne eigenen Server kann ein weitergegebener Code nicht verhindert, aber mit dem nächsten Update gesperrt werden.
-- Die Entwickler-Adresse `goert9625.github.io/undercover/spacejack/` bleibt ohne Sperre.
+- Auch die Entwickler-Adresse `goert9625.github.io/undercover/spacejack/` ist seit v278 gesperrt (Code dort separat eingeben, Spielstände bleiben).
 
 ## 3. Android-Paket (PWABuilder) – erledigt
 
