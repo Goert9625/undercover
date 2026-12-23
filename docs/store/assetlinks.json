@@ -1,13 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "dev.lootorbit.game",
-      "sha256_cert_fingerprints": [
-        "HIER_FINGERABDRUCK_DEINES_UPLOAD-SCHLUESSELS",
-        "HIER_FINGERABDRUCK_AUS_PLAY_CONSOLE_APP-SIGNATUR"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.klearstudio.lootorbit",
+        "sha256_cert_fingerprints": ["0F:12:D5:68:50:F8:11:D8:10:BC:49:34:47:50:00:70:82:F6:4B:1C:F3:1F:FE:2F:51:E6:BF:7C:47:63:90:A5"]
+      }
+    }]
