@@ -42,7 +42,8 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 
 **Freischaltcode (ab v276):**
 - **Webversion** `klearstudio.github.io/lootorbit/`: Ohne 16-stelligen Freischaltcode erscheint nur ein Sperrbildschirm. Mit Code ist das ganze Spiel inklusive Mehrspieler dauerhaft auf diesem Gerät frei.
-- **Android-App:** Keine Sperre (erkannt am Start aus der App). Mehrspieler ist ausgeblendet; ein Code unter Einstellungen → Sonstiges → Code eingeben schaltet ihn frei.
+- **Android-App:** Seit v279 ebenfalls nur mit Code (Testphase). Für den öffentlichen Store-Start schaltet Claude die Sperre in der App ab (`APP_FREI=1` in `spacejack/index.html`); dann ist die App ohne Code spielbar, Mehrspieler ausgeblendet und per Code freischaltbar.
+- **Wichtig für die Prüfung durch Google:** Solange die App gesperrt ist, in der Play Console unter **App-Inhalte → App-Zugriff** „Alle oder einige Funktionen sind eingeschränkt“ wählen und einen eigenen Freischaltcode mit Anleitung angeben („Code auf dem Startbildschirm eingeben“). Sonst lehnt Google die App ab.
 - Die Codes stehen nur als Prüfsummen im Spiel; die Klartext-Liste hat nur der Entwickler. Ohne eigenen Server kann ein weitergegebener Code nicht verhindert, aber mit dem nächsten Update gesperrt werden.
 - Auch die Entwickler-Adresse `goert9625.github.io/undercover/spacejack/` ist seit v278 gesperrt (Code dort separat eingeben, Spielstände bleiben).
 
@@ -84,7 +85,7 @@ Damit die App ohne Browser-Adressleiste läuft, muss Android prüfen können, da
 5. **App-Inhalte** ausfüllen:
    - Datenschutzerklärung: `https://klearstudio.github.io/lootorbit/datenschutz.html`
    - Werbung: **Nein**
-   - App-Zugriff: keine Anmeldung nötig
+   - App-Zugriff: solange die App gesperrt ist, einen Freischaltcode für die Prüfer angeben (siehe Abschnitt 2); nach dem Entsperren „keine Einschränkungen“
    - Altersfreigabe-Fragebogen: Science-Fiction-Kampf gegen Raumschiffe, keine Gewalt gegen Menschen, kein Blut, keine Käufe, kein Chat
    - Zielgruppe: 13+ empfohlen (dann gelten keine strengen Kinder-Regeln)
    - Datensicherheit: **keine Daten erhoben, keine Daten geteilt**
