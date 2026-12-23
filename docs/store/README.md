@@ -16,6 +16,8 @@ Kostenlose Store-Version, ohne Werbung, ohne Käufe, ohne Mehrspieler und ohne W
 
 ## 2. Webadresse (Hosting) – GitHub mit zwei Repos
 
+**Stand:** Öffentliche Version liegt im Repo `KlearStudio/lootorbit` → `https://klearstudio.github.io/lootorbit/`. Das Konto `goert9625` ist dort Mitarbeiter; Claude lädt neue Versionen direkt hoch. Für die App-Bestätigung (`.well-known/assetlinks.json`) kommt später ein zweites Repo `klearstudio.github.io` dazu. Die alte Adresse `goert9625.github.io/undercover/spacejack/` läuft parallel weiter.
+
 Die Android-App lädt das Spiel von einer Webadresse und speichert es dann offline. **Die Seite muss also immer online bleiben.**
 
 Aufteilung:
@@ -47,7 +49,7 @@ So musst du bei jedem Update eine neue ZIP hochladen. Bequemer ist die automatis
    - Reiter **Secrets** → „New repository secret“: Name `DEPLOY_KEY`, Inhalt der Datei `lootorbit_deploy` (ohne .pub).
    - Reiter **Variables** → „New repository variable“: Name `PAGES_REPO`, Wert `lootorbit/lootorbit.github.io`.
 6. Im privaten Repo → Actions → „Öffentliche Spielversion“ → „Run workflow“. Nach ca. 1 Minute ist das Spiel im öffentlichen Repo.
-7. Im öffentlichen Repo → Settings → Pages → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`. Nach ein paar Minuten läuft `https://lootorbit.github.io/`.
+7. Im öffentlichen Repo → Settings → Pages → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`. Nach ein paar Minuten läuft `https://klearstudio.github.io/lootorbit/`.
 8. Erst **danach** `undercover` auf privat stellen (Settings → General → ganz unten „Change visibility“).
 
 Ab dann wird das öffentliche Spiel bei jedem Update automatisch aktualisiert.
@@ -58,7 +60,7 @@ Hinweis: Was im Browser läuft, kann man technisch immer herunterladen – bei j
 
 ## 3. Android-App erzeugen (PWABuilder)
 
-1. https://www.pwabuilder.com öffnen und die Adresse eingeben: `https://lootorbit.github.io/`
+1. https://www.pwabuilder.com öffnen und die Adresse eingeben: `https://klearstudio.github.io/lootorbit/`
 2. „Package for stores“ → **Android** → „Google Play“.
 3. In den Optionen:
    - **Package ID:** z. B. `dev.lootorbit.game` (einmal festgelegt, nie mehr änderbar)
