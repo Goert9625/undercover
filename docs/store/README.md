@@ -10,7 +10,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 | Spielstand übertragen (Einstellungen → Sonstiges) | ✅ fertig |
 | Öffentliche Spielseite `https://klearstudio.github.io/lootorbit/` | ✅ läuft |
 | Android-Paket mit PWABuilder | ✅ erstellt |
-| Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ⏳ als Nächstes |
+| Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ✅ läuft, von Google bestätigt |
 | Kontakt-E-Mail in der Datenschutzerklärung | ⏳ offen |
 | Play-Console-Konto, Test mit 12 Personen, Store-Eintrag | ⏳ offen |
 | Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ⏳ nach dem ersten Hochladen |
