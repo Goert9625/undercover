@@ -10,7 +10,7 @@ Kostenlose Store-Version, ohne Werbung, ohne Käufe, ohne Mehrspieler und ohne W
 - **Datenschutzerklärung:** `spacejack/datenschutz.html`
   - Vor dem Hochladen **`KONTAKT@BEISPIEL.DE` an beiden Stellen durch deine Spiel-E-Mail ersetzen.**
 - **Store-Grafiken** (in diesem Ordner):
-  - `screen-1-menu.png` … `screen-6-boss.png`: 6 Handy-Screenshots, 1080 × 1920
+  - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920 (empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü)
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik
   - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`
 
