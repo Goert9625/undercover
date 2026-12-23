@@ -384,6 +384,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Datenkristall-Fund sichtbar (v285):** Beim Fund steigt ein großer, leuchtender Kristall mit Strahlen aus dem Meteor auf und fliegt dann ins Schiff.
 - **Speicherkristall (v286):** Der Datenkristall hat ein eigenes, immer gleiches Icon: ein Kristall mit leuchtenden Leiterbahnen – auch auf dem Speichern-Knopf im Pausenmenü. Er fällt jetzt wie ein normaler Rohstoff (gleich schwaches Leuchten, wird beim Darüberfliegen eingesammelt, „+1 Datenkristall“ im Fundprotokoll) und kann aus jeder Meteoritenart kommen.
 - **Speicherkristall schlichter (v287):** Ohne USB-Stecker – nur der Kristall mit den Leiterbahnen, nichts steht mehr über.
+- **Rohstoff-Leiste anpassen (v288):** Einstellungen → Anzeige → Rohstoff-Leiste: Die bisher freigeschalteten Rohstoffe der Leiste oben lassen sich am Griff per Ziehen neu anordnen und einzeln ein- oder ausblenden (mit Vorschau und Standard-Knopf).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -468,5 +469,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v287`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v288`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
