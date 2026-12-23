@@ -14,27 +14,41 @@ Kostenlose Store-Version, ohne Werbung, ohne Käufe, ohne Mehrspieler und ohne W
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik
   - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`
 
-## 2. Webadresse (Hosting) – wichtig
+## 2. Webadresse (Hosting) – GitHub mit zwei Repos
 
-Die Android-App lädt das Spiel von einer Webadresse und speichert es dann offline.
+Die Android-App lädt das Spiel von einer Webadresse und speichert es dann offline. **Die Seite muss also immer online bleiben.**
 
-**Die Seite muss also online bleiben.** Wenn du das GitHub-Repo auf privat stellst, ist GitHub Pages weg – und die App startet bei neuen Spielern nicht mehr.
+Aufteilung:
+- **Privat:** `undercover` – Entwicklung, Tests, Wiki-Quellen, Anleitungen.
+- **Öffentlich:** `SPIELNAME.github.io` im **neuen Spiel-Account** – nur das fertige Spiel, minifiziert (schwer lesbar). Wird bei jedem Update automatisch gefüllt.
 
-Außerdem verlangt Google eine Datei direkt auf der Domain: `/.well-known/assetlinks.json`. Bei `goert9625.github.io/undercover/` geht das nicht, weil die Adresse in einem Unterordner liegt.
+Die Adresse ist dann `https://SPIELNAME.github.io/` (direkt auf der Domain). Deshalb klappt dort auch `/.well-known/assetlinks.json`.
 
-**Empfehlung: Cloudflare Pages (kostenlos)**
+**Einrichtung (einmalig, ca. 15 Minuten):**
 
-1. Auf pages.cloudflare.com ein kostenloses Konto anlegen und „Mit GitHub verbinden“ wählen. Das funktioniert auch mit einem **privaten** Repo.
-2. Repo `undercover` wählen, Build-Befehl: leer lassen, Ausgabeordner: `spacejack`.
-3. Projektname z. B. `lootorbit` → Adresse **https://lootorbit.pages.dev/**.
+1. **Neuen GitHub-Account anlegen**, z. B. mit dem Namen `lootorbit` (falls frei). Am besten mit der Spiel-E-Mail.
+2. Im neuen Account ein **öffentliches** Repo anlegen, das **genau** `lootorbit.github.io` heißt (Account-Name + `.github.io`).
+3. **Schlüssel erzeugen** (am PC im Terminal):
+   `ssh-keygen -t ed25519 -C deploy -f lootorbit_deploy -N ""`
+   Das ergibt zwei Dateien: `lootorbit_deploy` (privat) und `lootorbit_deploy.pub` (öffentlich).
+4. Im **öffentlichen** Repo `lootorbit.github.io` → Settings → Deploy keys → „Add deploy key“:
+   Inhalt von `lootorbit_deploy.pub` einfügen, **„Allow write access“ anhaken**.
+5. Im **privaten** Repo `undercover` → Settings → Secrets and variables → Actions:
+   - Reiter **Secrets** → „New repository secret“: Name `DEPLOY_KEY`, Inhalt der Datei `lootorbit_deploy` (ohne .pub).
+   - Reiter **Variables** → „New repository variable“: Name `PAGES_REPO`, Wert `lootorbit/lootorbit.github.io`.
+6. Im privaten Repo → Actions → „Öffentliche Spielversion“ → „Run workflow“. Nach ca. 1 Minute ist das Spiel im öffentlichen Repo.
+7. Im öffentlichen Repo → Settings → Pages → Source: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`. Nach ein paar Minuten läuft `https://lootorbit.github.io/`.
+8. Erst **danach** `undercover` auf privat stellen (Settings → General → ganz unten „Change visibility“).
 
-So bleibt dein Code privat auf GitHub, und das Spiel ist trotzdem erreichbar.
+Ab dann wird das öffentliche Spiel bei jedem Update automatisch aktualisiert.
 
-Hinweis: Was im Browser läuft, kann jeder technisch einsehen. Das ist bei allen Web-Spielen so.
+**Achtung, Spielstände:** Der Browser speichert Spielstände pro Adresse. Wer bisher auf `goert9625.github.io` gespielt hat, sieht auf der neuen Adresse einen leeren Spielstand. Für dich und Testspieler kann ich vorher eine „Spielstand übertragen“-Funktion einbauen.
+
+Hinweis: Was im Browser läuft, kann man technisch immer herunterladen – bei jedem Web-Spiel. Durch das Minifizieren ist es aber kaum lesbar, und der Verlauf und alle Werkzeuge bleiben privat.
 
 ## 3. Android-App erzeugen (PWABuilder)
 
-1. https://www.pwabuilder.com öffnen und die Adresse eingeben: `https://lootorbit.pages.dev/`
+1. https://www.pwabuilder.com öffnen und die Adresse eingeben: `https://lootorbit.github.io/`
 2. „Package for stores“ → **Android** → „Google Play“.
 3. In den Optionen:
    - **Package ID:** z. B. `dev.lootorbit.game` (einmal festgelegt, nie mehr änderbar)
@@ -47,7 +61,7 @@ Hinweis: Was im Browser läuft, kann jeder technisch einsehen. Das ist bei allen
 
 ## 4. Domain-Nachweis
 
-- Die `assetlinks.json` aus der ZIP kommt in den Ordner `spacejack/.well-known/` (so dass sie unter `https://lootorbit.pages.dev/.well-known/assetlinks.json` erreichbar ist).
+- Die `assetlinks.json` aus der ZIP kommt im privaten Repo in den Ordner `spacejack/.well-known/`. Beim nächsten Update landet sie automatisch unter `https://lootorbit.github.io/.well-known/assetlinks.json`.
 - **Wichtig:** Google Play signiert die App neu („Play App Signing“). Den SHA-256-Fingerabdruck aus der Play Console (Einrichtung → App-Signatur) musst du **zusätzlich** in die `assetlinks.json` eintragen.
   - Eine Vorlage mit zwei Einträgen liegt in diesem Ordner: `assetlinks.json`.
 - Fehlt das, zeigt die App oben eine Browser-Adressleiste.
@@ -63,7 +77,7 @@ Hinweis: Was im Browser läuft, kann jeder technisch einsehen. Das ist bei allen
    - Spiel
    - kostenlos
 5. **App-Inhalte** ausfüllen:
-   - Datenschutzerklärung: `https://lootorbit.pages.dev/datenschutz.html`
+   - Datenschutzerklärung: `https://lootorbit.github.io/datenschutz.html`
    - Werbung: **Nein**
    - App-Zugriff: keine Anmeldung nötig
    - Altersfreigabe-Fragebogen: Science-Fiction-Kampf gegen Raumschiffe, keine Gewalt gegen Menschen/Blut, keine Käufe, kein Chat

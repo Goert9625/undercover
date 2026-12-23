@@ -369,6 +369,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Sanfter Einstieg (v270):** 8 weitere erste Ziele bis zum ersten Boss (neue Waffe, Modul, Händler, Truhe, Fraktionsnebel räumen, Bauteil, Schwarze Hulda, Sektor 6). Neue 💡 Tipps beim ersten Kontakt: Fraktionsnebel (dort gibt es Waffen), gefallene Waffen/Module/Bauteile/Truhen, Händler, Ionensturm, Wrack, Notruf, Sektor 5, Boss-Raum mit Schwachpunkt, erster Abschuss und Tipp nach einer Boss-Niederlage. Alte Gegenangriffe verschwinden aus der Aufgabenliste.
 - **Stationstypen je Sektor (v271):** Sektor 1 hat nur Großwerften, Sektor 2 nur Kopfgeldbüros, Sektor 3 nur Forschungslabore, Sektor 4 nur Schwarzmärkte. Ab Sektor 5 zufällig. Stationen ohne Sonderfunktion heißen auch nach dem Besiedeln weiter Handelsposten.
 - **Store-Version vorbereitet (v272):** Mit `?src=play` (bzw. aus der Android-App gestartet) blendet das Spiel Mehrspieler und den Wiki-Link aus. Neue Datenschutzerklärung `spacejack/datenschutz.html`. Anleitung, Store-Texte, Screenshots und Vorstellungsgrafik für Google Play in `docs/store/`.
+- **Öffentliche Spielversion vorbereitet (v273):** `tools/build-public.mjs` baut eine minifizierte Spielversion ohne Entwickler-Dateien; der Workflow `.github/workflows/deploy-public.yml` überträgt sie bei jedem Update in ein öffentliches Pages-Repo (z. B. `lootorbit.github.io`), damit dieses Repo privat werden kann. Anleitung in `docs/store/README.md`.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -453,5 +454,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v272`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v273`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

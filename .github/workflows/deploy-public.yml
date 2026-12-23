@@ -1,0 +1,38 @@
+# Überträgt bei jedem Update die minifizierte Spielversion in das öffentliche Pages-Repo.
+# Einrichtung: siehe docs/store/README.md, Abschnitt 2.
+#   Variable PAGES_REPO  = z. B. "lootorbit/lootorbit.github.io"
+#   Secret   DEPLOY_KEY  = privater SSH-Schlüssel; der öffentliche Teil ist im Pages-Repo
+#                          als Deploy key mit Schreibrecht eingetragen
+name: Öffentliche Spielversion
+on:
+  push:
+    branches: [main]
+    paths: ["spacejack/**", "tools/build-public.mjs"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    if: ${{ vars.PAGES_REPO != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save terser@5
+      - run: node tools/build-public.mjs
+      - name: In öffentliches Repo übertragen
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          PAGES_REPO: ${{ vars.PAGES_REPO }}
+        run: |
+          mkdir -p ~/.ssh && echo "$DEPLOY_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          git clone --depth 1 "git@github.com:${PAGES_REPO}.git" pub
+          find pub -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a public-dist/. pub/
+          cd pub
+          git config user.name "LootOrbit Deploy"
+          git config user.email "deploy@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Keine Änderungen" && exit 0
+          git commit -m "Update ${GITHUB_SHA::7}"
+          git push
