@@ -403,6 +403,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Icon-Infos überall (v304, Experimentell):** Tipp auf ein Icon (Rohstoffe, Credits, Treibstoff/Munition, Waffen, Module, Bauteile, Fraktionstruhen, Upgrade-Materialien) öffnet ein kurzes Fenster: wofür und woher – ohne Prozentangaben. Im Flug pausiert das Spiel solange; HUD-Icons sind antippbar.
 - **Icon-Infos abschaltbar + größere Rohstoff-Leiste (v305, Experimentell):** In den Einstellungen unter Anzeige: Schalter „Icon-Infos“ und „Rohstoff-Leiste: Größe“ (Normal / Groß / Sehr groß).
 - **Kompakter Stations-Ausbau (v306, Experimentell):** Kosten nur noch als Icon + Zahl (grün = genug, rot = fehlt), Beschreibung einzeilig – antippen zeigt den ganzen Text. Die ganze Liste passt auf einen Handy-Bildschirm.
+- **Nur neue Aufträge, nur neues Waffen-Upgrade, MP-Basis (v307, Experimentell):** Alte Auftragskachel weg, Tagesaufträge muss man annehmen. Waffen nur noch über das neue Upgrade (kein Credit-Upgrade in Werft/Laden). Werft startet beim ersten Reiter, ohne Waffen-Reiter. Mehrspieler: Basis gilt für alle, Aliens-Abgabe an Stationen zählt zusammen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -487,5 +488,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v306`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v307`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
