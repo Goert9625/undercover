@@ -768,9 +768,32 @@ let WLAD=null;const wLad=()=>{if(WLAD)return WLAD;const O=WN_ORD,E=k=>{const D=W
   O.forEach(([k,s],n)=>{const s2=n+1<O.length?O[n+1][1]:Math.max(s,SMAX),a=[];for(let t=0;t<=9;t++){const S=s+t*(s2-s)/10,P=(n||t?1.25:1)*hm(S)*(s2>s?1:1+.05*t);a.push({S:Math.max(s,Math.ceil(S)),f:P*TC[t]*e0/E(k)})}o[k]=a});return WLAD=o};
 /* Experimentell: Stufen stärker – Treffer-Schaden sinkt nie unter Stufe I, Schaden/s wächst je Stufe um mind. 8 % (Stufe X ≈ ×2) */
 /* v298: Feuerrate bleibt gleich, das Plus steckt komplett im Treffer (gleicher Schaden/s wie v297) */
-const xuTf=(k,t)=>{const a=wLad()[k],f0=a[0].f;return Math.max(a[t].f,f0*TC[t]*Math.pow(1.08,t),f0)/TC[t]},xuTC=t=>wLX()&&META.xup?1:TC[t];
+const xuTf=(k,t)=>{const a=wLad()[k],f0=a[0].f;return Math.max(a[t].f,f0*TC[t]*Math.pow(1.08,t),f0)};
+/* Experimentell: vollständige Schadensrechnung – jede Zahl nachvollziehbar */
+const wDpsFull=w=>{const D=WP[w.k],M=wM(w),st=R.st,cr=Math.min(95,(eCrit(st.crit)+(D.crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1)),cm=critM()*(1+wnB(w,"cd")/100),dbl=hasFx("twin")?2:1+Math.min(100,wnB(w,"dbl"))/100;return Math.max(1,wDmg(w))*(D.pel||1)*(M.shots||1)*(M.par||1)*dbl*(1+cr/100*(cm-1))/wCd(w)};
+function xDmgBreak(w){const D=WP[w.k],st=R.st,M=wM(w),f1=x=>{const a=Math.abs(x);return a>=100?Math.round(x).toLocaleString("de-DE"):(Math.round(x*10)/10).toString().replace(".",",")},pc=v=>(v>=0?"+":"")+fX(v)+" %",fx=v=>"×"+(Math.round(v*1000)/1000).toString().replace(".",",");
+  const base=D.dmg*WB(w.k),t0=wTMf(w.k,0),tm=wTMf(w.k,w.t)/t0,a0=base*t0,a=a0*tm;let sc=0;const scl=[];for(const k in D.sc||{}){const v=Math.max(0,st[k]||0),n=D.sc[k]*v;if(n>0){sc+=n;scl.push(`${STAT[k]?STAT[k][0]:k} ${fX(v)} × ${fX(D.sc[k])} = +${f1(n)}`)}}
+  const sd=sDm(st.dmg),md=M.dm||1,bd=1+wnB(w,"dmg")/100,ba=1+wnB(w,"avg")/100,sto=EVT&&EVT.k==="storm"?.7:1,hit=Math.max(1,(a+sc)*sd*md*bd*ba*sto);
+  const row=(t,v,n,c)=>`<div class="upr" style="padding:5px 0"><div><b style="font-size:.8rem">${t}</b>${n?`<span>${n}</span>`:""}</div><span class="chip" style="${c?`color:${c}`:""}">${v}</span></div>`,sum=(t,v,n,dk)=>`<div class="upr" style="padding:7px 0;border-top:1px solid #ffffff26"><div><b>${t}</b>${n?`<span>${n}</span>`:""}</div><span class="chip" data-x="${dk}" style="color:#86EFAC;font-weight:900">${v}</span></div>`;
+  let h=row("Waffenschaden auf Stufe I",f1(a0),`${D.n} · jede neue Waffe ist stärker als die vorige`);
+  if(w.t)h+=row(`× Stufe ${TN[w.t]}`,fx(tm),`= ${f1(a)} · Stufen erhöhen nur den Schaden, nicht die Feuerrate`);
+  if(scl.length)h+=row("+ Schiffswerte für diese Waffe","+"+f1(sc),scl.join(" · "));
+  h+=row("× Schaden-Wert",fx(sd),`dein Schaden-Wert ${fX(st.dmg||0)} · bis 40 zählt jeder Punkt +1 %, darüber halb so viel`);
+  if(md!==1)h+=row("× Modul",fx(md),`${M.n} – ${M.d}`);if(bd!==1)h+=row("× Waffenbonus Schaden",fx(bd),pc(wnB(w,"dmg")));if(ba!==1)h+=row("× Durchschnittsschaden",fx(ba),pc(wnB(w,"avg")));if(sto!==1)h+=row("× Ionensturm",fx(sto),"gerade aktiv: −30 %","#FCA5A5");
+  h+=sum("= Schaden pro Treffer",f1(hit),"genau diese Zahl erscheint über dem Gegner","hit");
+  const cr=Math.min(95,(eCrit(st.crit)+(D.crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1)),cm=critM()*(1+wnB(w,"cd")/100);
+  h+=row("Kritischer Treffer",f1(hit*cm),`${fX(cr)} von 100 Treffern · Schaden ${fx(cm)}${wnB(w,"cd")?` (inkl. Krit-Schaden ${pc(wnB(w,"cd"))})`:""}`,"#FDE68A");
+  const pel=D.pel||1,sh=M.shots||1,par=M.par||1,np=pel*sh*par,dbl=hasFx("twin")?2:1+Math.min(100,wnB(w,"dbl"))/100;
+  if(np>1||dbl!==1)h+=row("Geschosse pro Schuss",fX(np*dbl),[pel>1?`Waffe ${pel}`:"",sh>1?`Modul ${sh} im Fächer`:"",par>1?`Modul ${par} parallel`:"",hasFx("twin")?"Doppelt-Effekt ×2":dbl!==1?`Doppelschuss ${pc(wnB(w,"dbl"))} Chance`:""].filter(Boolean).join(" · ")+" · jedes Geschoss trifft mit vollem Treffer-Schaden");
+  const c0=D.cd,cm2=M.cd||1,as=mAspd(st.aspd),rb=1+wnB(w,"rate")/100,ks=xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1,cd=wCd(w);
+  h+=row("Schuss alle",`${cd.toFixed(2).replace(".",",")} s`,`Waffe ${fX(c0)} s${cm2!==1?` · Modul ${fx(cm2)}`:""} · ÷ Feuerrate-Wert ${fx(as)}${rb!==1?` · ÷ Waffenbonus ${fx(rb)}`:""}${ks!==1?" · ÷ Korsaren-Set ×1,15":""}`);
+  const dps=hit*np*dbl*(1+cr/100*(cm-1))/cd;h+=sum("≈ Schaden pro Sekunde",f1(dps),"Treffer × Geschosse × Krit-Mittel ÷ Schusszeit · wenn alle Geschosse treffen","dps");
+  const tg=[["eli","Elite und Bosse"],["sel","Elite"],["sbo","Bosse"],["skc","Kometen-Clan"],["sns","Nebula-Syndikat"],["szo","Zenit-Orden"]].filter(([k])=>wnB(w,k));
+  h+=`<p class="fnote" style="margin:6px 0 0"><b>Beim Gegner:</b> Normale Gegner haben keine Panzerung – jeder Treffer zieht genau diesen Schaden ab.${tg.length?` Zusätzlich: ${tg.map(([k,t])=>`gegen ${t} ${pc(wnB(w,k))}`).join(", ")}.`:""}${D.chain?" Kettenwaffe: springt auf weitere Gegner in der Nähe.":""}${M.pierce?` Durchschlag: trifft bis zu ${M.pierce} weitere Gegner.`:""}${M.bounce?` Abpraller: springt ${M.bounce}× weiter.`:""} Nur Arena-Bosse ändern den Schaden: Schwachstelle ×2, Schild ×0,3 solange Begleiter leben, in manchen Phasen unverwundbar.</p>`;
+  return `<details class="panel fold" style="margin-top:8px"><summary>🧮 Schadensrechnung</summary><div style="margin-top:4px">${h}</div></details>`}
 const wDps=w=>wDmg(w)/wCd(w)*(WP[w.k].pel||1),xuDL=(w,T,two)=>{const a=wDps(w),b=wDps({...w,t:T}),h0=Math.round(wDmg(w)),h1=Math.round(wDmg({...w,t:T})),r=wCd(w)/wCd({...w,t:T});const g=`<i style="font-style:normal;color:#86EFAC;font-weight:800">`,l1=`Schaden/s ${fmt(Math.round(a))} → ${g}${fmt(Math.round(b))} (+${Math.round((b/a-1)*100)} %)</i>`,l2=`pro Treffer ${fmt(h0)} → ${fmt(h1)}${r>1.005?` · ${Math.round((r-1)*100)} % schneller`:""}`;return two?`<span style="display:block">${l1}</span><span style="display:block">${l2}</span>`:`${l1} · ${l2}`};
-const wLX=()=>!!(WNEW&&!!R),wTMf=(k,t)=>wLX()&&wLad()[k]?(META.xup?xuTf(k,t):wLad()[k][t].f):TM[t],
+const wLX=()=>!!(WNEW&&!!R),/* v299: Stufen erhöhen überall nur den Schaden – das frühere Tempo-Plus (TC) steckt jetzt im Treffer, Schaden/s unverändert */
+  wTMf=(k,t)=>(wLX()&&wLad()[k]?(META.xup?xuTf(k,t):wLad()[k][t].f):TM[t])/TC[t],
   wCapK=k=>{if(wLX()&&wLad()[k]){const a=wLad()[k];let t=0;while(t<9&&a[t+1].S<=(R.maxL||1))t++;return t}return Math.min(WTOP,tierCap(R.maxL))},
   wNeedS=(k,t)=>wLX()&&wLad()[k]?wLad()[k][Math.min(9,t)].S:tNeed(t),
   wOldCap=S=>{let t=1;while(t<9&&(tierNeed[t+1]||0)<=S)t++;return t};
@@ -2676,7 +2699,7 @@ function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,
 /* ---------- Waffen ---------- */
 const sDm=d=>d<=40?1+d/100:1.4+(d-40)/220;/* Schaden-Wert: über 40 halb so wirksam */
 const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*wTMf(w.k,w.t)+f)*sDm(st.dmg)*(wM(w).dm||1)*(1+wnB(w,"dmg")/100)*(1+wnB(w,"avg")/100)*(EVT&&EVT.k==="storm"?.7:1))};
-const wCd=w=>WP[w.k].cd*xuTC(w.t)*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);
+const wCd=w=>WP[w.k].cd*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);
 const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1)*(1+wnB(w,"rng")/100));
 const critRoll=w=>Math.random()*100<Math.min(95,(eCrit(R.st.crit)+(WP[w.k].crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1));
 const critM=()=>hasFx("dice")?3:2;
@@ -2955,7 +2978,7 @@ const wInfo=(k,t,m,wo)=>{if(!!R&&R.st&&WP[k])return wInfoX(k,t,m,wo);const D=WP[
     real=`<br><span style="color:#86EFAC">Mit deinen Werten: ${dm} Schaden${D.pel?" ×"+D.pel:""} · alle ${cd.toFixed(2).replace(".",",")} s · ${fX(cr)} von 100 kritisch · ≈ ${Math.round(dps)} Schaden pro Sekunde</span>`}
   return `⚔️ ${b0} Schaden${D.pel?" ×"+D.pel:""} · alle ${c0.toFixed(2).replace(".",",")} s <span class="muted">(Grundwert)</span>${real}${D.d?`<br><span class="muted">${D.d}</span>`:""}${m?`<br><span class="mod">+ ${M.n}</span> <span class="muted">${M.d}</span>`:""}`};
 /* v244 (exp): unter Waffen nur der echte Schaden mit den Schiffswerten und die Boni */
-function wInfoX(k,t,m,wo){const D=WP[k],w=wo&&wo.k?wo:{k,t,m:m||"",b:wo&&wo.b},M=wM(w),dm=Math.max(1,Math.round(wDmg(w))),cd=wCd(w),cr=Math.min(95,eCrit(R.st.crit)+(D.crit||0)+wnB(w,"cc")),dps=dm*(D.pel||1)*(1+cr/100*(critM()-1))/cd;
+function wInfoX(k,t,m,wo){const D=WP[k],w=wo&&wo.k?wo:{k,t,m:m||"",b:wo&&wo.b},M=wM(w),dm=Math.max(1,Math.round(wDmg(w))),cd=wCd(w),cr=Math.min(95,eCrit(R.st.crit)+(D.crit||0)+wnB(w,"cc")),dps=META.xup?wDpsFull(w):dm*(D.pel||1)*(1+cr/100*(critM()-1))/cd;
   return `⚔️ <b>${dm}</b> Schaden${D.pel?" ×"+D.pel:""} · alle ${cd.toFixed(2).replace(".",",")} s · ${fX(cr)} von 100 kritisch · ≈ <b>${Math.round(dps)}</b> pro Sekunde${w.m?`<br><span class="mod">+ ${M.n}</span> <span class="muted">${M.d}</span>`:""}`}
 function addWeapon(o){if(R.weapons.some(w=>w.k===o.w)){toast(`${WP[o.w].n} hast du schon – Stufen gibt es nur per Upgrade in der Werft`);return false}
   if(R.weapons.length>=wMax()){toast(`Alle ${wMax()} Waffenplätze belegt`);return false}
@@ -3100,7 +3123,7 @@ function partMenu(sl){const pt=R.parts[sl];openOv(`<div class="reveal"><div styl
 function weaponMenu(i,pz){if(!pz){let ch=0;for(const o of R.store||[])if(o.w&&!o.sn){o.sn=1;ch=1}if(ch)saveRun()}
   const w=R.weapons[i],D=WP[w.k],M=wM(w),back=()=>pz?rPause():(invCtx==="shop"||invCtx==="trshop")?rShop():invCtx==="werft"?werft(1):stationMenu(curP),dup=R.weapons.findIndex((x,j)=>j!==i&&x.k===w.k&&x.t===w.t),sell=Math.round(wPrice(w.k,w.t,1)*.35),mt=wMt(w);
   openOv(`<div class="reveal"><div class="re" style="font-size:60px">${D.e}</div><h2 style="color:${TCOL[w.t]}">${D.n} ${TN[w.t]}${w.v?" +"+w.v:""}</h2>${w.m?`<p class="mod">+ ${M.n}</p>`:""}${wnMenuHTML(w,pz)}
-    <p class="muted" style="font-size:.84rem">${(D.tl||WTN[D.t])} · ${Math.round(wDmg(w))} Schaden${D.pel?" ×"+D.pel:""} · alle ${wCd(w).toFixed(2).replace(".",",")} s · Reichweite ${Math.round(wRng(w))}<br><span style="color:#86EFAC">${(()=>{const cr=Math.min(95,eCrit(R.st.crit)+(D.crit||0));return `${fX(cr)} von 100 Treffern kritisch · ≈ ${Math.round(wDmg(w)*(D.pel||1)*(1+cr/100*(critM()-1))/wCd(w))} Schaden pro Sekunde`})()}</span></p>
+    <p class="muted" style="font-size:.84rem">${(D.tl||WTN[D.t])} · ${Math.round(wDmg(w))} Schaden${D.pel?" ×"+D.pel:""} · alle ${wCd(w).toFixed(2).replace(".",",")} s · Reichweite ${Math.round(wRng(w))}<br><span style="color:#86EFAC">${(()=>{const cr=Math.min(95,eCrit(R.st.crit)+(D.crit||0));return `${fX(cr)} von 100 Treffern kritisch · ≈ ${Math.round(META.xup?wDpsFull(w):wDmg(w)*(D.pel||1)*(1+cr/100*(critM()-1))/wCd(w))} Schaden pro Sekunde`})()}</span></p>${META.xup?xDmgBreak(w):""}
     ${D.d||w.m?`<p class="muted" style="font-size:.76rem;margin-top:3px">${[D.d,M.d].filter(Boolean).join(" · ")}</p>`:""}</div>
     ${pz?"":xVerHTML("w",w)}${D.nova?`<p class="fnote">Der Novapuls wirkt rundum – er braucht keine Halterung.</p>`:`<div class="panel"><div class="ptitle">Halterung – wohin diese Waffe schießt</div><div class="mts">${MT.map((m,j)=>`<button class="mtbtn ${mt===j?"on":""}" data-mt="${j}">${mtIcon(j,mt===j?"#FFD86B":"#8B95A8")}<b>${m.n}</b></button>`).join("")}</div><p class="fnote" style="margin-top:6px">${MT[mt].d} · Zielkegel ±${Math.round(AIMT[D.t]*57)}°${canRefit()?"":" · umbauen nur in einer Werft"}</p></div>`}
     ${pz?"":`${(curP)&&stHas(curP,"werft")&&canRefit()&&w.t<WTOP&&w.t<wCapK(w.k)?(()=>{if(xuOn())return xuPanel(w);const c=wUpCost(w),ok=canPay(c);return `<div class="panel" style="padding:8px 12px"><div class="upr"><div><b>⬆️ Upgrade auf <span style="color:${TCOL[w.t+1]}">${TN[w.t+1]}</span></b><span>Schaden ${Math.round(wDmg(w))} → <b style="color:#86EFAC">${Math.round(wDmg({...w,t:w.t+1}))}</b></span><span>${resProg(c)}</span></div><button class="btn sm ${ok?"":"alt"}" id="w-up" ${ok?"":"disabled"}>＋</button></div></div>`})():`<p class="muted" style="text-align:center;font-size:.8rem">${w.t>=WTOP?"Höchste Stufe erreicht.":w.t>=wCapK(w.k)?`Stufe ${TN[w.t+1]} ab Sektor ${wNeedS(w.k,w.t+1)}.`:`Stufe ${TN[w.t+1]} per Upgrade in der Werft.`}</p>`}

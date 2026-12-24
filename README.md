@@ -395,6 +395,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Experimentell: Markierungen am PC (v296):** Setzen klappt jetzt zuverlässig mit Maus, Touchpad und Finger (auch bei längerem Klick). Rechtsklick entfernt eine Markierung, darunter steht eine Liste aller Markierungen mit ✕ zum Löschen und Antippen zum Hinspringen. Behoben: Nach „alle entfernen“ hing das Spiel und reagierte auf nichts mehr.
 - **Experimentell: Waffenstufen stärker (v297):** Der Schaden pro Treffer sinkt bei höheren Stufen nicht mehr, jede Stufe bringt mindestens 5–10 % mehr Schaden pro Sekunde, Stufe X ist etwa doppelt so stark wie Stufe I (vorher bei späten Waffen nur +6 bis +25 %). Upgrade-Anzeigen zeigen Schaden pro Sekunde mit Plus in Prozent, Schaden pro Treffer und Feuerrate.
 - **Experimentell: Stufen-Plus im Treffer (v298):** Höhere Waffenstufen schießen nicht mehr schneller, stattdessen steigt der Schaden pro Treffer (Stufe X etwa doppelter Treffer-Schaden). Schaden pro Sekunde bleibt wie in v297.
+- **Stufen nur noch Schaden + Schadensrechnung (v299):** Waffenstufen ändern überall nur noch den Schaden pro Treffer, nie die Feuerrate (die kommt nur aus Feuerrate-Wert, Modulen und Boni); Schaden/s bleibt gleich. Experimentell: aufklappbare „🧮 Schadensrechnung“ in der Waffe – Grundschaden, Stufe, Schiffswerte, Schaden-Wert, Modul, Boni, Ionensturm, Krit, Geschosse, Schusszeit und Schaden/s Schritt für Schritt; Schaden/s-Anzeige zählt jetzt Modul-Geschosse und Doppelschuss mit.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -479,5 +480,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v298`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v299`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
