@@ -397,6 +397,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Experimentell: Stufen-Plus im Treffer (v298):** Höhere Waffenstufen schießen nicht mehr schneller, stattdessen steigt der Schaden pro Treffer (Stufe X etwa doppelter Treffer-Schaden). Schaden pro Sekunde bleibt wie in v297.
 - **Stufen nur noch Schaden + Schadensrechnung (v299):** Waffenstufen ändern überall nur noch den Schaden pro Treffer, nie die Feuerrate (die kommt nur aus Feuerrate-Wert, Modulen und Boni); Schaden/s bleibt gleich. Experimentell: aufklappbare „🧮 Schadensrechnung“ in der Waffe – Grundschaden, Stufe, Schiffswerte, Schaden-Wert, Modul, Boni, Ionensturm, Krit, Geschosse, Schusszeit und Schaden/s Schritt für Schritt; Schaden/s-Anzeige zählt jetzt Modul-Geschosse und Doppelschuss mit.
 - **Waffen-Boni wachsen mit der Stufe (v300):** Experimentell: jede Waffenstufe hebt jeden Bonus der Waffe um einen festen Schritt (z. B. Schaden +1 %, Krit-Chance +0,5 %, Krit-Schaden +2,5 %, Schild bei Treffer +0,1) – im Waffenmenü steht „+x pro Stufe“, im Upgrade „Boni: alt → neu“. Fällt die Waffe zurück, sinken die Boni mit. Die große Schadensrechnung ist wieder entfernt; Krit-Chance-Zeile zählt jetzt den Waffenbonus mit.
+- **Waffen-Boni als feste Werte (v301):** Experimentell: Schaden, Durchschnittsschaden, Krit-Schaden, Feuerrate (Schüsse/s), Reichweite, Projektiltempo und Max-Schild sind feste Werte, die direkt addiert werden (z. B. Treffer = Waffenschaden + 32). Prozent bleiben nur Chancen (Krit-Chance, Doppelschuss) und „Stark gegen …“/Elitejäger. Der gewürfelte Wert wird über die Grundwerte der Waffe umgerechnet, alte Waffen passen automatisch; auch der Schritt pro Stufe ist ein fester Wert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -481,5 +482,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v300`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v301`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

@@ -762,7 +762,13 @@ if(WNEW){
     const w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1),sc=88/Math.max(w,h);o.clearRect(0,0,96,96);o.drawImage(cv,x0,y0,w,h,48-w*sc/2,48-h*sc/2,w*sc,h*sc);
     WP[k].e=`<img class="gi wgm" alt="" draggable="false" src="${out.toDataURL()}">`}}
 const /* v300 (exp): jede Waffenstufe hebt jeden Bonus um einen festen Schritt */
-WNSTP={avg:2.5,skc:2.5,sns:2.5,szo:2.5,sel:2.5,sbo:2.5,dmg:1,rate:1,cc:.5,cd:2.5,rng:1.5,ps:2,dbl:1,eli:1.5,soh:.1,msh:1,reg:.05},wnBV=(w,q)=>Math.round((q[1]+(META.xup&&w&&w.t?(WNSTP[q[0]]||0)*w.t:0))*100)/100,
+WNSTP={avg:2.5,skc:2.5,sns:2.5,szo:2.5,sel:2.5,sbo:2.5,dmg:1,rate:1,cc:.5,cd:2.5,rng:1.5,ps:2,dbl:1,eli:1.5,soh:.1,msh:1,reg:.05},WNFX={dmg:"Schaden",avg:"Durchschnittsschaden",cd:"Krit-Schaden",rate:"Schüsse/s Feuerrate",rng:"Reichweite",ps:"Projektiltempo",msh:"Max-Schild"},
+/* v301 (exp): feste Werte – der gewürfelte Prozentwert wird einmal auf die Waffe umgerechnet (Bezug: Grundwerte der Waffe auf Stufe I) */
+wnRef=(w,k)=>{const D=WP[w.k];if(!D)return 0;if(k==="dmg"||k==="avg"||k==="cd")return D.dmg*WB(w.k)*(wLX()&&wLad()[w.k]?wLad()[w.k][0].f:1);if(k==="rate")return 1/D.cd;if(k==="rng")return D.rng||0;if(k==="ps")return D.ps||0;if(k==="msh")return 100*(1+.12*((w.fs||1)-1));return 0},
+wnFx=k=>!!(META.xup&&WNFX[k]),wnRd=(k,v)=>k==="rate"?Math.max(.01,Math.round(v*100)/100):Math.max(1,Math.round(v)),
+wnStp=(w,k)=>wnFx(k)?wnRd(k,(WNSTP[k]||0)/100*wnRef(w,k)):(WNSTP[k]||0),
+wnBV=(w,q)=>{const k=q[0],t=META.xup&&w&&w.t||0;if(w&&w.k&&wnFx(k)){const v=wnRd(k,q[1]/100*wnRef(w,k))+wnStp(w,k)*t;return Math.round(v*100)/100}return Math.round((q[1]+(t?(WNSTP[k]||0)*t:0))*100)/100},
+wnU=k=>wnFx(k)?"":(WNB[k][1]==="%"?" %":WNB[k][1]),wnN=k=>wnFx(k)?WNFX[k]:WNB[k][0],
 wnB=(w,k)=>{if(!w||!w.b)return 0;let s=0;for(const q of w.b)if(q[0]===k)s+=wnBV(w,q);return s};
 
 /* exp: Waffen-Leiter – jede Waffe Stufe I–X, jede neue Waffe stärker als die vorige auf Stufe X; Stufen werden je Waffe zwischen ihrem Sektor und dem der nächsten Waffe frei */
@@ -772,7 +778,7 @@ let WLAD=null;const wLad=()=>{if(WLAD)return WLAD;const O=WN_ORD,E=k=>{const D=W
 /* v298: Feuerrate bleibt gleich, das Plus steckt komplett im Treffer (gleicher Schaden/s wie v297) */
 const xuTf=(k,t)=>{const a=wLad()[k],f0=a[0].f;return Math.max(a[t].f,f0*TC[t]*Math.pow(1.08,t),f0)};
 /* Experimentell: vollständige Schadensrechnung – jede Zahl nachvollziehbar */
-const wDpsFull=w=>{const D=WP[w.k],M=wM(w),st=R.st,cr=Math.min(95,(eCrit(st.crit)+(D.crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1)),cm=critM()*(1+wnB(w,"cd")/100),dbl=hasFx("twin")?2:1+Math.min(100,wnB(w,"dbl"))/100;return Math.max(1,wDmg(w))*(D.pel||1)*(M.shots||1)*(M.par||1)*dbl*(1+cr/100*(cm-1))/wCd(w)};
+const wDpsFull=w=>{const D=WP[w.k],M=wM(w),st=R.st,cr=Math.min(95,(eCrit(st.crit)+(D.crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1)),dbl=hasFx("twin")?2:1+Math.min(100,wnB(w,"dbl"))/100,h=Math.max(1,wDmg(w));return (h+cr/100*(critDm(w,h,1)-h))*(D.pel||1)*(M.shots||1)*(M.par||1)*dbl/wCd(w)};
 const wDps=w=>META.xup?wDpsFull(w):wDmg(w)/wCd(w)*(WP[w.k].pel||1),xuDL=(w,T,two)=>{const a=wDps(w),b=wDps({...w,t:T}),h0=Math.round(wDmg(w)),h1=Math.round(wDmg({...w,t:T})),r=wCd(w)/wCd({...w,t:T});const g=`<i style="font-style:normal;color:#86EFAC;font-weight:800">`,l1=`Schaden/s ${fmt(Math.round(a))} → ${g}${fmt(Math.round(b))} (+${Math.round((b/a-1)*100)} %)</i>`,l2=`pro Treffer ${fmt(h0)} → ${fmt(h1)}${r>1.005?` · ${Math.round((r-1)*100)} % schneller`:""}`;return two?`<span style="display:block">${l1}</span><span style="display:block">${l2}</span>`:`${l1} · ${l2}`};
 const wLX=()=>!!(WNEW&&!!R),/* v299: Stufen erhöhen überall nur den Schaden – das frühere Tempo-Plus (TC) steckt jetzt im Treffer, Schaden/s unverändert */
   wTMf=(k,t)=>(wLX()&&wLad()[k]?(META.xup?xuTf(k,t):wLad()[k][t].f):TM[t])/TC[t],
@@ -790,7 +796,7 @@ const wnVal=(k,fs)=>{if(XB50.has(k))return wn50();const B=WNB[k],f=clamp(((fs||1
 const wnRoll=(r,fs,not)=>{const ks=wnPool(fs).filter(k=>!(not||[]).includes(k)),o=[];for(let i=0;i<r&&ks.length;i++){const k=wpick(ks,x=>XBW[x]||1);ks.splice(ks.indexOf(k),1);o.push([k,wnVal(k,fs)])}return o};
 const tgtM=(w,e)=>{if(!w||!w.b||!e)return 1;let m=1;if(e.elite||e.boss)m*=1+wnB(w,"eli")/100;if(e.elite)m*=1+wnB(w,"sel")/100;if(e.boss)m*=1+wnB(w,"sbo")/100;const f=e.gs?facOf(e.gs):"";if(f)m*=1+wnB(w,f==="kor"?"skc":f==="gil"?"sns":f==="eis"?"szo":"")/100;return m};
 const wnObj=(k,r,fs)=>({w:k,t:0,m:"",r,b:wnRoll(r,fs),fs:fs||1});
-const wnBLine=(q,w)=>{const B=WNB[q[0]];return `+${String(w?wnBV(w,q):q[1]).replace(".",",")}${B[1]==="%"?" %":B[1]} ${B[0]}`};
+const wnBLine=(q,w)=>{const B=WNB[q[0]];if(w&&w.k&&wnFx(q[0]))return `+${String(wnBV(w,q)).replace(".",",")} ${WNFX[q[0]]}`;return `+${String(w?wnBV(w,q):q[1]).replace(".",",")}${B[1]==="%"?" %":B[1]} ${B[0]}`};
 const wnBText=w=>w&&w.b&&w.b.length?w.b.map(q=>wnBLine(q,w)).join(" · "):"";
 const wnRTag=w=>WNEW&&w&&w.r!==undefined?` <span style="color:${RC[w.r]};font-size:.72rem;font-weight:800">● ${RN[w.r]}</span>`:"";
 const wnBoxPool=()=>{const f=wnFound();return WN_ORD.filter(([k,s])=>s<=(R.maxL||1)&&f.includes(k)).map(a=>a[0])};
@@ -990,8 +996,8 @@ function wnSawDraw(g,p,c,z){const t=p.t;g.save();g.translate(p.x,p.y);g.scale(z,
   g.rotate(t*14);g.strokeStyle="#fff";g.lineWidth=2;for(let i=0;i<3;i++){g.beginPath();g.arc(0,0,9,i*2.094,i*2.094+1.2);g.stroke()}g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();g.arc(0,0,12.5,0,7);g.stroke();g.restore()}
 /* Weapon menu: rarity, bonuses, reroll with a Quantenkern */
 function wnMenuHTML(w,pz){if(!WNEW||w.r===undefined)return "";const can=!pz&&canRefit()&&(R.qk||0)>0;
-  return `<div class="panel" style="padding:8px 12px"><div class="ptitle" style="margin:2px 0 6px;color:${RC[w.r]}">● ${RN[w.r]} · gefunden in Sektor ${w.fs||1}</div>${w.b&&w.b.length?w.b.map((q,j)=>`<div class="upr"><div><b>${wnBLine(q,w)}</b>${META.xup&&WNSTP[q[0]]?`<span>+${String(WNSTP[q[0]]).replace(".",",")}${WNB[q[0]][1]==="%"?" %":WNB[q[0]][1]} pro Stufe</span>`:""}</div>${pz?"":`<button class="btn sm ${can?"":"alt"}" data-qk="${j}" ${can?"":"disabled"}>🔮 Neu</button>`}</div>`).join(""):`<p class="fnote" style="margin:0">Keine Boni – seltenere Funde haben bis zu 3.</p>`}${pz?"":`<p class="fnote" style="margin:6px 0 0">🔮 Quantenkerne: <b>${R.qk||0}</b> · würfelt einen Bonus neu (nur in einer Werft) · Bosse lassen sie sehr selten fallen.</p>`}</div>`}
-function wnMenuWire(w,again){document.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{const j=+b.dataset.qk;if(!(R.qk>0)||!canRefit()||!w.b[j])return;R.qk--;const n=wnRoll(1,w.fs,w.b.map(q=>q[0]))[0];if(n)w.b[j]=n;R.st=calcStats();sfx("legend");sparks(40,["#E879F9","#fff"]);toast(`🔮 Neuer Bonus: ${wnBLine(w.b[j])}`);saveRun();again()})}
+  return `<div class="panel" style="padding:8px 12px"><div class="ptitle" style="margin:2px 0 6px;color:${RC[w.r]}">● ${RN[w.r]} · gefunden in Sektor ${w.fs||1}</div>${w.b&&w.b.length?w.b.map((q,j)=>`<div class="upr"><div><b>${wnBLine(q,w)}</b>${META.xup&&WNSTP[q[0]]?`<span>+${String(wnStp(w,q[0])).replace(".",",")}${wnU(q[0])} pro Stufe</span>`:""}</div>${pz?"":`<button class="btn sm ${can?"":"alt"}" data-qk="${j}" ${can?"":"disabled"}>🔮 Neu</button>`}</div>`).join(""):`<p class="fnote" style="margin:0">Keine Boni – seltenere Funde haben bis zu 3.</p>`}${pz?"":`<p class="fnote" style="margin:6px 0 0">🔮 Quantenkerne: <b>${R.qk||0}</b> · würfelt einen Bonus neu (nur in einer Werft) · Bosse lassen sie sehr selten fallen.</p>`}</div>`}
+function wnMenuWire(w,again){document.querySelectorAll("[data-qk]").forEach(b=>b.onclick=()=>{const j=+b.dataset.qk;if(!(R.qk>0)||!canRefit()||!w.b[j])return;R.qk--;const n=wnRoll(1,w.fs,w.b.map(q=>q[0]))[0];if(n)w.b[j]=n;R.st=calcStats();sfx("legend");sparks(40,["#E879F9","#fff"]);toast(`🔮 Neuer Bonus: ${wnBLine(w.b[j],w)}`);saveRun();again()})}
 /* Station: withdraw aliens (station becomes liberated again; fog and unlocks stay) */
 const wnPullOk=p=>WNEW&&p&&p.t!=="home"&&pState(p)==="set"&&baseId()!==p.id;
 const wnPullN=()=>{const n=Math.max(0,stN()-1);return Math.max(1,Math.round((3+n*1.5+n*n*.05)*.6))};
@@ -1433,7 +1439,7 @@ function calcStats(){
   add((CLASSES[R.cls]||CLASSES.pilot).st);if(R.parts)for(const sl in R.parts)add(partStats(sl,R.parts[sl]));add(R.origin.st);R.traits.forEach(k=>TRAITS[k]&&add(TRAITS[k].st));
   if(R.sign&&SIGNS[R.sign])add(SIGNS[R.sign].st);if(R.gift&&GIFTS[R.gift])add(GIFTS[R.gift].st);
   for(const id in R.items)for(let i=0;i<R.items[id];i++)add(mPl(scaleSt(IT[id].st,((R.itL||{})[id]||[])[i]||1),((R.itP||{})[id]||[])[i]||0));add(R.lv);if(R.up)for(const u of UPG)if(R.up[u.k])for(const k in u.st)st[k]+=u.st[k]*R.up[u.k];
-  st.hp=Math.max(1,st.hp+Math.max(0,st.regen)*2);st.regen=0;{let m=xPB("msh");{const xs={};for(const sl in R.parts||{}){const p=R.parts[sl];if(p&&p.x&&p.t>=6&&p.f)xs[p.f]=(xs[p.f]||0)+1}R.xset=xs}if(R.weapons)for(const w of R.weapons)m+=wnB(w,"msh");st.sh=Math.round(st.hp*(SHB+m/100))}return st;
+  st.hp=Math.max(1,st.hp+Math.max(0,st.regen)*2);st.regen=0;{let m=xPB("msh");{const xs={};for(const sl in R.parts||{}){const p=R.parts[sl];if(p&&p.x&&p.t>=6&&p.f)xs[p.f]=(xs[p.f]||0)+1}R.xset=xs}let mf=0;if(R.weapons)for(const w of R.weapons)if(META.xup)mf+=wnB(w,"msh");else m+=wnB(w,"msh");st.sh=Math.round(st.hp*(SHB+m/100)+mf)}return st;
 }
 const hasFx=f=>(R.fx||[]).includes(f)||R.traits.some(k=>TRAITS[k]&&TRAITS[k].fx===f)||Object.keys(R.items).some(id=>IT[id].fx===f);
 function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0,ranged:0,magic:0};
@@ -2595,7 +2601,7 @@ const XUIM={},xuImg=k=>XUIM[k]||(XUIM[k]=xuCv(k).toDataURL());
 function xuDrop(e,k){C.push({xu:k,x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),v:1,t:0})}
 function xuKill(e,L){if(!xuOn())return;const rock=e.d.ai==="rock";if(Math.random()<.08)xuDrop(e,"mb");if(!rock&&L>=2&&Math.random()<(e.elite?.1:.03))xuDrop(e,"sk");if(e.boss&&L>=5&&Math.random()<.25)xuDrop(e,"rel")}
 function xuGet(k){xuQ()[k]=(xuQ()[k]||0)+1;feed("xu"+k,v=>`+${v} <b>${XUM[k][0]}</b>`,XUM[k][1],1);sfx(k==="rel"||k==="stab"?"legend":"coin")}
-function xuPanel(w){const T=w.t+1,r=XUP[T];if(!r)return "";const ch=Math.min(100,r[0]+5*(w.pf||0));return `<div class="panel" style="padding:8px 12px;border-color:#FBBF2466"><div class="upr"><div><b>⬆️ Upgrade auf <span style="color:${TCOL[T]}">${TN[T]}</span> <span style="font-size:.62rem;color:#FBBF24;font-weight:800">EXPERIMENTELL</span></b>${xuDL(w,T,1)}${w.b&&w.b.length?`<span style="display:block">Boni: ${w.b.map(q=>{const B=WNB[q[0]],u=B[1]==="%"?" %":B[1],f=v=>String(v).replace(".",",");return `${B[0]} +${f(wnBV(w,q))} → <i style="font-style:normal;color:#86EFAC;font-weight:800">+${f(wnBV({...w,t:T},q))}${u}</i>`}).join(" · ")}</span>`:""}<span style="display:block">${ch} % Erfolg${r[1]?` · bei Fehlschlag ${r[1]} % Zerbrechen`:""}</span></div><button class="btn sm" id="w-xu">Öffnen</button></div></div>`}
+function xuPanel(w){const T=w.t+1,r=XUP[T];if(!r)return "";const ch=Math.min(100,r[0]+5*(w.pf||0));return `<div class="panel" style="padding:8px 12px;border-color:#FBBF2466"><div class="upr"><div><b>⬆️ Upgrade auf <span style="color:${TCOL[T]}">${TN[T]}</span> <span style="font-size:.62rem;color:#FBBF24;font-weight:800">EXPERIMENTELL</span></b>${xuDL(w,T,1)}${w.b&&w.b.length?`<span style="display:block">Boni: ${w.b.map(q=>{const u=wnU(q[0]),f=v=>String(v).replace(".",",");return `${wnN(q[0])} +${f(wnBV(w,q))} → <i style="font-style:normal;color:#86EFAC;font-weight:800">+${f(wnBV({...w,t:T},q))}${u}</i>`}).join(" · ")}</span>`:""}<span style="display:block">${ch} % Erfolg${r[1]?` · bei Fehlschlag ${r[1]} % Zerbrechen`:""}</span></div><button class="btn sm" id="w-xu">Öffnen</button></div></div>`}
 function xuRing(pct,col){const r=52,cc=2*Math.PI*r;return `<svg width="120" height="120" viewBox="0 0 130 130"><circle cx="65" cy="65" r="${r}" stroke="#1E293B" stroke-width="12" fill="none"/><circle cx="65" cy="65" r="${r}" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${cc*pct/100} ${cc}" transform="rotate(-90 65 65)"/><text x="65" y="74" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">${Math.round(pct)} %</text></svg>`}
 function xuCalc(w,sel){const T=w.t+1,r=XUP[T],ch=Math.min(100,r[0]+5*(w.pf||0)),f=100-ch,pb=f*r[1]/100,mk=r[3]==="neb"?xuNeb(w):r[3],cr=Math.round(r[5]*priceAt(R.L||1));
   return {T,r,ch,f,pb:sel==="stab"?0:pb,ps:sel==="stab"?f:f-pb,mk,need:r[4],have:xuHas(mk),ws:xuQ().ws||0,cr,dn:r[2]}}
@@ -2680,9 +2686,10 @@ function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,
 
 /* ---------- Waffen ---------- */
 const sDm=d=>d<=40?1+d/100:1.4+(d-40)/220;/* Schaden-Wert: über 40 halb so wirksam */
-const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*wTMf(w.k,w.t)+f)*sDm(st.dmg)*(wM(w).dm||1)*(1+wnB(w,"dmg")/100)*(1+wnB(w,"avg")/100)*(EVT&&EVT.k==="storm"?.7:1))};
-const wCd=w=>WP[w.k].cd*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);
-const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1)*(1+wnB(w,"rng")/100));
+const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,((D.dmg*WB(w.k)*wTMf(w.k,w.t)+f)*sDm(st.dmg)*(wM(w).dm||1)*(META.xup?1:(1+wnB(w,"dmg")/100)*(1+wnB(w,"avg")/100))+(META.xup?wnB(w,"dmg")+wnB(w,"avg"):0))*(EVT&&EVT.k==="storm"?.7:1))};
+const critDm=(w,d,c)=>!c?d:META.xup?d*critM()+wnB(w,"cd")*(EVT&&EVT.k==="storm"?.7:1):d*critM()*(1+wnB(w,"cd")/100);
+const wCd=w=>{const c=WP[w.k].cd*(wM(w).cd||1)/mAspd(R.st.aspd)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);return META.xup?1/(1/c+wnB(w,"rate")):c/(1+wnB(w,"rate")/100)};
+const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1)*(META.xup?1:1+wnB(w,"rng")/100)+(META.xup?wnB(w,"rng"):0));
 const critRoll=w=>Math.random()*100<Math.min(95,(eCrit(R.st.crit)+(WP[w.k].crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1));
 const critM=()=>hasFx("dice")?3:2;
 const AIMT={melee:1.05,ranged:.72,magic:.72};
@@ -2696,7 +2703,7 @@ function attack(w,i){
   const D=WP[w.k],M=wM(w),[wx,wy]=wOrigin(w,i),rg=wRng(w),ca=Hr.ang+MT[wMt(w)].a,n0=P.length;
   VISF=1;const tg=D.nova?nearest(Hr.x,Hr.y,rg+10):nearestCone(Hr.x,Hr.y,rg+20,ca,AIMT[D.t]);VISF=0;if(!tg)return false;
   const dm=wDmg(w),ang=Math.atan2(tg.y-wy,tg.x-wx);w.ang=ang;
-  const hit=e=>{const c=critRoll(w);if(w.b)wnSoh(w);dmgEnemy(e,dm*(c?critM()*(1+wnB(w,"cd")/100):1)*tgtM(w,e),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
+  const hit=e=>{const c=critRoll(w);if(w.b)wnSoh(w);dmgEnemy(e,critDm(w,dm,c)*tgtM(w,e),c,Math.cos(ang)*(D.kb?240:60),Math.sin(ang)*(D.kb?240:60));if(M.slow)e.slow=1.6;if(M.ls&&Math.random()<M.ls)ammoSteal()};
   const wc=TCOL[w.t]||WCOL[w.k],tz=(1+w.t*.2)*(M.big?1.3:1);
   if(D.nova){const r=rg+10;for(const e of E)if(!e.dead&&Math.hypot(e.x-Hr.x,e.y-Hr.y)<r+e.r)hit(e);FX.push({ring:1,x:Hr.x,y:Hr.y,rr:r,c:wc,t:0,life:.35,w:5*tz},{flash:1,x:Hr.x,y:Hr.y,c:wc,t:0,life:.15,r:30});sfx("zap")}
   else if(D.t==="melee"){w.an=.22;w.tx=tg.x;w.ty=tg.y;sfx("hit");
@@ -2707,7 +2714,7 @@ function attack(w,i){
   else if(D.chain){let cur=tg,px=wx,py=wy;const hs=new Set(),n=D.chain+w.t+(hasFx("twin")?2:0);for(let k=0;k<n&&cur;k++){hs.add(cur);FX.push({bolt:1,x1:px,y1:py,x2:cur.x,y2:cur.y,c:wc,t:0,life:.18});px=cur.x;py=cur.y;hit(cur);cur=nearest(px,py,170,hs)}FX.push({flash:1,x:wx,y:wy,c:wc,t:0,life:.14,r:16});sfx("zap")}
   else{const tw=hasFx("twin")||Math.random()*100<wnB(w,"dbl")?2:1,np=(D.pel||1)*(M.shots||1),sp=Math.max(D.spread||0,M.spread||0),par=M.par||1,d0=Math.hypot(tg.x-wx,tg.y-wy);
     for(let r=0;r<tw;r++)for(let k=0;k<np;k++)for(let q=0;q<par;q++){
-      const a=ang+(np>1?(k/(np-1)-.5)*sp+rnd(-.03,.03):0)+(tw>1?(r?.1:-.1):0),off=par>1?(q?7:-7):0,ox=-Math.sin(a)*off,oy=Math.cos(a)*off,spd=D.bomb?Math.min(rg,d0)*3.2+20:D.ps*(1+wnB(w,"ps")/100);
+      const a=ang+(np>1?(k/(np-1)-.5)*sp+rnd(-.03,.03):0)+(tw>1?(r?.1:-.1):0),off=par>1?(q?7:-7):0,ox=-Math.sin(a)*off,oy=Math.cos(a)*off,spd=D.bomb?Math.min(rg,d0)*3.2+20:(META.xup?D.ps+wnB(w,"ps"):D.ps*(1+wnB(w,"ps")/100));
       P.push({x:wx+Math.cos(a)*6+ox,y:wy+Math.sin(a)*6+oy,k:w.k,tr:[],vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,w,dmg:dm,pierce:(D.pierce||0)+(M.pierce||0),bounce:(D.bounce||0)+(M.bounce||0),home:D.home,boom:D.boom,aoe:D.aoe||M.aoe,slow:D.slow||M.slow,ls:M.ls,big:M.big,bomb:D.bomb,life:D.bomb?2.2:rg/D.ps*(D.boom?2.1:1.15)*(D.home?1.3:1),t:0,hit:new Set()})}
     FX.push({flash:1,x:wx+Math.cos(ang)*6,y:wy+Math.sin(ang)*6,c:wc,t:0,life:.12,r:10*tz});sfx("shoot")}
   {R.cbT=R.playT||0;if(NET.on)netShotRec(n0,wx,wy,tg,wc)}
@@ -2772,7 +2779,7 @@ function update(dt){gGuard();
     p.x+=p.vx*dt;p.y+=p.vy*dt;p.tr.push(p.x,p.y);if(p.tr.length>14)p.tr.splice(0,2);if(p.k==="fire"&&Math.random()<.6&&FX.length<400)FX.push({p:1,x:p.x+rnd(-4,4),y:p.y+rnd(-4,4),vx:rnd(-40,40),vy:rnd(-40,40),c:pick(["#FDE68A","#FB923C","#F87171"]),t:0,life:.3,r:rnd(2,5)});if(p.t>p.life){if(p.bomb&&!p.dead)pBlast(p,critRoll(p.w));p.dead=1}
     for(const e of E){if(p.dead||e.dead||p.hit.has(e)||e.d.ai==="rock")continue;if(Math.hypot(e.x-p.x,e.y-p.y)<e.r+(p.bomb?14:8)){if(p.rm){p.dead=1;break}p.hit.add(e);const c=critRoll(p.w);
       if(p.aoe){pBlast(p,c);p.dead=1;break}
-      dmgEnemy(e,p.dmg*(c?critM()*(1+wnB(p.w,"cd")/100):1)*tgtM(p.w,e),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)ammoSteal();
+      dmgEnemy(e,critDm(p.w,p.dmg,c)*tgtM(p.w,e),c,p.vx*.12,p.vy*.12);if(p.slow)e.slow=1.6;if(p.ls&&Math.random()<p.ls)ammoSteal();
       if(p.bounce>0){p.bounce--;const t=nearest(p.x,p.y,260,p.hit);if(t){const a=Math.atan2(t.y-p.y,t.x-p.x),s=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*s;p.vy=Math.sin(a)*s;p.t=0}else p.dead=1}
       else if(p.pierce>0)p.pierce--;else p.dead=1}}}
   P=P.filter(p=>!p.dead);
@@ -2795,7 +2802,7 @@ function update(dt){gGuard();
   hudT-=dt;if(hudT<=0){hudT=.1;updHud()}
 }
 function steer(o,tx,ty,maxA){const a=Math.atan2(ty-o.y,tx-o.x),s=Math.hypot(o.vx,o.vy),c=Math.atan2(o.vy,o.vx);let d=a-c;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;const n=c+clamp(d,-maxA,maxA);o.vx=Math.cos(n)*s;o.vy=Math.sin(n)*s}
-function pBlast(p,c){for(const o of E)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+o.r){dmgEnemy(o,p.dmg*(c?critM()*(1+wnB(p.w,"cd")/100):1)*tgtM(p.w,o),c);if(p.slow)o.slow=1.6}FX.push({ring:1,x:p.x,y:p.y,rr:p.aoe,c:WCOL[p.k]||"#FB923C",t:0,life:.3});if(p.bomb)for(let i=0;i<10;i++)FX.push({p:1,x:p.x,y:p.y,vx:rnd(-220,220),vy:rnd(-220,220),c:pick([WCOL[p.k],"#FDE68A","#fff"]),t:0,life:.35,r:rnd(2,5)});sfx("boom")}
+function pBlast(p,c){for(const o of E)if(!o.dead&&Math.hypot(o.x-p.x,o.y-p.y)<p.aoe+o.r){dmgEnemy(o,critDm(p.w,p.dmg,c)*tgtM(p.w,o),c);if(p.slow)o.slow=1.6}FX.push({ring:1,x:p.x,y:p.y,rr:p.aoe,c:WCOL[p.k]||"#FB923C",t:0,life:.3});if(p.bomb)for(let i=0;i<10;i++)FX.push({p:1,x:p.x,y:p.y,vx:rnd(-220,220),vy:rnd(-220,220),c:pick([WCOL[p.k],"#FDE68A","#fff"]),t:0,life:.35,r:rnd(2,5)});sfx("boom")}
 function explode(e){e.dead=1;if(NET.host&&NET.conns.length)NET.ev.push(["x",nr(e.x),nr(e.y),e.dmg,e.d.n]);FX.push({ring:1,x:e.x,y:e.y,rr:90,c:"#FB923C",t:0,life:.35});for(let i=0;i<14;i++)FX.push({p:1,x:e.x,y:e.y,vx:rnd(-260,260),vy:rnd(-260,260),c:"#FB923C",t:0,life:.4,r:rnd(3,6)});sfx("boom");shake=Math.max(shake,.15);
   if(Math.hypot(Hr.x-e.x,Hr.y-e.y)<90+Hr.r*.5)hurtHero(e.dmg,e.d.n,e);C.push({x:e.x,y:e.y,vx:0,vy:0,v:1,t:0})}
 const xpNeed=()=>Math.round(15+R.lvl*14+R.lvl*R.lvl*1.2);
@@ -2935,7 +2942,7 @@ const xOpT=()=>(XOPF?"🏆 Du öffnest eine Fortschrittstruhe …":"📦 Du öff
 function openChest(){R.opn=(R.opn||0)+1;const leg=(R.lchests||0)>0;if(leg)R.lchests--;const bx=!leg&&(R.bxc||0)>0?1:0;if(bx)R.bxc--;;
   if(!leg&&(WNEW?wnBoxPool().length&&Math.random()<.06*wnLk():wNew().length&&Math.random()<.22)){R.chests--;const t=0,k=WNEW?pick(wnBoxPool()):pick(wNew()),wr=WNEW?wnRar(0):clamp(chestRar(bx+(hasFx("chestup")?1:0)),1,4),o=WNEW?wnObj(k,wr,R.maxL||1):{w:k,t,m:rollMod(k,wr)},D=WP[k],scrap=Math.round(wOfferP(o)*.4),ok=canBuyW(k,t)&&canRefit();
     openOv(`<div class="reveal"><p class="muted">${xOpT()}</p><div class="re">${D.e}</div><h2 style="color:${TCOL[t]}">${D.n} ${TN[t]}</h2><p style="color:${TCOL[t]};font-weight:800;font-size:.8rem">WAFFE · ${(D.tl||WTN[D.t]).toUpperCase()}</p>
-      <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m,{k,t,m:o.m||"",b:o.b})}${o.b&&o.b.length?`<br><span style="color:#86EFAC">${wnBText(o)}</span>`:""}</div></div>
+      <div class="ol" style="text-align:center;margin-top:6px">${wInfo(k,t,o.m,{k,t,m:o.m||"",b:o.b})}${o.b&&o.b.length?`<br><span style="color:#86EFAC">${wnBText({...o,k,t})}</span>`:""}</div></div>
       <button class="btn" id="c-ok">${ok?"🔧 Einbauen":canRefit()?"📦 Ins Lager (Plätze belegt)":"📦 Ins Lager (Einbau in der Werft)"}</button>${ok&&1?`<button class="btn alt" id="c-sto">📦 Einlagern</button>`:""}<button class="btn alt" id="c-scrap">Verschrotten · +${scrap} ${CRI}</button>`);revealFlick(RC[wr],RN[wr],D.e,0,{w:{i:D.e,n:D.n},t:()=>{const q=(WNEW?wnBoxPool():wNew()).filter(z=>WP[z]),x=WP[q.length?pick(q):k];return {i:x.e,n:x.n}},fx:()=>{sfx(wr>=3?"legend":"buy");if(wr>=3)sparks(60,[RC[wr],"#FFD86B","#fff"])}});const sto=()=>{(R.store=R.store||[]).push(o.r!==undefined?{w:{k:o.w,t:o.t,m:"",mt:WP[o.w].mt||0,r:o.r,b:o.b,fs:o.fs}}:{w:{k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0}});if(o.r!==undefined&&!wnFound().includes(o.w))R.wfound.push(o.w);toast(`📦 ${D.n} liegt im Lager`);saveRun();nextStep()};if($("#c-sto"))$("#c-sto").onclick=sto;$("#c-ok").onclick=()=>{if(ok){if(addWeapon(o)){saveRun();nextStep()}}else{(R.store=R.store||[]).push({w:o.r!==undefined?{k:o.w,t:o.t,m:"",mt:WP[o.w].mt||0,r:o.r,b:o.b,fs:o.fs}:{k:o.w,t:o.t,m:o.m||"",mt:WP[o.w].mt||0}});if(o.r!==undefined&&!wnFound().includes(o.w))R.wfound.push(o.w);toast(`📦 ${D.n} liegt im Lager`);saveRun();nextStep()}};$("#c-scrap").onclick=()=>{R.gold+=scrap;sfx("coin");saveRun();nextStep()};return}
   if(leg||Math.random()<.55){R.chests--;const o=rollPart(Math.min(3,chestRar((leg?2:0)+bx+(hasFx("chestup")?1:0)))),cur=R.parts[o.p],scrap=Math.round(partPrice(o)*.4),L={...normLook(R.look),[o.p]:o.s};
     openOv(`<div class="reveal"><p class="muted">${leg?`🌟 Du öffnest eine legendäre ${LBX()} …`:xOpT()}</p><div style="height:110px">${partSVG(o.p,o.s,L).replace("<svg ",'<svg style="height:110px;width:100%" ')}</div><h2 style="color:${PTC[o.t]}">${PSLOT[o.p]}: ${pName(o.p,o)}</h2><p style="color:${PTC[o.t]};font-weight:800;font-size:.8rem">BAUTEIL · ${PTN[o.t].toUpperCase()}${secTag(o.L)}</p>
