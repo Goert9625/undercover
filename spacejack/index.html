@@ -767,7 +767,8 @@ const wnB=(w,k)=>{if(!w||!w.b)return 0;let s=0;for(const q of w.b)if(q[0]===k)s+
 let WLAD=null;const wLad=()=>{if(WLAD)return WLAD;const O=WN_ORD,E=k=>{const D=WP[k];return D.dmg*WB(k)*(D.pel?D.pel*.6:1)/D.cd},e0=E(O[0][0]),hm=S=>grow(S,1.44,.30)*xLate(S)/Math.sqrt(secMul(S)),o={};
   O.forEach(([k,s],n)=>{const s2=n+1<O.length?O[n+1][1]:Math.max(s,SMAX),a=[];for(let t=0;t<=9;t++){const S=s+t*(s2-s)/10,P=(n||t?1.25:1)*hm(S)*(s2>s?1:1+.05*t);a.push({S:Math.max(s,Math.ceil(S)),f:P*TC[t]*e0/E(k)})}o[k]=a});return WLAD=o};
 /* Experimentell: Stufen stärker – Treffer-Schaden sinkt nie unter Stufe I, Schaden/s wächst je Stufe um mind. 8 % (Stufe X ≈ ×2) */
-const xuTf=(k,t)=>{const a=wLad()[k],f0=a[0].f;return Math.max(a[t].f,f0*TC[t]*Math.pow(1.08,t),f0)};
+/* v298: Feuerrate bleibt gleich, das Plus steckt komplett im Treffer (gleicher Schaden/s wie v297) */
+const xuTf=(k,t)=>{const a=wLad()[k],f0=a[0].f;return Math.max(a[t].f,f0*TC[t]*Math.pow(1.08,t),f0)/TC[t]},xuTC=t=>wLX()&&META.xup?1:TC[t];
 const wDps=w=>wDmg(w)/wCd(w)*(WP[w.k].pel||1),xuDL=(w,T,two)=>{const a=wDps(w),b=wDps({...w,t:T}),h0=Math.round(wDmg(w)),h1=Math.round(wDmg({...w,t:T})),r=wCd(w)/wCd({...w,t:T});const g=`<i style="font-style:normal;color:#86EFAC;font-weight:800">`,l1=`Schaden/s ${fmt(Math.round(a))} → ${g}${fmt(Math.round(b))} (+${Math.round((b/a-1)*100)} %)</i>`,l2=`pro Treffer ${fmt(h0)} → ${fmt(h1)}${r>1.005?` · ${Math.round((r-1)*100)} % schneller`:""}`;return two?`<span style="display:block">${l1}</span><span style="display:block">${l2}</span>`:`${l1} · ${l2}`};
 const wLX=()=>!!(WNEW&&!!R),wTMf=(k,t)=>wLX()&&wLad()[k]?(META.xup?xuTf(k,t):wLad()[k][t].f):TM[t],
   wCapK=k=>{if(wLX()&&wLad()[k]){const a=wLad()[k];let t=0;while(t<9&&a[t+1].S<=(R.maxL||1))t++;return t}return Math.min(WTOP,tierCap(R.maxL))},
@@ -2675,7 +2676,7 @@ function addTxt(x,y,t,c,s){if(FX.length>420)return;FX.push({x,y,txt:t,c,s:s||14,
 /* ---------- Waffen ---------- */
 const sDm=d=>d<=40?1+d/100:1.4+(d-40)/220;/* Schaden-Wert: über 40 halb so wirksam */
 const wDmg=w=>{const D=WP[w.k],st=R.st;let f=0;for(const k in D.sc)f+=D.sc[k]*Math.max(0,st[k]||0);return Math.max(1,(D.dmg*WB(w.k)*wTMf(w.k,w.t)+f)*sDm(st.dmg)*(wM(w).dm||1)*(1+wnB(w,"dmg")/100)*(1+wnB(w,"avg")/100)*(EVT&&EVT.k==="storm"?.7:1))};
-const wCd=w=>WP[w.k].cd*TC[w.t]*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);
+const wCd=w=>WP[w.k].cd*xuTC(w.t)*(wM(w).cd||1)/mAspd(R.st.aspd)/(1+wnB(w,"rate")/100)/(xSetOn("kor")&&R.hp<R.st.hp*.5?1.15:1);
 const wRng=w=>Math.max(40,(WP[w.k].rng+R.st.range*(WP[w.k].t==="melee"?.5:1))*(wM(w).rg||1)*(1+wnB(w,"rng")/100));
 const critRoll=w=>Math.random()*100<Math.min(95,(eCrit(R.st.crit)+(WP[w.k].crit||0)+wnB(w,"cc"))*(lkOn("crit")?2:1));
 const critM=()=>hasFx("dice")?3:2;
