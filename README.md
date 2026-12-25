@@ -406,6 +406,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Nur neue Aufträge, nur neues Waffen-Upgrade, MP-Basis (v307, Experimentell):** Alte Auftragskachel weg, Tagesaufträge muss man annehmen. Waffen nur noch über das neue Upgrade (kein Credit-Upgrade in Werft/Laden). Werft startet beim ersten Reiter, ohne Waffen-Reiter. Mehrspieler: Basis gilt für alle, Aliens-Abgabe an Stationen zählt zusammen.
 - **Friedliche Schiffe ohne Lebensbalken (v308, Experimentell):** Händler und Patrouillen, die nicht kämpfen, zeigen keinen Balken mehr; eigene Begleitschiffe weiterhin.
 - **Schiffe mit „!“, kein Ruf mehr, Händler seltener (v309, Experimentell):** Friedliche Schiffe kommen ab und zu mit gelbem Ausrufezeichen auf dich zu und halten an (10 s, sie folgen nicht): Panne (Wasserstoff abgeben), Kurierpaket zu einer eigenen Station, gestohlene Fracht von Korsaren zurückholen, Gerücht über ein Versteck. Belohnung Credits, Rohstoffe, Lootbox – nie Ruf. Ruf-Reste entfernt (Fraktionsauftrag, Börsen-Ruf, Texte). Der fliegende Händler kommt etwa halb so oft.
+- **Schiffsmenü statt Pause + begrenzte Lager (v310, Experimentell):** Das Pausenmenü zeigt dein Schiff wie in der Werft (Bauteile, Waffen, Module – nur ansehen, kein Tauschen). Neu: Waffenlager (6), Schiffsteile-Lager (8) und Modullager (12). Ist unterwegs eines voll, musst du etwas wegwerfen; verkaufen geht an Stationen mit Werft. Was vorher schon über dem Limit lag, bleibt, bis du es verkaufst.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -490,5 +491,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v309`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v310`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
