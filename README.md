@@ -423,6 +423,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Kein Treibstoff im Stehen (v324, Experimentell):** Steht das Schiff still, verbraucht es keinen Treibstoff mehr; beim Fliegen zählt nur noch die Bewegung (bei vollem Schub etwa so viel wie bisher).
 - **Start-Intro und neue Berta-Sprüche (v325, Experimentell):** Beim App-Start fliegt das erfolgreichste Schiff (höchster Sektor aller Flüge) von unten nach oben durch die Sterne und teilt den Bildschirm; das LootOrbit-Logo liegt genau an der Stelle des Menü-Logos. Antippen überspringt. Die Begrüßungen im Startmenü passen jetzt zum aktuellen Spiel (keine Gedenkwand, kein Würfeln mehr).
 - **Berta-Sprüche präzisiert (v326, Experimentell):** Hinweis auf die Ausrufezeichen-Schiffe und den Absturz korrigiert.
+- **Treibstoff und ruhigeres Intro (v327):** Kein Treibstoffverbrauch im Stehen jetzt auch ohne Experimentell (Verbrauch nur noch beim Fliegen). Das Start-Intro lässt sich mehr Zeit: erst erscheinen die Sterne, dann das Logo, danach fliegt das Schiff langsam durchs Logo, bevor sich der Bildschirm teilt (etwa 5,5 s, Antippen überspringt).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -507,5 +508,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v326`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v327`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
