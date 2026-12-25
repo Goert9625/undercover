@@ -2293,7 +2293,7 @@ const DNM=new WeakMap();function dmgNum(e,d,crit){const m=dmM();if(!m||!(d>0)||F
 function dmgEnemy(e,d,crit,kx,ky){if(!!R&&e){e.agr=1;if(e.ldr)e.ldr.agr=1}
   if(e.dead||e.d.ai==="rock"&&!MINE&&!NET.rh)return;if(e.k==="mphq"&&phqOff(e)){const n=performance.now();if(!(n-(e._pn||0)<900)){e._pn=n;addTxt(e.x,e.y-e.r-16,"phasenverschoben","#F0ABFC",12)}return}if(e.xb&&1){d=xbDmg(e,d);if(d<=0){e.flash=.05;return}}e.hp-=d;e.flash=.08;if(NET.host&&1)e.lh=NET.lhId||"h";
   dmgNum(e,d,crit);
-  if(kx&&!e.boss){e.kx+=kx;e.ky+=ky}
+  if(kx&&!e.boss&&!META.xup){e.kx+=kx;e.ky+=ky}
   if(!NET.rh&&R.st.ls>0&&Math.random()*100<eLs(R.st.ls))ammoSteal(1)
   if(NET.cli){netHit(e,d,crit,kx,ky);return}
   if(e.hp<=0)killEnemy(e);
