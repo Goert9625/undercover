@@ -1172,7 +1172,7 @@ function graveModal(){
 function codexModal(){
   const n=ITEMS.filter(i=>META.seen[i.id]).length;
   openOv(`<h2>📖 Sammlung</h2><p class="muted" style="text-align:center;font-size:.82rem">${n} von ${ITEMS.length} Gegenständen entdeckt</p>
-    <div class="panel"><div class="codex">${ITEMS.map(i=>`<div style="--rc:${RC[i.r]}" class="${META.seen[i.id]?"":"no"}" data-ci="${i.id}">${i.e}</div>`).join("")}</div></div>
+    <div class="panel"><div class="codex">${ITEMS.filter(i=>!ITOFF(i.id)).map(i=>`<div style="--rc:${RC[i.r]}" class="${META.seen[i.id]?"":"no"}" data-ci="${i.id}">${i.e}</div>`).join("")}</div></div>
     <div class="panel" id="ci" style="font-size:.84rem;min-height:70px;overflow:hidden;overflow-wrap:anywhere;word-break:break-word"><span class="muted">Tippe auf einen Gegenstand.</span></div>
     <button class="btn alt" id="ov-x">Schließen</button>`);
   $("#ov-x").onclick=closeOv;
@@ -1524,7 +1524,7 @@ function calcStats(){
   for(const id in R.items)for(let i=0;i<R.items[id];i++)add(mPl(scaleSt(IT[id].st,((R.itL||{})[id]||[])[i]||1),((R.itP||{})[id]||[])[i]||0));add(R.lv);if(R.up)for(const u of UPG)if(R.up[u.k])for(const k in u.st)st[k]+=u.st[k]*R.up[u.k];
   st.hp=Math.max(1,st.hp+Math.max(0,st.regen)*2);st.regen=0;{let m=xPB("msh");{const xs={};for(const sl in R.parts||{}){const p=R.parts[sl];if(p&&p.x&&p.t>=6&&p.f)xs[p.f]=(xs[p.f]||0)+1}R.xset=xs}let mf=0;if(R.weapons)for(const w of R.weapons)if(META.xup)mf+=wnB(w,"msh");else m+=wnB(w,"msh");st.sh=Math.round(st.hp*(SHB+m/100)+mf)}return st;
 }
-const hasFx=f=>(R.fx||[]).includes(f)||R.traits.some(k=>TRAITS[k]&&TRAITS[k].fx===f)||Object.keys(R.items).some(id=>IT[id].fx===f);
+const hasFx=f=>!(META.xup&&f==="storm")&&((R.fx||[]).includes(f)||R.traits.some(k=>TRAITS[k]&&TRAITS[k].fx===f)||Object.keys(R.items).some(id=>IT[id].fx===f));
 function clsTitle(){if(!R)return "Rekrut";const st=R.st||calcStats(),ty={melee:0,ranged:0,magic:0};
   if((R.maxL||1)<=1&&R.lvl<2&&!Object.keys(R.items).length&&R.weapons.length<2)return "Rekrut";
   R.weapons.forEach(w=>ty[WP[w.k].t]+=1+w.t);ty.melee+=Math.max(0,st.melee)/5;ty.ranged+=Math.max(0,st.ranged)/5;ty.magic+=Math.max(0,st.magic)/5;
@@ -1570,7 +1570,9 @@ function modSwap(id,done,cancel,cancelTxt){const it=IT[id],L=modList(),seen={};
   document.querySelectorAll("[data-msw]").forEach(b=>b.onclick=()=>{const k=b.dataset.msw;modRem(k);R.gold+=modSellP(k);addItem(id);sfx("buy");toast(`🔁 ${IT[k].n} → ${it.n}`);done()});
   $("#msw-x").onclick=cancel}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-md]");if(b&&R){e.stopPropagation();modMenu(b.dataset.md)}});
-function rollItem(r){const pool=ITEMS.filter(i=>i.r===r&&!(i.r===4&&R.items[i.id]));return pool.length?pick(pool):null}
+/* v320 (exp): Ionensturm-Auge entfernt */
+const ITOFF=id=>META.xup&&id==="storm";
+function rollItem(r){const pool=ITEMS.filter(i=>i.r===r&&!(i.r===4&&R.items[i.id])&&!ITOFF(i.id));return pool.length?pick(pool):null}
 
 /* =================== SPIELFELD =================== */
 const cv=$("#cv"),cx=cv.getContext("2d");let CW=0,CH=0,DPR=1,SC=1,W=640,H=1100,TOP=90,floorC=null;
@@ -2064,7 +2066,7 @@ const xsKey=(c,o)=>c==="m"?o.i+"|"+(o.p||0):c==="w"?JSON.stringify(o.w):JSON.str
 function xsStacks(c){c=c||"m";const M={},out=[];for(const [o,j] of xsItems(c)){const k=xsKey(c,o);let st=M[k];if(!st||st.n>=XSTK){st={k,o,js:[],n:0};out.push(st);M[k]=st}st.js.push(j);st.n++}return out}
 const xsUse=c=>xsStacks(c).length;
 const xsLim=c=>{const g=R.xsg&&typeof R.xsg==="object"?R.xsg:(R.xsg={}),n=xsUse(c);if(typeof g[c]!=="number")g[c]=Math.max(XSCAP[c],n);g[c]=Math.max(XSCAP[c],Math.min(g[c],n));return g[c]},xsOver=()=>["w","p","m"].find(c=>xsUse(c)>xsLim(c));
-function xsCheck(){if(!META.xup||!R||state!=="play")return;const c=xsOver();if(!c)return;state="pause";xsList(c,1)}
+function xsCheck(){if(!META.xup||!R||state!=="play")return;if(R.items&&R.items.storm!==undefined){delete R.items.storm;R.st=calcStats()}if(R.mst&&R.mst.some(o=>o&&o.i==="storm"))R.mst=R.mst.filter(o=>!o||o.i!=="storm");const c=xsOver();if(!c)return;state="pause";xsList(c,1)}
 const xsRow=()=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0">${["w","p","m"].map(c=>{const n=xsUse(c),f=n>=XSCAP[c];return `<button class="btn alt sm" data-xsl="${c}" style="flex-direction:column;padding:6px 4px;min-height:0;line-height:1.2"><span style="font-size:18px">${XSN[c][0]}</span><span style="font-size:.66rem">${XSN[c][1]}</span><b style="font-size:.72rem;color:${f?"#FCA5A5":"#86EFAC"}">${n}/${XSCAP[c]}</b></button>`}).join("")}<button class="btn alt sm" data-xsl="r" style="flex-direction:column;padding:6px 4px;min-height:0;line-height:1.2"><span style="font-size:18px">⛏️</span><span style="font-size:.66rem">Rohstoffe</span><b style="font-size:.72rem;color:#FDE68A">${Object.keys(RES).filter(k=>(R.res[k]||0)>0).length} Sorten</b></button></div>`;
 function xsRes(){const has=k=>(R.res[k]||0)>0,G=RGRP.map(([n,ks])=>[n,ks.filter(has)]).filter(g=>g[1].length),seen=new Set(RGRP.flatMap(g=>g[1])),rest=Object.keys(RES).filter(k=>has(k)&&!seen.has(k));if(rest.length)G.push(["Sonstiges",rest]);
   openOv(`<div class="shead"><h2>⛏️ Rohstoffe</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div><p class="fnote">Alles, was du gerade an Bord hast.</p>
