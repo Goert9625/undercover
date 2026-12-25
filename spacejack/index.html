@@ -4672,7 +4672,7 @@ function facBadge(g,x,y,f,z){const F=FAC[f];if(!F)return;z=z||6;g.save();g.trans
 /* Lebensbalken über Schiffen: rot = greift an, grün = friedlich */
 function hpBar(x,y,f,c,edge){const w=46,h=6;cx.save();cx.fillStyle="#000b";cx.fillRect(x-w/2-2,y-2,w+4,h+4);cx.fillStyle=c+"44";cx.fillRect(x-w/2,y,w,h);cx.fillStyle=c;cx.fillRect(x-w/2,y,w*Math.max(0,Math.min(1,f)),h);
   cx.font="900 14px system-ui,sans-serif";cx.textAlign="right";cx.textBaseline="middle";cx.fillStyle=edge||c;cx.fillText(c==="#EF4444"?"⚔":"☮",x-w/2-5,y+h/2+.5);cx.textBaseline="alphabetic";cx.restore()}
-function drawTrf(t){const vr=viewR()+150;for(const m of TRF){if(Math.abs(m.x-Hr.x)>vr||Math.abs(m.y-Hr.y)>vr)continue;drawHero(cx,m.x,m.y,{look:m.look,col:m.col,ang:m.ang,t,move:1,s:1.3});hpBar(m.x,m.y-1.3*26-2,m.hp!==undefined&&m.mx?m.hp/m.mx:1,"#22C55E");facBadge(cx,m.x+1.3*16,m.y-1.3*16,m.fac,6);}}
+function drawTrf(t){const vr=viewR()+150;for(const m of TRF){if(Math.abs(m.x-Hr.x)>vr||Math.abs(m.y-Hr.y)>vr)continue;drawHero(cx,m.x,m.y,{look:m.look,col:m.col,ang:m.ang,t,move:1,s:1.3});if(!META.xup||m.kind==="esc")hpBar(m.x,m.y-1.3*26-2,m.hp!==undefined&&m.mx?m.hp/m.mx:1,"#22C55E");facBadge(cx,m.x+1.3*16,m.y-1.3*16,m.fac,6);}}
 const FLP=[0,600,1800,4000],FLN=["Pfeil","Komet","Bussard","Nachtfalke","Sturmvogel","Orion","Kranich","Donner"];
 function fleetInit(){if(!R.fleet){R.fleet=[{n:"Erstes Schiff",parts:null,look:null}];R.fi=0}}
 const fleetSt=f=>{const P=f.parts||R.parts,o={};for(const sl in P)for(const [k,v] of Object.entries(partStats(sl,P[sl])))o[k]=(o[k]||0)+v;return o};
