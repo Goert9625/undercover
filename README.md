@@ -415,6 +415,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Erfahrung ohne Credits, neues Einsteiger-Video, kein Ionensturm (v316, Experimentell):** Erfahrung gibt es jetzt fest pro Tat statt für gesammelte Credits: Meteoriten, Gegner, Elite, Asse, Bosse, Aufträge, Kopfgeld, Ereignisse, Entdeckungen, neue Sektoren, befreite/geplünderte/besiedelte Stationen, Stationsausbau, Förderstationen und gerettete Aliens. Einsteiger-Video mit aktuellen Texten (Abbau/Angriff, Erfahrung, Schiffsmenü, Boss-Portal, Abschuss) und ruhigem, dauerhaft lesbarem Text. Tipps bleiben, bis man sie bestätigt; das Wrack-Banner bleibt 5 s länger. Spitzhacke auf der Karte wie der Abbau-Knopf, Marker-Icons mittig. Ionensturm entfernt.
 - **Neue Stufenkurve, Höchststufe 50 (v317, Experimentell):** Benötigte EP pro Stufe = 350 + 200 × Stufe + 4 × Stufe^2,6. Im ersten Sektor etwa 2 Stufen, in Sektor 2–8 etwa 1 pro Sektor, danach deutlich langsamer (ca. Stufe 17 in Sektor 20, Stufe 33 in Sektor 60). Bei Stufe 50 ist Schluss.
 - **Schiffsmenü breiter, Hauptmenü aufgeräumt (v318, Experimentell):** Im Schiffsmenü stehen die sechs Bauteile jetzt links und rechts neben dem Schiff (spart viel Höhe). Im Hauptmenü sind Gedenkwand, Wiki und Hangar entfernt; statt Bertas Strichmännchen erscheint bei jedem Öffnen ein anderes Alien aus dem Baukasten.
+- **Minikarte: Anzeigen mittig (v319, Experimentell):** Sektor, Aufgaben-Knopf und Aufgabenliste stehen jetzt mittig unter der Minikarte statt rechtsbündig.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -499,5 +500,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v318`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v319`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
