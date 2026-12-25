@@ -1124,7 +1124,13 @@ function sparks(n,cols){const c=document.createElement("div");c.className="cel";
     s.style.setProperty("--dx",rnd(-200,200)+"px");s.style.setProperty("--dy",rnd(-260,240)+"px");s.style.animationDelay=rnd(0,.25)+"s";c.appendChild(s)}setTimeout(()=>c.remove(),1900)}
 
 /* ---------- Taverne ---------- */
-function bertaLine(){const l=META.last;return l===null?pick(BERTA.first):Math.random()<.3?pick(BERTA.any):pick(l?BERTA.won:BERTA.died)}
+/* v325 (exp): Begrüßungen passend zum aktuellen Spiel */
+const XBERTA={first:["Neu hier? Flieg raus, bau Meteore ab und befrei die erste Station – ich halt dir den Platz an der Theke frei.","Setz dich. Erst ein Sternenbräu, dann die Sterne. Die Heimatstation läuft dir nicht weg.","Kometen-Clan, Nebula-Syndikat, Zenit-Orden – such dir aus, wen du zuerst ärgerst."],
+  won:["Du bist zurück! Die Station redet von nichts anderem.","Noch ein Boss weniger da draußen. Die Runde geht auf dich."],
+  died:["Abgeschossen? Die Rettungskapsel hat dich wieder hergebracht. Die Ladung leider nicht.","Die Ladung ist weg und ein Teil der Credits auch – aber das Schiff steht in der Werft bereit.","Kopf hoch. Beim nächsten Flug bringst du mehr Truhen mit."],
+  any:["Man munkelt, im Nebel wachen Hüter über seltene Truhen …","Waffen-Upgrades in der Werft: mit Schutz ist man klüger, ohne mutiger.","Hast du die Händler mit dem Ausrufezeichen gesehen? Manchmal lohnt sich ein Gespräch.","Jede Station, die du befreist, ist ein Ort mehr, an dem du verkaufen kannst.","Zu viele Truhen im Lager? Einfach alle auf einmal öffnen, Pilot!","Ganz draußen, Sektor um Sektor, warten die Anführer der drei Völker."]};
+function bertaLine(){const l=META.last,B=META.xup?XBERTA:BERTA;return l===null?pick(B.first):Math.random()<.35?pick(B.any):pick(l?B.won:B.died)}
+function bertaLine0(){const l=META.last;return l===null?pick(BERTA.first):Math.random()<.3?pick(BERTA.any):pick(l?BERTA.won:BERTA.died)}
 function rMenu(){
   const saved=loadRun(),nextW=START_W.find(x=>x[1]>META.fame);
   $("#menu").innerHTML=`
@@ -5405,11 +5411,27 @@ window.__g.b={xqMenu:p=>xqMenu(p),xQ:()=>xQ(),xQKill:e=>xQKill(e),xDaily:()=>xDa
 const unlTry=raw=>{const c=String(raw||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==16||!UNLH.has(cH("lo:"+c)))return 0;lsS("lo-unl","1");UNLK=true;MPLOCK=0;document.documentElement.classList.remove("nomp");return 1};
 /* APP_FREI=1: Android-App ohne Code spielbar (für den öffentlichen Play-Store-Start umstellen). Solange 0, braucht auch die App einen Code. */
 const APP_FREI=0;
+/* v325 (exp): Start-Intro – das erfolgreichste Schiff fliegt von unten nach oben durch die Sterne und teilt den Bildschirm */
+function xBestLook(){let b=null,bv=-1;try{for(const i of flIdx()){const r=slotPeek(i);if(!r||!r.look)continue;const v=(r.maxL||r.L||1)*1000+(r.lvl||0);if(v>bv){bv=v;b=r}}}catch(_){}return b?{look:b.look,n:b.name,L:b.maxL||b.L||1}:{look:myShip(),n:"",L:0}}
+function xIntro(){if($("#xintro"))return;const B=xBestLook(),d=document.createElement("div");d.id="xintro";d.style.cssText="position:fixed;inset:0;z-index:99990;cursor:pointer;touch-action:none";
+  d.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%;display:block"></canvas><img class="xi-t" src="icons/logo.png" alt="LootOrbit" style="position:absolute;left:50%;top:28%;width:min(78vw,300px);height:auto;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .5s;filter:drop-shadow(0 0 22px #8B5CF699)">${B.n?`<div class="xi-n" style="position:absolute;left:0;right:0;bottom:56px;text-align:center;font-weight:700;font-size:.9rem;color:#C9C3E6;pointer-events:none;transition:opacity .3s">${esc(B.n)} · Sektor ${B.L}</div>`:""}<div class="xi-h" style="position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:.75rem;color:#ffffff66;pointer-events:none;transition:opacity .3s">Tippen zum Überspringen</div>`;
+  document.body.appendChild(d);const cv=d.querySelector("canvas"),g=cv.getContext("2d"),tx=d.querySelector(".xi-t"),hn=d.querySelector(".xi-h"),nm=d.querySelector(".xi-n"),ml=()=>document.querySelector("#s-menu h1 img"),pin=()=>{const m=ml();if(!m)return;const r=m.getBoundingClientRect();if(r.width>10){tx.style.left=r.left+"px";tx.style.top=r.top+"px";tx.style.width=r.width+"px";tx.style.transform="none"}},dp=Math.min(2,devicePixelRatio||1);let W=0,H=0;const rs=()=>{W=innerWidth;H=innerHeight;cv.width=W*dp;cv.height=H*dp};rs();
+  const st=[];for(let i=0;i<180;i++)st.push({x:Math.random(),y:Math.random(),z:Math.random()*.8+.2});
+  const T1=2.1,T2=3.0;let t0=0,end=0,raf=0;const fin=()=>{if(end)return;end=1;cancelAnimationFrame(raf);d.style.transition="opacity .25s";d.style.opacity="0";setTimeout(()=>d.remove(),260)};d.onclick=fin;
+  const fr=now=>{if(end)return;if(!t0)t0=now;const t=(now-t0)/1000;if(t>T2+.1)return fin();g.setTransform(dp,0,0,dp,0,0);
+    const sy=H+90-(H+200)*Math.min(1,Math.pow(t/T1,1.15)),cx=W/2,op=t<T1?0:Math.min(1,(t-T1)/(T2-T1)),ease=op*op*(3-2*op),gap=ease*(W/2+20);
+    const half=(x0,w,dx)=>{g.save();g.beginPath();g.rect(x0+dx,0,w,H);g.clip();g.translate(dx,0);g.fillStyle="#05040B";g.fillRect(x0,0,w,H);const gr=g.createRadialGradient(cx,H*.4,10,cx,H*.4,H*.8);gr.addColorStop(0,"#1E1640");gr.addColorStop(1,"#05040B00");g.fillStyle=gr;g.fillRect(x0,0,w,H);
+      for(const s of st){let y=(s.y*H+t*s.z*(t<T1?520:200))%H;const x=s.x*W;if(x<x0||x>x0+w)continue;g.fillStyle=`rgba(255,255,255,${.35+.6*s.z})`;g.fillRect(x,y,1.2*s.z+.4,(t<T1?6:2)*s.z+1)}g.restore()};
+    g.clearRect(0,0,W,H);half(0,cx,-gap);half(cx,W-cx,gap);
+    if(t<T1+.4){const tr=g.createLinearGradient(0,sy,0,H);tr.addColorStop(0,"#FFD86Bcc");tr.addColorStop(.25,"#F472B666");tr.addColorStop(1,"#8B5CF600");g.globalAlpha=1-ease;g.fillStyle=tr;g.fillRect(cx-2,sy+20,4,H-sy);g.globalAlpha=1}
+    if(sy>-120){g.save();g.translate(cx,sy);const k=Math.max(1.4,Math.min(2.4,W/180));g.scale(k,k);try{drawHero(g,0,0,{look:B.look,ang:-Math.PI/2,t,move:1})}catch(_){}g.restore()}
+    pin();tx.style.transition="opacity .5s";tx.style.opacity=t>.5?(t<T1?1:Math.max(0,1-(t-T1)/(T2-T1)*1.6)):0;if(t>=T1)tx.style.transition="none";hn.style.opacity=t<T1?1:0;if(nm)nm.style.opacity=t>.5&&t<T1?1:0;raf=requestAnimationFrame(fr)};
+  addEventListener("resize",rs);raf=requestAnimationFrame(fr)}
 function unlGate(){const LK=PUB||/\.github\.io$/.test(location.hostname);if(!LK||UNLK||(APP&&APP_FREI))return;const d=document.createElement("div");d.id="unl-gate";d.style.cssText="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 30%,#2a1f45,#0b0814 70%);color:#F5F1FA;display:flex;align-items:center;justify-content:center;padding:24px;font-family:inherit;text-align:center";
 d.innerHTML=`<div style="max-width:360px;width:100%"><img src="icons/icon-512.png" alt="" style="width:96px;height:96px;border-radius:22px;margin-bottom:14px"><h2 style="margin:0 0 8px">LootOrbit</h2><p style="margin:0 0 18px;opacity:.85;line-height:1.45">LootOrbit ist gerade nur für Tester. Gib deinen 16-stelligen Freischaltcode ein.</p><input id="unl-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;letter-spacing:1px;text-align:center;border-radius:12px;border:1px solid #3A2E55;background:#120E1A;color:#F5F1FA"><button id="unl-go" class="btn" style="margin-top:12px;width:100%">Freischalten</button><p id="unl-msg" style="min-height:1.4em;margin:10px 0 0;color:#FCA5A5"></p><p style="margin-top:18px;font-size:13px;opacity:.6">Bald im Google Play Store · <a href="datenschutz.html" style="color:#C4B5FD">Datenschutz</a></p></div>`;
 document.body.appendChild(d);const i=d.querySelector("#unl-in"),go=()=>{if(unlTry(i.value)){d.remove();toast("🔓 Freigeschaltet – viel Spaß!",1)}else{d.querySelector("#unl-msg").textContent="Dieser Code ist ungültig.";i.select()}};
 ["keydown","keyup","keypress"].forEach(t=>i.addEventListener(t,e=>{e.stopPropagation();if(t==="keydown"&&e.key==="Enter")go()}));d.querySelector("#unl-go").onclick=go}
-rMenu();requestAnimationFrame(frame);unlGate();
+rMenu();requestAnimationFrame(frame);unlGate();if(META.xup&&!window.__notut&&!window.__nointro)xIntro();
 })();
 </script>
 </body>
