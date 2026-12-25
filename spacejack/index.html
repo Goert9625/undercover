@@ -2912,7 +2912,7 @@ function update(dt){gGuard();
   // Held
   if(!R.sup)supFill();const sp=230*mSpd(st.speed)*(R.sup.fuel<=0?.4:1)*xbSlow();if(live){Hr.x+=inp.x*sp*dt;Hr.y+=inp.y*sp*dt}{const k=Math.min(1,dt*6);CAM.x+=(Hr.x-CAM.x)*k;CAM.y+=(Hr.y-CAM.y)*k}if(inp.x||inp.y)Hr.ang=lerpA(Hr.ang,Math.atan2(inp.y,inp.x),Math.min(1,dt*10));
   if(Hr.inv>0)Hr.inv-=dt;if(Hr.sayT>0)Hr.sayT-=dt;
-  if(live){const S=R.sup;if(!R.safe)S.fuel=Math.max(0,S.fuel-(.3+.4*Math.min(1,Math.hypot(inp.x,inp.y)))*fuelF()*dt);
+  if(live){const S=R.sup;{const mv=Math.min(1,Math.hypot(inp.x,inp.y));if(!R.safe&&!(META.xup&&mv<.05))S.fuel=Math.max(0,S.fuel-((META.xup?0:.3)+(META.xup?.7:.4)*mv)*fuelF()*dt)}
     if(S.fuel<supMax("fuel")*.25&&!R.o2w){R.o2w=1;0}if(S.fuel>supMax("fuel")*.4)R.o2w=0;
     if(S.fuel<=0&&!R.o2e){R.o2e=1;0}if(S.fuel>0)R.o2e=0}
 
