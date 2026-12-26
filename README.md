@@ -427,6 +427,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Lager in der Werft (v328, Experimentell):** Die vier Lager-Knöpfe (Waffenkammer, Bauteile-Lager, Modullager, Rohstoffe) stehen jetzt auch in der Werft bzw. Großwerft unter dem Schiff; Zurück führt wieder in die Werft.
 - **Veredelung nur noch im Rohstoff-Lager (v329, Experimentell):** Die Zeile mit Kometenstahl, Nebelessenz und Zenitgold unter den Modulen (Schiff/Werft) ist weg; die Mengen stehen im Rohstoff-Lager.
 - **Kein Rückstoß bei Gegnern (v330, Experimentell):** Treffer schieben Gegner nicht mehr zurück, auch nicht mit der Schockramme.
+- **Hardcore-Modus und Rang-Abzeichen (v331, Experimentell):** Beim neuen Flug wählst du Normal oder 💀 Hardcore. Im Hardcore gibt es keine Rettungskapsel: Ein Abschuss löscht Welt und Schiff dieses Flugs (Erinnerungsbildschirm mit Sektor, Stufe, Abschüssen, Flugzeit; Eintrag in der Chronik). Alle 5 Sektoren gibt es einen neuen Rang (Kadett, Leutnant, Kapitän, Kommandant, Admiral, Großadmiral, Sternenlegende) mit eigenem Abzeichen – getrennt für Normal und Hardcore (rotes Abzeichen mit Totenkopf). Der beste Rang je Modus bleibt im Hauptmenü erhalten, auch wenn ein Hardcore-Flug verloren geht.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -511,5 +512,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v330`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v331`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
