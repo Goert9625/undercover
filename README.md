@@ -429,6 +429,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Kein Rückstoß bei Gegnern (v330, Experimentell):** Treffer schieben Gegner nicht mehr zurück, auch nicht mit der Schockramme.
 - **Hardcore-Modus und Rang-Abzeichen (v331, Experimentell):** Beim neuen Flug wählst du Normal oder 💀 Hardcore. Im Hardcore gibt es keine Rettungskapsel: Ein Abschuss löscht Welt und Schiff dieses Flugs (Erinnerungsbildschirm mit Sektor, Stufe, Abschüssen, Flugzeit; Eintrag in der Chronik). Alle 5 Sektoren gibt es einen neuen Rang (Kadett, Leutnant, Kapitän, Kommandant, Admiral, Großadmiral, Sternenlegende) mit eigenem Abzeichen – getrennt für Normal und Hardcore (rotes Abzeichen mit Totenkopf). Der beste Rang je Modus bleibt im Hauptmenü erhalten, auch wenn ein Hardcore-Flug verloren geht.
 - **Militärische Ränge und neue Modus-Auswahl (v332, Experimentell):** 12 Ränge alle 5 Sektoren (Rekrut, Gefreiter, Obergefreiter, Unteroffizier, Feldwebel, Leutnant, Hauptmann, Major, Oberst, Brigadegeneral, Generalleutnant, Flottenadmiral) mit Metall-Abzeichen: Mannschaften mit Winkeln, Unteroffiziere mit Bögen, Offiziere mit Balken und Raute, Generäle mit Sternen und Lorbeer. Hardcore-Abzeichen in Rot mit Totenkopf über gekreuzten Knochen und glühenden Augen. Die Modus-Auswahl beim neuen Flug sind jetzt zwei Karten mit Abzeichen, Beschreibung und Verlust; „Meine Flüge“ hat ein neues Symbol.
+- **Aliens beamen vom Planeten hoch, Abzeichen ohne Totenkopf (v333, Experimentell):** Nimmst du auf einem Planeten Aliens an Bord, werden sie nach dem Abflug einzeln mit dem Traktorstrahl vom Planeten ins Schiff gebeamt (wie bei Rettungskapseln im All). Das Hardcore-Abzeichen zeigt keinen Totenkopf mehr, es ist nur noch an Rot und rotem Rand zu erkennen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -513,5 +514,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v332`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v333`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
