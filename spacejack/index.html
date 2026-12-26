@@ -3673,9 +3673,11 @@ let XNF=null,XNFB=0;function xnfSt(){const k=(R.seed|0);if(XNF&&XNF.k===k)return
 const XDIS=25,xNebOf=(a,b)=>{const id="N"+a+","+b;if(R.nbc&&R.nbc[id]!==undefined)return (R.playT||0)-R.nbc[id]<XDIS;if(R.nbn&&R.nbn[id]!==undefined)return true;return lvAt(a*NS,b*NS)>=2&&hsh(a,b,(R.seed|0)^4242)%100<42},
   xFacOf=(a,b)=>!!R?FACK[(((a+2*b+((R.seed|0)>>>3))%3)+3)%3]:FACK[hsh(a,b,(R.seed|0)^31337)%3],xScale=id=>(1+.35*Math.min(1,Math.max(0,(R.playT||0)-((R.nbn&&R.nbn[id])||0))/3000))*(R.nbc&&R.nbc[id]!==undefined?Math.max(.04,1-((R.playT||0)-R.nbc[id])/XDIS):1);
 
-/* v340 (exp): Nebel lösen sich auf, sobald der Rekord-Sektor 2 Sektoren weiter ist – ohne Beute, ohne Neubildung */
-function xNbOld(o){if(!META.xup||!R||NET.cli||!o.length)return;const b=o[0],id=b.id;if((b.L||1)>(R.maxL||1)-2)return;if(R.nbc&&R.nbc[id]!==undefined)return;if(boss&&!boss.dead&&boss.nbc===id)return;
-  (R.nbc=R.nbc||{})[id]=R.playT||0;if(R.nbn)delete R.nbn[id];if(R.nbk)delete R.nbk[id];if(R.nbt)delete R.nbt[id]}
+/* v341 (exp): Ist man 2 Sektoren weiter weg, löst sich ein Nebel auf: Truppen verschwinden, keine Beute. Später bildet sich in der Gegend ein neuer. */
+function xNbOld(o){if(!META.xup||!R||NET.cli||!o.length)return;const b=o[0],id=b.id;if((b.L||1)>(R.L||1)-2)return;if(R.nbc&&R.nbc[id]!==undefined)return;if(boss&&!boss.dead&&boss.nbc===id)return;
+  (R.nbc=R.nbc||{})[id]=(R.playT||0)-XDIS;(R.nbf=R.nbf||[]).push(id);if(R.nbn)delete R.nbn[id];if(R.nbk)delete R.nbk[id];if(R.nbt)delete R.nbt[id];
+  E=E.filter(e=>e.boss||!e.nbz||!o.some(q=>Math.hypot(e.x-q.x,e.y-q.y)<q.r0*1.2));
+  const [sx,sy]=id.replace(/^N/,"").split(",").map(Number);(R.nbq=R.nbq||[]).push({t:(R.playT||0)+rnd(600,1200),sx,sy});R.nbq.sort((a,b)=>a.t-b.t)}
 const NBC={};function nebBlobs(sx,sy){if(!!R&&arL(sx*NS,sy*NS))return [];const key=(R.seed|0)+":"+((1))+":"+sx+","+sy;if(NBC[key]){const o=NBC[key];if((o.length)){xNbOld(o);const q=xScale(o[0].id);for(const b of o)b.r=b.r0*q}return o}const o=[];
   {if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),f=xFacOf(sx,sy),pc=XFAC[f].rgb,id="N"+sx+","+sy,n=9+Math.floor(g()*5),mx=sx*NS+(g()-.5)*NS*.3,my=sy*NS+(g()-.5)*NS*.3,rr=ringR(1)+500,PN=xnfSt().filter(P=>Math.hypot(P.x-sx*NS,P.y-sy*NS)<NS*1.8);
     for(let i=0;i<n;i++){let r0=1500+g()*1200;const x=mx+(g()-.5)*NS*.84,y=my+(g()-.5)*NS*.84,d=Math.hypot(x,y),col=pc.map(v=>Math.round(clamp(v+(g()-.5)*36,0,255)));if(d-r0*1.35<rr)r0=(d-rr)/1.35;for(const P of PN){const dp=Math.hypot(x-P.x,y-P.y);if(dp-r0*1.35<650)r0=(dp-650)/1.35}if(r0<600)continue;o.push({x,y,r0,r:r0,c:g(),col,f,id})}

@@ -437,6 +437,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Spielzeit zählt nur echtes Fliegen (v338, Experimentell):** Die Spielzeit (Sitzung, Spielstand und gesamt) läuft nur, solange man im All fliegt. Sie steht still im Menü, in der Pause, an der Station, wenn die App im Hintergrund ist und wenn man eine Minute lang nichts berührt oder drückt.
 - **Nebelbosse alter Sektoren ausgeblendet (v339, Experimentell):** Kronen von aufgespürten Nebel-Anführern aus früheren Sektoren verschwinden von Karte und Minikarte, sobald man in einem höheren Sektor unterwegs ist. Fliegt man zurück, erscheinen sie wieder; ein gerade kämpfender Boss bleibt immer sichtbar.
 - **Alte Nebel lösen sich auf (v340, Experimentell):** Hat man 2 Sektoren mehr erreicht als ein Fraktionsnebel, löst er sich auf, samt Truppen, Anführer und Krone auf der Karte. Das bleibt so, auch wenn man zurückfliegt, und gibt keine Beute. Ein Anführer, mit dem man gerade kämpft, bleibt bestehen. Im Mehrspieler entscheidet der Host.
+- **Nebel lösen sich auf, wenn man weit weg ist (v341, Experimentell):** Fliegt man 2 Sektoren über einen Fraktionsnebel hinaus, löst er sich auf. Das hängt vom aktuellen Sektor ab, nicht vom Rekord. Seine Truppen verschwinden, Anführer und Krone ebenfalls, Beute gibt es keine. Nach 10–20 Minuten bildet sich in der Gegend ein neuer Nebel, und weiter draußen entstehen ohnehin neue. Ein Anführer im laufenden Kampf bleibt bestehen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -521,5 +522,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v340`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v341`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
