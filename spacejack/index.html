@@ -2099,7 +2099,7 @@ function nbWire(){const e=$("#nb-e");if(!e)return;let sel=null;const keep=()=>{c
   document.querySelectorAll("[data-nbr]").forEach(b=>{b.onpointerdown=ev=>ev.preventDefault();b.onclick=()=>ins(nbTok(b.dataset.nbr)+"\u200b")});
   document.querySelectorAll("[data-nbs]").forEach(b=>{b.onpointerdown=ev=>ev.preventDefault();b.onclick=()=>ins(`<span contenteditable="false">${esc(b.dataset.nbs)}</span>\u200b`)})}
 let POPEN={};/* v312 (exp): drei Lager – Waffenkammer, Modullager (Raster, gestapelt), Bauteile-Lager */
-const XSCAP={w:10,p:10,m:20},XSN={w:["🔫","Waffenkammer"],p:["🔩","Bauteile-Lager"],m:["🧩","Modullager"]},XSTK=10;
+const XSCAP={w:10,p:10,m:40},XSN={w:["🔫","Waffenkammer"],p:["🔩","Bauteile-Lager"],m:["🧩","Modullager"]},XSTK=10;
 const xsItems=c=>c==="m"?(R.mst||[]).map((o,j)=>[o,j]):stoMig().map((o,j)=>[o,j]).filter(([o])=>c==="w"?!!o.w:!!o.p&&!o.w);
 const xsCnt=c=>xsItems(c).length;
 const xsKey=(c,o)=>c==="m"?o.i+"|"+(o.p||0):c==="w"?JSON.stringify(o.w):JSON.stringify(o);
