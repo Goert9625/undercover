@@ -3232,8 +3232,8 @@ function tkTick(){const w=$("#h-tk");if(!w||!R)return;const L=tkList(),hid=META.
 $("#h-tkb").onclick=e=>{e.stopPropagation();META.tkh=!META.tkh;saveMeta();tkTick()};
 const goalHTML=()=>{const g=R.gi||0;if(g>=GOALS.length)return "";return `<div class="panel" style="border-color:#FDE68A;padding:8px 12px"><div class="row" style="justify-content:space-between"><b style="font-size:.84rem">🎯 Ziel ${g+1}/${GOALS.length}: ${gTxt(g)}</b><span class="chip good" style="flex:none">+${GOALS[g][2]} ${CRI}</span></div><div style="height:5px;border-radius:3px;background:#ffffff14;margin-top:6px;overflow:hidden"><div style="height:100%;width:${Math.round(g/GOALS.length*100)}%;background:#FDE68A"></div></div></div>`};
 /* v252 (exp): komplette Spielzeit – jede Sekunde mit geöffnetem Spiel (Flug, Station, Menüs, Pause), je Spielstand und gesamt */
-let ptLast=performance.now(),ptSv=0;const ptFmt=T=>{T=Math.floor(T||0);const h=Math.floor(T/3600),m=Math.floor(T%3600/60);return h?`${fmtD(h)} h ${m} min`:`${m} min`};
-setInterval(()=>{const n=performance.now(),d=Math.min(5,(n-ptLast)/1000);ptLast=n;if(document.hidden||!(true))return;
+let XACT=Date.now();["pointerdown","pointermove","keydown","touchstart"].forEach(ev=>addEventListener(ev,()=>{XACT=Date.now()},{passive:true,capture:true}));let ptLast=performance.now(),ptSv=0;const ptFmt=T=>{T=Math.floor(T||0);const h=Math.floor(T/3600),m=Math.floor(T%3600/60);return h?`${fmtD(h)} h ${m} min`:`${m} min`};
+setInterval(()=>{const n=performance.now(),d=Math.min(5,(n-ptLast)/1000);ptLast=n;if(document.hidden||!(true))return;if(META.xup&&(state!=="play"||!R||Date.now()-XACT>60000))return;
   if(META.allT==null)META.allT=R?Math.max(0,(R.playT||0)-(R.offT||0)):0;META.allT+=d;if(R&&state!=="menu"&&state!=="dead"&&$("#game").classList.contains("on")){if(R.allT==null)R.allT=Math.max(0,(R.playT||0)-(R.offT||0));R.allT+=d;XSESS+=d}
   if((ptSv+=d)>=30){ptSv=0;saveMeta()}},1000);
 addEventListener("visibilitychange",()=>{ptLast=performance.now();if(document.hidden&&(true))saveMeta()});
