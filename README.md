@@ -433,6 +433,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Geteilte Beute, Auswerfen, Verschmelzen (v334, Experimentell):** Im Mehrspieler sehen alle die Beute eines Mitspielers, bis er sie einsammelt. 30 Sekunden lang ist sie für ihn geschützt (blauer Ring mit Name und Countdown), danach darf jeder sie nehmen. Wer etwas aufsammelt, nimmt es bei allen weg. Wie jede Beute verschwindet sie nach 3 Minuten. Statt Wegwerfen wirft man Gegenstände jetzt aus dem Schiff: Sie treiben im All und andere Piloten können sie aufsammeln. Module lassen sich im Modullager wieder verschmelzen (3 gleiche zu +1, kostet Nebelessenz). Die Lagergröße wird überall gleich angezeigt. Die Statistik zeigt neu, wie oft man abgeschossen wurde, und die Spielzeit dieser Sitzung. Banner wie „Anführer aufgespürt“ liegen nicht mehr unter der Aufgabenliste.
 - **Ausgeworfenes selbst wieder aufsammeln (v335, Experimentell):** Was man aus dem Schiff wirft, kann man nach 3 Sekunden selbst wieder einsammeln, wenn man direkt darüber fliegt. Es wird für einen selbst nicht angezogen, damit es nicht sofort zurückfliegt.
 - **Nickel- und Wasserstoff-Meteore unterscheidbar (v336, Experimentell):** Wasserstoff-Meteore sind hellblaues, leicht durchscheinendes Eis mit Frostrissen, Glanz, sanftem Leuchten und aufsteigenden Gasbläschen. Nickel-Meteore sind dunkles, metallisch graues Gestein mit grünen Erzadern, Metallfacetten und einem funkelnden Glanzpunkt.
+- **Meteore wieder mit Punkten, nur neue Farben (v337, Experimentell):** Nickel- und Wasserstoff-Meteore haben wieder die alte Form mit Punkten. Wasserstoff ist jetzt hellblau mit weißen Punkten, Nickel dunkelgrau mit leuchtend grünen Punkten.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -517,5 +518,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v336`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v337`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
