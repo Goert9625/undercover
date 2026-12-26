@@ -3673,10 +3673,13 @@ let XNF=null,XNFB=0;function xnfSt(){const k=(R.seed|0);if(XNF&&XNF.k===k)return
 const XDIS=25,xNebOf=(a,b)=>{const id="N"+a+","+b;if(R.nbc&&R.nbc[id]!==undefined)return (R.playT||0)-R.nbc[id]<XDIS;if(R.nbn&&R.nbn[id]!==undefined)return true;return lvAt(a*NS,b*NS)>=2&&hsh(a,b,(R.seed|0)^4242)%100<42},
   xFacOf=(a,b)=>!!R?FACK[(((a+2*b+((R.seed|0)>>>3))%3)+3)%3]:FACK[hsh(a,b,(R.seed|0)^31337)%3],xScale=id=>(1+.35*Math.min(1,Math.max(0,(R.playT||0)-((R.nbn&&R.nbn[id])||0))/3000))*(R.nbc&&R.nbc[id]!==undefined?Math.max(.04,1-((R.playT||0)-R.nbc[id])/XDIS):1);
 
-const NBC={};function nebBlobs(sx,sy){if(!!R&&arL(sx*NS,sy*NS))return [];const key=(R.seed|0)+":"+((1))+":"+sx+","+sy;if(NBC[key]){const o=NBC[key];if((o.length)){const q=xScale(o[0].id);for(const b of o)b.r=b.r0*q}return o}const o=[];
+/* v340 (exp): Nebel lösen sich auf, sobald der Rekord-Sektor 2 Sektoren weiter ist – ohne Beute, ohne Neubildung */
+function xNbOld(o){if(!META.xup||!R||NET.cli||!o.length)return;const b=o[0],id=b.id;if((b.L||1)>(R.maxL||1)-2)return;if(R.nbc&&R.nbc[id]!==undefined)return;if(boss&&!boss.dead&&boss.nbc===id)return;
+  (R.nbc=R.nbc||{})[id]=R.playT||0;if(R.nbn)delete R.nbn[id];if(R.nbk)delete R.nbk[id];if(R.nbt)delete R.nbt[id]}
+const NBC={};function nebBlobs(sx,sy){if(!!R&&arL(sx*NS,sy*NS))return [];const key=(R.seed|0)+":"+((1))+":"+sx+","+sy;if(NBC[key]){const o=NBC[key];if((o.length)){xNbOld(o);const q=xScale(o[0].id);for(const b of o)b.r=b.r0*q}return o}const o=[];
   {if(nebOf(sx,sy)){const g=srng(hsh(sx,sy,(R.seed|0)^9393)),f=xFacOf(sx,sy),pc=XFAC[f].rgb,id="N"+sx+","+sy,n=9+Math.floor(g()*5),mx=sx*NS+(g()-.5)*NS*.3,my=sy*NS+(g()-.5)*NS*.3,rr=ringR(1)+500,PN=xnfSt().filter(P=>Math.hypot(P.x-sx*NS,P.y-sy*NS)<NS*1.8);
     for(let i=0;i<n;i++){let r0=1500+g()*1200;const x=mx+(g()-.5)*NS*.84,y=my+(g()-.5)*NS*.84,d=Math.hypot(x,y),col=pc.map(v=>Math.round(clamp(v+(g()-.5)*36,0,255)));if(d-r0*1.35<rr)r0=(d-rr)/1.35;for(const P of PN){const dp=Math.hypot(x-P.x,y-P.y);if(dp-r0*1.35<650)r0=(dp-650)/1.35}if(r0<600)continue;o.push({x,y,r0,r:r0,c:g(),col,f,id})}
-    if(o.length){const k=Math.floor(g()*o.length),c=o[k];let ax=0,ay=0;for(const b of o){ax+=b.x;ay+=b.y}ax/=o.length;ay/=o.length;for(const b of o){b.cx=c.x;b.cy=c.y;b.L=lvAt(c.x,c.y);b.mx=ax;b.my=ay}const q=xScale(id);for(const b of o)b.r=b.r0*q}}return NBC[key]=o}
+    if(o.length){const k=Math.floor(g()*o.length),c=o[k];let ax=0,ay=0;for(const b of o){ax+=b.x;ay+=b.y}ax/=o.length;ay/=o.length;for(const b of o){b.cx=c.x;b.cy=c.y;b.L=lvAt(c.x,c.y);b.mx=ax;b.my=ay}xNbOld(o);const q=xScale(id);for(const b of o)b.r=b.r0*q}}return NBC[key]=o}
   }
 function nebD(x,y){const [sx,sy]=nbOf(x,y);let q=1;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>0)q*=1-v*v*(3-2*v)}return 1-q}
 let NBD=0,NBK=[120,72,190];function nebDom(x,y){const [sx,sy]=nbOf(x,y);let best=null,bv=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const b of nebBlobs(sx+i,sy+j)){const v=1-Math.hypot(b.x-x,b.y-y)/b.r;if(v>bv){bv=v;best=b}}return best?best.col:null}
