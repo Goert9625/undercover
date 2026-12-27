@@ -444,6 +444,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Intro flüssiger (v345, Experimentell):** Das Intro startet erst, wenn das Spiel fertig geladen hat und die Bilder ruhig laufen, und springt bei kurzen Rucklern nicht mehr. Der Antriebsstreifen hinter dem Schiff ist kurz, fliegt mit und blendet vor dem Öffnen aus, statt bis zum Bildschirmrand stehen zu bleiben.
 - **Waffenwerte schlicht (v346, Experimentell):** Waffen-Upgrade und Waffendetails zeigen nur noch zwei klare Zeilen: „Schaden: 16 → 28“ und „Kritischer Treffer: 10 %“ (mit Pfeil, wenn sich etwas ändert). Reichweite, Schussabstand und Schaden pro Sekunde stehen dort nicht mehr.
 - **Intro: Streifen und Sterne (v347, Experimentell):** Der lange Kondensstreifen ist zurück, blendet aber aus, bevor sich das Bild teilt. Die Sterne beschleunigen und bremsen jetzt weich, statt beim Start des Schiffs plötzlich zu springen.
+- **Neue Upgrade-Animation (v348, Experimentell):** Die Waffe lädt sich auf: Sie wackelt und vibriert immer stärker, ein Glühen wächst, Funken fliegen hinein, Ticks und Handyvibration werden schneller. Danach bei Erfolg ein Lichtblitz, Druckwellen, Strahlenkranz und Funkenregen, und die Waffe springt kurz groß. Beim Zerbrechen reißt die Waffe in zwei Hälften, die wegfliegen, der Bildschirm bebt und der Waffenschrott erscheint. Bei Fehlschlag schüttelt sie sich grau und es qualmt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -528,5 +529,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v347`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v348`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
