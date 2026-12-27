@@ -448,6 +448,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Keine Pfeile zu unentdeckten Stationen (v349, Experimentell):** Liefer- und Schmuggelaufträge führen nur noch zu Stationen, die man schon entdeckt hat. Vorher konnte ein Auftrag einen Pfeil zu einer Station zeigen, die man noch gar nicht gefunden hatte.
 - **Weniger doppelte Meldungen (v350, Experimentell):** Beim Zerstören eines Meteors erscheint kein „+7 Nickel“ mehr über dem Brocken, gemeldet wird erst beim Einsammeln (oben links). Erfahrungspunkte werden nicht mehr als Meldung angezeigt.
 - **Grüner Pfeil nur zu gesehenen Stationen, Rohstoffzahl beim Einsammeln (v351, Experimentell):** Der grüne Pfeil „Genug für eine neue Station“ zeigt nur noch zu Stationen, die man selbst schon auf dem Bildschirm hatte; eine reine Scanner-Entdeckung reicht nicht mehr. Die Zahl „+7 Nickel“ erscheint wieder über dem Schiff, aber erst beim Einsammeln und nur, wenn in den Einstellungen „Schadenszahlen“ eingeschaltet sind.
+- **Upgrade-Punkt, Waffenpreise, Auswahl (v352, Experimentell):** Der gelbe Punkt an einer Waffe leuchtet nur noch, wenn ein Upgrade wirklich möglich ist (Material, Credits und Stufengrenze reichen). Waffen bringen beim Verkauf mehr, je seltener sie sind (bis zu +240 % für Einzigartig) und je höher ihre Stufe ist. Die Auswahl im Lager wird aufgehoben, wenn man das Lager verlässt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -532,5 +533,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v351`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v352`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
