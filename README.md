@@ -481,6 +481,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Infoblase in den Lagern (v382, Experimentell):** Am PC zeigt das Drüberfahren in Waffenkammer, Bauteile-Lager und Modullager eine Blase mit Name, Schaden und Boni.
 - **Meteore, Vorratsleisten, Auftrags-Schiffe, Lootbox-Namen (v383, Experimentell):** Alte Eis- und Gas-Meteore (auch im Nebel und bei Schwarzen Löchern) erscheinen als neue hellblaue Wasserstoff-Meteore. Tank- und Munitionssymbol wackeln erst, wenn die Leiste rot ist. Friedliche Schiffe mit „!“ kommen nicht, solange du kämpfst (getroffen in den letzten 8 s, Boss in der Nähe oder angeschlagener Gegner nahe), und drehen im Anflug ab, wenn ein Kampf beginnt. Lange Namen im Lootbox-Rad brechen jetzt im eigenen Feld um (überall).
 - **Einbauen direkt im Modullager (v384, Experimentell):** Die aufgeklappte Modulkarte hat einen Knopf „Einbauen“ (an einer Station mit Werft und mit freiem Modulplatz).
+- **Infoblase auch in den Lagern am Handy und bei Bauteilen (v385, Experimentell):** Auf dem Handy zeigt das erste Antippen in Modullager, Waffenkammer und Bauteile-Lager die Blase (Knopf „Auswählen“), bei den Bauteilen im Schiffsmenü ebenso (Knopf „Öffnen“). Am Waffenplatz nur noch ein Punkt (der alte Modifikations-Punkt entfällt).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -565,5 +566,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v384`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v385`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
