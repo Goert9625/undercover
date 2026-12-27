@@ -473,6 +473,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Waffenklassen & Upgrade-Materialien (v374, Experimentell):** 5 Waffenklassen nach Gebiet (Heimatgürtel, Plasmagürtel, Gravitonfeld, Antimaterie-Rand, Dunkle Weite) mit je eigenen Splittern, Kernen und Relikten, die nur dort fallen; Bedarf steigt je Waffe innerhalb der Klasse, Veredelungsstoffe je Klasse ×1–×3, Credits nach Freischalt-Sektor. Kein Tauschen. Veredelungsstoffe fest je Waffe (Kometenstahl, Schattenglas, Zenitgold mit neuen Icons), neue Quellen bei der eigenen Fraktion (Anführer, Fraktionsbosse, Elite, Fraktionshändler 2/Tag), Pech-Ausgleich mit 1–3 Stoffen. Truhen geben Klassenmaterial ihres Sektors, Waffen aus Truhen/Drops passen zur Klasse des Fundorts, Überlegenheits-Abschlag in niedrigeren Klassen. Leuchten am Schiff ab Waffenstufe VIII (auch im Mehrspieler).
 - **Modullager: Boni direkt am Modul (v375, Experimentell):** Antippen eines Moduls klappt seine Karte direkt unter der Reihe auf statt oben; Abwählen und Auswahl verkaufen stehen unter dem Raster.
 - **Kein Warnton bei WASD (v376, Experimentell):** Flugtasten (WASD, beim Fliegen auch Pfeile und Leertaste) werden vom Spiel abgefangen, damit Mac/Safari/App keinen System-Warnton spielen.
+- **Waffen-Infos kompakt (v377, Experimentell):** In Waffenkammer und Bauteile-Lager klappt die Karte direkt unter der Reihe auf; Waffen zeigen nur noch drei Werte (pro Treffer, pro Sekunde, kritisch) und eine Boni-Zeile, ohne doppeltes Icon.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -557,5 +558,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v376`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v377`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
