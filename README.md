@@ -452,6 +452,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Waffen-Punkt auch für neue Waffen (v353, Experimentell):** Der gelbe Punkt an der Waffe leuchtet wieder, wenn eine neue Waffe ins Lager gekommen ist; sobald man sie angesehen hat, verschwindet er, außer ein Upgrade ist möglich.
 - **Allgemeines Lager entfernt (v354, Experimentell):** Die Lager-Kachel in der Station ist weg. Waffen, Bauteile und Module findet man in den drei Lagern im Schiff-Menü, das es an jeder Station gibt; dort kann man auch verkaufen und einbauen.
 - **Basis im Ausbau-Menü, kein „Mehr“ mehr (v355, Experimentell):** „Zur Basis machen“ ist von der Stationsseite ins Ausbau-Menü gewandert. Der Reiter „Mehr“ im Stationsmenü ist weg; Statistik, Mehrspieler, Einstellungen und Hauptmenü gibt es im Schiffsmenü im Flug.
+- **Stationsmenü in farbigen Gruppen (v356, Experimentell):** Die Kacheln im Stationsmenü sind nach Schiff (blau), Handel & Aufträge (gelb) und Station (grün) gruppiert. Jede Kachel hat ihre eigene Farbe, und die Kacheln füllen die Breite ihrer Gruppe.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -536,5 +537,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v355`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v356`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
