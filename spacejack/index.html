@@ -1003,7 +1003,7 @@ const XTYN={home:["🏠","Heimat-Aufträge","Tagesaufträge & Sternkarten"],trad
 const xTy=p=>p&&(p.id==="home"||p.t==="home")?"home":stFeat(p)||"trade";
 const xNewR=()=>{const W=xWin(R.maxL||1);return W[W.length-1]||"ore"};
 function xStOff(p,TY){const A=R.xso||(R.xso={}),T=R.playT||0;let o=A[p.id];if(o&&o.ty===TY&&T-o.t<240)return o;const L=Math.max(1,R.maxL||1),ks=xUnl(L),l=[];
-  if(TY==="trade"){const tg=poisNear(3,p.x,p.y).filter(q=>q.k==="st"&&q.id!==p.id&&(q.t==="home"||["open","set"].includes(pState(q))));const h=findPOI("home");if(!tg.length&&h&&h.id!==p.id)tg.push(h);
+  if(TY==="trade"){const tg=poisNear(3,p.x,p.y).filter(q=>q.k==="st"&&q.id!==p.id&&(q.t==="home"||["open","set"].includes(pState(q)))&&(!META.xup||isKnown(q)));const h=findPOI("home");if(!tg.length&&h&&h.id!==p.id)tg.push(h);
     for(let i=0;i<3&&tg.length;i++){const q=pick(tg),k=pick(ks),n=10+ri(0,10)+L*3,d=Math.hypot(q.x-p.x,q.y-p.y);l.push({t:"del",k,n,to:q.id,toN:q.n,rw:Math.round((n*RPRICE[k]*2.2+d/40)*priceAt(L)/Math.max(1,priceAt(1)))})}}
   else if(TY==="bounty"){for(let i=0;i<3;i++){const n=5+L*2+ri(0,4)+i*4;l.push({t:"hunt",n,rw:Math.round(n*(12+L*7)*(1+i*.15))})}}
   else if(TY==="lab"){const k=xNewR(),n=8+L*2+ri(0,6);l.push({t:"here",k,n,rw:xRew(n*30,1),bx:.35,nm:`🧪 Analysiere ${n} ${RES[k][0]}`})}
@@ -4702,7 +4702,7 @@ function stLv(p){if(!p||p.id==="home")return 1;const [a,b]=secOf(p.x,p.y);return
 /* v260 (exp): eigene Aufträge der Spezialstationen – Großwerft: Baumaterial liefern (+ Schiffsbauteil), Schwarzmarkt: Schmuggelfahrt auf Zeit (+ Weltraum-Fracht) */
 function sjOffer(p){const f=stFeat(p);if((f!=="dock"&&f!=="black"))return null;const O=R.sjo||(R.sjo={}),o=O[p.id];if(o&&(R.playT||0)-o.t<600)return o;const L=stLv(p);let j=null;
   if(f==="dock"){const k=pick(xUnl(R.maxL||1)),n=12+L*3+ri(0,6);j={t:"del",sp:"dock",k,n,to:p.id,toN:p.n,rw:Math.round(n*(RPRICE[k]||4)*2),pr:Math.min(4,1+Math.floor(L/12))}}
-  else{const c=[];for(const q of poisNear(4,p.x,p.y))if(q.k==="st"&&q.id!==p.id&&q.t!=="loot"){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d>2500&&d<14000)c.push([q,d])}if(c.length){const [q,d]=pick(c);j={t:"smug",sp:"black",to:q.id,toN:q.n,d:Math.round(d),tm:Math.round(120+d/120),rw:Math.round(80+L*40+d/25)}}}
+  else{const c=[];for(const q of poisNear(4,p.x,p.y))if(q.k==="st"&&q.id!==p.id&&q.t!=="loot"&&(!META.xup||isKnown(q))){const d=Math.hypot(q.x-p.x,q.y-p.y);if(d>2500&&d<14000)c.push([q,d])}if(c.length){const [q,d]=pick(c);j={t:"smug",sp:"black",to:q.id,toN:q.n,d:Math.round(d),tm:Math.round(120+d/120),rw:Math.round(80+L*40+d/25)}}}
   return O[p.id]={t:R.playT||0,j,tk:0}}
 function sjHTML(p){const o=sjOffer(p);if(!o)return "";const act=R.jobs||[],f=stFeat(p),busy=act.some(x=>x.sp===f),j=o.j,ttl=f==="dock"?"🔩 Werftauftrag":"🕶️ Schmuggelfahrt";let b;
   if(o.tk||!j)b=`<p class="fnote" style="margin:4px 0">Neuer Auftrag in ${mmss(Math.max(0,600-((R.playT||0)-o.t)))} Flugzeit.</p>`;
