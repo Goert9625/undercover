@@ -468,6 +468,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Gute Module seltener aus Bosstruhen (v369, Experimentell):** Weil Module sich selbst verbessern lassen, fallen aus der Syndikats-Schatulle (und als zweiter Fund aus anderen Bosstruhen) jetzt eher gewöhnliche und seltene Module. Hauptfund je Truhenstufe 1–9 / 10–24 / 25–44 / 45–69 / 70+: Legendär 2,8 / 7,6 / 13,3 / 21,2 / 28 % und Einzigartig 0,3 / 1,2 / 3,1 / 7,2 / 12,6 % (vorher bis zu 51 % Einzigartig). Schon vorhandene Einzigartige werden durch ein Modul eine Stufe darunter ersetzt.
 - **Legendäre Fracht in drei Sorten (v370, Experimentell):** Legendäre Fracht ist im Truhenlager jetzt unterteilt in Waffenfracht (immer eine Waffe: Selten 35 %, Episch 45 %, Legendär 20 %), Bauteilfracht (immer ein Schiffsbauteil) und Modulfracht (immer ein Modul). Jede Sorte hat ein eigenes Icon und einen eigenen Stapel; normale Weltraum-Fracht wird getrennt davon geöffnet.
 - **Leveltruhe und Waffenfracht angepasst (v371, Experimentell):** Die Leveltruhe enthält jetzt 47 % Bauteile, 47 % Module und 6 % Waffen. Legendäre Waffenfracht: Gewöhnlich 5 %, Selten 45 %, Episch 30 %, Legendär 20 %; die Waffe kommt mit Upgradestufe I (50 %), II (30 %), III (15 %) oder IV (5 %).
+- **Episch soll ein großer Erfolg sein (v372, Experimentell):** Gute Beute ist überall deutlich seltener. Bosstruhen nutzen für Waffen, Module und Bauteile eine gemeinsame Tabelle (Hauptfund Stufe 1–9: Episch 7,6 %, Legendär 1,1 %; Stufe 70+: Episch 28,8 %, Legendär 11,5 %), die Bonus-Chance auf eine Seltenheit mehr sinkt von 30 auf 15 %. Drops von Gegnern: normal Episch 2,7 % / Legendär 0,3 %, Elite 11 / 2 %, Boss 24 / 6 % (vorher fielen bei Bossen immer legendäre Module und epische Bauteile).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -552,5 +553,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v371`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v372`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
