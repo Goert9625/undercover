@@ -455,6 +455,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Stationsmenü in farbigen Gruppen (v356, Experimentell):** Die Kacheln im Stationsmenü sind nach Schiff (blau), Handel & Aufträge (gelb) und Station (grün) gruppiert. Jede Kachel hat ihre eigene Farbe, und die Kacheln füllen die Breite ihrer Gruppe.
 - **Frostbasar heißt Eventtruhen (v357, Experimentell):** Kachel und Menü des Frostbasars heißen jetzt „Eventtruhen“.
 - **Neues Aufträge-Icon (v358, Experimentell):** Die Aufträge-Kachel im Stationsmenü zeigt statt der Schriftrolle ein Klemmbrett mit Häkchen im Stil der anderen Icons.
+- **Eventtruhen-Icon, Stationsfunktion in der Gruppe Station (v359, Experimentell):** Die Eventtruhen haben ein eigenes Icon (Truhe mit Funkeln). Die Sonderfunktion einer Station (Forschungslabor, Kopfgeldbüro, Schwarzmarkt, Großwerft) steht jetzt in der Gruppe „Station“.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -539,5 +540,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v358`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v359`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
