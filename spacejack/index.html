@@ -5015,7 +5015,7 @@ function mkSellVal(p,k,n){n=Math.min(n,R.res[k]||0);if(n<=0)return 0;R.mk=R.mk||
 let MKM="s";
 function mkSell(p,k,n){n=Math.min(n,R.res[k]||0);if(n<=0)return 0;R.sold=1;let g=0;R.mk=R.mk||{};const m=R.mk[p.id]=R.mk[p.id]||{};for(let i=0;i<n;i++){g+=mkPrice(p,k);m[k]=[mkSat(p.id,k)+1,R.playT||0]}g=Math.max(1,Math.round(g));R.res[k]-=n;R.gold+=g;R.earned=(R.earned||0)+g;repAdd(stFac(p),n*.03);return g}
 function market(p,keep){const sc=keep?$("#sheet").scrollTop:0,f=stFac(p),T=R.playT||0;R.mkS=R.mkS||{};
-  const ks0=RK4.filter(k=>(R.res[k]||0)>0||(k==="phq"?stFeat(p)==="black":RBASE.includes(k)||(R.maxL||1)>=rUL(k))),ks=MKM==="s"?ks0.filter(k=>(R.res[k]||0)>0):ks0.filter(k=>k!=="phq"||stFeat(p)==="black");
+  const ks0=RK4.filter(k=>(R.res[k]||0)>0||(k==="phq"?stFeat(p)==="black":RBASE.includes(k)||(R.maxL||1)>=rUL(k))),ks=MKM==="s"?ks0.filter(k=>(R.res[k]||0)>0):ks0.filter(k=>(k!=="phq"||stFeat(p)==="black")&&!(META.xup&&k==="tec"));
   openOv(`<div class="shead"><h2>${ui("mk")} Rohstoffbörse</h2><b style="color:var(--gold2)">${CRI} ${fmt(R.gold)}</b></div>
     <p class="fnote">${f&&!META.xup?`<span style="color:${FAC[f].c}">${FAC[f].e} ${FAC[f].n}</span> · ${REPN[repLv(f)+1]}${repLv(f)||mkPk(p)?` (Verkauf ${repLv(f)<0?"−":"+"}${Math.round(Math.abs(repLv(f)*12+mkPk(p)*100))} % · Einkauf ${repLv(f)<0?"+":"−"}${Math.round(Math.abs(repLv(f)*10+mkPk(p)*100))} %)`:""} `:""}</p>
     <div class="mkt"><button class="btn sm${MKM==="s"?"":" alt"}" id="mk-s">💰 Verkaufen</button><button class="btn sm${MKM==="b"?"":" alt"}" id="mk-b">🛒 Kaufen</button></div>
