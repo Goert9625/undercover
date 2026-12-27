@@ -135,7 +135,7 @@ details.fold{padding:8px 12px}details.fold>summary{cursor:pointer;list-style:non
 .upc{padding:5px 0;gap:8px}.upc b{font-size:.8rem}.upc .ud{display:block;font-size:.66rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.upc .ud.op{white-space:normal}.upc>div{min-width:0;flex:1}.upc .uc{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:2px;line-height:1.3}.upc .uc em{font-style:normal;display:inline-flex;align-items:center;gap:2px;font-size:.72rem;white-space:nowrap}.upc .btn.sm{padding:6px 12px;min-height:0}.upr b{font-size:.84rem;display:block}.upr span{font-size:.72rem;color:var(--muted);line-height:1.5}.upr svg{width:14px;height:14px;vertical-align:-2px}.upr .btn{flex:none}
 .hk{position:relative;height:56px;border-radius:14px;background:#05070F;border:1px solid #ffffff22;overflow:hidden;margin:6px 0}.hkz{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#4ADE8099,#16A34A99);border-left:2px solid #86EFAC;border-right:2px solid #86EFAC}.hkc{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 10px #fff}.hkd{text-align:center;font-size:1.3rem;letter-spacing:4px;min-height:1.6rem}
 .ldc{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}.mgw{position:relative}.mgg{position:absolute;inset:-4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#05070Ff2;border-radius:16px;z-index:3;border:1px solid #ffffff1a}.mgg b{font-size:.9rem;color:#E5E7EB}.mgg .btn{width:auto;padding:14px 38px}.mgr{width:100%;accent-color:#22D3EE;height:34px}.ldc .btn{padding:18px 0;touch-action:none;user-select:none;-webkit-user-select:none}
-#bossbar{display:none;margin:0 auto;width:100%}#bossbar .hbar{height:18px}#bossbar .hbar span{line-height:16px;font-size:.7rem}
+#bossbar{display:none;margin:0 auto;width:100%;max-width:560px}#bossbar .hbar{height:18px}#bossbar .hbar span{line-height:16px;font-size:.7rem}
 .hbar.shb{flex:.62}.hbar.shb i{background:linear-gradient(90deg,#1D4ED8,#60A5FA)}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}.sgrid>div{background:#ffffff0d;border:1px solid #ffffff14;border-radius:12px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}.sgrid span{font-size:18px}.sgrid b{font-size:.95rem}.sgrid small{font-size:.66rem;color:#C9C3D6;line-height:1.15}
 #bossbar .hbar i{background:linear-gradient(90deg,#7A1FA2,#D946EF)}
@@ -1230,7 +1230,8 @@ const vib=p=>{if(META.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}
 
 /* =================== OBERFLÄCHE =================== */
 function show(id){document.querySelectorAll(".screen,#game").forEach(s=>s.classList.toggle("on",s.id===id))}
-let OVH=null;function openOv(h){const sh=$("#sheet"),ov=$("#ov"),was=ov.classList.contains("on"),k0=sh.dataset.k||"",st=sh.scrollTop,pv=OVH;OVH={k:k0,s:st};sh.innerHTML=h;const t=sh.querySelector("h2"),k=t?t.textContent.trim():"";sh.dataset.k=k;ov.classList.add("on");sh.scrollTop=was&&k&&k===k0?st:k&&pv&&pv.k===k?pv.s:0}
+let OVH=null;function openOv(...a){if(typeof xIbHide==="function")xIbHide();return openOv_(...a)}
+function openOv_(h){const sh=$("#sheet"),ov=$("#ov"),was=ov.classList.contains("on"),k0=sh.dataset.k||"",st=sh.scrollTop,pv=OVH;OVH={k:k0,s:st};sh.innerHTML=h;const t=sh.querySelector("h2"),k=t?t.textContent.trim():"";sh.dataset.k=k;ov.classList.add("on");sh.scrollTop=was&&k&&k===k0?st:k&&pv&&pv.k===k?pv.s:0}
 function closeOv(){$("#ov").classList.remove("on")}
 function ask(msg,yes,no,ok){openOv(`<h2>${msg}</h2><button class="btn red" id="ask-y">${ok||"Ja"}</button><button class="btn alt" id="ask-n">Abbrechen</button>`);$("#ask-y").onclick=()=>{closeOv();yes()};$("#ask-n").onclick=()=>{closeOv();if(no)no()}}
 function toast(t,imp){if(XFAST)return;if(!imp&&!META.msg&&!(!!R&&document.querySelector("#ov.on")))return;const d=document.createElement("div");d.className="toast";d.innerHTML=t;$("#toasts").appendChild(d);setTimeout(()=>d.remove(),2600)}
@@ -1708,6 +1709,20 @@ function modSwap(id,done,cancel,cancelTxt){const it=IT[id],L=modList(),seen={};
     <button class="btn alt" id="msw-x">${cancelTxt||"Abbrechen"}</button>`);
   document.querySelectorAll("[data-msw]").forEach(b=>b.onclick=()=>{const k=b.dataset.msw;modRem(k);R.gold+=modSellP(k);addItem(id);sfx("buy");toast(`🔁 ${IT[k].n} → ${it.n}`);done()});
   $("#msw-x").onclick=cancel}
+/* v380 (exp): Infoblase für eingebaute Module, Waffen, Bauteile – PC: drüberfahren, Handy: erst antippen */
+let XIB=null,XIBGO=0;const xTouch=()=>matchMedia("(hover:none)").matches;
+function xIbHtml(el){try{const d=el.dataset;if(d.md!==undefined){const it=IT[d.md];if(!it)return "";let md=modDesc(it);const q=md.indexOf("Das bringt es dir");if(q>0)md=md.slice(0,md.lastIndexOf("<div",q));return `<b style="color:${RC[it.r]}">${it.e} ${esc(it.n)}</b><div style="color:#86EFAC;margin-top:2px">${md}</div>`}
+  if(d.ws!==undefined){const w=R.weapons[+d.ws];if(!w||!WP[w.k])return "";return `<b style="color:${TCOL[w.t]}">${WP[w.k].n} ${TN[w.t]}</b>${w.r!==undefined?` <span style="color:${RC[w.r]};font-size:.85em">● ${RN[w.r]}</span>`:""}${xsWInf(w)}`}
+  if(d.ps!==undefined){const pt=R.parts[d.ps];if(!pt)return "";return `<b style="color:${PTC[pt.t]}">${PSLOT[d.ps]}: ${pName(d.ps,pt)}</b><div style="margin-top:2px;color:#86EFAC">${pt.t?pLines(d.ps,pt):'<span style="color:#94A3B8">Grundausstattung ohne Werte</span>'}</div>`}}catch(e){}return ""}
+function xIbShow(el,tap){const h=xIbHtml(el);if(!h)return 0;let t=document.getElementById("xib");if(!t){t=document.createElement("div");t.id="xib";t.style.cssText="position:fixed;z-index:99999;max-width:250px;background:#0F172Af2;border:1px solid #FDE68A88;border-radius:10px;padding:7px 10px;font-size:.78rem;line-height:1.35;color:#E2E8F0;text-align:left;box-shadow:0 6px 18px #000b";document.body.appendChild(t)}
+  t.innerHTML=h+(tap?`<button class="btn sm" id="xib-o" style="margin-top:6px;width:100%">Öffnen</button>`:"");t.style.pointerEvents=tap?"auto":"none";t.style.display="block";const r=el.getBoundingClientRect(),w=t.offsetWidth,hh=t.offsetHeight;let x=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2)),y=r.top-hh-8;if(y<6)y=r.bottom+8;t.style.left=x+"px";t.style.top=y+"px";XIB=el;
+  const o=document.getElementById("xib-o");if(o)o.onclick=e=>{e.stopPropagation();xIbHide();XIBGO=1;el.click();XIBGO=0};return 1}
+function xIbHide(){const t=document.getElementById("xib");if(t)t.style.display="none";XIB=null}
+const XIBSEL="[data-md],[data-ws],[data-ps]";
+document.addEventListener("click",e=>{if(XIBGO)return;const t=e.target.closest&&e.target.closest("#xib");if(t)return;const b=e.target.closest&&e.target.closest(XIBSEL);
+  if(b&&META.xup&&R&&xTouch()&&XIB!==b&&!b.closest("#xib")){if(xIbShow(b,1)){e.stopPropagation();e.preventDefault();return}}if(XIB)xIbHide()},true);
+document.addEventListener("mouseover",e=>{if(!META.xup||!R||xTouch())return;const b=e.target.closest&&e.target.closest(XIBSEL);if(b){if(XIB!==b)xIbShow(b,0)}else if(XIB)xIbHide()});
+addEventListener("scroll",()=>{if(XIB)xIbHide()},true);
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-md]");if(b&&R){e.stopPropagation();modMenu(b.dataset.md)}});
 /* v320 (exp): Ionensturm-Auge entfernt */
 const ITOFF=id=>META.xup&&id==="storm";
@@ -3445,7 +3460,7 @@ function offerHTML(o,i){
     <div class="ol">${stLines(scaleSt(it.st,R.L))}${stEff(scaleSt(it.st,R.L))}${secTag(R.L)}${it.d?`<div>${esc(it.d)}</div>`:""}</div><div class="opr"><span></span><span class="b ${ok?"":"no"}">${p} ${CRI}</span></div></button>`;
 }
 const wsHTML=()=>`<div class="wslots">${Array.from({length:Math.max(3,R.weapons.length)},(_,i)=>{const w=R.weapons[i];return i>=wMax()&&!w?`<div class="ws empty" title="3. Waffenplatz ab ${UNL.w3[0]} eigenen Stationen" style="display:flex;align-items:center;justify-content:center;opacity:.55;font-size:.9rem">🔒</div>`:w?`<button class="ws" style="--rc:${TCOL[w.t]}" data-ws="${i}">${WP[w.k].e}${WP[w.k].nova?"":`<span class="mtb">${mtIcon(wMt(w))}</span>`}${w.m?'<span class="md"></span>':""}${(META.xup&&xuCan(w))||(R.store||[]).some(o=>o.w&&!o.sn)?`<span class="sdot" title="${META.xup&&xuCan(w)?"Upgrade möglich":"Neue Waffe im Lager"}"></span>`:""}<i>${TN[w.t]}</i></button>`:`<div class="ws empty"></div>`}).join("")}</div>`;
-const mdHTML=()=>`<div class="mslots">${(()=>{const L=modList();return Array.from({length:Math.max(MODMAX,L.length)},(_,i)=>{const id=L[i];return id?(`<button class="it xmd" style="--rc:${RC[IT[id].r]}" data-md="${id}" title="${esc(IT[id].n)}" aria-label="${esc(IT[id].n)}">${IT[id].e}</button>`):`<div class="it empty"></div>`}).join("")})()}</div>`;
+const mdHTML=()=>`<div class="mslots">${(()=>{const L=modList();return Array.from({length:Math.max(MODMAX,L.length)},(_,i)=>{const id=L[i];return id?(`<button class="it xmd" style="--rc:${RC[IT[id].r]}" data-md="${id}" ${META.xup?"":`title="${esc(IT[id].n)}"`} aria-label="${esc(IT[id].n)}">${IT[id].e}</button>`):`<div class="it empty"></div>`}).join("")})()}</div>`;
 function invHTML(){
   const ids=Object.keys(R.items);
   const L=normLook(R.look);
