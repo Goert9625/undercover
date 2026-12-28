@@ -510,6 +510,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Scharfer Planet & Austritt aus dem Wurmloch (v411, Experimentell):** Veyras Oberfläche wird jetzt wie eine Höhenkarte erzeugt – scharfe, glatte Küstenlinien, Strände, Wälder, Steppen, Gebirge mit Schnee, Ozean mit Tiefenverlauf, Polkappen und Wolkenbänder; immer etwa 40 % Land. Neue Szene im fremden Sektor: Ein orange-türkises Wurmloch öffnet sich, das Schiff wird trudelnd mit Trümmerfunken herausgeschleudert, danach fällt das Loch mit einem Lichtring zusammen. Die Oberfläche wird während der Abblende erzeugt, damit das Intro sofort startet.
 - **Gleichmäßige Wolkendecke (v412, Experimentell):** Veyras Wolken bedecken immer etwa 30 % der Oberfläche, damit Land und Meer gut sichtbar bleiben.
 - **Intro gleich beim Start & gestochen scharfer Planet (v413, Experimentell):** Das Story-Intro läuft jetzt direkt beim ersten Öffnen des Spiels (statt erst nach dem ersten Abflug) und danach nicht erneut – im Logbuch lässt es sich jederzeit wieder ansehen. Veyra wird in voller 2048er-Auflösung mit feinem Detailrauschen eingefärbt (glatte, zerklüftete Küsten ohne Treppenstufen, weiche Wald-Steppen-Übergänge), die Intro-Leinwand nutzt die echte Bildschirmauflösung (bis 3×), und der Planet zeigt zu Beginn die landreichste Seite.
+- **Markieren im Lager per Knopf (v414, Experimentell):** In Waffenkammer, Bauteile- und Modullager öffnet Antippen jetzt die Details; markiert wird nur noch, wenn oben „☑️ Markieren“ eingeschaltet ist (dann auch „Alle markieren“ und „Auswahl verkaufen“). „✓ Fertig“ beendet den Modus und hebt die Auswahl auf – so kommt Markieren nicht mehr dem Ziehen und Hovern in die Quere.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -594,5 +595,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v413`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v414`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
