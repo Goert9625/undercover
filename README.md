@@ -504,6 +504,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Einheitliche Schiffsoptik (v405, Experimentell):** Die Seltenheits-Effekte der Bauteile am Schiff sind wieder entfernt. Alle Teile haben jetzt dieselbe Metalloptik: Flügel mit Nieten und Glanz, Gondeln und Nasen schattiert, Muster und Lackeffekte werden mitschattiert statt flach darüber zu liegen. Schüsse kommen weiter aus der Waffenmündung.
 - **Waffen sitzen am Rumpf (v406, Experimentell):** Die Waffen-Halterungen richten sich jetzt nach der echten Rumpfbreite: Sie sitzen an der breitesten Stelle des Mittelteils direkt am Rumpf, die dritte Waffe immer auf dem Rumpf. Vorher schwebten sie bei schmalen oder spitzen Formen (z. B. Nadel, Keil, Diskus, Speerspitze, Tropfen) neben dem Schiff.
 - **Story „Der lange Weg nach Hause“ (v407, Experimentell):** Neues Intro (Veyra → Wurmloch → 99 Sektoren entfernt → Funk von Berta), Basis heißt „Außenposten Berta“, Zone 1–19 „Äußerer Rand“. 10 Logbuch-Kapitel alle 10 Sektoren mit Funksprüchen (Berta, Lotsin Kaja, die Wächterin), Heimatsignal in %, Droiden-Kommentare. Die Bosse in Sektor 20/40/60/80/100 hinterlassen Torsplitter der Erbauer; mit allen 5 öffnet sich dauerhaft das Heimtor zwischen Außenposten Berta und Veyra (Sektor 100).
+- **Ruinen der Erbauer & Heimkehr (v408, Experimentell):** 5 Ruinen in Sektor 82/86/90/94/98 – ein violetter Pfeil führt hin, jede verrät eine Inschrift der Erbauer (Funk + Logbuch, etwas Erfahrung). Mit offenem Heimtor löst der erste Anflug auf Veyra das Finale aus: Zwischensequenz mit Feuerwerk, Funk von Kaja und der Wächterin, Abschlusskarte (Flugzeit, Rekord, Splitter, Inschriften) und Titel „Heimkehrer“. Im Logbuch noch einmal ansehbar.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -588,5 +589,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v407`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v408`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
