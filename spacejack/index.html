@@ -953,7 +953,7 @@ const TW=2048,TH=1024,mkC=()=>{const c=document.createElement("canvas");c.width=
       for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const h=HA[y*LW+x],u=x/LW,v=y/LH,lat=Math.abs(v-.5)*2,B=.006;let c;
         if(h<SEA-B)c=OC(h);else if(h>SEA+B*2.5)c=LD(h,u,v);else if(h<SEA)c=L(OC(h),[200,190,150],cl((h-(SEA-B))/B));else c=L([214,200,154],LD(h,u,v),cl((h-SEA)/(B*2.5)));
         if(lat>.86)c=L(c,[236,244,250],cl((lat-.86)/.06+(h-SEA)*3));const k=(y*LW+x)*4;D[k]=c[0];D[k+1]=c[1];D[k+2]=c[2];D[k+3]=255}q.putImageData(im,0,0);return c})();
-    const cld=mk((u,v)=>{const n=cN(u,v*1.2%1),a=cl((n-.52)/.12);return [255,255,255,Math.round(a*210)]},512,256);
+    const cs=[];for(let k=0;k<3000;k++)cs.push(cN(R0(),R0()));cs.sort((a,b)=>a-b);const CT=cs[2100],CW=Math.max(.03,cs[2850]-CT);const cld=mk((u,v)=>{const n=cN(u,v*1.2%1),a=cl((n-CT)/CW);return [255,255,255,Math.round(a*210)]},512,256);
     const q=TX.getContext("2d"),q2=CL.getContext("2d");q.imageSmoothingQuality="high";q2.imageSmoothingQuality="high";q.drawImage(land,0,0,TW,TH);q2.drawImage(cld,0,0,TW,TH)}catch(_){}PRDY=1},60);
   const CB=mkC(),cbq=CB.getContext("2d"),wrap=(img,o)=>{o=((o%TW)+TW)%TW;cbq.drawImage(img,-o,0);cbq.drawImage(img,TW-o,0)};
   const sph=(img,x,y,r,off)=>{g.imageSmoothingQuality="high";const n=160,Y0=TH*.12,YH=TH*.76;for(let i=0;i<n;i++){const x0=-1+i*2/n,x1=x0+2/n,u0=Math.asin(x0)/Math.PI+.5,u1=Math.asin(Math.min(1,x1))/Math.PI+.5,sx=((off+u0*TW*.5)%TW+TW)%TW,sw=Math.max(1,(u1-u0)*TW*.5);
