@@ -2598,10 +2598,12 @@ function xsActs(el,tap){const d=el.dataset,rf=canRefit(),ina=el.closest(".xsin")
   else if(ina&&d.ps!==undefined){const pt=R.parts[d.ps];if(pt&&pt.t)A.push(!rf?["Ausbauen in der Werft"]:xsUse("p")>=XSCAP.p?["Bauteile-Lager voll"]:["📦 Ausbauen",()=>xsOutP(d.ps)])}
   else if(d.xsd!==undefined){if(XSMOD)return A;const [c,j]=d.xsd.split(":");if(c==="m"){const o=R.mst[+j];A.push(!rf?["Einbauen in der Werft"]:modN()>=MODMAX?["Modulplätze voll"]:["🔧 Einbauen",()=>xsIn(+j)]);
       if(o){const pp=o.p||0,cnt=R.mst.filter(x=>xsKey("m",x)===xsKey("m",o)).length;if(cnt>=3&&pp<5)A.push([`🌀 Verschmelzen → +${pp+1}`,xRef().ne>=pp+1?()=>xsFuse(o):null])}}
-    else if(c==="w"||c==="p"){const o=stoMig()[+j];if(o){const sw=c==="w"?R.weapons.length>=wMax()||R.weapons.some(x=>x.k===o.w.k):R.parts[o.p]&&R.parts[o.p].t;A.push(!rf?["Einbauen in der Werft"]:[sw?"🔁 Einbauen (tauschen)":"🔧 Einbauen",()=>stoEquip(+j,XSRE||(()=>xsList(c,0)))])}}}
+    else if(c==="w"||c==="p"){const o=stoMig()[+j];if(o){const sw=c==="w"?R.weapons.length>=wMax()||R.weapons.some(x=>x.k===o.w.k):R.parts[o.p]&&R.parts[o.p].t;A.push(!rf?["Einbauen in der Werft"]:[sw?"🔁 Einbauen (tauschen)":"🔧 Einbauen",()=>stoEquip(+j,XSRE||(()=>xsList(c,0)))])}}
+    {const L=c==="m"?R.mst:stoMig(),o=L[+j];if(o&&state==="dock"&&curP)A.push([`💰 Verkaufen · +${fmt(xsSellP({c,o,j:+j}))} ${CRI}`,()=>xsSell1(c,o)])}}
   else if(tap){if(d.md!==undefined)A.push(["Öffnen",()=>{XSCMP.clear();XSMOD=0;xsList("m",0)}]);else A.push(["Öffnen",()=>{XIBGO=1;el.click();XIBGO=0}])}
   return A}
 const xsAct=el=>xsActs(el,0)[0]||null;
+function xsSell1(c,o){const A=c==="m"?R.mst:stoMig(),j=A.indexOf(o);if(j<0)return;const pr=xsSellP({c,o,j});A.splice(j,1);R.gold+=pr;R.earned=(R.earned||0)+pr;sfx("coin");toast(`💰 Verkauft · +${fmt(pr)} Credits`);saveRun();XSRE?XSRE():xsList(c,0)}
 function xsFuse(o){const k=xsKey("m",o),pp=o.p||0,js=R.mst.map((x,j)=>[x,j]).filter(([x])=>xsKey("m",x)===k).map(x=>x[1]).slice(0,3);if(js.length<3||pp>=5||xRef().ne<pp+1)return;const g=js.sort((a,b)=>b-a).map(j=>R.mst.splice(j,1)[0]);xRef().ne-=pp+1;const nw={i:g[0].i,L:Math.max(...g.map(x=>x.L||1)),p:pp+1};R.mst.push(nw);sfx("legend");vib([30,40,60]);toast(`🌀 ${IT[nw.i].n} +${pp+1} verschmolzen`);saveRun();XSRE?XSRE():xsList("m",0)}
 function xsOutW(i){if(!canRefit()||R.weapons.length<=1||!R.weapons[i])return;const w=R.weapons.splice(i,1)[0];stoMig().push({w,sn:1});R.st=calcStats();sfx("buy");toast(`📦 ${WP[w.k].n} liegt in der Waffenkammer`);saveRun();XSRE?XSRE():xsList("w",0)}
 function xsOutP(sl){const pt=R.parts[sl];if(!canRefit()||!pt||!pt.t)return;stoMig().push({...pt,p:sl,sn:1});R.parts[sl]={s:pt.s,t:0};R.st=calcStats();sfx("buy");toast(`📦 ${PSLOT[sl]} liegt im Bauteile-Lager`);saveRun();XSRE?XSRE():xsList("p",0)}
