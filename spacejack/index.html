@@ -1558,7 +1558,7 @@ function help2(){const it=(i,t,d)=>`<div style="display:flex;gap:10px;align-item
   r=k=>RES[k]?resI(k):SVG(RGL[k]||RGL.ore,(XRES_N[k]||["","#ccc"])[1],1.9);
   openOv(`<h2>❓ Anleitung</h2><p class="fnote">Tippe auf einen Bereich, um ihn auf- oder zuzuklappen.</p>
   ${sec("🚀","Die ersten Schritte",
-    it("👆","Fliegen","Finger irgendwo aufsetzen und ziehen – das Schiff fliegt in diese Richtung. Am PC mit W A S D oder den Pfeiltasten.")+
+    it("👆","Fliegen","Finger irgendwo aufsetzen und ziehen – das Schiff fliegt in diese Richtung.")+
     it("⛏️","Abbauen & Angreifen","Der runde Knopf unten rechts schaltet zwischen <b>Abbau</b> und <b>Angriff</b>. Im Abbau-Modus baut dein Schiff Meteoriten in der Nähe ab. Nach einer Minute ohne Kampf wechselt es von selbst in den Abbau.")+
     it("🔫","Kämpfen","Deine Waffen feuern von selbst – aber nur auf Ziele in ihrem Zielkegel. Rote Linien und blinkende Minen warnen vor Angriffen. Du musst vor allem gut fliegen und ausweichen.")+
     it("🛰️","Andocken","Flieg in eine eigene Station: Das Schiff wird kostenlos repariert, Tank und Munition füllen sich auf, und dein Flug wird gespeichert."),1)}
@@ -1581,7 +1581,7 @@ function help2(){const it=(i,t,d)=>`<div style="display:flex;gap:10px;align-item
     it("🔩","Bauteile","6 Plätze am Schiff. Bauteile geben Werte und Widerstände, gleiche Sets geben Zusatzboni.")+
     it("🧩","Module","Geben Boni wie Ausweichen oder Krit-Chance. Gleiche Module stapeln sich und lassen sich verschmelzen.")+
     it("📦","Lager","Waffenkammer, Bauteile-Lager und Modullager haben begrenzt Platz. Antippen markiert ein Teil (und zeigt seine Werte), Ziehen verschiebt es, „Alle markieren“ und „Auswahl verkaufen“ räumen auf.")+
-    it("ℹ️","Werte ansehen","Am PC mit der Maus über ein Teil fahren, am Handy kurz antippen – eine Blase zeigt die Boni."))}
+    it("ℹ️","Werte ansehen","Tippe kurz auf ein eingebautes Teil oder ein Teil im Lager – eine Blase zeigt seine Boni."))}
   ${sec("🎁","Beute",
     it("📦","Lootboxen & Truhen","Weltraum-Fracht, Leveltruhen beim Stufenaufstieg und Bosstruhen landen im Truhenlager. Öffnen geht über den violetten Knopf oben links. Epische und legendäre Teile sind selten – ein echter Glücksfall.")+
     it("👑","Bosse","Sektorbosse, Nebelbosse und Fraktionsbosse lassen besondere Truhen und seltene Materialien fallen.")+
@@ -1593,8 +1593,7 @@ function help2(){const it=(i,t,d)=>`<div style="display:flex;gap:10px;align-item
     it("🧭","Sektoren","Je weiter du von der Heimatstation wegfliegst, desto höher der Sektor: stärkere Gegner, neue Rohstoffe, bessere Beute. Das All hört nie auf.")+
     it("☁️","Nebel","Giftige Nebel schaden dir, bergen aber mehr Beute und eigene Bosse.")+
     it("🗺️","Karte","Die Minikarte oben rechts zeigt, was du entdeckt hast. Antippen öffnet die große Sternenkarte.")+
-    it("💥","Abgeschossen","Im normalen Modus bringt dich die Rettungskapsel zur letzten Station. Du verlierst die Rohstoffe an Bord und 30 % der Credits – an der Absturzstelle holst du dir einen Teil zurück. Im Hardcore-Modus endet der Flug.")+
-    it("👥","Mehrspieler","Im Hauptmenü eröffnest du einen Raum oder trittst mit einem Code bei."))}
+    it("💥","Abgeschossen","Im normalen Modus bringt dich die Rettungskapsel zur letzten Station. Du verlierst die Rohstoffe an Bord und 30 % der Credits – an der Absturzstelle holst du dir einen Teil zurück. Im Hardcore-Modus endet der Flug."))}
   <button class="btn alt" id="hp-tut">🎬 Einführung ansehen</button><button class="btn" id="ov-x">Verstanden</button>`);
   $("#ov-x").onclick=closeOv;$("#hp-tut").onclick=()=>{const ps=state;if(ps==="play")state="pause";tutorial(()=>{closeOv();if(ps==="play"){state="play";last=performance.now()}})}}
 function help(){if(META.xp2)return help2();

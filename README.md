@@ -493,6 +493,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Neue Anleitung (v394, Experimentell):** Die Anleitung passt jetzt zum aktuellen Spiel und ist in 6 aufklappbare Bereiche geteilt: Erste Schritte, Rohstoffe & Versorgung, Stationen, Waffen & Ausrüstung, Beute, Sektoren & Gefahren. Veraltetes (Schicksal, Konto, Kristall/Plasma/Blei, Ruhm, Notizheft …) ist raus. Die Sammlung bleibt unter Experimentell ganz entfernt.
 - **Labor-Text (v395):** Die Stationsbeschreibung des Forschungslabors nennt jetzt Quantenlabor und Forschungsaufträge statt der alten Modifikationen.
 - **Mehrspieler vorerst aus (v396, Experimentell):** Der Mehrspieler ist ausgeblendet – im Hauptmenü, im Schiffsmenü, an Stationen und auf der Taste. KlearStudio bleibt unverändert.
+- **Anleitung ohne PC (v397, Experimentell):** Die neue Anleitung erklärt nur noch die Bedienung per Finger – keine Tastatur- oder Maus-Hinweise mehr; der Mehrspieler-Punkt ist raus, solange er ausgeblendet ist.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -577,5 +578,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v396`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v397`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
