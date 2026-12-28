@@ -2560,7 +2560,7 @@ const dPow=D=>DRAR[D.r][2]*(1+.06*((D.lv||1)-1)),dNeed=lv=>Math.round(15*Math.po
 const dMeta=()=>{const k=(META.slot|0)?"drd"+((META.slot|0)+1):"drd";return META[k]||(META[k]={l:[],act:null,cap:0,xp:0,seen:{}})};
 const dAct=()=>{const M=dMeta();return M.l.find(d=>d.id===M.act)||null};
 const dRoles=D=>D.r2?[D.ro,D.r2]:[D.ro];
-function dRoll(src){const w=[62,25,9,3.4,.12].map((v,i)=>v*(i?Math.pow(1+(src||0)*.6+((R&&R.st&&R.st.luck)||0)/40,i):1));let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;while(r<4&&x>w[r]){x-=w[r];r++}
+function dRoll(src){const w=(META.xp2?[62,25,5.5,1.5,.1]:[62,25,9,3.4,.12]).map((v,i)=>v*(i?Math.pow(1+(src||0)*.6+((R&&R.st&&R.st.luck)||0)/40,i):1));let x=Math.random()*w.reduce((a,b)=>a+b,0),r=0;while(r<4&&x>w[r]){x-=w[r];r++}
   const sd=(Math.random()*2**31)>>>0,ro=DROK[dH(sd,8)%6];let r2=null;if(r>=3){const o=DROK.filter(k=>k!==ro);r2=o[dH(sd,9)%o.length]}return {id:"d"+Date.now().toString(36)+(sd%1000),sd,b:dH(sd,1)%DRBN.length,r,ro,r2,lv:1,xp:0}}
 function dGive(D){const M=dMeta();M.l.push(D);M.seen[dKey(D)]=1;(M.sr||(M.sr={}))[D.r+":"+dLook(D).b]=1;if(!M.act)M.act=D.id;saveMeta();return D}
 function dCs(M){if(!M.cs){M.cs=[];for(let i=0;i<(M.cap||0);i++)M.cs.push(i?0:(M.csrc||0))}return M.cs}
