@@ -487,6 +487,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Infoblase bleibt stehen (v388, Experimentell):** Am Handy bleibt die Blase in den Lagern stehen, bis du woanders hintippst oder scrollst.
 - **Lager per Ziehen & Ablegen ordnen (v389, Experimentell):** In Modullager, Waffenkammer und Bauteile-Lager lässt sich jedes Feld mit Maus oder Finger auf ein anderes Feld ziehen – auf ein leeres Feld oder mit einem anderen Stapel tauschen. Die Anordnung bleibt gespeichert.
 - **Nebel-Meteore ehrlich (v390, Fehlerbehebung überall):** Im Nebel erschienen schon Meteore von noch gesperrten Rohstoffen (z. B. Silikatgestein, sieht aus wie Eisen) – eingesammelt wurden sie zu Wasserstoff. Jetzt sieht der Meteor gleich so aus wie das, was du bekommst.
+- **Letzte Beute (v391, Experimentell):** In den Einstellungen (unter „Sonstiges“) zeigt „📜 Letzte Beute“ die letzten 100 besonderen Funde – Waffen, Lootboxen, Truhen, Module, Bauteile, Upgrade-Material, Quantenkerne und Seltenes – mit Sektor und Zeit. Normale Rohstoffe und Credits werden nicht gespeichert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -571,5 +572,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v390`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v391`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
