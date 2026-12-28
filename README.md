@@ -498,6 +498,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Neue Droiden & Mechaniker (v399, Experimentell):** Alle 14 Droiden-Formen neu gezeichnet – runder und niedlicher, mit großen glänzenden Augen, Blinzeln, Bäckchen, Metall-Schattierung und Antriebsglühen. Der Mechaniker repariert jetzt mehr, je seltener und höher die Stufe ist (Gewöhnlich 10 %, Mythisch 32 % Hülle alle 2 Minuten).
 - **Seltenere Droiden (v400, Experimentell):** Epische und legendäre Droiden kommen seltener aus Kapseln. Fund-Kapsel: Episch 11,5 % (vorher 16,5 %), Legendär 5,0 % (vorher 10,0 %). Boss-Kapsel: Episch 16,4 % (vorher 21,8 %), Legendär 9,9 % (vorher 18,1 %). Mythisch bleibt gleich.
 - **Schönere Schiffe (v401, Experimentell):** Schiffe haben feinere Umrisse, Metall-Schattierung mit Glanzstreifen, Plattennähte mit Nieten und Lüftungsschlitze. Flügel bekommen Kantenlicht und Plattenlinien, Triebwerke metallische Düsen mit glühendem Inneren. Die Schiffsbauteil-Icons in Lager und Werft sehen passend dazu aus.
+- **Waffen am Schiff (v402, Experimentell):** Eingebaute Waffen sind am Schiff zu sehen – zwei an den Rumpfseiten, die dritte hinten mittig. Jede der 19 Waffen hat eine eigene Form (z. B. Laserrohr, Gatling, Raketenwerfer, Säge, Teslaspule), die Leuchtfarbe zeigt die Stufe. Sichtbar im Flug, im Hangar und in der Werft-Vorschau.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -582,5 +583,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v401`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v402`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
