@@ -1283,14 +1283,14 @@ function rMenu(){
     <button class="btn ${saved?"alt":""}" id="m-new">🚀 Neuer Flug<small id="m-newsub" ${('style="display:none"')}>${("")}</small></button>
 
     <div style="display:flex;gap:6px;margin:0 0 6px"><label id="m-tipl" style="flex:1;min-width:0;display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px dashed #86EFAC88;border-radius:12px;background:#86EFAC12;cursor:pointer;font-size:.74rem"><input type="checkbox" id="m-tips" ${META.tips!==0?"checked":""} style="width:20px;height:20px;flex:none;accent-color:#86EFAC"><span><b style="color:#86EFAC">💡 Tipps</b><br><span class="muted">erklärt beim ersten Fund, wofür ein Rohstoff gut ist</span></span></label><label id="m-xupl" style="flex:1;min-width:0;display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px dashed #FBBF2488;border-radius:12px;background:#FBBF2412;cursor:pointer;font-size:.74rem"><input type="checkbox" id="m-xup" ${META.xp2?"checked":""} style="width:20px;height:20px;flex:none;accent-color:#FBBF24"><span><b style="color:#FBBF24">🧪 Experimentell</b><br><span class="muted">neue Funktionen vorab testen</span></span></label></div>
-    <div class="panel"><div class="muted" style="font-size:.7rem;text-align:center;margin:-2px 0 6px">💾 ${esc(flName(META.slot|0))}</div><div class="row" style="justify-content:space-around;text-align:center">
+    ${META.xp2?"":`<div class="panel"><div class="muted" style="font-size:.7rem;text-align:center;margin:-2px 0 6px">💾 ${esc(flName(META.slot|0))}</div><div class="row" style="justify-content:space-around;text-align:center">
       <div><b style="font-size:1.3rem;color:var(--gold2)">${fmt(META.fame)}</b><div class="muted" style="font-size:.72rem">⭐ Ruhm</div></div>
       <div><b style="font-size:1.3rem">${META.best||0}</b><div class="muted" style="font-size:.72rem">🌌 Rekord-Sektor</div></div>
       <div><b style="font-size:1.3rem">${META.stn||0}</b><div class="muted" style="font-size:.72rem">🛰️ Stationen</div></div><div><b style="font-size:1.3rem;color:#7DD3FC">${fmt(META.bank||0)}</b><div class="muted" style="font-size:.72rem">${CRI} Konto</div></div></div>
-      ${nextW?`<p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Nächste Startwaffe: ${WP[nextW[0]].e} ${WP[nextW[0]].n} bei ${nextW[1]} Ruhm</p>`:""}</div>
-    ${META.xup?xRkPanel():""}
+      ${nextW?`<p class="muted" style="font-size:.74rem;text-align:center;margin-top:8px">Nächste Startwaffe: ${WP[nextW[0]].e} ${WP[nextW[0]].n} bei ${nextW[1]} Ruhm</p>`:""}</div>`}
+    ${META.xup&&!META.xp2?xRkPanel():""}
     ${META.xup?"":`<button class="panel" id="m-hangar" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><canvas id="m-ship" style="width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2A3554,#0B0E1A)"></canvas><div><b style="font-size:1.02rem">🛠️ Hangar</b><div class="muted" style="font-size:.78rem;margin-top:2px">Baue und lackiere dein Schiff – Rumpf, Flügel, Cockpit, Triebwerk, Muster und Farben.</div></div></button>`}
-    ${(`<button class="btn alt" id="m-mp">👥 Mehrspieler<small style="display:block">Raum eröffnen oder mit Code beitreten</small></button>`)}${META.xup?`<button class="btn alt" id="m-codex">📖 Sammlung</button>`:`<div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>`}
+    ${(`<button class="btn alt" id="m-mp">👥 Mehrspieler<small style="display:block">Raum eröffnen oder mit Code beitreten</small></button>`)}${META.xup?(META.xp2?"":`<button class="btn alt" id="m-codex">📖 Sammlung</button>`):`<div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>`}
     <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>
     ${META.xup?"":`<a class="btn alt" id="m-wiki" href="wiki.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📖 Wiki<small style="display:block">Alle Waffen, Module, Gegner, Droiden und mehr</small></a>`}`;
   const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
@@ -1299,7 +1299,7 @@ function rMenu(){
   {const t=$("#m-tips");if(t)t.onchange=ev=>{META.tips=ev.target.checked?1:0;saveMeta();sfx("tick")}};
   {const t=$("#m-xup");if(t)t.onchange=ev=>{META.xp2=ev.target.checked?1:0;saveMeta();sfx("tick");rMenu()}};
   $("#m-new").onclick=()=>flNew(()=>{closeOv();rMenu()});
-  $("#m-all").onclick=()=>{location.href=window.SPIELE_HOME||"../"};{const g=$("#m-grave");if(g)g.onclick=graveModal;const h=$("#m-hangar");if(h)h.onclick=()=>hangar()}$("#m-codex").onclick=codexModal;$("#m-help").onclick=help;$("#m-set").onclick=settings;
+  $("#m-all").onclick=()=>{location.href=window.SPIELE_HOME||"../"};{const g=$("#m-grave");if(g)g.onclick=graveModal;const h=$("#m-hangar");if(h)h.onclick=()=>hangar()}{const cx=$("#m-codex");if(cx)cx.onclick=codexModal}$("#m-help").onclick=help;$("#m-set").onclick=settings;
   
 }
 function flGo(i){if(i!==(META.slot|0)){slotSwap(i);RK=rkOf(i);saveMeta()}}
