@@ -1552,7 +1552,52 @@ if(id==="lvl"){const p=(t%6)/6,r=46,f=Math.min(1,p*1.25),lv=f>=1?4:3;g.save();g.
       if(p>=1&&!paused&&i<TUT.length-1){next();return}
       raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)};
   const end=()=>{cancelAnimationFrame(raf);clearTimeout(hold);if(el){removeEventListener("keydown",el._k);el.remove();el=null}META.tut=1;saveMeta();fin()};show()}
-function help(){
+/* v394 (exp xp2): neue, aufgeräumte Anleitung passend zum aktuellen Spiel */
+function help2(){const it=(i,t,d)=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #ffffff10"><span style="font-size:1.15rem;line-height:1.2;flex:none;width:24px;text-align:center">${i}</span><div><b style="color:var(--ink)">${t}</b><div style="margin-top:1px">${d}</div></div></div>`,
+  sec=(i,t,body,open)=>`<details class="panel" ${open?"open":""} style="padding:8px 12px;text-align:left;font-size:.84rem;line-height:1.45;color:var(--muted)"><summary style="cursor:pointer;font-weight:900;font-size:.95rem;color:var(--gold2);list-style:none;display:flex;justify-content:space-between;align-items:center">${i} ${t}<span style="color:var(--mut);font-size:.8rem">▾</span></summary><div style="margin-top:4px">${body}</div></details>`,
+  r=k=>RES[k]?resI(k):SVG(RGL[k]||RGL.ore,(XRES_N[k]||["","#ccc"])[1],1.9);
+  openOv(`<h2>❓ Anleitung</h2><p class="fnote">Tippe auf einen Bereich, um ihn auf- oder zuzuklappen.</p>
+  ${sec("🚀","Die ersten Schritte",
+    it("👆","Fliegen","Finger irgendwo aufsetzen und ziehen – das Schiff fliegt in diese Richtung. Am PC mit W A S D oder den Pfeiltasten.")+
+    it("⛏️","Abbauen & Angreifen","Der runde Knopf unten rechts schaltet zwischen <b>Abbau</b> und <b>Angriff</b>. Im Abbau-Modus baut dein Schiff Meteoriten in der Nähe ab. Nach einer Minute ohne Kampf wechselt es von selbst in den Abbau.")+
+    it("🔫","Kämpfen","Deine Waffen feuern von selbst – aber nur auf Ziele in ihrem Zielkegel. Rote Linien und blinkende Minen warnen vor Angriffen. Du musst vor allem gut fliegen und ausweichen.")+
+    it("🛰️","Andocken","Flieg in eine eigene Station: Das Schiff wird kostenlos repariert, Tank und Munition füllen sich auf, und dein Flug wird gespeichert."),1)}
+  ${sec("⛽","Rohstoffe & Versorgung",
+    it(r("ore"),"Eisen","Für Rumpf, Panzerung und Munition.")+
+    it(r("ni"),"Nickel","Für Waffen und den Ausbau.")+
+    it(r("ice"),"Wasserstoff","Wird zu Treibstoff und treibt den Antrieb an.")+
+    it("🪨","Neue Rohstoffe","Alle 5 Sektoren kommt ein neuer dazu – Silikatgestein ab Sektor 6, Kohlenstoff ab 11, Kobalt ab 16 und so weiter. Jeder Meteor sieht aus wie der Rohstoff, den er liefert.")+
+    it("📊","Tank & Munition","Oben unter der Lebensanzeige. Wird eine Leiste rot, wackelt das Symbol – antippen füllt sofort nach.")+
+    it("💱","Verkaufen","Rohstoffe, Waffen, Bauteile und Module kannst du an jeder Station verkaufen. Die Preise schwanken."))}
+  ${sec("🛰️","Stationen",
+    it("🔒","Gesperrte Stationen","Rote Stationen musst du erst befreien: einen Wächter besiegen oder ein Minispiel lösen. Danach besiedelst du sie mit Aliens, Material oder Kolonisten – sie wird deine Station und dein Speicherpunkt.")+
+    it("🔧","Werft","Hier baust du dein Schiff aus und tauschst Waffen, Bauteile und Module. Umbauen geht nur angedockt an einer Werft – unterwegs Gefundenes wandert ins Lager.")+
+    it("🔬","Forschungslabor","Forschungsaufträge mit Glutsteinen und das <b>Quantenlabor</b>: Mit einem 🔮 Quantenkern würfelst du einen Bonus deiner Waffe neu und wählst, ob du den alten oder den neuen behältst.")+
+    it("🎯","Weitere Stationstypen","Kopfgeldbüro (Jagd auf Kopfgeld-Asse), Schwarzmarkt (bessere Lootboxen) und Großwerft (Ausbauten günstiger).")+
+    it("🪐","Planeten","Flieg hin und lande. Unten baust du Rohstoffe ab und nimmst Aliens an Bord – die Plätze sind begrenzt."))}
+  ${sec("⚔️","Waffen & Ausrüstung",
+    it("🔫","Waffen","2 Waffenplätze, ein dritter lässt sich freischalten. Unter jeder Waffe steht der Grundschaden in Grau und darunter ihre Boni in Grün.")+
+    it("⬆️","Waffen-Upgrade","In der Werft verbesserst du Waffen mit Upgrade-Material wie Erzsplittern. Höhere Stufen brauchen bessere Materialien – und ab einer Stufe kann ein Upgrade schiefgehen. Ein 🛡️ Stabilisator schützt davor.")+
+    it("🔩","Bauteile","6 Plätze am Schiff. Bauteile geben Werte und Widerstände, gleiche Sets geben Zusatzboni.")+
+    it("🧩","Module","Geben Boni wie Ausweichen oder Krit-Chance. Gleiche Module stapeln sich und lassen sich verschmelzen.")+
+    it("📦","Lager","Waffenkammer, Bauteile-Lager und Modullager haben begrenzt Platz. Antippen markiert ein Teil (und zeigt seine Werte), Ziehen verschiebt es, „Alle markieren“ und „Auswahl verkaufen“ räumen auf.")+
+    it("ℹ️","Werte ansehen","Am PC mit der Maus über ein Teil fahren, am Handy kurz antippen – eine Blase zeigt die Boni."))}
+  ${sec("🎁","Beute",
+    it("📦","Lootboxen & Truhen","Weltraum-Fracht, Leveltruhen beim Stufenaufstieg und Bosstruhen landen im Truhenlager. Öffnen geht über den violetten Knopf oben links. Epische und legendäre Teile sind selten – ein echter Glücksfall.")+
+    it("👑","Bosse","Sektorbosse, Nebelbosse und Fraktionsbosse lassen besondere Truhen und seltene Materialien fallen.")+
+    it("❗","Schiffe mit Ausrufezeichen","Passive Schiffe bieten kleine Aufträge an – etwa ein Kurierpaket, eine Panne oder ein Versteck. Mitten im Kampf kommen sie nicht.")+
+    it("🛸","Fliegender Händler","Taucht ab und zu auf und bleibt nur kurz. Grün markiert ist ein gutes Geschäft.")+
+    it("🤖","Droiden","Werden mit 2 eigenen Stationen freigeschaltet. Droidenkapseln gibt es ab Sektor 15 von Bossen oder selten treibend im All.")+
+    it("📜","Letzte Beute","In den Einstellungen siehst du deine letzten 100 besonderen Funde."))}
+  ${sec("🌌","Sektoren & Gefahren",
+    it("🧭","Sektoren","Je weiter du von der Heimatstation wegfliegst, desto höher der Sektor: stärkere Gegner, neue Rohstoffe, bessere Beute. Das All hört nie auf.")+
+    it("☁️","Nebel","Giftige Nebel schaden dir, bergen aber mehr Beute und eigene Bosse.")+
+    it("🗺️","Karte","Die Minikarte oben rechts zeigt, was du entdeckt hast. Antippen öffnet die große Sternenkarte.")+
+    it("💥","Abgeschossen","Im normalen Modus bringt dich die Rettungskapsel zur letzten Station. Du verlierst die Rohstoffe an Bord und 30 % der Credits – an der Absturzstelle holst du dir einen Teil zurück. Im Hardcore-Modus endet der Flug.")+
+    it("👥","Mehrspieler","Im Hauptmenü eröffnest du einen Raum oder trittst mit einem Code bei."))}
+  <button class="btn alt" id="hp-tut">🎬 Einführung ansehen</button><button class="btn" id="ov-x">Verstanden</button>`);
+  $("#ov-x").onclick=closeOv;$("#hp-tut").onclick=()=>{const ps=state;if(ps==="play")state="pause";tutorial(()=>{closeOv();if(ps==="play"){state="play";last=performance.now()}})}}
+function help(){if(META.xp2)return help2();
   openOv(`<h2>So geht's</h2><div class="panel" style="font-size:.88rem;line-height:1.5;color:var(--muted);display:flex;flex-direction:column;gap:8px">
     <div>🎲 <b style="color:var(--ink)">Schicksal:</b> Es wird dir einmal zugeteilt – Herkunft (16 verschiedene), Sternbild und Eigenschaften, meist gute, manchmal zweischneidige, selten schlechte – und begleitet dich auf jedem Flug. Neu würfeln kostet viele Credits vom ${CRI} Konto. Vor jedem Flug wählst du eine von drei Gaben.</div>
     <div>${CRI} <b style="color:var(--ink)">Konto:</b> Bei jedem Andocken wandern 30 % der neu verdienten Credits auf dein Konto. Damit kannst du vor dem nächsten Flug dein Schicksal neu würfeln (jedes Mal teurer). Ein neuer Flug startet bei null: Konto, Credits und Droiden werden nicht übernommen.</div>
