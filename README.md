@@ -491,6 +491,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Experimentell wird normal (v392):** Alles, was bisher hinter „Experimentell“ lag (neues Waffen-Upgrade, Rohstoffe, Lager, Quantenlabor, Beute-Protokoll usw.), ist jetzt für alle das normale Spiel – auch auf KlearStudio. Der Schalter „🧪 Experimentell“ ist wieder leer und für die nächsten Neuerungen da (in der öffentlichen Version ausgeblendet).
 - **Hauptmenü aufgeräumt (v393, Experimentell):** Die Spielstand-Anzeige (Ruhm, Rekord-Sektor, Stationen, Konto), die Rang-Anzeige und der Knopf „Sammlung“ sind aus dem Hauptmenü entfernt.
 - **Neue Anleitung (v394, Experimentell):** Die Anleitung passt jetzt zum aktuellen Spiel und ist in 6 aufklappbare Bereiche geteilt: Erste Schritte, Rohstoffe & Versorgung, Stationen, Waffen & Ausrüstung, Beute, Sektoren & Gefahren. Veraltetes (Schicksal, Konto, Kristall/Plasma/Blei, Ruhm, Notizheft …) ist raus. Die Sammlung bleibt unter Experimentell ganz entfernt.
+- **Labor-Text (v395):** Die Stationsbeschreibung des Forschungslabors nennt jetzt Quantenlabor und Forschungsaufträge statt der alten Modifikationen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -575,5 +576,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v394`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v395`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
