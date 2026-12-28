@@ -494,6 +494,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Labor-Text (v395):** Die Stationsbeschreibung des Forschungslabors nennt jetzt Quantenlabor und Forschungsaufträge statt der alten Modifikationen.
 - **Mehrspieler vorerst aus (v396, Experimentell):** Der Mehrspieler ist ausgeblendet – im Hauptmenü, im Schiffsmenü, an Stationen und auf der Taste. KlearStudio bleibt unverändert.
 - **Anleitung ohne PC (v397, Experimentell):** Die neue Anleitung erklärt nur noch die Bedienung per Finger – keine Tastatur- oder Maus-Hinweise mehr; der Mehrspieler-Punkt ist raus, solange er ausgeblendet ist.
+- **Kein Pech-Ausgleich mehr (v398, Experimentell):** Beim Waffen-Upgrade steigt die Chance nach Fehlschlägen nicht mehr, und der Pech-Ausgleich lässt sich nicht mehr mit Fraktions-Stoffen kaufen. Es gilt immer die feste Chance der Stufe.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -578,5 +579,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v397`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v398`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
