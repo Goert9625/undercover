@@ -500,6 +500,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Schönere Schiffe (v401, Experimentell):** Schiffe haben feinere Umrisse, Metall-Schattierung mit Glanzstreifen, Plattennähte mit Nieten und Lüftungsschlitze. Flügel bekommen Kantenlicht und Plattenlinien, Triebwerke metallische Düsen mit glühendem Inneren. Die Schiffsbauteil-Icons in Lager und Werft sehen passend dazu aus.
 - **Waffen am Schiff (v402, Experimentell):** Eingebaute Waffen sind am Schiff zu sehen – zwei an den Rumpfseiten, die dritte hinten mittig. Jede der 19 Waffen hat eine eigene Form (z. B. Laserrohr, Gatling, Raketenwerfer, Säge, Teslaspule), die Leuchtfarbe zeigt die Stufe. Sichtbar im Flug, im Hangar und in der Werft-Vorschau.
 - **Waffentürme (v403, Experimentell):** Die Waffen am Schiff sitzen jetzt auf Drehkränzen mit Träger am Rumpf statt frei zu schweben. Sie zeigen in die eingestellte Richtung (Bug, Steuerbord, Heck, Backbord) und drehen sich im Flug zum Ziel, auf das sie gerade schießen.
+- **Bauteile am Schiff & Schüsse aus den Waffen (v404, Experimentell):** Eingebaute Schiffsbauteile sind am Schiff sichtbar – ab Selten Zierleisten in der Seltenheitsfarbe, ab Episch Panzerplatten, Reaktorkern und Schildschimmer, ab Legendär Leuchtkanten, Einzigartig pulsiert. Schüsse kommen jetzt direkt aus der Mündung der jeweiligen Waffe, mit kleinem Mündungsblitz und Rückstoß.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -584,5 +585,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v403`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v404`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
