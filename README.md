@@ -514,6 +514,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Grüner Stations-Pfeil nur beim Vorbeifliegen (v415, Experimentell):** Der grüne Pfeil am Bildschirmrand zu einer Station, die du besiedeln kannst, erscheint nur noch, wenn du in der Nähe vorbeifliegst (etwa drei Sichtweiten), und verschwindet wieder, sobald du weiterfliegst – kein Dauer-Hinweis mehr quer durch den Sektor.
 - **Modullager direkt aus der Werft (v416, Experimentell):** Der gelbe „📦 Modullager“-Knopf in der Werft ist weg. Ein Klick auf ein eingebautes Modul öffnet direkt das Modullager; dort stehen oben die eingebauten Module, darunter das Lager. Fährt man mit der Maus über ein Modul im Lager, erscheint „🔧 Einbauen“, über ein eingebautes „📦 Ausbauen“ (nur in einer Werft). Auf dem Handy gibt es „Einbauen“ in der Detailansicht.
 - **Eingebaute Teile in allen Lagern (v417, Experimentell):** Ein Klick auf ein eingebautes Modul in der Werft zeigt jetzt nur seine Werte (kein „Öffnen“ mehr). Waffenkammer und Bauteile-Lager zeigen wie das Modullager oben die eingebauten Waffen bzw. Bauteile mit ihren Werten beim Drüberfahren.
+- **Einbauen und Ausbauen in allen Lagern (v418, Experimentell):** Auch in Waffenkammer und Bauteile-Lager erscheint beim Drüberfahren „🔧 Einbauen“ (bzw. „🔁 Einbauen (tauschen)“, wenn der Platz belegt ist) und bei eingebauten Teilen „📦 Ausbauen“ – nur an einer Werft. Die letzte Waffe bleibt immer drin, Grundausstattung lässt sich nicht ausbauen, und volle Lager werden angezeigt. Auf dem Handy steht „Einbauen“ in der Detailansicht.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -598,5 +599,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v417`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v418`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
