@@ -529,6 +529,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Truhenbeute: Einbauen, Lager oder Verkaufen (v430, Experimentell):** Der Haken „Beute einlagern“ im Truhenlager ist weg. Waffen, Bauteile und Module aus Fraktions- und Bosstruhen landen erst im Lager; unter den Karten steht für jeden Fund eine Zeile mit „🔧 Einbauen“, „📦 Im Lager“ und „💰 Verkaufen“. Normale Lootboxen bieten dieselben drei Wege – „Verschrotten“ heißt jetzt „Verkaufen“, und Module lassen sich direkt verkaufen.
 - **Kein grüner Stationspfeil, Aufträge nur zu eigenen Stationen (v431, Experimentell):** Der grüne Randpfeil zur nächsten unbesiedelten Station und die Meldung „folge dem grünen Pfeil“ sind weg. Liefer-, Handels- und Schmuggelaufträge führen nur noch zu deinen eigenen Stationen; laufende Aufträge zu nicht besiedelten Stationen werden gestrichen.
 - **Öffentliche Version ohne Mehrspieler und ohne Freischaltcode (v432):** Die KlearStudio-Version (Webseite und Android-App) enthält alle Neuerungen (Experimentell fest an), startet ohne Code-Sperre und hat keinen Mehrspieler mehr – auch nicht per Code. Die Entwickler-Adresse bleibt unverändert.
+- **Kein Weihnachts-Event mehr (v433, Experimentell + Store-Version):** Geschenkeschlitten, Sternsplitter-Geschenke, Eventtruhen/Frostbasar, Lichterketten an Stationen und Schneeflocken sind weg. Bereits gekaufte Lacke bleiben; „Zuckerstange“ heißt jetzt „Signalstreifen“ und „Schneegestöber“ „Sternenstaub“. Außerdem: Die Store-Version speichert nicht mehr die entfernte Mehrspieler-Datei vor, damit sie wieder offline funktioniert.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -613,5 +614,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v432`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v433`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

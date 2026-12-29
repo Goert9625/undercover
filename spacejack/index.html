@@ -565,7 +565,7 @@ const COCKS=[{n:"Kuppel"},{n:"Schmal"},{n:"Breit"},{n:"Doppel"},{n:"Visier"},{n:
 const ENGS=[{n:"Einzel",e:[[0,18,5]]},{n:"Zwilling",e:[[-5,18,4],[5,18,4]]},{n:"Dreifach",e:[[-8,17,3.5],[0,18,3.5],[8,17,3.5]]},
   {n:"Außen",e:[[-12,15,4],[12,15,4]]},{n:"Vierfach",e:[[-11,15,3],[-4,18,3],[4,18,3],[11,15,3]]},
   {n:"Großdüse",e:[[0,18,7.5]]},{n:"Breit",e:[[-7,17,5],[7,17,5]]},{n:"Fünffach",e:[[-12,15,2.6],[-6,17,2.6],[0,18,2.6],[6,17,2.6],[12,15,2.6]]},{n:"Seitlich",e:[[-16,11,3.5],[0,18,4],[16,11,3.5]]}];
-const DECS=[{n:"Ohne"},{n:"Streifen"},{n:"Doppelstreifen"},{n:"Spitze"},{n:"Punkte"},{n:"Stern"},{n:"Flammen"},{n:"Zickzack"},{n:"Schachbrett"},{n:"Halbseite"},{n:"Ringe"},{n:"Blitz"},{n:"Heck"},{n:"Zuckerstange",fr:"d13"}];
+const DECS=[{n:"Ohne"},{n:"Streifen"},{n:"Doppelstreifen"},{n:"Spitze"},{n:"Punkte"},{n:"Stern"},{n:"Flammen"},{n:"Zickzack"},{n:"Schachbrett"},{n:"Halbseite"},{n:"Ringe"},{n:"Blitz"},{n:"Heck"},{n:"Signalstreifen",fr:"d13"}];
 const FXS=[{n:"Standard"},{n:"Metallic"},{n:"Neon"},{n:"Chrom"},{n:"Regenbogen"},{n:"Holo"},{n:"Polarlicht",fr:"x6"}];
 const HULLC=["#D5DCE6","#9AA4B5","#EDE6D6","#5B6478","#B9C6A8","#D9B8A0","#343B4F","#C2783F","#93C5FD","#A21CAF","#F8FAFC","#0F172A","#7F1D1D","#14532D","#1E3A8A","#FDE047","#F97316","#0EA5E9","#E879F9","#4C1D95"];
 const ACCC=["#E05A5A","#4ADE80","#60A5FA","#FBBF24","#C084FC","#F472B6","#2DD4BF","#FB923C","#F8FAFC","#1F2937","#22D3EE","#A3E635","#E11D48","#7C3AED","#EAB308","#94A3B8","#BE185D","#0D9488"];
@@ -587,7 +587,7 @@ WINGS.push({pm:1,n:"Fledermaus",p:[[[-6,-6],[-14,-10],[-26,-14],[-30,-2],[-25,0]
 ENGS.push({n:"Flankendüsen",pm:1,e:[[-14,13,3],[-6,18,3],[6,18,3],[14,13,3],[0,20,4]]},{n:"Riesenzwilling",pm:1,e:[[-7,18,7],[7,18,7]]},{n:"Kranz",pm:1,e:[[-12,13,2.2],[-8,16,2.2],[-4,18,2.2],[0,19,2.2],[4,18,2.2],[8,16,2.2],[12,13,2.2]]});
 COCKS.push({n:"Herz",pm:1},{n:"Stern",pm:1},{n:"Zyklop",pm:1},{n:"Schlitz",pm:1},{n:"Facetten",pm:1});
 DECS.push({n:"Tiger",pm:1},{n:"Herz",pm:1},{n:"Wellen",pm:1},{n:"Sternenhimmel",pm:1},{n:"Pfeile",pm:1},{n:"Karbon",pm:1});
-const TRAILS=[{n:"Aus"},{n:"Schneegestöber",fr:"tr"},{n:"Herzen"},{n:"Funken"},{n:"Regenbogen"},{n:"Feuerschweif"},{n:"Sternenstaub"},{n:"Pixel"},{n:"Blitze"},{n:"Seifenblasen"},{n:"Noten"},{n:"Rauch"},{n:"Ringe"},{n:"Blätter"},{n:"Münzen"}];
+const TRAILS=[{n:"Aus"},{n:"Sternenstaub",fr:"tr"},{n:"Herzen"},{n:"Funken"},{n:"Regenbogen"},{n:"Feuerschweif"},{n:"Sternenstaub"},{n:"Pixel"},{n:"Blitze"},{n:"Seifenblasen"},{n:"Noten"},{n:"Rauch"},{n:"Ringe"},{n:"Blätter"},{n:"Münzen"}];
 const KFXS=[{n:"Standard"},{n:"Konfetti"},{n:"Feuerwerk"},{n:"Pixelzerfall"},{n:"Schwarzes Loch"},{n:"Herzregen"},{n:"Eissplitter"},{n:"Schockwelle"},{n:"Münzregen"},{n:"Sternexplosion"},{n:"Blitzschlag"},{n:"Seifenblasen"}];
 const trailIdx=()=>{const v=typeof META.trail==="number"?META.trail:(frOwn("tr")&&META.frTr!==0?1:0);return v===1&&!frOwn("tr")?0:(TRAILS[v]?v:0)};
 function heartP(g,x,y,s){g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.6,y-s*1.4,x,y-s*.45);g.bezierCurveTo(x+s*.6,y-s*1.4,x+s*1.6,y-s*.2,x,y+s*.9)}
@@ -4540,7 +4540,7 @@ function wreckDraw(g,x,y,a,lv,t,sd,dn){const im=wreckImg(lv,sd);if(!im.ok)return
   if(!dn&&Math.random()<.25){const ca=Math.cos(a),sa=Math.sin(a),py=rnd(-WRKH[lv],WRKH[lv])*.7,wx=x+ca*cut-sa*py,wy=y+sa*cut+ca*py;FX.push({p:1,x:wx,y:wy,vx:rnd(-50,50),vy:rnd(-50,50),c:pick(["#FDE68A","#FB923C","#fff"]),t:0,life:.3,r:rnd(1,2.2)})}
   if(Math.random()<.1){FX.push({p:1,x:x+rnd(-20,20),y:y+rnd(-12,12),vx:rnd(-10,10),vy:rnd(-22,-8),c:"#4B556366",t:0,life:1.6,r:rnd(5,9)})}}
 /* ===== Frostnacht (v250, exp, Dezember): Geschenkeschlitten, Sternsplitter, Frostbasar ===== */
-const frostOn=()=>!!(!!R&&(new Date().getMonth()===11||META.frostT));
+/* v433 (exp): kein Weihnachts-Event mehr */const frostOn=()=>!!(!!R&&!META.xp2&&(new Date().getMonth()===11||META.frostT));
 const frOwn=k=>!!(META.frC&&META.frC[k]),DRLK=17;
 let FRS=null,GFT=[],SNOW=null,frTrT=0,FRHT=-1e9;
 /* v262: Kampf = in den letzten 8 s getroffen oder ein angriffslustiger Gegner in der Nähe – dann kommt kein Schlitten und ein schon fliegender hält Abstand */
@@ -4602,7 +4602,7 @@ function drawFrost(t){if(!R)return;const on=frostOn(),vr=viewR()+200;
   if(NET.on)for(const id in NET.pl){const o=NET.pl[id],f=o.fs;if(!f){o.fsd=null;continue}const q=o.fsd||(o.fsd={x:f[0],y:f[1],a:f[2]});if(Math.hypot(f[0]-q.x,f[1]-q.y)>600){q.x=f[0];q.y=f[1]}else{q.x+=(f[0]-q.x)*.15;q.y+=(f[1]-q.y)*.15}q.a=f[2];
     if(Math.abs(q.x-Hr.x)>vr+300||Math.abs(q.y-Hr.y)>vr+300)continue;drawSleigh(q.x,q.y,q.a,t);cx.font="800 13px system-ui,sans-serif";cx.textAlign="center";cx.fillStyle="#FDE68Acc";cx.fillText(`Schlitten von ${((NET.ro[id]||{}).n||"Pilot").slice(0,12)}`,q.x,q.y-62)}
   if(FRS){drawSleigh(FRS.x,FRS.y,FRS.ang,t);hpBar(FRS.x,FRS.y-70,1,"#22C55E");cx.font="800 14px system-ui,sans-serif";cx.textAlign="center";cx.fillStyle="#FDE68A";cx.fillText("Geschenkeschlitten",FRS.x,FRS.y-78)}}
-const FRB=[{k:"x6",n:"Lack „Polarlicht“",d:"Schimmernder Lackeffekt in Grün und Blau",p:60},{k:"tr",n:"Triebwerksspur „Schneegestöber“",d:"Schneeflocken hinter deinem Triebwerk",p:45},{k:"d13",n:"Muster „Zuckerstange“",d:"Rot-weiße Streifen am Rumpf",p:30},{k:"dp",n:"Droiden-Lack „Lebkuchen“",d:"Ein warmer Lack für deinen Droiden",p:25,vis:()=>drdVis()},{k:"box",n:"Geschenk-Truhe",d:"Eine Truhe mit normaler Beute · höchstens 3 am Tag",p:15}];
+const FRB=[{k:"x6",n:"Lack „Polarlicht“",d:"Schimmernder Lackeffekt in Grün und Blau",p:60},{k:"tr",n:"Triebwerksspur „Sternenstaub“",d:"Schneeflocken hinter deinem Triebwerk",p:45},{k:"d13",n:"Muster „Signalstreifen“",d:"Rot-weiße Streifen am Rumpf",p:30},{k:"dp",n:"Droiden-Lack „Lebkuchen“",d:"Ein warmer Lack für deinen Droiden",p:25,vis:()=>drdVis()},{k:"box",n:"Geschenk-Truhe",d:"Eine Truhe mit normaler Beute · höchstens 3 am Tag",p:15}];
 const frDay=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 function frbMenu(p,back){const ss=META.ssp||0,bd=META.frbD&&META.frbD.d===frDay()?META.frbD.n:0;
   const own=k=>k==="dp"?dpOwn().includes(DRLK):k==="box"?false:frOwn(k);
