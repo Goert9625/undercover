@@ -524,6 +524,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Ziehen erst nach Gedrückthalten (v425, Experimentell):** Teile in Werft und Lagern lassen sich erst ziehen, wenn du sie kurz (ca. 0,35 s) gedrückt hältst – das Teil wird dabei etwas größer. Wer vorher wischt, scrollt ganz normal. Die Hover-Info zeigt nur noch die Werte, ohne Knöpfe; Einbauen, Verkaufen und Co. gibt es weiter per Antippen.
 - **Längeres Halten, deutlichere Hinweise (v426, Experimentell):** Zum Ziehen hältst du ein Teil jetzt ca. 0,6 s gedrückt; es lädt sichtbar auf und springt dann mit gelbem Leuchten heraus. Der Upgrades-Bereich in der Werft ist jetzt ein auffälliger gelber Balken mit großem Pfeil zum Aufklappen.
 - **Auffällige Lager-Knöpfe, ohne Rohstoff-Hilfe (v427, Experimentell):** Die drei Lager-Knöpfe in der Werft sind jetzt gelb umrandet mit großem Symbol und Pfeil; das geöffnete Lager leuchtet gelb und hängt sichtbar am Knopf. Der Hilfe-Abschnitt „Wofür brauche ich was?“ ist aus Werft und Schiffsmenü verschwunden – das erklärt jetzt die Hover-Info.
+- **Runde Lager-Knöpfe (v428, Experimentell):** Waffenkammer, Bauteile-Lager und Modullager in der Werft sind jetzt runde Knöpfe; Auf- und Zuklappen ist lautlos.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -608,5 +609,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v427`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v428`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
