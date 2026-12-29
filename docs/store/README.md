@@ -1,6 +1,6 @@
 # LootOrbit im Google Play Store – Anleitung
 
-Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki.
+Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki, ohne Freischaltcode (seit v432).
 
 ## Stand
 
@@ -25,7 +25,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 | App-Bestätigung | Repo `KlearStudio/klearstudio.github.io` → `https://klearstudio.github.io/.well-known/assetlinks.json` |
 | Store-Grafiken, `assetlinks.json` (Sicherung) | dieser Ordner `docs/store/` |
 
-- Bei jedem Update baut Claude mit `tools/build-public.mjs` die öffentliche Version und lädt sie in beide Adressen hoch.
+- Bei jedem Update für KlearStudio baut Claude mit `tools/build-public.mjs` die öffentliche Version (ohne Wiki, ohne Mehrspieler, ohne Code) und lädt sie nach `KlearStudio/lootorbit`.
 - Die Konten sind gegenseitig als Mitarbeiter eingetragen: `KlearStudio` in `undercover` und `goert9625` in `lootorbit`.
 - **Spielstände gelten pro Adresse.** Mitnehmen geht so: auf der alten Adresse Einstellungen → Sonstiges → „Spielstand übertragen“ → Code erstellen und kopieren. Auf der neuen Adresse dasselbe Menü öffnen, Code einfügen und „Laden“ tippen.
 - Was im Browser läuft, kann man technisch immer herunterladen. Durch das Minifizieren ist es aber kaum lesbar. Verlauf und Werkzeuge bleiben in `undercover`.
@@ -40,12 +40,10 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik.
   - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`.
 
-**Freischaltcode (ab v276):**
-- **Webversion** `klearstudio.github.io/lootorbit/`: Ohne 16-stelligen Freischaltcode erscheint nur ein Sperrbildschirm. Mit Code ist das ganze Spiel inklusive Mehrspieler dauerhaft auf diesem Gerät frei.
-- **Android-App:** Seit v279 ebenfalls nur mit Code (Testphase). Für den öffentlichen Store-Start schaltet Claude die Sperre in der App ab (`APP_FREI=1` in `spacejack/index.html`); dann ist die App ohne Code spielbar, Mehrspieler ausgeblendet und per Code freischaltbar.
-- **Wichtig für die Prüfung durch Google:** Solange die App gesperrt ist, in der Play Console unter **App-Inhalte → App-Zugriff** „Alle oder einige Funktionen sind eingeschränkt“ wählen und einen eigenen Freischaltcode mit Anleitung angeben („Code auf dem Startbildschirm eingeben“). Sonst lehnt Google die App ab.
-- Die Codes stehen nur als Prüfsummen im Spiel; die Klartext-Liste hat nur der Entwickler. Ohne eigenen Server kann ein weitergegebener Code nicht verhindert, aber mit dem nächsten Update gesperrt werden.
-- Auch die Entwickler-Adresse `goert9625.github.io/undercover/spacejack/` ist seit v278 gesperrt (Code dort separat eingeben, Spielstände bleiben).
+**Freischaltcode / Mehrspieler (seit v432 entfernt):**
+- Die öffentliche Version (`klearstudio.github.io/lootorbit/` und Android-App) startet **ohne Code** und hat **keinen Mehrspieler** – auch kein Freischalten per Code. `peerjs.min.js` wird nicht mehr mitgeliefert.
+- In der Play Console unter **App-Inhalte → App-Zugriff** daher „**Alle Funktionen sind ohne Einschränkungen verfügbar**“ wählen.
+- Nur die Entwickler-Adresse `goert9625.github.io/undercover/spacejack/` braucht weiterhin einen Code.
 
 ## 3. Android-Paket (PWABuilder) – erledigt
 
@@ -85,7 +83,7 @@ Damit die App ohne Browser-Adressleiste läuft, muss Android prüfen können, da
 5. **App-Inhalte** ausfüllen:
    - Datenschutzerklärung: `https://klearstudio.github.io/lootorbit/datenschutz.html`
    - Werbung: **Nein**
-   - App-Zugriff: solange die App gesperrt ist, einen Freischaltcode für die Prüfer angeben (siehe Abschnitt 2); nach dem Entsperren „keine Einschränkungen“
+   - App-Zugriff: „Alle Funktionen sind ohne Einschränkungen verfügbar“ (seit v432 kein Code mehr)
    - Altersfreigabe-Fragebogen: Science-Fiction-Kampf gegen Raumschiffe, keine Gewalt gegen Menschen, kein Blut, keine Käufe, kein Chat
    - Zielgruppe: 13+ empfohlen (dann gelten keine strengen Kinder-Regeln)
    - Datensicherheit: **keine Daten erhoben, keine Daten geteilt**

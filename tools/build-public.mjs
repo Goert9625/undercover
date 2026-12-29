@@ -2,7 +2,7 @@
 // kopiert spacejack/, minifiziert die Skripte in index.html (schwer lesbar),
 // lässt Entwickler-Dateien weg und legt .nojekyll an (für /.well-known/).
 import fs from "fs";import path from "path";import {minify} from "terser";
-const SRC="spacejack",OUT="public-dist",SKIP=new Set(["balance.html","wiki.html","wiki"]);
+const SRC="spacejack",OUT="public-dist",SKIP=new Set(["balance.html","wiki.html","wiki","peerjs.min.js"]);
 fs.rmSync(OUT,{recursive:true,force:true});
 const cp=(a,b)=>{for(const f of fs.readdirSync(a,{withFileTypes:true})){if(SKIP.has(f.name))continue;const s=path.join(a,f.name),d=path.join(b,f.name);if(f.isDirectory()){fs.mkdirSync(d,{recursive:true});cp(s,d)}else fs.copyFileSync(s,d)}};
 fs.mkdirSync(OUT,{recursive:true});cp(SRC,OUT);
