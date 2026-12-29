@@ -799,7 +799,7 @@ const MK="gr2-meta";let RK="gr2-run";const rkOf=i=>i?"gr2-run-"+(i+1):"gr2-run";
   ORIGINS.forEach(o=>{const m=mainStat(o.st);o.e=badge(GL[m],"#FFD86B",SCOL[m])});
   for(const k in STAT)STAT[k][1]=stIcon(k);
 })();
-let META=(()=>{try{return JSON.parse(localStorage.getItem(MK))}catch(e){return null}})()||{fame:0,dmax:0,dsel:0,runs:[],seen:{},wins:0,best:0,last:null,snd:1,vib:1};META.exp=1;/* v261: der frühere Experimentell-Modus ist der einzige Spielmodus */META.xup=1;/* v392: auch der zweite Experimentell-Modus ist jetzt das normale Spiel – Neues kommt hinter META.xp2 */if(!Array.isArray(META.runs))META.runs=[];if(!META.seen)META.seen={};
+let META=(()=>{try{return JSON.parse(localStorage.getItem(MK))}catch(e){return null}})()||{fame:0,dmax:0,dsel:0,runs:[],seen:{},wins:0,best:0,last:null,snd:1,vib:1};META.exp=1;/* v261: der frühere Experimentell-Modus ist der einzige Spielmodus */META.xup=1;/* v392: auch der zweite Experimentell-Modus ist jetzt das normale Spiel – Neues kommt hinter META.xp2 */if(PUB)META.xp2=1;/* v432: öffentliche Version enthält alle Neuerungen */if(!Array.isArray(META.runs))META.runs=[];if(!META.seen)META.seen={};
 /* ===== Waffensystem: Waffenträger, Seltenheiten, Boni, Stufen I–X ===== */
 const WNEW=true;
 const WN_ORD=[["knife",1],["sling",7],["wand",12],["bow",18],["shot",23],["frost",29],["mine",34],["boom",40],["gat",45],["saw",51],["fire",56],["flak",62],["beam",67],["bolt",73],["rocket",78],["lance",84],["nova",89],["grav",95],["swarm",100]];
