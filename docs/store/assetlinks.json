@@ -1,8 +1,15 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.klearstudio.lootorbit",
-        "sha256_cert_fingerprints": ["0F:12:D5:68:50:F8:11:D8:10:BC:49:34:47:50:00:70:82:F6:4B:1C:F3:1F:FE:2F:51:E6:BF:7C:47:63:90:A5"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.klearstudio.lootorbit",
+      "sha256_cert_fingerprints": [
+        "0F:12:D5:68:50:F8:11:D8:10:BC:49:34:47:50:00:70:82:F6:4B:1C:F3:1F:FE:2F:51:E6:BF:7C:47:63:90:A5",
+        "5A:A5:DE:B1:80:F7:A7:E6:80:5E:9A:B0:18:A6:5C:CC:8C:F3:E9:16:02:D5:5C:BC:6C:AE:2D:B6:6E:53:15:7B"
+      ]
+    }
+  }
+]

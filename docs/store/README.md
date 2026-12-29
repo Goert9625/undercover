@@ -13,7 +13,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 | Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ✅ läuft, von Google bestätigt |
 | Kontakt-E-Mail in der Datenschutzerklärung | ✅ klear-studio@mail.de |
 | Play-Console-Konto, Test mit 12 Personen, Store-Eintrag | ⏳ offen |
-| Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ⏳ nach dem ersten Hochladen |
+| Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ✅ eingetragen |
 
 ## 1. Wo was liegt
 
