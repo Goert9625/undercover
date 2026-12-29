@@ -36,7 +36,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 - **Datenschutzerklärung:** `https://klearstudio.github.io/lootorbit/datenschutz.html`
   - Vor dem Store-Start **`KONTAKT@BEISPIEL.DE` durch die Spiel-E-Mail ersetzen** (Claude Bescheid geben).
 - **Store-Grafiken** in diesem Ordner:
-  - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920. Empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü.
+  - `screen-1-abbau.png` … `screen-7-boss.png`: 7 Handy-Screenshots, 1080 × 1920, aktuelles Spiel ohne Tipps (v432): Meteoriten-Abbau, Kampf, Lackiererei, Station, Werft, Truhe, Boss.
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik.
   - App-Symbol 512 × 512 für Google Play: `icon-play-512.png` (quadratisch, ohne durchsichtige Ecken – Google rundet selbst ab).
 
