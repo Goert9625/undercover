@@ -526,6 +526,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Auffällige Lager-Knöpfe, ohne Rohstoff-Hilfe (v427, Experimentell):** Die drei Lager-Knöpfe in der Werft sind jetzt gelb umrandet mit großem Symbol und Pfeil; das geöffnete Lager leuchtet gelb und hängt sichtbar am Knopf. Der Hilfe-Abschnitt „Wofür brauche ich was?“ ist aus Werft und Schiffsmenü verschwunden – das erklärt jetzt die Hover-Info.
 - **Runde Lager-Knöpfe (v428, Experimentell):** Waffenkammer, Bauteile-Lager und Modullager in der Werft sind jetzt runde Knöpfe; Auf- und Zuklappen ist lautlos.
 - **Design pro Flotten-Schiff (v429, Experimentell):** In der Flotte hat jedes Schiff einen Knopf „🎨 Design“. Er öffnet die Lackiererei für genau dieses Schiff – auch für Schiffe, die gerade nicht aktiv sind. „Fertig“ führt zurück zur Flotte; dein Standard-Design im Hangar bleibt dabei unverändert.
+- **Truhenbeute: Einbauen, Lager oder Verkaufen (v430, Experimentell):** Der Haken „Beute einlagern“ im Truhenlager ist weg. Waffen, Bauteile und Module aus Fraktions- und Bosstruhen landen erst im Lager; unter den Karten steht für jeden Fund eine Zeile mit „🔧 Einbauen“, „📦 Im Lager“ und „💰 Verkaufen“. Normale Lootboxen bieten dieselben drei Wege – „Verschrotten“ heißt jetzt „Verkaufen“, und Module lassen sich direkt verkaufen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -610,5 +611,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v429`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v430`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
