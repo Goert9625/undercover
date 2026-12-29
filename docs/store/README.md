@@ -12,7 +12,9 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 | Android-Paket mit PWABuilder | ✅ erstellt |
 | Bestätigungs-Repo `klearstudio.github.io` mit `assetlinks.json` | ✅ läuft, von Google bestätigt |
 | Kontakt-E-Mail in der Datenschutzerklärung | ✅ klear-studio@mail.de |
-| Play-Console-Konto, Test mit 12 Personen, Store-Eintrag | ⏳ offen |
+| Play-Console-Konto, App angelegt, interner Test, Store-Grafiken (v433) | ✅ erledigt |
+| Geschlossener Test mit 12 Testern über 14 Tage | ⏳ offen |
+| Zugriff auf Produktion beantragen, öffentlicher Release | ⏳ nach dem Test |
 | Zweiter Fingerabdruck (Play App Signing) in `assetlinks.json` | ✅ eingetragen |
 
 ## 1. Wo was liegt
