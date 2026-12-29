@@ -521,6 +521,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Einbauen und Ausbauen per Ziehen (v422, Experimentell):** In allen drei Lagern kannst du ein Teil aus dem Lager auf die Eingebaut-Zeile ziehen – auf ein eingebautes Teil gezogen wird getauscht (das alte kommt ins Lager). Umgekehrt ziehst du ein eingebautes Teil auf ein Lagerfeld, um es auszubauen. Nur an einer Werft; die letzte Waffe und die Grundausstattung bleiben drin. Während des Ziehens springt keine Info mehr dazwischen.
 - **Nebelsteine im Feed (v423, Fehlerbehebung):** Gefundene Glutsteine, Schleiersteine und Zenitkristalle erschienen doppelt als Text im Bild, aber nicht oben links. Jetzt steht „+1“ nur noch am Fundort, und oben links zählt eine Feed-Zeile mit (z. B. „+2 Schleiersteine · 2/5“).
 - **Werft als eine Seite (v424, Experimentell):** Unter dem Schiff stehen jetzt drei Knöpfe – Waffenkammer, Bauteile-Lager, Modullager. Ein Tipp klappt das Lager direkt darunter auf (nochmal tippen schließt es). Aus dem Lager ziehst du Teile nach oben aufs Schiff (Einbauen/Tauschen), eingebaute ziehst du nach unten ins Lager (Ausbauen). Die Upgrades (Kampf · Überleben · Erkunden) sind einklappbar, Rohstoffe stehen als Knopf weiter unten. Außerdem: Meldungen und die Info-Box blockieren das Ziehen nicht mehr, und die Info wechselt sofort zum Teil darunter.
+- **Ziehen erst nach Gedrückthalten (v425, Experimentell):** Teile in Werft und Lagern lassen sich erst ziehen, wenn du sie kurz (ca. 0,35 s) gedrückt hältst – das Teil wird dabei etwas größer. Wer vorher wischt, scrollt ganz normal. Die Hover-Info zeigt nur noch die Werte, ohne Knöpfe; Einbauen, Verkaufen und Co. gibt es weiter per Antippen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -605,5 +606,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v424`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v425`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
