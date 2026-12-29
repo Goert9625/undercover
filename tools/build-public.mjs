@@ -10,7 +10,7 @@ const p=path.join(OUT,"index.html");let h=fs.readFileSync(p,"utf8").replace("con
 for(;;){const a=h.indexOf("<script>",i);if(a<0){out+=h.slice(i);break}const b=h.indexOf("</script>",a);
   const r=await minify(h.slice(a+8,b),{compress:{passes:1},mangle:true,format:{comments:false}});
   out+=h.slice(i,a+8)+r.code;i=b;n++}
-fs.writeFileSync(p,out.replace("</head>","<style>#m-wiki,#m-xupl{display:none!important}</style></head>"));
+fs.writeFileSync(p,out.replace("</head>","<style>#m-wiki,#m-xupl,#m-all{display:none!important}</style></head>"));
 // Auf der eigenen Domain liegt das Spiel im Hauptordner: Geltungsbereich der App = "./"
 {const m=path.join(OUT,"manifest.webmanifest");if(fs.existsSync(m))fs.writeFileSync(m,fs.readFileSync(m,"utf8").replace(/"scope":\s*"\.\.\/"/,'"scope": "./"'))}fs.writeFileSync(path.join(OUT,".nojekyll"),"");
 // Ohne Mehrspieler: peerjs nicht vorab speichern (sonst scheitert die Offline-Installation)
