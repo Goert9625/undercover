@@ -531,6 +531,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Öffentliche Version ohne Mehrspieler und ohne Freischaltcode (v432):** Die KlearStudio-Version (Webseite und Android-App) enthält alle Neuerungen (Experimentell fest an), startet ohne Code-Sperre und hat keinen Mehrspieler mehr – auch nicht per Code. Die Entwickler-Adresse bleibt unverändert.
 - **Kein Weihnachts-Event mehr (v433, Experimentell + Store-Version):** Geschenkeschlitten, Sternsplitter-Geschenke, Eventtruhen/Frostbasar, Lichterketten an Stationen und Schneeflocken sind weg. Bereits gekaufte Lacke bleiben; „Zuckerstange“ heißt jetzt „Signalstreifen“ und „Schneegestöber“ „Sternenstaub“. Außerdem: Die Store-Version speichert nicht mehr die entfernte Mehrspieler-Datei vor, damit sie wieder offline funktioniert.
 - **Boss-Galerie per Code, Store-Version ohne Codes (v434):** Ein neuer Code (nur beim Entwickler) öffnet eine Liste aller 20 Sektor-Bosse; „Ansehen“ bringt dich direkt in die Arena, und solange der Boss lebt, bist du unverwundbar. In der KlearStudio-Version gibt es kein Code-Feld mehr in den Einstellungen und keine Codes.
+- **Bosse Etappe 1 (v435, Experimentell):** Vor jedem großen Boss-Angriff zeigt eine rote Warnfläche, wo er trifft (Linie, Kegel, Kreise). Bosse greifen in festen Angriffsfolgen statt zufällig an; nach jeder Folge ist der Boss kurz offen und nimmt doppelten Schaden. Alle Bosse haben 3 Phasen (ab 66 % und 33 % Leben). Die Fraktionsbosse haben ein eigenes Aussehen und eigene Angriffe: Schweifbrecher (Kometen-Ramme mit Feuerspur, Keilformation, Schweif-Peitsche), Graue Eminenz (Lockvögel, Waffen-Hack, Kopfgeld-Söldner), Großmeister Zenitar (Schildpfeiler, Lichtgitter mit Lücke, Sternbild-Salven). Die Boss-Galerie zeigt auch die Fraktionsbosse; Stationsgeschütze schießen dort nicht mit.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -615,5 +616,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v434`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v435`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
