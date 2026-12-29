@@ -38,7 +38,7 @@ Kostenlose Store-Version: ohne Werbung, ohne Käufe, ohne Mehrspieler, ohne Wiki
 - **Store-Grafiken** in diesem Ordner:
   - `screen-1-menu.png` … `screen-7-erkunden.png`: 7 Handy-Screenshots, 1080 × 1920. Empfohlene Reihenfolge: Kampf, Erkunden, Boss, Station, Karte, Guide, Menü.
   - `feature-graphic-1024x500.png`: Vorstellungsgrafik.
-  - App-Symbol 512 × 512: `spacejack/icons/icon-512.png`.
+  - App-Symbol 512 × 512 für Google Play: `icon-play-512.png` (quadratisch, ohne durchsichtige Ecken – Google rundet selbst ab).
 
 **Freischaltcode / Mehrspieler (seit v432 entfernt):**
 - Die öffentliche Version (`klearstudio.github.io/lootorbit/` und Android-App) startet **ohne Code** und hat **keinen Mehrspieler** – auch kein Freischalten per Code. `peerjs.min.js` wird nicht mehr mitgeliefert.
