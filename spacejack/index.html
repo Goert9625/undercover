@@ -3995,7 +3995,7 @@ function explode(e){e.dead=1;if(NET.host&&NET.conns.length)NET.ev.push(["x",nr(e
 /* v317 (exp): Stufen anfangs schnell, später langsam; Höchststufe 50 */
 const XLMAX=50,xpNeed=()=>META.xup?Math.round(350+R.lvl*200+4*Math.pow(R.lvl,2.6)):Math.round(15+R.lvl*14+R.lvl*R.lvl*1.2);
 /* v316 (exp): EP unabhängig von Credits – feste Werte pro Tat */
-function xpA(v){if(!META.xup||!R||!(v>0))return;v=Math.round(v*spXp()*(hasFx("xp")?1.25:1)*lvM("xp"));R.xp+=v;gainXp(0)}
+function xpA(v){if(!META.xup||!R||!(v>0))return;v=Math.round(v*spXp()*(hasFx("xp")?1.25:1)*lvM("xp")*lvBase("xp"));R.xp+=v;gainXp(0)}
 function gainXp(v){R.xp+=v*.6*spXp();let need=xpNeed();if(META.xup&&R.lvl>=XLMAX-1){R.xp=Math.min(R.xp,need);return}while(R.xp>=need){R.xp-=need;R.lvl++;;{R.fchests=(R.fchests||0)+1;addTxt(Hr.x,Hr.y-50,"⬆️ Stufe "+(R.lvl+1)+(META.xup?" · Leveltruhe":" · 🏆 Fortschrittstruhe"),"#B9B0FF",18);feed("fch",v=>`${META.xup?"⭐":"🏆"} <b>${META.xup?"Leveltruhe":"Fortschrittstruhe"}${v>1?" ×"+v:""}</b> liegt im Truhenlager`,"#B9B0FF",1)}sfx("lvl");need=xpNeed();if(META.xup&&R.lvl>=XLMAX-1){R.xp=Math.min(R.xp,need);break}}}
 let hudRes="";
 function updHud(){if(!R)return;const st=R.st;$("#h-hp").style.width=clamp(R.hp/st.hp*100,0,100)+"%";$("#h-hpt").innerHTML=`${stIcon("hp","#fff")} ${Math.max(0,Math.ceil(R.hp))} / ${st.hp}`;{const m=st.sh||0,v=Math.max(0,Math.min(m,R.sh===undefined?m:R.sh));$("#h-sh").style.width=(m?v/m*100:0)+"%";$("#h-sht").textContent=`🛡️ ${Math.floor(v)}`}
@@ -6521,9 +6521,11 @@ function lvM(k){const c=lvCfg();if(!c)return 1;const L=LVK[k];let m=lvNum((c.bal
 /* Beute: Ziele = Gegnertyp (EN-Schlüssel), Boss (B:schlüssel) oder Gruppe (*e alle Gegner, *elite, *boss, *rock) */
 const lvKeys=e=>{const k=[],rock=e.d&&e.d.ai==="rock";if(e.boss){k.push("*boss");if(e.b&&e.b.k)k.push("B:"+e.b.k)}else{k.push(rock?"*rock":"*e");if(e.elite)k.push("*elite");k.push(e.k)}return k};
 const LVSP=["res","sup","wpn","prt","mdl","bch","box","frag","bpf","dk","xu","pod"];
-function lvKill(e,n0){const c=lvCfg();if(!c||!R||!lootMine(e))return;const ks=lvKeys(e),T=c.loot||{};
+/* v447 (exp): neue Grundwerte – Credits ×3,7 und EXP ×3,85 gegenüber vorher (Regler ×1,00 = dieser neue Stand) */
+function lvBase(k){return META.xp2?(k==="cr"?3.7:k==="xp"?3.85:1):1}
+function lvKill(e,n0){if(!R||!lootMine(e))return;const c=lvCfg()||{};const ks=lvKeys(e),T=c.loot||{};
   if(ks.some(k=>T[k]&&T[k].off))for(let i=C.length-1;i>=n0;i--)if(!C[i].pod)C.splice(i,1);
-  const mc=lvM("cr"),mr=lvM("res");if(mc!==1||mr!==1)for(let i=n0;i<C.length;i++){const q=C[i];if(q.res&&q.v>0)q.v=Math.max(1,Math.round(q.v*mr));else if(q.v>0&&!LVSP.some(s=>q[s]))q.v=Math.max(1,Math.round(q.v*mc))}
+  const mc=lvM("cr")*lvBase("cr"),mr=lvM("res");if(mc!==1||mr!==1)for(let i=n0;i<C.length;i++){const q=C[i];if(q.res&&q.v>0)q.v=Math.max(1,Math.round(q.v*mr));else if(q.v>0&&!LVSP.some(s=>q[s]))q.v=Math.max(1,Math.round(q.v*mc))}
   for(const k of ks){const L=T[k];if(!L||!Array.isArray(L.add))continue;for(const d of L.add.slice(0,40))if(d&&Math.random()*100<lvNum(d.p,0,100,0))try{lvGive(d,e)}catch(_){}}}
 function lvGive(d,e){const L=e.L||R.L||1,x=e.x,y=e.y,r=lvNum(d.r,0,4,0)|0,n=lvNum(d.n,1,9999,1)|0,sp=()=>({x,y,vx:rnd(-80,80),vy:rnd(-80,80),t:0});
   if(d.t==="cr")C.push({...sp(),v:n});
@@ -6585,7 +6587,7 @@ ${ok?`<div class="dvs">● ${st}${LVX?" · 🧪 Testwerte bei dir aktiv":""}</di
 ${ok&&t==="loot"?dvPal():""}
 ${ok&&t!=="key"?`<div class="dvb"><button data-a="test">${LVX?"🧪 Test aus":"🧪 Bei mir testen"}</button><button data-a="undo">↩️ Verwerfen</button><button class="go" data-a="live">🚀 Live schalten</button></div>`:""}`;
   const m=d.querySelector(".dvm");m.scrollTop=sy;dvWire(d)}
-function dvBal(){const B=DV.c.bal||{};return `<p class="dvk" style="margin:2px 0 8px">Schieberegler verändern das Spiel für <b>alle Spieler</b>, sobald du <b>Live schalten</b> drückst. ×1,00 = normal. Gilt im Modus Experimentell.</p>`+Object.entries(LVK).map(([k,[i,n,ds,a,b]])=>{const v=lvNum(B[k],a,b,1);return `<div class="dvc"><div class="dvr"><div class="ic">${dvIco(i,22)}</div><div class="tx"><b>${n}</b><small>${ds}</small></div><div class="dvv" style="color:${v>1?"#86EFAC":v<1?"#FCA5A5":"#fff"}" id="bv-${k}">×${v.toFixed(2).replace(".",",")}</div></div><input type="range" min="${a}" max="${b}" step="0.05" value="${v}" data-bal="${k}"></div>`}).join("")+`<button class="dvbtn" data-a="balreset" style="width:100%;margin-top:4px">Alle Regler auf normal</button>`}
+function dvBal(){const B=DV.c.bal||{};return `<p class="dvk" style="margin:2px 0 8px">Schieberegler verändern das Spiel für <b>alle Spieler</b>, sobald du <b>Live schalten</b> drückst. ×1,00 = normaler Stand des Spiels. Gilt im Modus Experimentell.</p>`+Object.entries(LVK).map(([k,[i,n,ds,a,b]])=>{const v=lvNum(B[k],a,b,1);return `<div class="dvc"><div class="dvr"><div class="ic">${dvIco(i,22)}</div><div class="tx"><b>${n}</b><small>${ds}</small></div><div class="dvv" style="color:${v>1?"#86EFAC":v<1?"#FCA5A5":"#fff"}" id="bv-${k}">×${v.toFixed(2).replace(".",",")}</div></div><input type="range" min="${a}" max="${b}" step="0.05" value="${v}" data-bal="${k}"></div>`}).join("")+`<button class="dvbtn" data-a="balreset" style="width:100%;margin-top:4px">Alle Regler auf normal</button>`}
 function dvTgtName(k){const T=dvTargets();for(const g in T)for(const q of T[g])if(q[0]===k)return [dvTI(q[0],q[1]),q[2]];return ["❔",k]}
 const dvPct=p=>p>=10?Math.round(p)+" %":p>=1?(+p.toFixed(1)).toLocaleString("de-DE")+" %":(+p.toFixed(2)).toLocaleString("de-DE")+" %";
 const dvP2S=p=>Math.round(Math.log(Math.max(.05,p)/.05)/Math.log(2000)*100),dvS2P=s=>{const p=.05*Math.pow(2000,s/100);return p>=10?Math.round(p):p>=1?Math.round(p*10)/10:Math.round(p*100)/100};
@@ -6609,21 +6611,21 @@ function lvS(e,k,d){const c=lvCfg();if(!c||!c.std)return d;const ks=lvKeys(e);fo
 const dvGK=k=>k.startsWith("*")?[k]:k.startsWith("B:")?[k,"*boss"]:EN[k]&&EN[k].ai==="rock"?[k,"*rock"]:[k,"*e"];
 function dvSO(tg,key){const S=DV.c.std||{};for(const g of dvGK(tg)){const q=S[g];if(q&&q[key]!==undefined)return [+q[key],g]}return null}
 function dvStd(k,L){const o=[],P=p=>dvPct(p*100),xs=xuOn(),K=XCK[xCl(L)],xu=q=>XUM[q]?[`<img src="${xuImg(q)}" width="24" height="24" alt="">`,XUM[q][0]]:["⚒️",q],rn=q=>{let t=q;try{t=xM(q,L)}catch(_){}return RES[t]?[resI(t),RES[t][0]]:["🪨",q]},W=WN_ORD[wnIdx(L)],wn=WP[W[0]],R2=a=>a.map(v=>Math.round(v)).join("–");
-  const A=(i,n,t,key,d,ty)=>o.push({i,n,t,key,d,ty:ty||"p"}),g=1+.17*(L-1),boss=k==="*boss"||k.startsWith("B:"),rock=k==="*rock"||EN[k]&&EN[k].ai==="rock",el=k==="*elite";
+  const XB=lvBase("xp"),CB=lvBase("cr"),X=v=>Math.round(v*XB),A=(i,n,t,key,d,ty)=>o.push({i,n,t,key,d,ty:ty||"p"}),g=1+.17*(L-1),boss=k==="*boss"||k.startsWith("B:"),rock=k==="*rock"||EN[k]&&EN[k].ai==="rock",el=k==="*elite";
   if(rock){const mk=k==="*rock"?"":k,rk=mk?ROCKR[mk]:"";
-    if(mk==="mcr")A(CRI,"Credits",`immer · 6 Münzen je ${R2([4*(1+L*.4),8*(1+L*.4)])}`,"cr",1,"n");
+    if(mk==="mcr")A(CRI,"Credits",`immer · 6 Münzen je ${R2([4*(1+L*.4)*CB,8*(1+L*.4)*CB])}`,"cr",1,"n");
     else if(mk==="mleg")A("🌟","Legendäre "+LBX(),"immer");
-    else if(mk==="mmine")A(CRI,"Credits",`immer · ${2+L}–${4+L} (explodiert beim Zerstören)`);
+    else if(mk==="mmine")A(CRI,"Credits",`immer · ${R2([(2+L)*CB,(4+L)*CB])} (explodiert beim Zerstören)`);
     else if(mk==="mphq")A("✦","Phasenquarz",`immer · ${L>=7?"1–3":"1–2"}`);
     else{const y=rockY(L),[ic,n]=rk&&RES[rk]?[resI(rk),RES[rk][0]]:rk?rn(rk):["🪨","Rohstoff des Meteoriten"];A(ic,n,`immer · sehr klein ≈ ${Math.round(y)} · mittel ≈ ${R2([2*y,4*y])} · sehr groß ≈ ${R2([9*y,12*y])}`,"rn",1,"n")}
-    A(`<img src="${dkImg()}" width="24" height="24" alt="">`,"Datenkristall",P(DKP),"dk",DKP);if(xs)A(...xu("mb"),P(.08),"mb",.08);A("⭐","EXP",`${3+L} + Größe`,"xp",1,"n");return o}
+    A(`<img src="${dkImg()}" width="24" height="24" alt="">`,"Datenkristall",P(DKP),"dk",DKP);if(xs)A(...xu("mb"),P(.08),"mb",.08);A("⭐","EXP",`${X(3+L)} + Größe`,"xp",1,"n");return o}
   const d=EN[k]||{},gold=d.gold===undefined?1:d.gold,eli=el?6:1;
-  if(boss){A(CRI,"Credits",`≈ ${Math.round(30*1.6*g)} (in Münzen)`,"cr",1,"n");A("⭐","EXP",`${150+L*30} (Mini-Boss ${60+L*30})`,"xp",1,"n");A(wn.e,wn.n+" (Waffe des Sektors)",P(.3)+" · bessere Seltenheit","bw",.3);A("🔮","Quantenkern",P(.03),"qk",.03);A("📦",LBX(),P(.4)+" (nicht bei Mini-Bossen)","box",.4);
+  if(boss){A(CRI,"Credits",`≈ ${Math.round(30*1.6*g*CB)} (in Münzen)`,"cr",1,"n");A("⭐","EXP",`${X(150+L*30)} (Mini-Boss ${X(60+L*30)})`,"xp",1,"n");A(wn.e,wn.n+" (Waffe des Sektors)",P(.3)+" · bessere Seltenheit","bw",.3);A("🔮","Quantenkern",P(.03),"qk",.03);A("📦",LBX(),P(.4)+" (nicht bei Mini-Bossen)","box",.4);
     A(rn("tec")[0],rn("tec")[1],`immer · ${1+Math.floor(L/4)}`,"tec",1);if(L>=3)A("✦","Phasenquarz",P(.5)+" · 1–2","phq",.5);if(L>=4)A("📜","Bauplan-Fragment",P(.5)+" (Mini-Boss "+P(.2)+")","bpf",.5);
     if(xs&&L>=2)A(...xu(K[1]),"immer · 2 Stück");if(xs&&L>=5)A(...xu(K[2]),P(.25)+" (Sektorboss immer)","xu2",.25);if(xs)A(...xu("mb"),P(.08),"mb",.08);if(L>=CAPL)A("🥚","Droidenkapsel",P(CAPP)+" (mit Droiden)");
     A("☄️","Fraktionsbeute (Waffe / Modul / Bauteil)",`Kometen-Clan ${P(.6)} · Syndikat ${P(.9)} · Orden ${P(.6)}`,"fac",.6);A("🧰","Nebel-Anführer: Fraktionstruhe","immer");return o}
-  const gv=gold*eli*g;A(CRI,"Credits",k==="*e"||el?`≈ ${Math.max(1,Math.round(gv))}${el?" (Elite ×6)":""} · in Fraktionsgruppe ×1,6, Anführer ×2,5`:`≈ ${Math.max(1,Math.round(gv))} · in Fraktionsgruppe ≈ ${Math.max(1,Math.round(Math.max(1,gold)*1.6*g))}`,"cr",1,"n");
-  A("⭐","EXP",el?`${20+L*6}`:`${6+L*2} (Elite ${20+L*6})`,"xp",1,"n");
+  const gv=gold*eli*g*CB;A(CRI,"Credits",k==="*e"||el?`≈ ${Math.max(1,Math.round(gv))}${el?" (Elite ×6)":""} · in Fraktionsgruppe ×1,6, Anführer ×2,5`:`≈ ${Math.max(1,Math.round(gv))} · in Fraktionsgruppe ≈ ${Math.max(1,Math.round(Math.max(1,gold)*1.6*g*CB))}`,"cr",1,"n");
+  A("⭐","EXP",el?`${X(20+L*6)}`:`${X(6+L*2)} (Elite ${X(20+L*6)})`,"xp",1,"n");
   if(RDROP[k]||k==="*e"||el){const [ic,n]=RDROP[k]?rn(RDROP[k]):["🪨","Rohstoff je nach Gegnertyp"];A(ic,n+" (Chance)",P(.4),"res",.4);A(ic,n+" (Menge)",`${1+Math.floor(L/4)} Stück`,"resn",1,"n")}
   A(rn("tec")[0],rn("tec")[1],el?P(.3):"nur Elite "+P(.3),"tec",el?.3:0);A("📦",LBX(),el?P(.08):"nur Elite "+P(.08),"box",el?.08:0);
   A(wn.e,wn.n+" (Waffenträger)",`etwa 15–30 % der Gegner tragen sie · dann ${el?"15 %":"2–5 %"} · spätestens beim 100. Träger`,"wc",1,"n");
