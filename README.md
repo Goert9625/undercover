@@ -547,6 +547,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Credits und EXP wieder wie vorher (v448):** Die Grundwerte aus v447 sind zurückgenommen; ×1,00 auf der Entwicklerseite ist wieder das ursprüngliche Spiel.
 - **Normale Beute austauschen/entfernen (v449, experimentell):** Auf der Entwicklerseite einen Gegenstand aus der Palette auf eine Zeile der normalen Beute ziehen: die Zeile wird abgeschaltet und der neue Gegenstand mit derselben Chance als eigene Beute eingetragen. ✕ entfernt eine Zeile, ↩️ holt sie zurück.
 - **Bosse und Meteoriten übersichtlicher (v450, experimentell):** Auf der Entwicklerseite zeigen die Reiter Bosse und Meteoriten eine Liste mit vollem Namen und Kurzinfo (Bosse: Leben, Schaden, Angriffe; Meteoriten: was sie geben), oben „Alle Bosse“ bzw. „Alle Meteoriten“, beim Wechseln automatisch gewählt. Die normale Beute ist in Grundbeute, Sicher und Mit Chance gegliedert.
+- **Entwicklerseite: bessere Handhabung beim Ziehen (v451, experimentell):** Antippen eines Gegenstands zeigt nur noch seinen Namen und fügt nichts hinzu. Beim Ziehen scrollt die Seite am oberen/unteren Rand mit, alle möglichen Ablageziele werden markiert, am Gegenstand steht „austauschen“ oder „hinzufügen“, und das Handy vibriert kurz. Fraktionsbeute ist in drei einzeln bearbeitbare Zeilen geteilt (Kometen-Clan, Syndikat, Orden).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -631,5 +632,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v450`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v451`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
