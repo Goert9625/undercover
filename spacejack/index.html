@@ -6514,7 +6514,9 @@ const LVK={ehp:["🚀","Gegner-Leben","Wie viel aushalten normale Gegner",.25,3]
 const LVEV=[["xp","⭐","Doppel-EXP",2],["cr","cr","Credit-Regen",2],["drop","⚔️","Beute-Fest",2],["res","🪨","Rohstoff-Rausch",2],["chest","📦","Lootbox-Tage",2],["ev","🛰️","Ereignis-Sturm",2]];
 let LVC=(()=>{try{const o=JSON.parse(lsG("lo-live")||"null");return o&&typeof o==="object"?o:null}catch(e){return null}})(),LVX=(()=>{try{return JSON.parse(lsG("lo-lvt")||"null")}catch(e){return null}})(),LVF=0;
 const lvTok=()=>lsG("lo-devtok")||"",lvDevOk=()=>!PUB&&!!lvTok();
-const lvCfg=()=>PUB||!META.xp2?null:(LVX&&lvDevOk()?LVX:LVC);
+/* v453: öffentliche Version nutzt den beim Bauen eingefrorenen Stand aus live.json (Balancing, Beute, normale Beute) */
+const LVP=/*LVP*/null;
+const lvCfg=()=>PUB?LVP:!META.xp2?null:(LVX&&lvDevOk()?LVX:LVC);
 const lvNum=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const lvOn=(ev,t)=>{const a=Date.parse(ev&&ev.a),b=Date.parse(ev&&ev.b);t=t||Date.now();return isFinite(a)&&isFinite(b)&&t>=a&&t<b};
 function lvM(k){const c=lvCfg();if(!c)return 1;const L=LVK[k];let m=lvNum((c.bal||{})[k],L[3],L[4],1);if(Array.isArray(c.ev))for(const ev of c.ev)if(ev&&ev.k===k&&lvOn(ev))m*=lvNum(ev.m,1,5,1);return m}
