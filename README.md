@@ -540,6 +540,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Entwicklerseite und Live-Einstellungen (v441, experimentell):** `spacejack/#dev` öffnet eine Entwicklerseite (später auch im Pausenmenü). Bearbeiten nur mit eigenem GitHub-Schlüssel (Contents: Read and write auf dieses Repo). Balancing-Regler (Gegner-/Boss-Leben und -Schaden, Credits, EXP, Item-Drops, Rohstoffe, Lootboxen, Ereignisse), Beute pro Gegner/Boss/Meteorit per Ziehen & Ablegen mit Chance, Menge und Seltenheit, zeitgesteuerte Events und eine Nachricht an alle. Gespeichert wird in `spacejack/live.json` (Branch main); das Spiel liest sie beim Start und alle 10 Minuten. „Bei mir testen“ gilt nur auf dem eigenen Gerät. Nicht in der öffentlichen Version.
 - **Entwicklerseite: direkter Link zum Schlüssel (v442):** Die Anleitung verlinkt direkt auf die GitHub-Seite zum Erstellen des Schlüssels (am Handy fehlt das Menü „Developer settings“).
 - **Entwicklerseite: normale Beute sichtbar (v443):** Im Reiter Beute steht für jedes Ziel, was es bisher fallen lässt (Chance und Menge, mit Sektor-Regler, ohne Glücksboni).
+- **Entwicklerseite im Hauptmenü (v444):** Mit gespeichertem Schlüssel gibt es im Hauptmenü unter Anleitung/Einstellungen den Knopf „Entwicklerseite“ (zusätzlich zum Pausenmenü).
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -624,5 +625,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v443`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v444`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

@@ -1486,9 +1486,9 @@ function rMenu(){
     ${META.xup&&!META.xp2?xRkPanel():""}
     ${META.xup?"":`<button class="panel" id="m-hangar" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;color:inherit;font:inherit"><canvas id="m-ship" style="width:84px;height:84px;flex:none;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2A3554,#0B0E1A)"></canvas><div><b style="font-size:1.02rem">🛠️ Hangar</b><div class="muted" style="font-size:.78rem;margin-top:2px">Baue und lackiere dein Schiff – Rumpf, Flügel, Cockpit, Triebwerk, Muster und Farben.</div></div></button>`}
     ${(`<button class="btn alt" id="m-mp">👥 Mehrspieler<small style="display:block">Raum eröffnen oder mit Code beitreten</small></button>`)}${META.xup?(META.xp2?"":`<button class="btn alt" id="m-codex">📖 Sammlung</button>`):`<div class="g2"><button class="btn alt" id="m-grave">🕯️ Gedenkwand</button><button class="btn alt" id="m-codex">📖 Sammlung</button></div>`}
-    <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>
+    <div class="g2"><button class="btn alt" id="m-help">❓ Anleitung</button><button class="btn alt" id="m-set">⚙️ Einstellungen</button></div>${!PUB&&lsG("lo-devtok")?`<button class="btn alt" id="m-dev" style="width:100%;margin-top:6px">🛠️ Entwicklerseite<small style="display:block">Balancing, Beute, Events, Nachricht</small></button>`:""}
     ${META.xup?"":`<a class="btn alt" id="m-wiki" href="wiki.html" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">📖 Wiki<small style="display:block">Alle Waffen, Module, Gegner, Droiden und mehr</small></a>`}`;
-  const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);
+  const c=$("#m-cont");if(c)c.onclick=()=>resumeRun(saved);{const b=$("#m-dev");if(b)b.onclick=()=>devOpen(()=>rMenu())}
   {const b=$("#m-mp");if(b)b.onclick=()=>{if(!saved){toast("👥 Starte zuerst einen Flug – dann kannst du einen Raum eröffnen oder beitreten",1);return}resumeRun(saved);const p=curP||findPOI("home");mpMenu(()=>stationMenu(p))}}
   {const b=$("#m-fl");if(b)b.onclick=()=>flMenu()}
   {const t=$("#m-tips");if(t)t.onchange=ev=>{META.tips=ev.target.checked?1:0;saveMeta();sfx("tick")}};
