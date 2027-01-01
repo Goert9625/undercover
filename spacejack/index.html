@@ -6562,7 +6562,7 @@ function dvTargets(){const xs=META.xup&&typeof XOLD!=="undefined",T={all:[["*e",
   for(const b of BOSSES)T.boss.push(["B:"+b.k,b.e,b.n]);return T}
 const dvTI=(k,e)=>e||(k.startsWith("*")||k.startsWith("B:")?"❔":dvThumb(k));
 function dvSt(){const d=JSON.stringify(DV.c),l=JSON.stringify(LVC||{});return d===l?["#86EFAC","Entspricht dem Live-Stand"]:["#FDE68A","Geändert – noch nicht live"]}
-function devOpen(back){if(PUB)return;if(!DV)DV={c:dvClone(LVC||{v:1}),tab:lvTok()?"bal":"key",tg:"*e",tgG:"all",cat:"res",back:null};DV.back=back||DV.back;
+function devOpen(back){if(PUB)return;if(!DV)DV={c:dvClone(LVC||{v:1}),tab:lvTok()?"bal":"key",tg:"*e",tgG:"all",cat:"res",so:1,back:null};DV.back=back||DV.back;
   let d=document.getElementById("devp");if(!d){d=document.createElement("div");d.id="devp";document.body.appendChild(d);["keydown","keyup","keypress"].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()))}dvDraw()}
 function devClose(){const d=document.getElementById("devp");if(d)d.remove();if(location.hash==="#dev")history.replaceState(null,"",location.pathname+location.search);const b=DV&&DV.back;if(DV)DV.back=null;if(b)b()}
 function dvDraw(){const d=document.getElementById("devp");if(!d)return;const ok=!!lvTok(),t=ok?DV.tab:"key",[sc,st]=dvSt(),sy=(d.querySelector(".dvm")||{}).scrollTop||0;
@@ -6600,8 +6600,31 @@ function dvLoot(){const T=dvTargets(),G=[["all","Gruppen"],["en","Gegner"],["bos
   <div class="dvg">${T[DV.tgG].map(([k,e,n])=>`<button data-tk="${k}" class="${k===DV.tg?"on":""}">${dvTI(k,e)}<span>${n}</span>${cnt(k)?`<span style="color:#FDE68A">● ${cnt(k)}</span>`:""}</button>`).join("")}</div>
   <div class="dvc" style="margin-top:2px"><div class="dvr"><div class="ic" style="width:40px;height:40px">${ti}</div><div class="tx"><b style="font-size:15px">${tn}</b><small>Zusätzliche Beute pro Abschuss · jede Zeile wird einzeln ausgewürfelt</small></div></div>
   <label class="dvr" style="margin-top:8px;font-size:12.5px;gap:8px"><input type="checkbox" data-a="off" ${cur.off?"":"checked"} style="width:18px;height:18px;accent-color:#A78BFA">Normale Beute behalten<small style="color:#9A8FB0;flex:1;text-align:right">${cur.off?"aus – nur deine Liste":"an"}</small></label></div>
+  ${(()=>{const L=DV.sl||(R?R.maxL||R.L||1:1);DV.sl=L;let st=[];try{st=dvStd(DV.tg,L)}catch(_){}return `<div class="dvc" style="background:#100D18;border-style:dashed"><div class="dvr" data-a="stdt" style="cursor:pointer"><div class="ic">📋</div><div class="tx"><b>Normale Beute – so ist es bisher</b><small>${cur.off?"⚠️ zurzeit abgeschaltet":"bleibt erhalten, deine Liste kommt dazu"} · ohne Glücksboni</small></div><div class="dvv" style="min-width:20px">${DV.so?"▴":"▾"}</div></div>${DV.so?`<div class="dvr" style="margin-top:6px"><div class="tx"><small>Werte für Sektor</small></div><div class="dvv" id="dvslv">${L}</div></div><input type="range" min="1" max="99" step="1" value="${L}" data-a="sl">${st.map(([i,n,c])=>`<div class="dvr" style="margin-top:6px;opacity:${cur.off?.45:1}"><div class="ic" style="width:26px;height:26px;font-size:17px">${i}</div><div class="tx"><b style="font-size:12.5px">${n}</b><small>${c}</small></div></div>`).join("")}`:""}</div>`})()}
   <div class="dvz" id="dvz">${rows||`<p class="dvk" style="text-align:center;margin:10px 0">⬇️ Gegenstand von unten <b>hierher ziehen</b> – oder einfach <b>antippen</b></p>`}</div>
   ${LVX&&!DV.tg.startsWith("*")&&!DV.tg.startsWith("B:")&&R&&state!=="menu"?`<button class="dvbtn" data-a="spawn" style="width:100%;margin-top:8px">🧪 ${tn} neben mir erscheinen lassen</button>`:`<p class="dvk" style="margin-top:8px;font-size:11px">Tipp: Mit <b>🧪 Bei mir testen</b> (während eines Flugs) kannst du Gegner direkt neben dir erscheinen lassen und die Beute ausprobieren.</p>`}`}
+/* v443: normale Beute (so ist es ohne Live-Einstellungen) – zum Vergleich auf der Entwicklerseite, ohne Glücksboni */
+function dvStd(k,L){const o=[],P=p=>dvPct(p*100),xs=xuOn(),K=XCK[xCl(L)],xu=q=>XUM[q]?[`<img src="${xuImg(q)}" width="24" height="24" alt="">`,XUM[q][0]]:["⚒️",q],rn=q=>{let t=q;try{t=xM(q,L)}catch(_){}return RES[t]?[resI(t),RES[t][0]]:["🪨",q]},W=WN_ORD[wnIdx(L)],wn=WP[W[0]],cr=n=>[CRI,"Credits",n],R2=a=>a.map(v=>Math.round(v)).join("–");
+  const g=1+.17*(L-1),boss=k==="*boss"||k.startsWith("B:"),rock=k==="*rock"||EN[k]&&EN[k].ai==="rock",el=k==="*elite";
+  if(rock){const mk=k==="*rock"?"":k,rk=mk?ROCKR[mk]:"";
+    if(mk==="mcr")o.push([CRI,"Credits",`immer · 6 Münzen je ${R2([4*(1+L*.4),8*(1+L*.4)])}`]);
+    else if(mk==="mleg")o.push(["🌟","Legendäre "+LBX(),"immer"]);
+    else if(mk==="mmine")o.push([CRI,"Credits",`immer · ${2+L}–${4+L} (explodiert beim Zerstören)`]);
+    else if(mk==="mphq")o.push(["✦","Phasenquarz",`immer · ${L>=7?"1–3":"1–2"}`]);
+    else{const y=rockY(L),[ic,n]=rk&&RES[rk]?[resI(rk),RES[rk][0]]:rk?rn(rk):["🪨","Rohstoff des Meteoriten"];o.push([ic,n,`immer · sehr klein ≈ ${Math.round(y)} · mittel ≈ ${R2([2*y,4*y])} · sehr groß ≈ ${R2([9*y,12*y])}`])}
+    o.push([`<img src="${dkImg()}" width="24" height="24" alt="">`,"Datenkristall",P(DKP)]);if(xs)o.push([...xu("mb"),P(.08)]);o.push(["⭐","EXP",`${3+L} + Größe`]);return o}
+  const d=EN[k]||{},gold=d.gold===undefined?1:d.gold,eli=el?6:1;
+  if(boss){o.push([CRI,"Credits",`≈ ${Math.round(30*1.6*g)} (in Münzen)`],["⭐","EXP",`${150+L*30} (Mini-Boss ${60+L*30})`],[wn.e,wn.n+" (Waffe des Sektors)",P(.3)+" · bessere Seltenheit"],["🔮","Quantenkern",P(.03)],["📦",LBX(),P(.4)+" (nicht bei Mini-Bossen)"]);
+    o.push([rn("tec")[0],rn("tec")[1],`immer · ${1+Math.floor(L/4)}`]);if(L>=3)o.push(["✦","Phasenquarz",P(.5)+" · 1–2"]);if(L>=4)o.push(["📜","Bauplan-Fragment",P(.5)+" (Mini-Boss "+P(.2)+")"]);
+    if(xs&&L>=2)o.push([...xu(K[1]),"immer · 2 Stück"]);if(xs&&L>=5)o.push([...xu(K[2]),P(.25)+" (Sektorboss immer)"]);if(xs)o.push([...xu("mb"),P(.08)]);if(L>=CAPL)o.push(["🥚","Droidenkapsel",P(CAPP)+" (mit Droiden)"]);
+    o.push(["☄️","Kometen-Clan-Boss: Waffe",P(.6)],["🌀","Syndikat-Boss: Modul",P(.9)],["✴️","Orden-Boss: Bauteil",P(.6)],["🧰","Nebel-Anführer: Fraktionstruhe","immer"]);return o}
+  const gv=gold*eli*g;o.push([CRI,"Credits",k==="*e"||el?`≈ ${Math.max(1,Math.round(gv))}${el?" (Elite ×6)":""} · in Fraktionsgruppe ×1,6, Anführer ×2,5`:`≈ ${Math.max(1,Math.round(gv))} · in Fraktionsgruppe ≈ ${Math.max(1,Math.round(Math.max(1,gold)*1.6*g))}`]);
+  o.push(["⭐","EXP",el?`${20+L*6}`:`${6+L*2} (Elite ${20+L*6})`]);
+  if(RDROP[k]){const [ic,n]=rn(RDROP[k]);o.push([ic,n,P(.4)+` · ${1+Math.floor(L/4)}`])}else if(k==="*e"||el)o.push(["🪨","Rohstoff je nach Gegnertyp",P(.4)]);
+  o.push([rn("tec")[0],rn("tec")[1],el?P(.3):"nur Elite "+P(.3)],["📦",LBX(),el?P(.08):"nur Elite "+P(.08)]);
+  o.push([wn.e,wn.n+" (Waffenträger)",`etwa 15–30 % der Gegner tragen sie · dann ${el?"15 %":"2–5 %"} · spätestens beim 100. Träger`]);
+  o.push(["☄️","Kometen-Clan: Waffe",P(el?.15:.03)],["🌀","Syndikat: Modul",P(el?.15:.03)],["✴️","Orden: Bauteil",P(el?.15:.03)]);
+  if(xs){o.push([...xu("mb"),P(.08)]);if(L>=2)o.push([...xu(K[1]),P(el?.1:.03)])}return o}
 function dvPal(){const I=dvItems(),L=I[DV.cat]||[];return `<div class="dvpal"><div class="dvg" style="padding:0 0 5px">${DVCAT.map(([k,i,n])=>`<button data-cat="${k}" class="${DV.cat===k?"on":""}" style="width:auto;min-width:54px;padding:4px 6px"><span style="font-size:15px;height:18px">${dvIco(i,16)}</span><span>${n}</span></button>`).join("")}</div>
   <div class="dvpg">${L.map((q,j)=>`<div class="dvi" style="--c:${q.c}" data-it="${DV.cat}:${j}" title="${esc(q.n)}">${q.i}${q.t==="mod"&&!q.k||q.t==="prt"?`<small>${RN[q.r].slice(0,3)}</small>`:""}</div>`).join("")}</div><div class="dvk" id="dvpn" style="font-size:11px;min-height:15px">${L.length} Gegenstände · ziehen oder antippen</div></div>`}
 function dvAdd(cat,j){const q=(dvItems()[cat]||[])[j];if(!q)return;const L=(DV.c.loot=DV.c.loot||{}),T=(L[DV.tg]=L[DV.tg]||{});T.add=T.add||[];if(T.add.length>=40)return toast("Höchstens 40 Einträge pro Ziel",1);
@@ -6632,8 +6655,9 @@ async function dvLive(){const tok=lvTok();if(!tok)return;dvLootClean();const c=d
   if(!p.ok)throw new Error(p.status===409?"Jemand hat gleichzeitig gespeichert – bitte nochmal":"Speichern fehlgeschlagen ("+p.status+")");LVC=c;DV.c=dvClone(c);lsS("lo-live",JSON.stringify(c))}
 function dvWire(d){const $$=s=>d.querySelectorAll(s),redraw=()=>dvDraw();
   $$("[data-tab]").forEach(b=>b.onclick=()=>{DV.tab=b.dataset.tab;redraw()});
-  $$("[data-a]").forEach(b=>{const a=b.dataset.a;if(a==="off")b.onchange=()=>{const L=(DV.c.loot=DV.c.loot||{}),T=(L[DV.tg]=L[DV.tg]||{});T.off=b.checked?0:1;if(!T.off)delete T.off;redraw()};else b.onclick=async()=>{
+  $$("[data-a]").forEach(b=>{const a=b.dataset.a;if(a==="sl"){b.oninput=()=>{d.querySelector("#dvslv").textContent=b.value};b.onchange=()=>{DV.sl=+b.value;redraw()};return}if(a==="off")b.onchange=()=>{const L=(DV.c.loot=DV.c.loot||{}),T=(L[DV.tg]=L[DV.tg]||{});T.off=b.checked?0:1;if(!T.off)delete T.off;redraw()};else b.onclick=async()=>{
     if(a==="x")return devClose();
+    if(a==="stdt"){DV.so=!DV.so;return redraw()}
     if(a==="balreset"){DV.c.bal={};return redraw()}
     if(a==="undo"){DV.c=dvClone(LVC||{v:1});toast("Änderungen verworfen",1);return redraw()}
     if(a==="test"){if(LVX){LVX=null;lsS("lo-lvt","");toast("🧪 Testwerte aus – es gilt wieder der Live-Stand",1)}else{dvLootClean();LVX=dvClone(DV.c);lsS("lo-lvt",JSON.stringify(LVX));toast("🧪 Testwerte gelten jetzt nur bei dir",1)}return redraw()}
