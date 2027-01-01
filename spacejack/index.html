@@ -6521,8 +6521,8 @@ function lvM(k){const c=lvCfg();if(!c)return 1;const L=LVK[k];let m=lvNum((c.bal
 /* Beute: Ziele = Gegnertyp (EN-Schlüssel), Boss (B:schlüssel) oder Gruppe (*e alle Gegner, *elite, *boss, *rock) */
 const lvKeys=e=>{const k=[],rock=e.d&&e.d.ai==="rock";if(e.boss){k.push("*boss");if(e.b&&e.b.k)k.push("B:"+e.b.k)}else{k.push(rock?"*rock":"*e");if(e.elite)k.push("*elite");k.push(e.k)}return k};
 const LVSP=["res","sup","wpn","prt","mdl","bch","box","frag","bpf","dk","xu","pod"];
-/* v447 (exp): neue Grundwerte – Credits ×3,7 und EXP ×3,85 gegenüber vorher (Regler ×1,00 = dieser neue Stand) */
-function lvBase(k){return META.xp2?(k==="cr"?3.7:k==="xp"?3.85:1):1}
+/* v448: Grundwerte wieder wie vor v441 (Regler ×1,00 = ursprüngliches Spiel) */
+function lvBase(k){return 1}
 function lvKill(e,n0){if(!R||!lootMine(e))return;const c=lvCfg()||{};const ks=lvKeys(e),T=c.loot||{};
   if(ks.some(k=>T[k]&&T[k].off))for(let i=C.length-1;i>=n0;i--)if(!C[i].pod)C.splice(i,1);
   const mc=lvM("cr")*lvBase("cr"),mr=lvM("res");if(mc!==1||mr!==1)for(let i=n0;i<C.length;i++){const q=C[i];if(q.res&&q.v>0)q.v=Math.max(1,Math.round(q.v*mr));else if(q.v>0&&!LVSP.some(s=>q[s]))q.v=Math.max(1,Math.round(q.v*mc))}
