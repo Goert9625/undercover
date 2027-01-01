@@ -560,6 +560,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Truhenlager-Kachel mit Linien-Symbol (v461):** In der Station hat das Truhenlager jetzt ein Truhen-Symbol im selben Linien-Stil und in der Farbe der Gruppe wie die anderen Kacheln.
 - **Waffengehäuse zurück, Truhen-Symbole (v462):** Das Eisen-Gehäuse je Stufe aus v460 ist wieder entfernt (der wandernde Glanz am Drehkranz wirkte wie Drehen). Das Truhenlager im Schiffsmenü hat jetzt das Linien-Symbol, und in geöffneten Truhen zeigen Kometenstahl, Nebelessenz, Zenitgold und Stabilisator ihre richtigen Bilder.
 - **Leisten verschiebbar, Droide bleibt in der Station (v463):** Lebens- und Schildleiste sowie die Rohstoff-Leiste lassen sich wie die Minikarte gedrückt halten und verschieben (Zurücksetzen in den Einstellungen). Experimentell: Statt „Im Schiff mitfahren“ kann der Droide jetzt „In der Station bleiben“ – dann hilft er im Flug nicht mit.
+- **Fracht abholen per Knopf, Lebensleiste als Gruppe (v464):** Experimentell: In eigenen Stationen wird die Fracht nicht mehr automatisch beim Andocken genommen, sondern mit dem Knopf „Fracht abholen“ – danach zeigt eine Übersicht alle erhaltenen Rohstoffe, Warpzellen und Credits. Überall: Lebensleiste, Schild, Level sowie Tank- und Munitionsleiste verschieben sich zusammen.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -644,5 +645,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v463`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v464`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
