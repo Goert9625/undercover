@@ -550,6 +550,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Entwicklerseite: bessere Handhabung beim Ziehen (v451, experimentell):** Antippen eines Gegenstands zeigt nur noch seinen Namen und fügt nichts hinzu. Beim Ziehen scrollt die Seite am oberen/unteren Rand mit, alle möglichen Ablageziele werden markiert, am Gegenstand steht „austauschen“ oder „hinzufügen“, und das Handy vibriert kurz. Fraktionsbeute ist in drei einzeln bearbeitbare Zeilen geteilt (Kometen-Clan, Syndikat, Orden).
 - **Syndikat-Bosse 60 % Fraktionsbeute (v452, experimentell):** Der ×1,5-Bonus für Module von Syndikat-Bossen entfällt; alle drei Fraktionen geben bei Bossen 60 %.
 - **Einstellungen der Entwicklerseite in der öffentlichen Version (v453):** Beim Bauen von KlearStudio wird der aktuelle Stand aus live.json (Balancing, Beute, normale Beute) fest eingebaut; Events und Nachrichten nicht. live.json selbst wird nicht mitkopiert.
+- **Truhen-Symbol und Lager-Knöpfe (v454):** Das allgemeine Truhen-Symbol (Truhenlager, Statistik, Pausenmenü) ist jetzt wirklich eine neutrale Truhe statt des Orden-Schreins. In der Werft sitzen die Symbole von Waffenkammer, Bauteile-Lager und Modullager in fester Höhe über der Schrift und überlappen nicht mehr.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -634,5 +635,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v453`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v454`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
