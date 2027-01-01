@@ -1,6 +1,6 @@
 // Service Worker für LootOrbit (früher Space Jack): eigene App, komplett offline spielbar.
 // Bei Änderungen an index.html die Versionsnummer erhöhen.
-const CACHE = "spacejack-v440";
+const CACHE = "spacejack-v441";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/logo.png", "peerjs.min.js"];
 
 self.addEventListener("install", e => {
@@ -14,6 +14,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.pathname.endsWith("/live.json")) return; // Live-Einstellungen immer frisch aus dem Netz
   // Seite: erst Netz (Updates), offline aus dem Speicher
   if (req.mode === "navigate") {
     e.respondWith(fetch(req.url, { cache: "no-cache" }).then(r => {

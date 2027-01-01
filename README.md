@@ -537,6 +537,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Balance Mittelphase (v438, Experimentell):** Gegner-Schaden in Sektor 20–55 bis zu 15 % geringer (Spitze Sektor 30–45, fließend ein- und auslaufend) – Ergebnis der Balance-Simulation mit 1–3 Waffen. Bosse unverändert.
 - **Truhen lesbar, neue Truhen-Symbole, weniger Ruckeln, Meteorfarben (v439):** Truhen-Kacheln zeigen die Art (Waffe/Modul/Bauteil) und setzen lange Namen kleiner statt sie zu zerschneiden; die roten Truhen-Emoji sind durch die Truhen-Grafik bzw. 📦 ersetzt; Nebelbilder werden über mehrere Frames verteilt berechnet (kein Hänger mehr, wenn ein neuer Nebel auftaucht); Meteoriten-Grundfarben klar unterscheidbar.
 - **KlearStudio ohne Premium-Reiter (v440):** In der öffentlichen Version fehlt im Schiff-Gestalten der Reiter „Premium“; hier unverändert.
+- **Entwicklerseite und Live-Einstellungen (v441, experimentell):** `spacejack/#dev` öffnet eine Entwicklerseite (später auch im Pausenmenü). Bearbeiten nur mit eigenem GitHub-Schlüssel (Contents: Read and write auf dieses Repo). Balancing-Regler (Gegner-/Boss-Leben und -Schaden, Credits, EXP, Item-Drops, Rohstoffe, Lootboxen, Ereignisse), Beute pro Gegner/Boss/Meteorit per Ziehen & Ablegen mit Chance, Menge und Seltenheit, zeitgesteuerte Events und eine Nachricht an alle. Gespeichert wird in `spacejack/live.json` (Branch main); das Spiel liest sie beim Start und alle 10 Minuten. „Bei mir testen“ gilt nur auf dem eigenen Gerät. Nicht in der öffentlichen Version.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -621,5 +622,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v440`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v441`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
