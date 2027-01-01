@@ -6448,7 +6448,7 @@ function netEnemy(e,dt,live){if(e.nx!==undefined){if(Math.hypot(e.nx-e.x,e.ny-e.
 /* v374 (exp): Leuchten am Schiff ab Waffenstufe VIII */
 function xGlowT(){if(!META.xup||!R||!R.weapons)return 0;let t=-1;for(const w of R.weapons)if(w&&w.t>t)t=w.t;return t>=7?t:0}
 function xGlow(x,y,t,tm,ang){if(!t||t<7)return;const c=TCOL[t]||"#FDE047",pu=t>=8?.75+.25*Math.sin(tm*4):1,r=(t>=8?46:38)*pu;cx.save();const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c+"bb");g.addColorStop(1,c+"00");cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
-  if(t>=8){cx.globalAlpha=.55+.3*Math.sin(tm*4);cx.strokeStyle=c;cx.lineWidth=2;cx.setLineDash([5,7]);/* v458: Ring dreht sich nicht mehr (wirkte wie eine kreisende Waffe) */cx.beginPath();cx.arc(x,y,40,0,7);cx.stroke();cx.setLineDash([])}
+  /* v459: gestrichelter Ring ab Stufe 8 entfernt – wirkte wie eine kreisende Waffe */
   if(t>=9){const bx=-Math.cos(ang||0),by=-Math.sin(ang||0);cx.fillStyle=c;for(let i=0;i<7;i++){const ph=(tm*1.6+i/7)%1,d=24+ph*60,s=(i%3-1)*8*ph;cx.globalAlpha=(1-ph)*.85;cx.beginPath();cx.arc(x+bx*d-by*s,y+by*d+bx*s,3.2*(1-ph)+1,0,7);cx.fill()}}
   cx.restore()}
 function netDraw(t){if(!NET.on)return;const fs=12/SC;for(const id in NET.pl){const o=NET.pl[id];if(o.x===undefined)continue;if(Math.abs(o.x-CAM.x)>W/SC+200||Math.abs(o.y-CAM.y)>H/SC+200)continue;const ro=NET.ro[id]||{},al=o.dk?.35:1;

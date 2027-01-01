@@ -555,6 +555,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Waffen-Halterung schwenkt nur im Schussbereich (v456):** Eine Halterung kann sich nur noch innerhalb ihres Schussbereichs drehen und nie mehr im Kreis.
 - **Vorübergehende Zielanzeige in KlearStudio (v457):** Unter dem Schiff steht, worauf jede Waffe zielt und wie weit sie gedreht ist – zur Fehlersuche, wird wieder entfernt.
 - **Ruhiger Leuchtring ab Waffenstufe 8 (v458):** Der gestrichelte Ring um das Schiff bei sehr starken Waffen dreht sich nicht mehr – er wirkte wie eine kreisende Waffe. Die vorübergehende Zielanzeige aus v457 ist wieder entfernt.
+- **Kein Strich-Ring mehr ab Waffenstufe 8 (v459):** Der gestrichelte Ring um das Schiff ist ganz entfernt, nur der farbige Schimmer bleibt.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -639,5 +640,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v458`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v459`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
