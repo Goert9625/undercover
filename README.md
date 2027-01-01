@@ -551,6 +551,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Syndikat-Bosse 60 % Fraktionsbeute (v452, experimentell):** Der ×1,5-Bonus für Module von Syndikat-Bossen entfällt; alle drei Fraktionen geben bei Bossen 60 %.
 - **Einstellungen der Entwicklerseite in der öffentlichen Version (v453):** Beim Bauen von KlearStudio wird der aktuelle Stand aus live.json (Balancing, Beute, normale Beute) fest eingebaut; Events und Nachrichten nicht. live.json selbst wird nicht mitkopiert.
 - **Truhen-Symbol und Lager-Knöpfe (v454):** Das allgemeine Truhen-Symbol (Truhenlager, Statistik, Pausenmenü) ist jetzt wirklich eine neutrale Truhe statt des Orden-Schreins. In der Werft sitzen die Symbole von Waffenkammer, Bauteile-Lager und Modullager in fester Höhe über der Schrift und überlappen nicht mehr.
+- **Waffen-Halterung dreht sich nicht mehr grundlos (v455):** Eine Halterung richtet sich nur noch auf Ziele aus, die sie auch beschießen kann; ohne Zielsuche (Passiv, Pause) bleibt sie nicht an einem alten Ziel hängen, und Schiffsvorschauen verstellen die Ausrichtung im Flug nicht mehr.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -635,5 +636,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v454`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v455`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
