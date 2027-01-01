@@ -568,6 +568,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Lebensleiste kompakt beim Verschieben (v469):** Die verschobene Lebensleiste (mit Schild, Level, Tank und Munition) ist jetzt nur so breit wie nötig statt so breit wie die ganze obere Zeile – dadurch lässt sie sich bis an den rechten Rand schieben.
 - **Lager-Stufen nach Sektor (v470, Experimentell):** Bis Sektor 9 geht das Stationslager bis Stufe III (500 Plätze, ohne Ausbau 100, dann 200 und 350). Ab Sektor 10 und danach alle 5 Sektoren wird eine weitere Stufe frei, jede mit +250 Plätzen – in Sektor 40 bis Stufe X (2.250), in Sektor 90 bis Stufe XX (4.750). Die Basis fasst das Dreifache. Gesperrte Stufen zeigen ein Schloss und den nötigen Sektor.
 - **Meteor-Haufen behoben, Lager neu ausbalanciert (v471):** Wer lange an einer Station stand, bekam immer mehr Meteor-Gruppen dazu, bis sich Haufen bildeten (nach 10 Minuten über 130 statt höchstens 60). Gruppen erscheinen jetzt nur noch, wenn du weitergeflogen bist und nicht schon viele Meteore in der Nähe sind (überall). Lager (Experimentell): wieder höchstens Stufe V (IV ab Sektor 10, V ab Sektor 15), dafür wachsen die Plätze jeder Stufe mit dem weitesten Sektor. Stufe III: 500 in Sektor 5, 850 in Sektor 40, 1.350 in Sektor 90. Stufe V: 1.000 / 1.700 / 2.700. Die Basis fasst das Dreifache – so passen dort etwa 3–7 Waffen-Stufen an Rohstoffen: eine Hilfe, aber man muss weiter selbst sammeln.
+- **Steuerkreis bleibt stehen (v472):** Zieht man den Finger über den Steuerkreis hinaus, wandert der Kreis nicht mehr mit – er bleibt dort, wo der Finger aufgesetzt wurde. Die Flugrichtung folgt weiter dem Finger.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -652,5 +653,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v471`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v472`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
