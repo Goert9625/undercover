@@ -563,6 +563,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Fracht abholen per Knopf, Lebensleiste als Gruppe (v464):** Experimentell: In eigenen Stationen wird die Fracht nicht mehr automatisch beim Andocken genommen, sondern mit dem Knopf „Fracht abholen“ – danach zeigt eine Übersicht alle erhaltenen Rohstoffe, Warpzellen und Credits. Überall: Lebensleiste, Schild, Level sowie Tank- und Munitionsleiste verschieben sich zusammen.
 - **Waffen ohne Effekte, keine ungewollten Meldungen (v465):** Alle Waffen-Effekte sind vorerst aus: kein Leuchten und keine Punktspur ums Schiff, keine Regenbogenfarbe, keine drehenden Teile, und die Halterungen schwenken nicht mehr mit – sie zeigen fest in ihre Richtung. Kurze Meldungen erscheinen auch in Menüs nur noch, wenn „Meldungen“ eingeschaltet ist (z. B. kein „Auftrag angenommen“ mehr).
 - **Neue Drohnen, Zielkegel ruhig (v466):** Experimentell: Drohnen ohne Propeller, mit Düsen – Stufe 1 Sonde, 2 Greifer, 3 Sammler, 4 Lastendrohne mit Frachtbehälter; das Auge zeigt die Farbe des Rohstoffs, der Behälter leuchtet mit Ladung. Überall: Der gestrichelte Rand des Zielkegels läuft nicht mehr im Kreis und die Zielmarkierung am Gegner dreht sich nicht mehr.
+- **Kreisende Striche an der Waffe behoben (v467):** Die Anzeige „Waffe gehackt“ (kleine kreisende Striche an der Waffenspitze nach einem Boss-Hack) blieb nach einem Neustart der App stundenlang stehen, weil die Hack-Zeit mit der App-Laufzeit gespeichert war. Alte Werte werden jetzt gelöscht – die Anzeige erscheint nur noch die echten 3 Sekunden.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -647,5 +648,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v466`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v467`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
