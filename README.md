@@ -541,6 +541,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Entwicklerseite: direkter Link zum Schlüssel (v442):** Die Anleitung verlinkt direkt auf die GitHub-Seite zum Erstellen des Schlüssels (am Handy fehlt das Menü „Developer settings“).
 - **Entwicklerseite: normale Beute sichtbar (v443):** Im Reiter Beute steht für jedes Ziel, was es bisher fallen lässt (Chance und Menge, mit Sektor-Regler, ohne Glücksboni).
 - **Entwicklerseite im Hauptmenü (v444):** Mit gespeichertem Schlüssel gibt es im Hauptmenü unter Anleitung/Einstellungen den Knopf „Entwicklerseite“ (zusätzlich zum Pausenmenü).
+- **Entwickler-Knopf sofort sichtbar (v445):** Nach dem Verbinden über `#dev` wird das Hauptmenü beim Schließen neu gezeichnet, damit der Knopf gleich erscheint.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -625,5 +626,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v444`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v445`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.

@@ -6564,7 +6564,7 @@ const dvTI=(k,e)=>e||(k.startsWith("*")||k.startsWith("B:")?"❔":dvThumb(k));
 function dvSt(){const d=JSON.stringify(DV.c),l=JSON.stringify(LVC||{});return d===l?["#86EFAC","Entspricht dem Live-Stand"]:["#FDE68A","Geändert – noch nicht live"]}
 function devOpen(back){if(PUB)return;if(!DV)DV={c:dvClone(LVC||{v:1}),tab:lvTok()?"bal":"key",tg:"*e",tgG:"all",cat:"res",so:1,back:null};DV.back=back||DV.back;
   let d=document.getElementById("devp");if(!d){d=document.createElement("div");d.id="devp";document.body.appendChild(d);["keydown","keyup","keypress"].forEach(t=>d.addEventListener(t,e=>e.stopPropagation()))}dvDraw()}
-function devClose(){const d=document.getElementById("devp");if(d)d.remove();if(location.hash==="#dev")history.replaceState(null,"",location.pathname+location.search);const b=DV&&DV.back;if(DV)DV.back=null;if(b)b()}
+function devClose(){const d=document.getElementById("devp");if(d)d.remove();if(location.hash==="#dev")history.replaceState(null,"",location.pathname+location.search);const b=DV&&DV.back;if(DV)DV.back=null;if(b)b();else if(state==="menu")rMenu()/* v445: Hauptmenü neu zeichnen, damit der Entwickler-Knopf sofort erscheint */}
 function dvDraw(){const d=document.getElementById("devp");if(!d)return;const ok=!!lvTok(),t=ok?DV.tab:"key",[sc,st]=dvSt(),sy=(d.querySelector(".dvm")||{}).scrollTop||0;
   const tabs=[["bal","⚖️","Balancing"],["loot","🎯","Beute"],["ev","⚡","Events"],["msg","📢","Nachricht"],["key","🔑","Zugang"]];
   d.innerHTML=`<style>#devp{position:fixed;inset:0;z-index:9999;background:#0B0913;color:#F5F1FA;display:flex;flex-direction:column;font:14px system-ui,sans-serif}
