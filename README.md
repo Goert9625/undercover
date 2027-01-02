@@ -580,6 +580,7 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - **Anzeige verschieben ohne Verrutschen + Größe ziehen (v481):** Wird die Lebens- oder Rohstoff-Leiste herausgezogen, bleibt ihr Platz frei – Credits, Schiffsmenü und Minikarte verrutschen nicht mehr, und die Lebensleiste behält ihre Breite. Experimentell: Nach dem Verschieben erscheint ein ⤡-Griff, mit dem Minikarte, Abbau-Knopf, Lebensleiste, Rohstoff-Leiste und Aufgaben größer oder kleiner gezogen werden (60–180 %). Zurücksetzen in den Einstellungen setzt auch die Größen zurück.
 - **Credits und Schiffsmenü verschiebbar (v482):** Experimentell: Auch die Credits-Anzeige und der Schiffsmenü-Knopf lassen sich gedrückt halten, verschieben und mit dem ⤡-Griff größer oder kleiner ziehen. Kurz tippen öffnet das Schiffsmenü wie gewohnt.
 - **Admiralin Oktavia statt Himmelswaage (v483):** Experimentell: In Sektor 90 kommt jetzt die Kraken-Admiralin des Kometen-Clans. Acht Kanonen-Arme feuern Breitseiten und schützen sie (je Arm 6 % weniger Schaden) – abgeschossene Arme wachsen nach 9 s nach. Die Himmelswaage ist raus.
+- **Forschungsaufträge überall abgeben (v484):** Experimentell: Fertige Forschungsaufträge lassen sich in jedem besiedelten Forschungslabor abgeben, nicht nur im Labor, das sie vergeben hat. Abbrechen geht weiterhin nur dort.
 - **✨ Schicksal:** Zu Beginn ist eine zufällige Fraktion dir gewogen (+8 Ruf). Unterwegs bietet ab und zu ein Gesandter unverhofft einen Pakt an.
 - **🏁 Fraktionswahl beim Start:** Vor dem Abflug wählt man eine Fraktion (Start direkt im Pakt; der Rivale jagt einen sofort), „Frei bleiben“ (alle neutral) oder „Schicksal“ (zufällige Fraktion, +60 Start-Credits). Die Wahl wird für den nächsten Flug gemerkt.
 - **📋 Aufgaben unter der Minikarte:** Ziel, Kopfgeld, Aufträge und Eroberungsfortschritt stehen klein unter der Minikarte und lassen sich per Tipp einklappen.
@@ -664,5 +665,5 @@ Man fliegt ein selbst gebautes Raumschiff durchs offene All (keine Spielfeldgren
 - Gespeichert wird im Browser (`gr2-meta` mit Schicksal, Schiff und Konto; der laufende Flug wird nur beim Andocken an einer Station in `gr2-run` gespeichert).
 
 ## Updates
-Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v483`) erhöhen.
+Nach Änderungen in `spacejack/` die Versionsnummer in `spacejack/sw.js` (derzeit `spacejack-v484`) erhöhen.
 In der Browser-Konsole steht `window.__g` für Tests bereit.
